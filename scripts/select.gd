@@ -307,8 +307,8 @@ func _mark_card(card: Control, char_id: String) -> void:
 
 
 func _on_start() -> void:
-	# P2 固定为默认角色 pompadour（飞机头主角），由 AI 控制
-	CharacterData.select(2, "pompadour")
+	# P2 = 剧情搭档（选阿力时搭档是国夫，否则是阿力），由 AI 控制
+	CharacterData.select(2, StoryData.buddy_id())  # V2.4：2P 用剧情里的搭档
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 

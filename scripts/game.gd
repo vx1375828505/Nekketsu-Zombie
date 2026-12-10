@@ -78,6 +78,8 @@ func _setup_camera() -> void:
 	camera.limit_right = WORLD_RIGHT
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
+	# 剧情对话时游戏暂停，镜头仍要照常刷新，否则开场画面是空的
+	camera.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(camera)
 	camera.make_current()
 	_update_camera(true)
@@ -173,7 +175,8 @@ func _ready() -> void:
 	player2._refresh_ammo_hud()
 	# ---- V1.1 载具注册 ----
 	vehicle.add_to_group("vehicles")
-	_start_wave()
+	# V2.4：第一次进游戏先播开场剧情，播完再开打（重开不再重播）
+	_begin_first_level.call_deferred()
 	# ---- V1.1 动态生成急救箱 ----
 	_spawn_first_aid_kit()
 
@@ -266,6 +269,33 @@ func _start_wave() -> void:
 				spawn_boss(Vector2(640, 420), boss_id))
 
 
+# ---- V2.4 剧情 ----
+var story_enabled: bool = true
+
+
+func _begin_first_level() -> void:
+	if not StoryData.opening_seen:
+		StoryData.opening_seen = true
+		await _play_story(StoryData.OPENING)
+	if is_instance_valid(self) and not game_over:
+		_start_wave()
+
+
+# 播放一段对话；播放期间游戏暂停。先松开所有按键，避免对话结束后人物自己走
+func _play_story(lines: Array) -> void:
+	if not story_enabled or lines.is_empty():
+		return
+	var tc := get_node_or_null("TouchControls")
+	if tc and tc.has_method("release_all"):
+		tc.release_all()
+	for a in ["move_left", "move_right", "jump", "crouch", "shoot", "melee", "special"]:
+		Input.action_release(a)
+	var d := DialogBox.new()
+	add_child(d)
+	d.play(lines)
+	await d.finished
+
+
 # ---- V1.2 按 wave_config 构建本波丧尸类型队列并打散 ----
 func _build_spawn_queue(wc: Dictionary) -> void:
 	_spawn_queue.clear()
@@ -328,6 +358,12 @@ func load_level(index: int) -> void:
 	var lv_name: String = lv.get("name", "")
 	_show_transition_banner("第%d关：%s" % [index, lv_name])
 	print("V1.2 加载关卡：%s" % lv_name)
+	# V2.4：进关剧情
+	level_transitioning = true
+	await _play_story(StoryData.LEVEL_INTRO.get(index, []))
+	if not is_instance_valid(self) or game_over or current_level != index:
+		return
+	level_transitioning = false
 	_start_wave()
 
 
@@ -343,12 +379,20 @@ func _on_level_cleared() -> void:
 		print("V1.2 关卡通过：%s，准备进入下一关" % lv_name)
 		_show_transition_banner("第%d关 通过！" % current_level)
 		await get_tree().create_timer(2.0).timeout
+		if not is_instance_valid(self) or game_over:
+			return
+		# V2.4：过关剧情
+		await _play_story(StoryData.LEVEL_OUTRO.get(current_level, []))
 		if is_instance_valid(self) and not game_over:
 			load_level(current_level + 1)
 	else:
 		print("V2.0 全部关卡通关！")
 		_show_transition_banner("终章通关！热血僵尸完结！")
 		await get_tree().create_timer(2.5).timeout
+		if not is_instance_valid(self) or game_over:
+			return
+		# V2.4：结局剧情
+		await _play_story(StoryData.ENDING)
 		if is_instance_valid(self) and not game_over:
 			hud.show_game_over(score, wave)
 			game_over = true
