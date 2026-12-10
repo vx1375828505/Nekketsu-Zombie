@@ -1,0 +1,58 @@
+extends Node
+# 临时截图驱动（不提交）
+var t := 0.0
+var step := 0
+var out := OS.get_environment("SHOT_DIR")
+var plan := []
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var p := OS.get_environment("SHOT_PLAN")
+	plan = p.split(";")
+
+func shot(name: String) -> void:
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(out + "/" + name + ".png")
+	print("SHOT ", name)
+
+func key(k: int) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k; e.physical_keycode = k; e.pressed = pressed
+		Input.parse_input_event(e)
+
+func act(a: String) -> void:
+	for pressed in [true, false]:
+		var e := InputEventAction.new(); e.action = a; e.pressed = pressed
+		Input.parse_input_event(e)
+
+func tap(pos: Vector2) -> void:
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT; e.pressed = pressed; e.position = pos; e.global_position = pos
+		Input.parse_input_event(e)
+
+func _process(delta: float) -> void:
+	t += delta
+	if step >= plan.size():
+		get_tree().quit(); return
+	var cmd: String = plan[step]
+	var parts := cmd.split(":")
+	match parts[0]:
+		"wait":
+			if t < float(parts[1]): return
+		"shot": shot(parts[1])
+		"key": key(OS.find_keycode_from_string(parts[1]))
+		"act": act(parts[1])
+		"tap": tap(Vector2(float(parts[1]), float(parts[2])))
+		"scene": get_tree().change_scene_to_file(parts[1])
+		"call":
+			var n := get_tree().current_scene
+			if parts.size() > 2: n = n.get_node(parts[2])
+			n.call(parts[1])
+		"skipdlg":
+			for d in get_tree().root.find_children("*", "", true, false):
+				if d.has_method("_finish") and d.get_script() and str(d.get_script().resource_path).ends_with("dialog_box.gd"):
+					d._finish()
+	t = 0.0
+	step += 1
