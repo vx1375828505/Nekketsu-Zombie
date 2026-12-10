@@ -210,9 +210,14 @@ func apply_character(char_id: String) -> void:
 	var actual_max := int(100 * char_hp_mult)
 	hp = actual_max
 	hp_changed.emit(hp, actual_max)
-	# 角色外观颜色区分（Visual 整体着色）
+	# V2.4 角色外观：换成该角色自己的贴图（原来所有角色共用国夫贴图、只整体染色，
+	# 挨打后染色还会丢失，看起来忽黄忽白）
 	if visual != null:
-		visual.modulate = data.get("color", Color.WHITE)
+		visual.modulate = Color.WHITE
+		var tex_path: String = String(data.get("sprite", ""))
+		var chara := visual.get_node_or_null("CharaTex") as Sprite2D
+		if chara != null and tex_path != "" and ResourceLoader.exists(tex_path):
+			chara.texture = load(tex_path)
 
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----

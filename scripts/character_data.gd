@@ -4,6 +4,7 @@ extends Node
 
 const CHARACTERS := {
 	"pompadour": {
+		"sprite": "res://assets/characters/kunio/000.png",  # V2.4 游戏内贴图
 		"name": "飞机头主角",
 		"desc": "速度/攻击/体力三项均衡，推荐新手",
 		"color": Color(1, 0.85, 0.3, 1),
@@ -17,6 +18,7 @@ const CHARACTERS := {
 		"special_damage": 15,
 	},
 	"fighter": {
+		"sprite": "res://assets/characters/riki/000.png",  # V2.4 游戏内贴图
 		"name": "格斗专家",
 		"desc": "拳脚伤害高、连击更强，但体力略低",
 		"color": Color(0.9, 0.3, 0.2, 1),
@@ -29,6 +31,7 @@ const CHARACTERS := {
 		"special_damage": 18,
 	},
 	"sprinter": {
+		"sprite": "res://assets/characters/sugata/000.png",  # V2.4 游戏内贴图
 		"name": "疾风飞毛腿",
 		"desc": "移动/跳跃速度大幅提升，攻击略低",
 		"color": Color(0.3, 0.8, 1.0, 1),
@@ -41,6 +44,7 @@ const CHARACTERS := {
 		"special_damage": 14,
 	},
 	"tank": {
+		"sprite": "res://assets/characters/gouda/000.png",  # V2.4 游戏内贴图
 		"name": "铁壁壮汉",
 		"desc": "体力高、抗击打强、近战范围大，但移动慢",
 		"color": Color(0.5, 0.5, 0.55, 1),
@@ -53,6 +57,7 @@ const CHARACTERS := {
 		"special_damage": 12,
 	},
 	"bosozoku": {
+		"sprite": "res://assets/characters/onizuka/000.png",  # V2.4 游戏内贴图
 		"name": "暴走族总长",
 		"desc": "高攻高速但体力最低（隐藏角色，通关第一章解锁）",
 		"color": Color(0.8, 0.2, 0.8, 1),

@@ -2,7 +2,11 @@ extends Node
 # 输入映射注册（代码注册，避免手写复杂的事件对象）
 # 桌面端：A/D 或方向键移动，W/空格 跳跃，S 下蹲，J/鼠标左键 射击，K 近战，L 必杀，R 重开
 
+const PIXEL_FONT := "res://assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf"
+
+
 func _ready() -> void:
+	_setup_pixel_font()
 	_add_key_action("move_left", [KEY_A, KEY_LEFT])
 	_add_key_action("move_right", [KEY_D, KEY_RIGHT])
 	_add_key_action("jump", [KEY_W, KEY_UP, KEY_SPACE])
@@ -39,3 +43,16 @@ func _add_key_action(action: String, keys: Array) -> void:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = k
 		InputMap.action_add_event(action, ev)
+
+
+# V2.4 像素字体：关掉抗锯齿和微调，字边缘保持一格一格的像素感
+func _setup_pixel_font() -> void:
+	if not ResourceLoader.exists(PIXEL_FONT):
+		return
+	var f := load(PIXEL_FONT) as FontFile
+	if f == null:
+		return
+	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	f.hinting = TextServer.HINTING_NONE
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	ThemeDB.fallback_font = f
