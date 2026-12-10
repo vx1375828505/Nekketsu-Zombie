@@ -63,8 +63,48 @@ var _combo_cooldown: float = 0.0
 var _p1_melee_time: float = -999.0
 var _p2_melee_time: float = -999.0
 
+# ---- V2.4 镜头拉近：人物放大约一倍，镜头跟随玩家左右移动 ----
+const CAMERA_ZOOM := 2.0
+const CAMERA_FEET_SCREEN_Y := 0.72    # 地面（人物脚下）落在屏幕高度 72% 处，下方留给摇杆按键
+const WORLD_LEFT := 0
+const WORLD_RIGHT := 1280
+var camera: Camera2D = null
+
+
+func _setup_camera() -> void:
+	camera = Camera2D.new()
+	camera.zoom = Vector2(CAMERA_ZOOM, CAMERA_ZOOM)
+	camera.limit_left = WORLD_LEFT
+	camera.limit_right = WORLD_RIGHT
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 6.0
+	add_child(camera)
+	camera.make_current()
+	_update_camera(true)
+
+
+# 镜头竖直位置固定（地面在屏幕下部），水平跟随 1P；1P 倒下时跟 2P
+func _update_camera(snap: bool = false) -> void:
+	if camera == null:
+		return
+	var target: Node2D = player
+	if (player.dead or player.in_vehicle) and is_instance_valid(player2) and not player2.dead:
+		target = player2
+	if player.in_vehicle and is_instance_valid(vehicle):
+		target = vehicle
+	var view_h := get_viewport_rect().size.y / CAMERA_ZOOM
+	var cam_y := GROUND_Y - 30.0 - view_h * (CAMERA_FEET_SCREEN_Y - 0.5)
+	camera.position = Vector2(target.global_position.x, cam_y)
+	if snap:
+		camera.reset_smoothing()
+
+
+func _process(_delta: float) -> void:
+	_update_camera()
+
 
 func _ready() -> void:
+	_setup_camera()
 	spawn_timer = Timer.new()
 	spawn_timer.wait_time = SPAWN_WAIT
 	spawn_timer.timeout.connect(_spawn_zombie)
@@ -324,7 +364,8 @@ func _show_transition_banner(text: String) -> void:
 		_transition_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_transition_label.add_theme_font_size_override("font_size", 44)
 		_transition_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3, 1.0))
-		add_child(_transition_label)
+		# V2.4：横幅放到 HUD 层，不跟镜头放大/移动
+		hud.add_child(_transition_label)
 	_transition_label.text = text
 	_transition_label.visible = true
 	_transition_label.modulate = Color(1, 1, 1, 1)

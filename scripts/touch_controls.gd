@@ -62,7 +62,7 @@ func _ready() -> void:
 	_register_button("BtnMelee", "melee", WHITE_NORMAL, WHITE_PRESSED)
 	_register_button("BtnSpecial", "special", SPECIAL_NORMAL, SPECIAL_PRESSED)
 	_register_button("BtnCrouch", "crouch", SMALL_NORMAL, SMALL_PRESSED)
-	_register_button("BtnRestart", "restart", CUSTOM_NORMAL, CUSTOM_PRESSED)
+	_register_button("BtnRestart", "restart", SPECIAL_NORMAL, SPECIAL_PRESSED)
 	# 互动键复用 crouch 动作
 	_register_button("BtnInteract", "crouch", SMALL_NORMAL, SMALL_PRESSED)
 	# 商店 / 暂停（自定义回调）
@@ -70,6 +70,7 @@ func _ready() -> void:
 	_register_custom_button("BtnPause", "pause")
 
 	_apply_button_text()
+	_apply_layout()
 	# 等布局算完再记录摇杆原位
 	_capture_joy_home.call_deferred()
 
@@ -77,6 +78,52 @@ func _ready() -> void:
 func _capture_joy_home() -> void:
 	_joy_home = joy_base.position
 	_reset_knob()
+
+
+# V2.4 布局重排：屏幕下方只留摇杆和主按钮，小按钮挪到右侧一列，互不遮挡
+func _set_rect(ctrl: Control, anchor: Vector2, rect: Rect2) -> void:
+	ctrl.anchor_left = anchor.x
+	ctrl.anchor_right = anchor.x
+	ctrl.anchor_top = anchor.y
+	ctrl.anchor_bottom = anchor.y
+	ctrl.offset_left = rect.position.x
+	ctrl.offset_top = rect.position.y
+	ctrl.offset_right = rect.end.x
+	ctrl.offset_bottom = rect.end.y
+
+
+func _apply_layout() -> void:
+	# 左上「↓」下蹲键去掉：摇杆往下推就是下蹲
+	var crouch_btn := get_node_or_null("BtnCrouch") as Control
+	if crouch_btn:
+		crouch_btn.visible = false
+	# 暂停、商店：右上角 → 右侧一列（避开顶部的增益图标）
+	var pause_btn := get_node_or_null("BtnPause") as Control
+	if pause_btn:
+		_set_rect(pause_btn, Vector2(1, 0), Rect2(-90, 150, 66, 66))
+	var shop_btn := get_node_or_null("BtnShop") as Control
+	if shop_btn:
+		_set_rect(shop_btn, Vector2(1, 0), Rect2(-90, 226, 66, 66))
+	# 重开：平时隐藏，游戏结束时出现在结算框下方正中
+	var restart_btn := get_node_or_null("BtnRestart") as Control
+	if restart_btn:
+		_set_rect(restart_btn, Vector2(0.5, 0.5), Rect2(-90, 125, 180, 64))
+		restart_btn.visible = false
+		var lbl := restart_btn.get_node_or_null("Label") as Label
+		if lbl:
+			lbl.add_theme_font_size_override("font_size", 28)
+			lbl.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05, 1))
+			lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+			lbl.offset_left = 0
+			lbl.offset_top = 0
+			lbl.offset_right = 0
+			lbl.offset_bottom = 0
+
+
+func _process(_delta: float) -> void:
+	var restart_btn := get_node_or_null("BtnRestart") as Control
+	if restart_btn:
+		restart_btn.visible = _is_game_over()
 
 
 # 主按钮：隐藏手柄字母图标，显示中文字
@@ -137,6 +184,8 @@ func _register_custom_button(node_name: String, kind: String) -> void:
 
 # 圆形判定（放大 20%），比原来的方框判定更贴手指
 func _hit(ctrl: Control, pos: Vector2) -> bool:
+	if not ctrl.is_visible_in_tree():
+		return false
 	var r := ctrl.get_global_rect()
 	var radius := maxf(r.size.x, r.size.y) * 0.5 * BUTTON_HIT_SCALE
 	return pos.distance_to(r.get_center()) <= radius
