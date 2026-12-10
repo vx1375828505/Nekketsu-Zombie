@@ -3,7 +3,7 @@ extends SceneTree
 # 运行：godot --headless --path . --script res://tests/smoke.gd
 
 func _init() -> void:
-	print("== 热血物语：末日丧尸 冒烟测试 ==")
+	print("== 热血僵尸 冒烟测试 ==")
 	process_frame.connect(_run)
 
 func _run() -> void:

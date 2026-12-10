@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="热血物语：末日丧尸"
+config/name="热血僵尸"
 config/description="不良少年 x 丧尸射击的 2.5D 横版动作游戏：热血不良少年持枪对抗丧尸潮，保卫城市与校园。"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.3")
