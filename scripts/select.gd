@@ -10,7 +10,7 @@ var current_selector: int = 1  # 始终为 P1
 @onready var start_button: Button = $BottomBar/StartButton
 @onready var subtitle: Label = $TitleBar/SubTitleLabel
 
-const CARD_SIZE := Vector2(210, 330)
+const CARD_SIZE := Vector2(200, 300)   # V3.0 略缩小、整体上移，给左下 / 右下的虚拟键让位
 const BAR_MAX := 1.5  # 属性条满格对应倍率
 const BAR_FULL_WIDTH := 140.0
 
@@ -30,11 +30,66 @@ const AVATAR_TEX := {
 
 
 func _ready() -> void:
+	_v3_layout()
 	_build_cards()
 	_update_indicators()
 	_update_subtitle()
 	if start_button != null:
 		start_button.pressed.connect(_on_start)
+
+
+# V3.0 版面：背景换成画好的街景（压暗），卡片区上移，START 放正中间，
+# 左下和右下留给虚拟方向键和确认 / 返回键
+func _v3_layout() -> void:
+	for n in ["BGBase", "BGTextureA", "BGTextureB"]:
+		var c := get_node_or_null(n) as CanvasItem
+		if c:
+			c.visible = false
+	var bg := Control.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	move_child(bg, 0)
+	var dir := "res://assets/backgrounds/city2_pale"
+	var da := DirAccess.open(dir)
+	var files: Array = []
+	if da:
+		for f in da.get_files():
+			var fn := f.replace(".import", "").replace(".remap", "")
+			if fn.ends_with(".png") and not files.has(fn):
+				files.append(fn)
+	files.sort()
+	for f in files:
+		var tr := TextureRect.new()
+		tr.texture = load(dir + "/" + f)
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.add_child(tr)
+	var shade := ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.04, 0.03, 0.08, 0.62)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_child(shade)
+	var center := get_node_or_null("Center") as Control
+	if center:
+		center.offset_top = 92
+		center.offset_bottom = -300
+	var bar := get_node_or_null("BottomBar") as HBoxContainer
+	if bar:
+		bar.alignment = BoxContainer.ALIGNMENT_CENTER
+		bar.offset_top = -120
+		bar.offset_bottom = -30
+	if p1_indicator:
+		p1_indicator.visible = false
+	if p2_indicator:
+		p2_indicator.visible = false
+	if start_button:
+		start_button.text = "开 始"
+		UiKit.arcade(start_button, Color(1.0, 0.82, 0.18), 34, Vector2(300, 80))
+		start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 func _build_cards() -> void:
@@ -117,10 +172,11 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 	# 选择按钮（仅 P1 可用）
 	var btn := Button.new()
 	btn.text = "选择"
-	btn.add_theme_font_size_override("font_size", 16)
-	btn.custom_minimum_size = Vector2(100, 32)
+	UiKit.arcade(btn, Color(0.95, 0.3, 0.35), 18, Vector2(120, 40))
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn.pressed.connect(_on_select.bind(char_id))
+	# V3.0：方向键移到哪张卡就选中哪张；已选中的卡再按确认 = 开始
+	btn.focus_entered.connect(_on_card_focus.bind(char_id))
+	btn.pressed.connect(_on_card_pressed.bind(char_id))
 	vbox.add_child(btn)
 
 	# 选中指示箭头（黄色三角形，指向右侧；仅选中时显示）
@@ -258,6 +314,23 @@ func _make_stat_bar(label_text: String, mult: float, bar_color: Color) -> Contro
 	return row
 
 
+var _selected_frame := -1
+
+
+func _on_card_focus(char_id: String) -> void:
+	if CharacterData.selected_p1 != char_id:
+		_selected_frame = Engine.get_process_frames()
+		_on_select(char_id)
+
+
+func _on_card_pressed(char_id: String) -> void:
+	# 同一帧刚选中（手指第一次点这张卡）只选中不开始；再点一次 / 按确认才开始
+	if CharacterData.selected_p1 == char_id and Engine.get_process_frames() != _selected_frame:
+		_on_start()
+	else:
+		_on_select(char_id)
+
+
 func _on_select(char_id: String) -> void:
 	# P2 固定为电脑 AI，不参与轮选；只记录 P1 选择
 	CharacterData.select(1, char_id)
@@ -276,7 +349,7 @@ func _update_indicators() -> void:
 
 func _update_subtitle() -> void:
 	if subtitle != null:
-		subtitle.text = "选择你的角色 —— P2 由电脑 AI 自动控制"
+		subtitle.text = "← → 选角色 · 按「确认」开始（2P 是电脑队友）"
 
 
 func _mark_all_cards() -> void:
@@ -306,16 +379,37 @@ func _mark_card(card: Control, char_id: String) -> void:
 		arrow.visible = is_p1
 
 
+var _starting := false
+
+
 func _on_start() -> void:
+	if _starting:
+		return
+	_starting = true
 	# P2 = 剧情搭档（选阿力时搭档是国夫，否则是阿力），由 AI 控制
 	CharacterData.select(2, StoryData.buddy_id())  # V2.4：2P 用剧情里的搭档
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.change_scene("res://scenes/main.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") or event.is_action_pressed("restart"):
+	if _starting:
+		return
+	var go: bool = event.is_action_pressed("ui_accept") or event.is_action_pressed("restart") \
+		or (event is InputEventKey and event.pressed and event.keycode == KEY_ENTER)
+	if go:
+		var vp := get_viewport()
 		_on_start()
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ENTER:
-		_on_start()
-		get_viewport().set_input_as_handled()
+		if vp:
+			vp.set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel"):
+		# 返回键：回标题页
+		_starting = true
+		var fx := get_node_or_null("/root/Fx")
+		if fx:
+			fx.change_scene("res://scenes/title.tscn")
+		else:
+			get_tree().change_scene_to_file("res://scenes/title.tscn")

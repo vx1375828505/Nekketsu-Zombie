@@ -150,6 +150,13 @@ func _setup_from_defs() -> void:
 			visual.scale = Vector2(1.4, 1.0)            # 矮壮
 			collision_shape.shape.size = Vector2(40, 56)
 			weapon.color = Color(0.85, 0.88, 0.92)      # 大菜刀
+	# V3.0 换皮：干部 = 染红的铁壁系人物，屠夫 = 放大的灰皮丧尸
+	var feet: float = (collision_shape.shape as RectangleShape2D).size.y / 2.0
+	match elite_id:
+		"bosozoku_leader":
+			SkinKit.apply(visual, "onizuka", feet, 70.0, Color(0.85, 0.75, 1.0))
+		"zombie_butcher":
+			SkinKit.apply(visual, "gray", feet, 78.0, Color(1.0, 0.72, 0.68))
 
 
 func setup(target: Node2D) -> void:
@@ -301,6 +308,9 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	if dying:
 		return
 	hp -= dmg
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.hit(global_position + Vector2(0, -34), dmg, is_melee, hp <= 0)
 	# 霸体帧：仅扣血，不闪红不后撤；非霸体闪红 0.12s + 轻微后撤
 	if super_armor:
 		_knockback_timer = 0.0

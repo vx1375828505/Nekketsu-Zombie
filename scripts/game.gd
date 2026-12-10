@@ -64,7 +64,7 @@ var _p1_melee_time: float = -999.0
 var _p2_melee_time: float = -999.0
 
 # ---- V2.4 镜头拉近：人物放大约一倍，镜头跟随玩家左右移动 ----
-const CAMERA_ZOOM := 2.0
+const CAMERA_ZOOM := 2.5   # V3.0 再拉近：人物约占屏高 1/5
 const CAMERA_FEET_SCREEN_Y := 0.72    # 地面（人物脚下）落在屏幕高度 72% 处，下方留给摇杆按键
 const WORLD_LEFT := 0
 const WORLD_RIGHT := 1280
@@ -107,6 +107,14 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	_setup_camera()
+	# V3.0 第 1 关直接摆在 main.tscn 里，也换上分层街景
+	var lv0 := $World.get_node_or_null("Level")
+	var cfg0: Dictionary = LevelConfig.get_level(current_level)
+	if lv0 and lv0.has_method("use_backdrop") and String(cfg0.get("backdrop", "")) != "":
+		lv0.use_backdrop(String(cfg0["backdrop"]), GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
+		var gr := get_node_or_null("World/Ground/GroundRect") as CanvasItem
+		if gr:
+			gr.visible = false   # 灰色地面色块换成背景里画好的路面
 	spawn_timer = Timer.new()
 	spawn_timer.wait_time = SPAWN_WAIT
 	spawn_timer.timeout.connect(_spawn_zombie)
@@ -312,6 +320,11 @@ func _blocking_enemy_alive() -> bool:
 # 第二段换个色调，让玩家感觉到了新地方
 func _apply_segment_tint() -> void:
 	var lv := $World.get_node_or_null("Level") as CanvasItem
+	var cfg: Dictionary = LevelConfig.get_level(current_level)
+	var bd2 := String(cfg.get("backdrop2", ""))
+	if lv and lv.has_method("use_backdrop") and bd2 != "" and bd2 != String(cfg.get("backdrop", "")):
+		lv.use_backdrop(bd2, GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
+		return
 	if lv:
 		var tw := create_tween()
 		tw.tween_property(lv, "modulate", Color(0.92, 0.88, 1.0), 1.0)
@@ -379,15 +392,21 @@ func _spawn_zombie() -> void:
 
 # ---- V1.2 关卡切换：释放旧 Level 节点，从 LevelConfig 加载新场景并重置波次 ----
 func load_level(index: int) -> void:
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.wipe()
 	current_level = index
 	level_transitioning = false
 	# 清空本关残留战斗丧尸（发呆演出丧尸随 Level 节点一起释放）
 	for child in zombies.get_children():
 		child.queue_free()
 	# 释放旧 Level 节点
-	var old_level := $World.get_node_or_null("Level")
-	if old_level != null:
-		old_level.queue_free()
+	# V3.0 修：旧关卡还没真正删掉时新关卡同名会被自动改名，下次换关就找不到「Level」，
+	# 旧关卡永远留着（换背景后两套背景叠在一起才看出来）→ 先移出再删，所有关卡节点都清掉
+	for old_level in $World.get_children():
+		if old_level.has_method("use_backdrop") or old_level.name == "Level":
+			$World.remove_child(old_level)
+			old_level.queue_free()
 	# 从配置加载新关卡场景
 	var lv: Dictionary = LevelConfig.get_level(index)
 	var path: String = lv.get("scene", "")
@@ -399,6 +418,9 @@ func load_level(index: int) -> void:
 	var new_level: Node = packed.instantiate()
 	new_level.name = "Level"
 	$World.add_child(new_level)
+	# V3.0 分层街景背景
+	if new_level.has_method("use_backdrop") and String(lv.get("backdrop", "")) != "":
+		new_level.use_backdrop(String(lv["backdrop"]), GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
 	# 重置波次并启动第一波
 	wave = 0
 	_spawn_queue.clear()

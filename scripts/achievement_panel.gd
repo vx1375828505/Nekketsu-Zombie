@@ -11,20 +11,43 @@ extends CanvasLayer
 func _ready() -> void:
 	# 面板在游戏暂停时仍需响应输入与刷新
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var bg := get_node_or_null("Background") as ColorRect
+	if bg:
+		UiKit.frost(bg)
+	var pc := get_node_or_null("Panel") as ColorRect
+	if pc:
+		pc.color = Color(0.1, 0.08, 0.16, 0.8)
+	layer = 20   # V3.0 原来 11 比暂停菜单（12）低，从暂停菜单打开会被挡住
 	visible = false
+	UiKit.arcade(close_button, Color(0.25, 0.55, 1.0), 22, Vector2(160, 52))
+	close_button.set_meta("default_focus", true)
+	# 关闭键挪到面板右上角（原来在右下角，被虚拟「返回」键挡住）
+	close_button.offset_left = 870
+	close_button.offset_top = 92
+	close_button.offset_right = 1030
+	close_button.offset_bottom = 144
+	close_button.text = "关闭"
 	close_button.pressed.connect(close)
 	_refresh_list()
 
 
+var _was_paused := false
+
 func open() -> void:
+	_was_paused = get_tree().paused
 	visible = true
 	_refresh_list()
 	get_tree().paused = true
+	close_button.grab_focus.call_deferred()
 
 
 func close() -> void:
 	visible = false
-	get_tree().paused = false
+	# 从暂停菜单打开的，关掉后游戏仍保持暂停
+	get_tree().paused = _was_paused
+	var vp := get_viewport()
+	if vp:
+		vp.gui_release_focus()
 
 
 func _refresh_list() -> void:
@@ -74,3 +97,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 	elif event.is_action_pressed("ui_cancel"):
 		close()
+		get_viewport().set_input_as_handled()

@@ -10,8 +10,107 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
-	# 立即允许进入，不等延时（安卓触摸卡死修复）
 	_apply_hotblood_style()
+	_apply_v3_scene()
+
+
+# ---- V3.0 标题页：画好的夕阳街景 + 两位主角大立 + 真正的菜单按钮 ----
+# 原来「点屏幕任意处就开始」，作者不知道怎么选菜单 → 改成「开始游戏 / 成就」两个按钮，
+# 能直接点，也能用左下方向键 + 右下「确认」选。
+var _start_btn: Button
+var _ach_btn: Button
+
+func _apply_v3_scene() -> void:
+	# 藏起色块拼的天空、楼、路、旧人物
+	for c in get_children():
+		if c is CanvasItem and c.name != "TitleLayer" and c.name != "PressLabel":
+			(c as CanvasItem).visible = false
+	# 分层街景（480x270 的像素画，放大到 1280x720 正好 8/3 倍）
+	var bg := Control.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	move_child(bg, 0)
+	var dir := "res://assets/backgrounds/city4"
+	for f in _bg_files(dir):
+		var tr := TextureRect.new()
+		tr.texture = load(dir + "/" + f)
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.add_child(tr)
+	# 暗角，让标题字和按钮更突出
+	var shade := ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.05, 0.02, 0.08, 0.25)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_child(shade)
+	# 两位主角（国夫、阿力）站在广场上
+	for spec in [["res://assets/characters/kunio/000.png", Vector2(370, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(910, 640), -1.0]]:
+		var sp := Sprite2D.new()
+		sp.texture = load(spec[0])
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.scale = Vector2(7.0 * spec[2], 7.0)
+		sp.centered = true
+		sp.offset = Vector2(0, -17)
+		sp.position = spec[1]
+		add_child(sp)
+		var tw := sp.create_tween().set_loops()
+		tw.tween_property(sp, "position:y", spec[1].y - 6, 0.6).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(sp, "position:y", spec[1].y, 0.6).set_trans(Tween.TRANS_SINE)
+	# 菜单按钮
+	var box := VBoxContainer.new()
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 1.0
+	box.anchor_bottom = 1.0
+	box.offset_left = -170
+	box.offset_right = 170
+	box.offset_top = -300
+	box.offset_bottom = -110
+	box.add_theme_constant_override("separation", 18)
+	add_child(box)
+	_start_btn = Button.new()
+	_start_btn.text = "开始游戏"
+	UiKit.arcade(_start_btn, Color(1.0, 0.82, 0.18), 34, Vector2(340, 78))
+	_start_btn.set_meta("default_focus", true)
+	_start_btn.pressed.connect(_advance)
+	box.add_child(_start_btn)
+	_ach_btn = Button.new()
+	_ach_btn.text = "成就"
+	UiKit.arcade(_ach_btn, Color(0.25, 0.55, 1.0), 28, Vector2(340, 64))
+	_ach_btn.pressed.connect(_open_achievements)
+	box.add_child(_ach_btn)
+	_start_btn.focus_neighbor_bottom = _ach_btn.get_path()
+	_ach_btn.focus_neighbor_top = _start_btn.get_path()
+	_start_btn.grab_focus.call_deferred()
+	if press_label:
+		press_label.text = "方向键选择 · 确认键进入"
+		press_label.add_theme_font_size_override("font_size", 24)
+		press_label.offset_top = -80
+		press_label.offset_left = -260
+		press_label.offset_right = 260
+
+
+static func _bg_files(dir: String) -> Array:
+	var out: Array = []
+	var da := DirAccess.open(dir)
+	if da == null:
+		return out
+	for f in da.get_files():
+		var fn := f.replace(".import", "").replace(".remap", "")
+		if fn.ends_with(".png") and not out.has(fn):
+			out.append(fn)
+	out.sort()
+	return out
+
+
+func _open_achievements() -> void:
+	var ach := get_node_or_null("/root/Achievements")
+	if ach and ach.has_method("_toggle_panel"):
+		ach._toggle_panel()
 
 
 # V2.4 热血系列风格标题：蓝天白云 + 亮色街道 + 粉红粗描边大字（不改场景文件，运行时重新上色）
@@ -102,18 +201,12 @@ func _process(delta: float) -> void:
 		press_label.modulate.a = 0.4 + 0.6 * (0.5 + 0.5 * sin(_blink))
 
 
-# 用 _input 而非 _unhandled_input，双保险确保触摸事件被捕获
-func _input(event: InputEvent) -> void:
+func _advance() -> void:
 	if not _can_advance:
 		return
-	if event is InputEventScreenTouch and event.pressed:
-		_advance()
-	elif event is InputEventMouseButton and event.pressed:
-		_advance()
-	elif event is InputEventKey and event.pressed:
-		_advance()
-
-
-func _advance() -> void:
 	_can_advance = false
-	get_tree().change_scene_to_file("res://scenes/select.tscn")
+	var fx := get_node_or_null("/root/Fx")
+	if fx:
+		fx.change_scene("res://scenes/select.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/select.tscn")

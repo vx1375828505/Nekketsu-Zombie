@@ -144,6 +144,99 @@ var _hurt_tween: Tween
 
 signal died(z: Node2D)
 
+# ---- V3.0 换皮：真正画出来的丧尸（ashuuya「128x128 2D Zombies」，CC0，见 CREDITS.md）----
+# 原来的色块身体（Head/Body/Arm/Leg）还留着给旧动画代码用，只是不显示。
+const SKIN_BASE_SCALE := 0.46     # 帧里人物约 125 像素高 → 约 58 世界单位，和主角差不多高
+const SKIN_FRAME := Vector2(120, 140)
+const SKIN_ANCHOR_X := 44.0
+static var _skin_frames_cache: Dictionary = {}
+var skin: AnimatedSprite2D = null
+var _attack_anim_timer := 0.0
+
+
+static func _skin_frames(skin_name: String) -> SpriteFrames:
+	if _skin_frames_cache.has(skin_name):
+		return _skin_frames_cache[skin_name]
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	for anim in ["walk", "attack"]:
+		var tex := load("res://assets/zombies/%s_%s.png" % [skin_name, anim]) as Texture2D
+		if tex == null:
+			continue
+		sf.add_animation(anim)
+		sf.set_animation_speed(anim, 7.0 if anim == "walk" else 9.0)
+		sf.set_animation_loop(anim, true)
+		var n := int(tex.get_width() / SKIN_FRAME.x)
+		for i in n:
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(i * SKIN_FRAME.x, 0, SKIN_FRAME.x, SKIN_FRAME.y)
+			sf.add_frame(anim, at)
+	_skin_frames_cache[skin_name] = sf
+	return sf
+
+
+# 根据类型选皮肤：普通 = 绿皮 / 灰皮随机，疾跑 = 女高中生，胖子 = 放大的灰皮，
+# 不良少年 = 绿皮染深，暴走族 = 灰皮染红
+func _apply_skin() -> void:
+	var skin_name := "green"
+	var size_mult := 1.0
+	var tint := Color.WHITE
+	match ztype:
+		Type.WALKER:
+			skin_name = "green" if randf() < 0.6 else "gray"
+		Type.RUNNER:
+			skin_name = "girl"
+			size_mult = 0.95
+		Type.FAT:
+			skin_name = "gray"
+			size_mult = 1.3
+			tint = Color(1.0, 0.85, 0.75)
+		Type.DELINQUENT:
+			skin_name = "green"
+			tint = Color(0.7, 0.75, 0.95)
+		Type.BOSOZOKU:
+			skin_name = "gray"
+			size_mult = 1.1
+			tint = Color(1.0, 0.6, 0.6)
+	for c in visual.get_children():
+		if c is CanvasItem and c != beg_label:
+			(c as CanvasItem).visible = false
+	skin = AnimatedSprite2D.new()
+	skin.name = "Skin"
+	skin.sprite_frames = _skin_frames(skin_name)
+	skin.centered = false
+	skin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	skin.self_modulate = tint
+	# 抵消原来按类型拉伸的 Visual 比例（胖子原来横向拉 1.7 倍会变形）
+	var vs := visual.scale.abs()
+	var k := SKIN_BASE_SCALE * size_mult
+	skin.scale = Vector2(k / maxf(vs.x, 0.01), k / maxf(vs.y, 0.01))
+	skin.position = Vector2(-SKIN_ANCHOR_X * skin.scale.x, -(SKIN_FRAME.y - 2) * skin.scale.y + 20.0 / maxf(vs.y, 0.01))
+	skin.play("walk")
+	skin.speed_scale = randf_range(0.85, 1.15)
+	visual.add_child(skin)
+	visual.move_child(skin, 0)
+
+
+func _update_skin(delta: float, moving: bool) -> void:
+	if skin == null:
+		return
+	_attack_anim_timer = maxf(_attack_anim_timer - delta, 0.0)
+	var near := false
+	if player and is_instance_valid(player) and not player.dead:
+		near = absf(player.global_position.x - global_position.x) < 56.0
+	if _attack_anim_timer > 0.0 or near or lunging:
+		if skin.animation != "attack":
+			skin.play("attack")
+	elif moving:
+		if skin.animation != "walk" or not skin.is_playing():
+			skin.play("walk")
+	else:
+		skin.play("walk")
+		skin.pause()
+		skin.frame = 0
+
 
 func _ready() -> void:
 	# 丧尸前伸姿势：手臂从下垂转到指向身前(+x 本地方向)
@@ -223,6 +316,7 @@ func setup(t: Type, target: Node2D) -> void:
 	# 记录眼睛原色（冲锋前摇会临时染红，结束后恢复）
 	_eye_orig_l = eye_l.color
 	_eye_orig_r = eye_r.color
+	_apply_skin()
 
 
 func _physics_process(delta: float) -> void:
@@ -328,6 +422,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if silly_state == "none":
 		_update_walk_anim(delta, velocity.x != 0.0)
+	_update_skin(delta, velocity.x != 0.0)
 
 
 func _maybe_start_silly(delta: float, dir: float) -> void:
@@ -504,17 +599,23 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	if dying or begging:
 		return
 	hp -= dmg
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.hit(global_position + Vector2(0, -26), dmg, is_melee, hp <= 0)
 	# V2.1 人形敌受击：15% 概率弹出短痛呼气泡
 	if humanoid and hp > 0 and randf() < 0.15:
 		var hurt_lines := ["痛！", "哇！", "该死！"]
 		_speak(hurt_lines[randi() % hurt_lines.size()], 0.5)
 	# V1.3 扛伤：霸体帧不闪红（仅扣血）；普通丧尸受击闪红
 	if not super_armor:
-		visual.modulate = Color(1.0, 0.55, 0.55, 1.0)
+		# V3.0 受击闪白（街机格斗的打击感），再回原色
+		visual.modulate = Color(3.0, 3.0, 3.0, 1.0)
 		if _hurt_tween and _hurt_tween.is_valid():
 			_hurt_tween.kill()
 		_hurt_tween = create_tween()
-		_hurt_tween.tween_interval(0.12)
+		_hurt_tween.tween_interval(0.07)
+		_hurt_tween.tween_property(visual, "modulate", Color(1.0, 0.6, 0.6, 1.0), 0.0)
+		_hurt_tween.tween_interval(0.06)
 		_hurt_tween.tween_callback(func() -> void:
 			if is_instance_valid(self):
 				visual.modulate = Color.WHITE

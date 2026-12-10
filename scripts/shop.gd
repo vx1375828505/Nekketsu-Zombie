@@ -33,6 +33,21 @@ func _ready() -> void:
 	_update_coins(Economy.coins)
 	close_button.pressed.connect(close)
 	visible = false
+	# V3.0 磨砂背景 + 半透明面板 + 街机风关闭键
+	var bg := get_node_or_null("Background") as ColorRect
+	if bg:
+		UiKit.frost(bg)
+	var pc := get_node_or_null("Panel") as ColorRect
+	if pc:
+		pc.color = Color(0.1, 0.08, 0.16, 0.8)
+	UiKit.arcade(close_button, Color(0.25, 0.55, 1.0), 20, Vector2(120, 48))
+	close_button.focus_mode = Control.FOCUS_ALL
+	close_button.text = "关闭"
+	# 关闭键挪到面板左上角（原来在右下角，被虚拟「返回」键挡住）
+	close_button.offset_left = 16
+	close_button.offset_top = 10
+	close_button.offset_right = 136
+	close_button.offset_bottom = 58
 
 
 # ---- 构建左侧分类按钮 ----
@@ -40,8 +55,7 @@ func _build_category_buttons() -> void:
 	for cat in Economy.get_categories():
 		var btn := Button.new()
 		btn.text = CATEGORY_NAMES.get(cat, cat)
-		btn.add_theme_font_size_override("font_size", 18)
-		btn.custom_minimum_size = Vector2(180, 44)
+		UiKit.arcade(btn, Color(0.3, 0.32, 0.42), 20, Vector2(180, 50))
 		var c: String = cat
 		btn.pressed.connect(func() -> void: _on_category_selected(c))
 		category_list.add_child(btn)
@@ -50,6 +64,13 @@ func _build_category_buttons() -> void:
 
 
 func _on_category_selected(cat: String) -> void:
+	if cat == current_category and item_list.get_child_count() > 0:
+		# 已在这个分类：确认键直接跳到第一个商品的购买键
+		for row in item_list.get_children():
+			for c in row.get_children():
+				if c is Button and not c.disabled:
+					c.grab_focus()
+					return
 	current_category = cat
 	selected_item = ""
 	desc_label.text = "选择分类查看商品"
@@ -60,10 +81,7 @@ func _on_category_selected(cat: String) -> void:
 func _refresh_category_highlight() -> void:
 	for cat in _category_buttons.keys():
 		var b: Button = _category_buttons[cat]
-		if cat == current_category:
-			b.modulate = Color(1.0, 0.85, 0.2, 1.0)   # 选中高亮黄色
-		else:
-			b.modulate = Color(0.85, 0.85, 0.85, 1.0)
+		UiKit.arcade(b, Color(1.0, 0.55, 0.15) if cat == current_category else Color(0.3, 0.32, 0.42), 20, Vector2(180, 50))
 
 
 # ---- 构建右侧商品行 ----
@@ -100,8 +118,7 @@ func _refresh_items() -> void:
 		var buy_btn := Button.new()
 		buy_btn.text = "已拥有" if owned else "购买"
 		buy_btn.disabled = owned
-		buy_btn.custom_minimum_size = Vector2(120, 40)
-		buy_btn.add_theme_font_size_override("font_size", 18)
+		UiKit.arcade(buy_btn, Color(1.0, 0.82, 0.18), 18, Vector2(120, 44))
 		var id: String = item_id
 		buy_btn.pressed.connect(func() -> void: _on_buy(id))
 		row.add_child(name_lbl)
@@ -154,6 +171,9 @@ func open() -> void:
 	get_tree().paused = true
 	_update_coins(Economy.coins)
 	_refresh_items()
+	# V3.0 打开时高亮当前分类，方向键上下选分类、左右到商品、确认购买、返回关闭
+	if _category_buttons.has(current_category):
+		(_category_buttons[current_category] as Button).grab_focus.call_deferred()
 
 
 func close() -> void:
@@ -165,9 +185,10 @@ func close() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	# B 键或重开键关闭商店
-	if event.is_action_pressed("restart"):
+	# B 键、重开键或返回键关闭商店
+	if event.is_action_pressed("restart") or event.is_action_pressed("ui_cancel"):
 		close()
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_B:

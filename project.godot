@@ -22,12 +22,14 @@ InputSetup="*res://scripts/input_setup.gd"
 Economy="*res://scripts/economy.gd"
 Achievements="*res://scripts/achievements.gd"
 CharacterData="*res://scripts/character_data.gd"
+MenuPad="*res://scripts/menu_pad.gd"
+Fx="*res://scripts/fx.gd"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/handheld/orientation=1
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
