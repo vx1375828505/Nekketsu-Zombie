@@ -13,6 +13,10 @@ static var WEAPONS := {
 	"machine_gun": {"cooldown": 0.08, "max_ammo": 120, "damage": 2, "speed": 900.0},
 	"shotgun": {"cooldown": 0.6, "max_ammo": 24, "damage": 1, "speed": 560.0},
 	"grenade": {"cooldown": 1.0, "max_ammo": 3, "damage": 8, "speed": 0.0},
+	# V3.3 新武器：喷火器（按住喷，点着丧尸）/ 火箭筒（大爆炸）/ 激光枪（一条线全穿）
+	"flamer": {"cooldown": 0.06, "max_ammo": 200, "damage": 1, "speed": 300.0, "life": 0.32},
+	"rocket": {"cooldown": 0.9, "max_ammo": 8, "damage": 10, "speed": 420.0},
+	"laser": {"cooldown": 0.3, "max_ammo": 40, "damage": 4, "speed": 0.0},
 }
 
 # ---- V2.1 近战武器表（日用品当武器）----
@@ -22,6 +26,8 @@ static var MELEE_WEAPONS := {
 	"iron_pipe": {"damage": 6, "durability": 15, "range_mult": 1.5, "knockback": 1.5, "can_block": false, "name": "铁管"},
 	"tire":      {"damage": 4, "durability": 20, "range_mult": 1.2, "knockback": 2.0, "can_block": false, "name": "轮胎"},
 	"trash_lid": {"damage": 3, "durability": 25, "range_mult": 1.0, "knockback": 1.0, "can_block": true,  "name": "垃圾桶盖"},
+	# V3.3 电锯：按住拳键一直锯（每 0.12 秒一下，每下耗 1 耐久）
+	"chainsaw":  {"damage": 2, "durability": 90, "range_mult": 1.3, "knockback": 0.3, "can_block": false, "name": "电锯"},
 }
 
 

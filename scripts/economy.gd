@@ -23,6 +23,8 @@ const SHOP_ITEMS := {
 	"sports_drink": {"name": "运动饮料", "price": 35, "category": "food", "desc": "移速+30%，持续15s"},
 	"skill_combo_plus": {"name": "技能书：连击强化", "price": 200, "category": "skill", "desc": "连击伤害+20%（永久）"},
 	"skill_special_boost": {"name": "技能书：必杀强化", "price": 250, "category": "skill", "desc": "必杀伤害+30%（永久）"},
+	"skill_special_fire": {"name": "技能书：火焰必杀", "price": 600, "category": "skill", "desc": "放必杀时全场丧尸着火"},
+	"skill_special_thunder": {"name": "技能书：雷电必杀", "price": 600, "category": "skill", "desc": "放必杀时闪电劈遍全场丧尸"},
 	# ---- V2.2 角色专属必杀书（书店）：购买即解锁该角色个人武技 ----
 	"book_mach_kick": {"name": "马赫踢之书", "price": 3000, "category": "skill", "desc": "解锁飞机头专属必杀「马赫踢」", "skill_id": "mach_kick", "char_id": "pompadour"},
 	"book_mach_punch": {"name": "马赫拳之书", "price": 3000, "category": "skill", "desc": "解锁格斗专家专属必杀「马赫拳」", "skill_id": "mach_punch", "char_id": "fighter"},
@@ -35,6 +37,7 @@ const SHOP_ITEMS := {
 var purchased_skills: Dictionary = {}    # key=技能id, value=true（已购买不可重复购买）
 var combo_damage_mult: float = 1.0        # 连击伤害倍率（技能书提升，默认1.0）
 var special_damage_mult: float = 1.0      # 必杀伤害倍率（技能书提升，默认1.0）
+var special_element: String = ""          # V3.3 必杀附加属性：fire 火焰 / electric 雷电（技能书买）
 
 # ---- V2.2 角色专属必杀习得持久化（user://specials.json）----
 var unlocked_specials: Dictionary = {}     # key=skill_id（如 mach_kick）, value=true
@@ -168,6 +171,10 @@ func buy_item(item_id: String, player: Player) -> bool:
 					combo_damage_mult = 1.2
 				"skill_special_boost":
 					special_damage_mult = 1.3
+				"skill_special_fire":
+					special_element = "fire"
+				"skill_special_thunder":
+					special_element = "electric"
 			# ---- V2.2 必杀书：解锁对应角色个人武技（持久化）----
 			if item.has("skill_id"):
 				unlock_special(str(item["skill_id"]))
@@ -198,5 +205,6 @@ func reset() -> void:
 	purchased_skills.clear()
 	combo_damage_mult = 1.0
 	special_damage_mult = 1.0
+	special_element = ""
 	shop_open = false
 	coins_changed.emit(coins)

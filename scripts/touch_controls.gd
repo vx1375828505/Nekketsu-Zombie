@@ -139,6 +139,7 @@ func _add_extra_buttons() -> void:
 	var specs := [
 		["BtnGrenade", "grenade", "扔", Rect2(-282, -112, 78, 78), Color(0.35, 0.55, 0.2, 0.9), Color(0.55, 0.8, 0.35, 1.0)],
 		["BtnHolster", "holster", "收枪", Rect2(-388, -98, 70, 70), Color(0.3, 0.3, 0.36, 0.85), Color(0.5, 0.5, 0.6, 1.0)],
+		["BtnItem", "use_item", "道具", Rect2(-476, -84, 66, 66), Color(0.55, 0.4, 0.15, 0.85), Color(0.85, 0.65, 0.3, 1.0)],
 	]
 	for sp in specs:
 		var b := src.duplicate() as Control

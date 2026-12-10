@@ -345,6 +345,14 @@ func _physics_process(delta: float) -> void:
 	if _thrown_t >= 0.0:
 		_process_thrown(delta)
 		return
+	# V3.3 状态：冻住时原地不动
+	_tick_status(delta)
+	if _frozen_t > 0.0:
+		velocity.x = 0.0
+		if not is_on_floor():
+			velocity.y += GRAVITY * delta
+		move_and_slide()
+		return
 	if begging:
 		# 求饶状态：不追踪不攻击，只维持重力与碰撞，保持跪姿
 		if not is_on_floor():
@@ -445,6 +453,8 @@ func _physics_process(delta: float) -> void:
 	# V1.3 能力档位随爆发状态更新
 	_update_current_ability()
 
+	if _slow_t > 0.0:
+		velocity.x *= 0.5
 	move_and_slide()
 	if silly_state == "none":
 		_update_walk_anim(delta, velocity.x != 0.0)
@@ -831,6 +841,59 @@ func _play_death_style(kind: String) -> void:
 		if is_instance_valid(self):
 			queue_free()
 	)
+
+
+# ---- V3.3 状态：着火 / 冰冻减速 / 冻住（特殊子弹、喷火器、必杀附加）----
+var _burn_t := 0.0
+var _burn_tick := 0.0
+var _slow_t := 0.0
+var _ice_hits := 0
+var _frozen_t := 0.0
+
+
+func apply_status(kind: String) -> void:
+	if dying:
+		return
+	match kind:
+		"fire":
+			_burn_t = 3.0
+		"ice":
+			_slow_t = 2.0
+			_ice_hits += 1
+			if _ice_hits >= 3 and not super_armor:
+				_ice_hits = 0
+				_frozen_t = 1.5
+				var fx := get_node_or_null("/root/Fx")
+				if fx:
+					fx.text(global_position + Vector2(0, -80), "冻住了!", Color(0.6, 0.9, 1.0))
+
+
+func _tick_status(delta: float) -> void:
+	_slow_t = maxf(_slow_t - delta, 0.0)
+	_frozen_t = maxf(_frozen_t - delta, 0.0)
+	var tint := Color.WHITE
+	if _frozen_t > 0.0:
+		tint = Color(0.55, 0.85, 1.4)
+	elif _slow_t > 0.0:
+		tint = Color(0.75, 0.9, 1.2)
+	if _burn_t > 0.0:
+		_burn_t -= delta
+		_burn_tick -= delta
+		tint = Color(1.4, 0.8, 0.5) if fmod(_burn_t, 0.2) < 0.1 else Color(1.2, 0.6, 0.4)
+		if _burn_tick <= 0.0:
+			_burn_tick = 0.5
+			var fx := get_node_or_null("/root/Fx")
+			if fx:
+				fx.spark(global_position + Vector2(randf_range(-8, 8), randf_range(-50, -10)), false, Color(1.0, 0.5, 0.1))
+			# 火会传给贴着的丧尸
+			for n in get_tree().get_nodes_in_group("zombies"):
+				var o := n as Node2D
+				if o and o != self and o.has_method("apply_status") and randf() < 0.3 and o.global_position.distance_to(global_position) < 26.0:
+					o.apply_status("fire")
+			last_hit_kind = "fire"
+			take_damage(1)
+	if skin and is_instance_valid(skin):
+		skin.modulate = tint
 
 
 # ---- V3.2 被扔中：往后踉跄 ----

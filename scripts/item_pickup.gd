@@ -8,6 +8,7 @@ signal item_picked(item_type: String)
 
 
 func _ready() -> void:
+	add_to_group("pickups")
 	collision_mask = 1   # 检测玩家（Player 在 layer 1）
 	collision_layer = 0
 	body_entered.connect(_on_body_entered)
@@ -23,6 +24,7 @@ func _ready() -> void:
 
 
 const ITEM_NAMES := {"weapon_mg": "机枪", "weapon_shotgun": "霰弹枪", "weapon_grenade": "手雷+3",
+	"weapon_flamer": "喷火器", "weapon_rocket": "火箭筒", "weapon_laser": "激光枪", "chainsaw": "电锯",
 	"basketball": "篮球", "cone": "交通锥", "bike": "自行车", "iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "桶盖"}
 
 
@@ -48,7 +50,7 @@ func _setup_icon_visual() -> void:
 	spr.position = Vector2(0, -8)
 	holder.add_child(spr)
 	var l := Label.new()
-	l.text = String(ITEM_NAMES.get(item_type, ""))
+	l.text = String(ITEM_NAMES.get(item_type, ItemDefs.get_item(item_type).get("name", "")))
 	l.add_theme_font_size_override("font_size", 11)
 	l.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3))
 	l.add_theme_color_override("font_outline_color", Color.BLACK)

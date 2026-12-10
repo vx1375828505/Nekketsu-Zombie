@@ -138,6 +138,13 @@ func _ready() -> void:
 	player.grenade_changed.connect(hud.set_grenades)
 	player.buffs_changed.connect(hud.set_buffs)
 	player.grenade_requested.connect(_on_grenade_requested)
+	# ---- V3.3 激光枪 / 道具栏 ----
+	player.laser_fired.connect(_on_laser_fired)
+	player2.laser_fired.connect(func(pos: Vector2, dir: Vector2) -> void:
+		_on_laser_fired(pos, dir, player2))
+	player.items_changed.connect(func() -> void:
+		if hud.has_method("set_items"):
+			hud.set_items(player))
 
 	# ---- V1.1 P2 信号连接：HUD 直连 P2 函数，战斗事件用 lambda 捕获玩家引用 ----
 	player2.hp_changed.connect(hud.set_hp_p2)
@@ -175,6 +182,7 @@ func _ready() -> void:
 	hud.set_buffs([])
 	hud.set_time(0.0)
 	player._refresh_ammo_hud()
+	hud.set_items(player)
 	# ---- V1.1 P2 HUD 初始化 ----
 	hud.set_hp_p2(player2.MAX_HP, player2.MAX_HP)
 	hud.set_energy_p2(0.0, player2.MAX_ENERGY)
@@ -499,6 +507,8 @@ func _introduce_mutant(mid: String) -> void:
 		return
 	_seen_mutants[mid] = true
 	var md := EnemyDefs.get_mutant_def(mid)
+	if md.is_empty():
+		return
 	var fx := get_node_or_null("/root/Fx")
 	if fx and fx.has_method("banner"):
 		fx.banner(String(md.get("name", mid)), String(md.get("desc", "")))
@@ -658,11 +668,32 @@ func _on_shoot_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	var base_dmg: int = int(Player.WEAPONS.get(w, {}).get("damage", 2))
 	var spd: float = float(Player.WEAPONS.get(w, {}).get("speed", 640.0))
 	var dmg := int(round(base_dmg * source_player.get_buff_multiplier("attack")))
-	b.setup(dir, dmg, spd, w)
+	var eff := source_player.special_ammo if w != "flamer" else ""
+	b.setup(dir, dmg, spd, w, eff)
 	# V1.1 记录子弹发射者（子弹 collision_mask=2 仅检测丧尸层，本就不命中玩家；
 	# 该属性供后续友军伤害/归属统计使用。bullet.gd 不可改，用 set 动态挂属性）
 	b.set("owner_player", source_player)
 	bullets.add_child(b)
+
+
+# V3.3 激光：一条直线瞬间打穿前方所有丧尸
+func _on_laser_fired(pos: Vector2, dir: Vector2, source_player: Player = player) -> void:
+	var dmg := int(round(float(Player.WEAPONS["laser"]["damage"]) * source_player.get_buff_multiplier("attack")))
+	var end := pos + dir * 620.0
+	for n in get_tree().get_nodes_in_group("zombies"):
+		var z := n as Node2D
+		if z == null or z.is_queued_for_deletion() or not z.has_method("take_damage"):
+			continue
+		var dx := (z.global_position.x - pos.x) * dir.x
+		if dx > -6.0 and dx < 620.0 and absf(z.global_position.y - source_player.global_position.y) < 40.0:
+			if "last_hit_kind" in z:
+				z.last_hit_kind = "electric"
+			z.take_damage(dmg)
+			if source_player.special_ammo in ["fire", "ice"] and z.has_method("apply_status"):
+				z.apply_status(source_player.special_ammo)
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("beam"):
+		fx.beam(pos, end)
 
 
 func _on_grenade_requested(pos: Vector2, dir: Vector2, source_player: Player = player) -> void:
@@ -723,7 +754,30 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 				other.take_damage(dmg)
 
 
+# V3.3 必杀附加属性（商店技能书）：火焰 = 全场丧尸着火，雷电 = 闪电从主角劈向每只丧尸
+func apply_special_element(source_player: Player) -> void:
+	var el := String(Economy.special_element)
+	if el == "":
+		return
+	var fx := get_node_or_null("/root/Fx")
+	var from := source_player.global_position + Vector2(0, -40)
+	for n in get_tree().get_nodes_in_group("zombies"):
+		var z := n as Node2D
+		if z == null or z.is_queued_for_deletion():
+			continue
+		if el == "fire" and z.has_method("apply_status"):
+			z.apply_status("fire")
+		elif el == "electric":
+			if fx and fx.has_method("zap"):
+				fx.zap(from, z.global_position + Vector2(0, -30))
+			if "last_hit_kind" in z:
+				z.last_hit_kind = "electric"
+			if z.has_method("take_damage"):
+				z.take_damage(3)
+
+
 func _on_special_used(source_player: Player = player) -> void:
+	apply_special_element(source_player)
 	# 热血必杀：全屏震荡 + 援护召唤演出（只打丧尸，不伤害友军）
 	for z in zombies.get_children():
 		if z is Zombie and not z.is_queued_for_deletion():
@@ -961,7 +1015,24 @@ func _try_connect_pickup(n: Node) -> void:
 
 
 func _on_item_picked(item_type: String) -> void:
+	# V3.3 道具表里有的（吃的、特殊子弹、无敌星…）统一走 ItemDefs
+	if ItemDefs.has_item(item_type):
+		var who: Player = _get_nearest_alive_player(player.global_position)
+		who.pick_item(item_type)
+		if item_type == "first_aid":
+			score += 10
+			hud.set_score(score)
+		return
 	match item_type:
+		"weapon_flamer", "weapon_rocket", "weapon_laser":
+			var wn := item_type.substr(7)
+			var pw: Player = _get_nearest_alive_player(player.global_position)
+			pw.weapon_ammo[wn] = pw.get_weapon_max_ammo(wn)
+			pw.switch_weapon(wn)
+			pw.gun_drawn = true
+			pw._refresh_ammo_hud()
+		"chainsaw":
+			_get_nearest_alive_player(player.global_position).equip_melee_weapon("chainsaw")
 		"weapon_mg":
 			player.gun_drawn = true
 			player.switch_weapon("machine_gun")
@@ -1016,6 +1087,7 @@ func _refill_ammo() -> void:
 	if mx > 0 and player.current_weapon != "pistol":
 		player.weapon_ammo[target] = mini(int(player.weapon_ammo.get(target, 0)) + 10, mx)
 	player._refresh_ammo_hud()
+	hud.set_items(player)
 
 
 # ---- V1.1 半尸化状态同步 HUD ----
@@ -1034,8 +1106,9 @@ func _spawn_first_aid_kit() -> void:
 func _spawn_buff_drop(pos: Vector2, buff_name: String) -> void:
 	var p := PICKUP_SCENE.instantiate()
 	p.item_type = buff_name
-	add_child(p)
-	p.global_position = pos
+	p.position = pos - global_position
+	# 丧尸常在子弹碰撞回调里死掉，那时不能直接加 Area2D，延后一帧加
+	add_child.call_deferred(p)
 
 
 func _on_zombie_died(z: Node2D) -> void:
@@ -1050,12 +1123,9 @@ func _on_zombie_died(z: Node2D) -> void:
 		recipient.add_energy(15.0)
 	else:
 		Economy.add_coins(randi_range(5, 10))
-	# 10% 概率掉落随机 buff 道具（V2.1：过滤掉 iron_pipe，它现在是武器不是 buff）
-	if randf() < 0.10:
-		var pool: Array = BuffDefs.DROP_POOL.filter(func(b: Variant) -> bool: return str(b) != "iron_pipe")
-		if not pool.is_empty():
-			var bt: String = str(pool[randi() % pool.size()])
-			_spawn_buff_drop(z.global_position, bt)
+	# V3.3 掉落表（ItemDefs.DROP_TABLE）：吃的、回气、特殊子弹、无敌星、磁铁…
+	if randf() < ItemDefs.DROP_CHANCE:
+		_spawn_buff_drop(z.global_position + Vector2(-12, 0), ItemDefs.roll_drop())
 	# V3.1 枪回到主力：普通丧尸 5% 掉机枪/霰弹，精英/Boss 60%；另有 4% 掉手雷
 	if randf() < 0.04:
 		_spawn_buff_drop(z.global_position + Vector2(14, 0), "weapon_grenade")
@@ -1063,6 +1133,8 @@ func _on_zombie_died(z: Node2D) -> void:
 	if true:
 		if randf() < gun_chance:
 			var wt: String = "weapon_mg" if randf() < 0.5 else "weapon_shotgun"
+			if z.is_in_group("elites") or z.is_in_group("boss") or randf() < 0.25:
+				wt = String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()])
 			_spawn_buff_drop(z.global_position, wt)
 	# ---- V1.2 金币掉落（按丧尸类型，不影响既有掉落物/buff/能量逻辑）----
 	if z is Zombie:
@@ -1199,10 +1271,9 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	if boss.has_signal("died"):
 		boss.died.connect(func(_b: Node2D) -> void:
 			hud.hide_boss_bar()
-			# V2.1：Boss 死亡 15% 概率掉落实用枪械
-			if randf() < 0.15:
-				var wt: String = "weapon_mg" if randf() < 0.5 else "weapon_shotgun"
-				_spawn_buff_drop(_b.global_position, wt))
+			# V3.3：Boss 必掉一件大武器 + 便当
+			_spawn_buff_drop(_b.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
+			_spawn_buff_drop(_b.global_position + Vector2(24, 0), "food_bento"))
 	# V2.0：HUD 血条名称从 Boss 定义读取（不再写死）
 	var boss_def: Dictionary = EnemyDefs.get_boss_def(boss_id)
 	# V2.4：有 display_name（如「暴走族总长·鬼冢」）优先显示
@@ -1228,8 +1299,8 @@ func spawn_elite(elite_id: String, pos: Vector2) -> Node:
 			score += 50
 			hud.set_kills(kills)
 			hud.set_score(score)
-			# V2.1：精英死亡 15% 概率掉落实用枪械
-			if randf() < 0.15:
-				var wt: String = "weapon_mg" if randf() < 0.5 else "weapon_shotgun"
-				_spawn_buff_drop(_eb.global_position, wt))
+			# V3.3：精英 70% 掉一件大武器，另掉一样道具
+			if randf() < 0.7:
+				_spawn_buff_drop(_eb.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
+			_spawn_buff_drop(_eb.global_position + Vector2(24, 0), ItemDefs.roll_drop()))
 	return e
