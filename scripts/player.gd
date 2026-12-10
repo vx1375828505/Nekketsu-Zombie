@@ -13,6 +13,7 @@ signal died
 signal grenade_requested(pos: Vector2, dir: Vector2)
 signal weapon_changed(name: String)
 signal grenade_changed(count: int)
+signal laser_fired(pos: Vector2, dir: Vector2)
 signal buffs_changed(active: Array)
 # ---- V1.1 半尸化变身系统 ----
 signal half_zombie_changed(active: bool, player_index: int)
@@ -84,8 +85,19 @@ var char_melee_range_mult: float = 1.0
 
 # ---- V1.0 武器状态 ----
 var current_weapon: String = "pistol"
-var weapon_ammo: Dictionary = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES}
+var weapon_ammo: Dictionary = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES, "flamer": 0, "rocket": 0, "laser": 0}
 var shoot_cooldown: float = 0.0
+
+# ---- V3.3 道具 / 特殊子弹 ----
+signal items_changed()
+const BAG_SIZE := 2
+const BAG_AUTO_USE_HP := 0.35       # 血低于 35% 自动吃道具栏里的东西
+var special_ammo := ""               # fire / electric / ice / pierce / explosive / spread
+var special_ammo_time := 0.0
+var star_time := 0.0                 # 无敌星剩余秒数
+var magnet_time := 0.0               # 磁铁剩余秒数
+var bag: Array = []                  # 道具栏（最多 2 个）
+var _saw_timer := 0.0
 
 # ---- V3.1 持枪为主（回到最初的合金弹头式设定）----
 # gun_drawn = 掏枪状态：射击键开枪，贴脸时自动踢；收枪 = 空手，拳脚伤害 ×1.3、跑得更快
@@ -270,6 +282,11 @@ func _is_holster_pressed() -> bool:
 	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
 
 
+func _is_use_item_pressed() -> bool:
+	var a := "p2_use_item" if player_index == 2 else "use_item"
+	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+
+
 func _is_grenade_pressed() -> bool:
 	var a := "p2_grenade" if player_index == 2 else "grenade"
 	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
@@ -294,6 +311,7 @@ func _is_special_pressed() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	_tick_items(delta)
 	# 冷却 / 连击窗口 / buff 倒计时（无论生死都推进，死时也无害）
 	shoot_cooldown = maxf(shoot_cooldown - delta, 0.0)
 	blood_spray_cooldown = maxf(blood_spray_cooldown - delta, 0.0)
@@ -442,8 +460,8 @@ func _physics_process(delta: float) -> void:
 			_try_kick()
 		else:
 			_try_shoot()
-	elif gun_drawn and not half_zombie and current_weapon == "machine_gun" and _is_shoot_held():
-		_try_shoot()  # 机枪按住连发
+	elif gun_drawn and not half_zombie and current_weapon in ["machine_gun", "flamer", "laser"] and _is_shoot_held():
+		_try_shoot()  # 机枪 / 喷火器 / 激光按住连发
 	if _is_holster_pressed():
 		toggle_gun()
 	if _is_grenade_pressed():
@@ -459,10 +477,26 @@ func _physics_process(delta: float) -> void:
 		if _spray_held and blood_spray_cooldown <= 0.0:
 			_blood_spray()
 
-	# ---- 近战：按下开始蓄力，松开结算（快速点按=连击，长按>=0.8s=蓄力重击）----
-	if _is_melee_pressed():
+	# ---- V3.3 电锯：按住拳键一直锯 ----
+	if equipped_melee_weapon == "chainsaw":
+		_saw_timer = maxf(_saw_timer - delta, 0.0)
+		if _is_melee_held() and _saw_timer <= 0.0 and not dead:
+			_saw_timer = 0.12
+			current_melee_damage = int(round(float(Weapons.MELEE_WEAPONS["chainsaw"]["damage"]) * char_atk_mult))
+			current_melee_range_mult = float(Weapons.MELEE_WEAPONS["chainsaw"]["range_mult"])
+			melee_finisher = false
+			melee_weapon_durability -= 1
+			_show_pose(POSE_PUNCH[0], 0.14)
+			melee_requested.emit(global_position, Vector2(facing, 0.0))
+			if melee_weapon_durability <= 0:
+				_break_melee_weapon()
 		charge_time = 0.0
-	if _is_melee_held():
+	# ---- 近战：按下开始蓄力，松开结算（快速点按=连击，长按>=0.8s=蓄力重击）----
+	elif _is_melee_pressed():
+		charge_time = 0.0
+	if equipped_melee_weapon == "chainsaw":
+		pass
+	elif _is_melee_held():
 		charge_time += delta
 	elif charge_time > 0.0:
 		_resolve_melee()
@@ -501,6 +535,9 @@ func _try_release_personal_special() -> bool:
 	var dmg_mult := 1.0
 	if ec != null and "special_damage_mult" in ec:
 		dmg_mult = float(ec.special_damage_mult)
+	var g := get_tree().current_scene
+	if g and g.has_method("apply_special_element"):
+		g.apply_special_element(self)
 	energy = 0.0
 	energy_changed.emit(energy, MAX_ENERGY)
 	set_expression("grin")
@@ -668,6 +705,9 @@ func _update_pose_frame(delta: float) -> void:
 		match current_weapon:
 			"machine_gun": gi = 1
 			"shotgun": gi = 2
+			"flamer": gi = 3
+			"rocket": gi = 4
+			"laser": gi = 5
 		idx = 900 + base * 10 + gi
 	var tex := _pose_tex(idx)
 	_pose_frame_shown = idx if tex else -1
@@ -954,9 +994,18 @@ func _try_shoot() -> void:
 		fx.muzzle(muzzle, d, current_weapon)
 		if current_weapon != "grenade":
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
+	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
 	match current_weapon:
-		"pistol", "machine_gun":
+		"pistol", "machine_gun", "rocket":
 			shoot_requested.emit(muzzle, d)
+			if spread:
+				shoot_requested.emit(muzzle, d.rotated(deg_to_rad(-12)))
+				shoot_requested.emit(muzzle, d.rotated(deg_to_rad(12)))
+		"flamer":
+			# 喷火：一团一团往前喷，上下抖一点
+			shoot_requested.emit(muzzle, d.rotated(deg_to_rad(randf_range(-8, 8))))
+		"laser":
+			laser_fired.emit(muzzle, d)
 		"shotgun":
 			# 5 颗扇形弹片，±20° 散布
 			for i in 5:
@@ -1216,7 +1265,7 @@ func take_damage(dmg: int) -> void:
 	# ---- V1.1 跳车无敌帧期间不掉血 ----
 	if vehicle_invincible:
 		return
-	if invincible or dead:
+	if invincible or dead or star_time > 0.0:
 		return
 	# ---- V2.2 兄弟连携·挡枪：P2(bot) 在 P1 与敌人之间时替 P1 扛伤害 ----
 	if player_index == 1 and not is_bot and _block_cooldown <= 0.0:
@@ -1482,8 +1531,13 @@ func reset() -> void:
 	_recoil = 0.0
 	# ---- V1.0 新增状态复位 ----
 	current_weapon = "pistol"
-	weapon_ammo = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES}
+	weapon_ammo = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES, "flamer": 0, "rocket": 0, "laser": 0}
 	gun_drawn = true
+	special_ammo = ""
+	special_ammo_time = 0.0
+	star_time = 0.0
+	magnet_time = 0.0
+	bag.clear()
 	shoot_cooldown = 0.0
 	combo_count = 0
 	combo_timer = 0.0
@@ -1940,3 +1994,125 @@ func _bot_process(delta: float) -> void:
 			_set_anim("idle")
 		_update_anim(delta)
 		_update_expression(delta)
+
+
+
+# ---------------- V3.3 道具 ----------------
+# 捡到道具：按 ItemDefs 表生效。血满时能存的食物先放进道具栏（最多 2 个），快没血时自动吃。
+func pick_item(id: String) -> bool:
+	var d := ItemDefs.get_item(id)
+	if d.is_empty():
+		return false
+	var e: Dictionary = d.get("effect", {})
+	var fx := get_node_or_null("/root/Fx")
+	var actual_max := int(100 * char_hp_mult)
+	if bool(d.get("bag", false)) and hp >= actual_max and bag.size() < BAG_SIZE and not e.has("energy"):
+		bag.append(id)
+		items_changed.emit()
+		if fx:
+			fx.text(global_position + Vector2(0, -80), "存进道具栏", Color(0.8, 0.9, 1.0))
+		return true
+	_apply_effect(e)
+	if fx:
+		fx.text(global_position + Vector2(0, -80), String(d.get("name", id)), d.get("color", Color.WHITE))
+	return true
+
+
+func _apply_effect(e: Dictionary) -> void:
+	if e.has("heal"):
+		heal(int(e["heal"]))
+	if e.has("energy"):
+		add_energy(float(e["energy"]))
+	if e.has("buff"):
+		var b: Array = e["buff"]
+		add_buff(String(b[0]), float(b[1]))
+	if bool(e.get("cure", false)):
+		cure_half_zombie()
+	if bool(e.get("ammo", false)):
+		var target := current_weapon
+		if target == "pistol" or target == "grenade":
+			target = "machine_gun"
+			switch_weapon("machine_gun")
+		weapon_ammo[target] = mini(int(weapon_ammo.get(target, 0)) + maxi(get_weapon_max_ammo(target) / 2, 10), get_weapon_max_ammo(target))
+		gun_drawn = true
+		_refresh_ammo_hud()
+	if e.has("invincible"):
+		star_time = float(e["invincible"])
+	if e.has("magnet"):
+		magnet_time = float(e["magnet"])
+	if e.has("special"):
+		var sp: Array = e["special"]
+		special_ammo = String(sp[0])
+		special_ammo_time = float(sp[1])
+		gun_drawn = true
+	items_changed.emit()
+
+
+func _tick_items(delta: float) -> void:
+	_update_melee_spr(delta)
+	var changed := false
+	if special_ammo_time > 0.0:
+		special_ammo_time -= delta
+		if special_ammo_time <= 0.0:
+			special_ammo = ""
+			changed = true
+	if star_time > 0.0:
+		star_time -= delta
+		# 无敌星：彩色闪
+		if visual:
+			visual.modulate = Color.from_hsv(fmod(star_time * 3.0, 1.0), 0.5, 1.3) if star_time > 0.0 else Color.WHITE
+		if star_time <= 0.0:
+			changed = true
+	if magnet_time > 0.0:
+		magnet_time -= delta
+		# 磁铁：把附近的掉落物吸过来
+		for n in get_tree().get_nodes_in_group("pickups"):
+			var it := n as Node2D
+			if it and it.global_position.distance_to(global_position) < 360.0:
+				it.global_position = it.global_position.move_toward(global_position + Vector2(0, -6), 420.0 * delta)
+		if magnet_time <= 0.0:
+			changed = true
+	# 道具栏：按「道具」键自己吃；血太低（35% 以下）自动吃一个保命
+	if not dead and not bag.is_empty() and (_is_use_item_pressed() or hp < int(100 * char_hp_mult * BAG_AUTO_USE_HP)):
+		var id: String = bag.pop_front()
+		var d := ItemDefs.get_item(id)
+		_apply_effect(d.get("effect", {}))
+		var fx := get_node_or_null("/root/Fx")
+		if fx:
+			fx.text(global_position + Vector2(0, -80), "吃了" + String(d.get("name", "")) + "!", Color(0.6, 1.0, 0.6))
+		changed = true
+	if changed:
+		items_changed.emit()
+
+
+# ---- V3.3 手里拿着的近战武器（铁管/轮胎/桶盖/电锯）画在手上 ----
+var _melee_spr: Sprite2D = null
+var _melee_spr_id := ""
+
+
+func _update_melee_spr(_delta: float) -> void:
+	if equipped_melee_weapon == "" or dead or carry_item != "":
+		if _melee_spr != null:
+			_melee_spr.visible = false
+		return
+	if _melee_spr == null:
+		_melee_spr = Sprite2D.new()
+		_melee_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_melee_spr.scale = Vector2(1.3, 1.3)
+		_melee_spr.z_index = 4
+		add_child(_melee_spr)
+	if _melee_spr_id != equipped_melee_weapon:
+		_melee_spr_id = equipped_melee_weapon
+		var path := "res://assets/items/%s.png" % equipped_melee_weapon
+		_melee_spr.texture = load(path) if ResourceLoader.exists(path) else null
+	_melee_spr.visible = true
+	_melee_spr.flip_h = facing < 0
+	var base := Vector2(11.0 * facing, -2.0)
+	if equipped_melee_weapon == "chainsaw" and _saw_timer > 0.0:
+		# 锯的时候抖 + 往前顶 + 冒火星
+		base += Vector2(2.0 * facing + randf_range(-0.8, 0.8), randf_range(-0.8, 0.8))
+		if randf() < 0.35:
+			var fx := get_node_or_null("/root/Fx")
+			if fx and fx.has_method("spark"):
+				fx.spark(to_global(base + Vector2(9.0 * facing, 0)), false, Color(1.0, 0.8, 0.3))
+	_melee_spr.position = base

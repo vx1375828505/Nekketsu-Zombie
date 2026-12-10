@@ -18,6 +18,7 @@ func _ready() -> void:
 	# V3.1 收枪/掏枪、扔手雷
 	_add_key_action("holster", [KEY_U])
 	_add_key_action("grenade", [KEY_I])
+	_add_key_action("use_item", [KEY_O])
 
 	# ---- V1.1 本地双人：P2 键位（小键盘，与 P1 完全不冲突）----
 	_add_key_action("p2_move_left", [KEY_KP_4])
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_add_key_action("p2_restart", [KEY_KP_MULTIPLY])
 	_add_key_action("p2_holster", [KEY_KP_7])
 	_add_key_action("p2_grenade", [KEY_KP_9])
+	_add_key_action("p2_use_item", [KEY_KP_3])
 
 	# 鼠标左键射击只在电脑上开：手机上已打开「触摸模拟鼠标」（让按钮能点），
 	# 若也绑定左键，每次摸屏幕（包括推摇杆）都会误触发射击。

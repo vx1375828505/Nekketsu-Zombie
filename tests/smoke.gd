@@ -58,6 +58,7 @@ func _run() -> void:
 	_test_v23_boss_visual_nodes()
 	_test_v23_level5_arena()
 	_test_v32_mutants()
+	_test_v33_items()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -113,7 +114,7 @@ func _test_ui_scenes() -> void:
 func _test_weapons() -> void:
 	var p := load("res://scenes/player.tscn").instantiate() as Player
 	root.add_child(p)
-	assert(p.WEAPONS.size() == 4, "4 种武器已定义（手枪/机枪/霰弹/手雷）")
+	assert(p.WEAPONS.size() >= 7, "武器已定义（手枪/机枪/霰弹/手雷/喷火/火箭/激光）")
 	assert(p.switch_weapon("machine_gun"), "切换机枪成功")
 	assert(p.current_weapon == "machine_gun", "当前武器为机枪")
 	assert(p.switch_weapon("shotgun"), "切换霰弹成功")
@@ -1029,7 +1030,7 @@ func _test_final_boss() -> void:
 # ---- V2.0 武器表外置 ----
 func _test_weapons_external() -> void:
 	# Weapons 类静态表
-	assert(Weapons.WEAPONS.size() == 4, "Weapons.WEAPONS 含 4 把基础武器")
+	assert(Weapons.WEAPONS.size() == 7, "Weapons.WEAPONS 含 7 把基础武器（V3.3 加喷火 / 火箭 / 激光）")
 	assert(Weapons.has_weapon("pistol"), "Weapons.has_weapon(pistol)")
 	assert(Weapons.has_weapon("machine_gun"), "Weapons.has_weapon(machine_gun)")
 	assert(Weapons.has_weapon("shotgun"), "Weapons.has_weapon(shotgun)")
@@ -1042,7 +1043,7 @@ func _test_weapons_external() -> void:
 	assert(Weapons.get_weapon("nonexistent").is_empty(), "不存在武器返回空字典")
 	# get_all_weapon_names
 	var names = Weapons.get_all_weapon_names()
-	assert(names.size() == 4, "get_all_weapon_names 返回 4 个")
+	assert(names.size() == 7, "get_all_weapon_names 返回 7 个")
 	# register_weapon（DLC 追加）
 	Weapons.register_weapon("dlc_laser", {"cooldown": 0.1, "max_ammo": 50, "damage": 3, "speed": 1200.0})
 	assert(Weapons.has_weapon("dlc_laser"), "register_weapon 后 dlc_laser 存在")
@@ -1054,7 +1055,7 @@ func _test_weapons_external() -> void:
 	# Player.WEAPONS 向后兼容（引用同一外置表）
 	var p := load("res://scenes/player.tscn").instantiate() as Player
 	root.add_child(p)
-	assert(p.WEAPONS.size() == 4, "Player.WEAPONS 仍含 4 把武器（向后兼容）")
+	assert(p.WEAPONS.size() == 7, "Player.WEAPONS 与 Weapons 表一致")
 	assert(p.WEAPONS.get("pistol", {}).get("damage") == 2, "Player.WEAPONS.pistol.damage=2")
 	p.queue_free()
 	print("weapons external ok")
@@ -1763,3 +1764,39 @@ func _test_v32_mutants() -> void:
 	var fxs: GDScript = load("res://scripts/fx.gd")
 	assert(fxs.rank_of(40)[1] == "S" and fxs.rank_of(7)[1] == "C", "连击评价")
 	print("v32 mutants ok")
+
+
+# ---- V3.3 道具 / 特殊子弹 / 新武器 / 状态 ----
+func _test_v33_items() -> void:
+	for id in ["food_onigiri", "food_bento", "energy_drink", "star", "magnet", "ammo_fire", "ammo_electric", "ammo_ice", "ammo_pierce", "ammo_explosive", "ammo_spread"]:
+		assert(ItemDefs.has_item(id), "道具定义存在：" + id)
+		assert(ResourceLoader.exists("res://assets/items/%s.png" % id), "道具图标存在：" + id)
+	assert(ItemDefs.has_item(ItemDefs.roll_drop()), "掉落表抽到的是道具")
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	p.pick_item("ammo_fire")
+	assert(p.special_ammo == "fire" and p.special_ammo_time > 0.0, "捡到燃烧弹")
+	p.pick_item("food_onigiri")
+	assert(p.bag.size() == 1, "血满时饭团进道具栏")
+	p.hp = 10
+	p._tick_items(0.016)
+	assert(p.bag.is_empty() and p.hp > 10, "快没血自动吃道具栏")
+	p.pick_item("star")
+	var hp0 := p.hp
+	p.take_damage(20)
+	assert(p.hp == hp0, "无敌星期间不掉血")
+	p.weapon_ammo["laser"] = 5
+	assert(p.switch_weapon("laser"), "能切激光枪")
+	assert(Weapons.MELEE_WEAPONS.has("chainsaw"), "电锯定义存在")
+	p.queue_free()
+	var z := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(z)
+	z.setup(Zombie.Type.FAT, null)
+	z.apply_status("ice")
+	z.apply_status("ice")
+	z.apply_status("ice")
+	assert(z._frozen_t > 0.0, "冰冻弹打 3 下冻住")
+	z.apply_status("fire")
+	assert(z._burn_t > 0.0, "燃烧弹点着")
+	z.queue_free()
+	print("v33 items ok")

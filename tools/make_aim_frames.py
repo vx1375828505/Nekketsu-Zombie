@@ -20,8 +20,21 @@ GUNS = {
              "GGGGGGGGGGG",
              "BBBBBGGGGGG",
              "BB.........."],
+ # V3.3 喷火器（红色油罐 + 喷嘴）/ 火箭筒（扛肩长筒）/ 激光枪（紫色）
+ 'flamer': ["...........GG",
+            "RRRGGGGGGGGGF",
+            "RRRGGGGG.....",
+            "RRR.B........"],
+ 'rocket': ["HHHHHHHHHHHHHH.",
+            "GGGGGGGGGGGGGGR",
+            "GGGGGGGGGGGGGGR",
+            "....B.B........"],
+ 'laser': ["...CCCCC....",
+           "MMMMMMMMMMCC",
+           "BMMMMM......",
+           "BB.........."],
 }
-COL = {'G':(52,56,66,255),'H':(150,158,170,255),'B':(110,70,40,255)}
+COL = {'R':(200,40,30,255),'F':(255,140,30,255),'C':(120,220,255,255),'M':(150,90,210,255),'G':(52,56,66,255),'H':(150,158,170,255),'B':(110,70,40,255)}
 
 SKIN=set()
 def _skinish(c):

@@ -72,6 +72,61 @@ var _coin_tween: Tween = null
 var _hz_tween: Tween = null
 var _hz_tween2: Tween = null
 
+# ---- V3.3 道具状态条（武器框上面一行）：特殊子弹剩余秒数、无敌星、磁铁、道具栏 ----
+var _item_label: Label = null
+var _item_player: Node = null
+
+
+func set_items(p: Node) -> void:
+	_item_player = p
+	_refresh_items()
+
+
+func _refresh_items() -> void:
+	if _item_label == null:
+		_item_label = Label.new()
+		# 放在左上武器框正下方（左下角是摇杆，会挡住）
+		_item_label.offset_left = 16
+		_item_label.offset_top = 132
+		_item_label.offset_right = 640
+		_item_label.offset_bottom = 156
+		_item_label.add_theme_font_size_override("font_size", 16)
+		_item_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_item_label.add_theme_constant_override("outline_size", 6)
+		add_child(_item_label)
+	var p := _item_player
+	if p == null or not is_instance_valid(p):
+		_item_label.text = ""
+		return
+	var parts: Array = []
+	if String(p.special_ammo) != "" and ItemDefs.SPECIAL_AMMO.has(p.special_ammo):
+		parts.append("%s %d秒" % [ItemDefs.SPECIAL_AMMO[p.special_ammo]["name"], int(ceil(p.special_ammo_time))])
+	if float(p.star_time) > 0.0:
+		parts.append("无敌 %d秒" % int(ceil(p.star_time)))
+	if float(p.magnet_time) > 0.0:
+		parts.append("磁铁 %d秒" % int(ceil(p.magnet_time)))
+	if not (p.bag as Array).is_empty():
+		var names: Array = []
+		for id in p.bag:
+			names.append(String(ItemDefs.get_item(id).get("name", id)))
+		parts.append("道具栏：" + "、".join(names))
+	_item_label.text = "   ".join(parts)
+	var col := Color(1.0, 0.9, 0.4)
+	if String(p.special_ammo) != "" and ItemDefs.SPECIAL_AMMO.has(p.special_ammo):
+		col = ItemDefs.SPECIAL_AMMO[p.special_ammo]["color"]
+	_item_label.add_theme_color_override("font_color", col)
+
+
+var _item_refresh_t := 0.0
+
+
+func _process(delta: float) -> void:
+	_item_refresh_t -= delta
+	if _item_refresh_t <= 0.0 and _item_player != null:
+		_item_refresh_t = 0.25
+		_refresh_items()
+
+
 func _ready() -> void:
 	game_over.visible = false
 	_collect_squares()
@@ -195,7 +250,7 @@ func set_energy(v: float, m: float) -> void:
 # V2.4 武器名显示中文、无限弹药显示 ∞（原先显示 pistol、-1/-1）
 const WEAPON_NAMES := {
 	"pistol": "手枪", "machine_gun": "机关枪", "shotgun": "霰弹枪", "grenade": "手雷",
-	"iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "垃圾桶盖", "fist": "空手（拳脚 ×1.3）",
+	"iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "垃圾桶盖", "fist": "空手（拳脚 ×1.3）", "flamer": "喷火器", "rocket": "火箭筒", "laser": "激光枪", "chainsaw": "电锯",
 }
 
 static func _weapon_text(id: String) -> String:

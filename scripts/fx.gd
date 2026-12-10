@@ -578,3 +578,49 @@ func _show_banner(title: String, desc: String, col: Color) -> void:
 	tw.tween_property(box, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(box.queue_free)
 	tw.tween_callback(_next_banner)
+
+
+# ---------------- V3.3 电弧 / 激光 ----------------
+func zap(a: Vector2, b: Vector2) -> void:
+	var w := _world()
+	if w == null:
+		return
+	var l := Line2D.new()
+	l.width = 2.5
+	l.default_color = Color(1.0, 1.0, 0.55)
+	l.z_index = 55
+	var n := 6
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		if i > 0 and i < n:
+			p += Vector2(randf_range(-6, 6), randf_range(-6, 6))
+		l.add_point(p)
+	w.add_child(l)
+	var g := l.duplicate() as Line2D
+	g.width = 7.0
+	g.default_color = Color(0.6, 0.7, 1.0, 0.4)
+	g.z_index = 54
+	w.add_child(g)
+	for x in [l, g]:
+		var tw := (x as Line2D).create_tween()
+		tw.tween_property(x, "modulate:a", 0.0, 0.18)
+		tw.tween_callback((x as Line2D).queue_free)
+
+
+func beam(a: Vector2, b: Vector2) -> void:
+	var w := _world()
+	if w == null:
+		return
+	for spec in [[10.0, Color(0.7, 0.3, 1.0, 0.45)], [4.0, Color(0.85, 0.6, 1.0)], [1.6, Color(1, 1, 1)]]:
+		var l := Line2D.new()
+		l.width = float(spec[0])
+		l.default_color = spec[1]
+		l.z_index = 55
+		l.add_point(a)
+		l.add_point(b)
+		w.add_child(l)
+		var tw := l.create_tween()
+		tw.tween_interval(0.08)
+		tw.tween_property(l, "width", 0.0, 0.18)
+		tw.tween_callback(l.queue_free)
+	spark(a, false, Color(0.85, 0.6, 1.0))
