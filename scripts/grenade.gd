@@ -66,9 +66,12 @@ func _explode() -> void:
 	if _spr:
 		_spr.visible = false
 	# AOE 伤害：对半径内所有丧尸
+	# V3.2：精英 / Boss 也会被炸（原来只炸普通丧尸）
 	for z in get_tree().get_nodes_in_group("zombies"):
-		if z is Zombie and not z.is_queued_for_deletion():
+		if z is Node2D and z.has_method("take_damage") and not z.is_queued_for_deletion():
 			if global_position.distance_to(z.global_position) <= BLAST_RADIUS:
+				if "last_hit_kind" in z:
+					z.last_hit_kind = "explosion"
 				z.take_damage(int(BLAST_DAMAGE))
 	# V3.1 爆炸视觉：火球 + 烟 + 冲击波圈 + 碎片 + 震屏（原来是一个橙色方块）
 	var fxn := get_node_or_null("/root/Fx")

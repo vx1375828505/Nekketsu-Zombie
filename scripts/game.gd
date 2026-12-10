@@ -278,6 +278,7 @@ func _start_wave() -> void:
 		if not is_instance_valid(self) or game_over or current_level != lvl_now:
 			return
 	_build_spawn_queue(wc)
+	_scatter_throwables()
 	alive_needed = _spawn_queue.size()
 	spawn_timer.wait_time = float(wc.get("interval", SPAWN_WAIT))
 	hud.set_wave(wave)
@@ -396,6 +397,15 @@ func _build_spawn_queue(wc: Dictionary) -> void:
 		_spawn_queue.append(Zombie.Type.RUNNER)
 	for i in int(wc.get("fat", 0)):
 		_spawn_queue.append(Zombie.Type.FAT)
+	# V3.2 一屏丧尸更多：普通丧尸数量 ×CROWD_MULT
+	var extra := int(ceil(float(_spawn_queue.size()) * (CROWD_MULT - 1.0)))
+	for i in extra:
+		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.7 else Zombie.Type.RUNNER)
+	# V3.2 变异丧尸：wave_config 里写 "mutants": {"bomber": 1, "spitter": 2}
+	var mut: Dictionary = wc.get("mutants", {})
+	for mid in mut:
+		for i in int(mut[mid]):
+			_spawn_queue.append(String(mid))
 	_spawn_queue.shuffle()
 
 
@@ -406,18 +416,131 @@ func _spawn_zombie() -> void:
 		spawn_timer.stop()
 		next_wave_timer.start(WAVE_BREAK)
 		return
+	# V3.2 同屏上限：活着的丧尸到上限就先不刷，等打掉几只再补（手机保持流畅）
+	if _alive_zombie_count() >= _max_alive():
+		return
 	alive_needed -= 1
-	var z := ZOMBIE_SCENE.instantiate()
-	var from_left := randf() < 0.5
-	z.global_position = Vector2(-60.0 if from_left else 1340.0, 470.0)
-	zombies.add_child(z)
 	# ---- V1.2 从本波队列按配置类型生成（队列空时回退步行者，兼容旧逻辑）----
-	var t: int = Zombie.Type.WALKER
+	var t: Variant = Zombie.Type.WALKER
 	if not _spawn_queue.is_empty():
-		t = int(_spawn_queue.pop_front())
-	z.setup(t, _get_nearest_alive_player(z.global_position))
+		t = _spawn_queue.pop_front()
+	_make_zombie(t, _pick_entrance())
+
+
+# ---- V3.2 同屏数量 / 出场方式 / 尖叫丧尸叫来的同伴 ----
+const CROWD_MULT := 1.6
+const MAX_ALIVE_DEFAULT := 12
+
+
+func _max_alive() -> int:
+	var cfg: Dictionary = LevelConfig.get_level(current_level)
+	var m := int(cfg.get("max_alive", MAX_ALIVE_DEFAULT))
+	var wc: Dictionary = LevelConfig.get_wave_config(current_level, wave - 1)
+	if String(wc.get("boss_id", "")) != "" or wc.has("mutants") and int((wc["mutants"] as Dictionary).get("giant", 0)) > 0:
+		m += 3   # 大波
+	return m
+
+
+func _alive_zombie_count() -> int:
+	var n := 0
+	for c in zombies.get_children():
+		if c is Zombie and not c.dying and not c.is_queued_for_deletion():
+			n += 1
+	return n
+
+
+# 出场方式：从两边走进来 / 从地下钻出来 / 从天上（楼上）掉下来
+func _pick_entrance() -> String:
+	var r := randf()
+	if r < 0.22:
+		return "rise"
+	if r < 0.34:
+		return "drop"
+	return "walk"
+
+
+func _make_zombie(t: Variant, entrance: String = "walk", near: Vector2 = Vector2.INF) -> Zombie:
+	var z := ZOMBIE_SCENE.instantiate() as Zombie
+	var from_left := randf() < 0.5
+	var pos := Vector2(-60.0 if from_left else 1340.0, 470.0)
+	if entrance != "walk":
+		# 在镜头里随机找个离玩家不太近的位置
+		var cx := camera.get_screen_center_position().x if camera else 640.0
+		var px := player.global_position.x
+		var x := cx + randf_range(-220.0, 220.0)
+		if near != Vector2.INF:
+			x = near.x + randf_range(-160.0, 160.0)
+		if absf(x - px) < 90.0:
+			x = px + (90.0 if x >= px else -90.0)
+		pos = Vector2(clampf(x, float(WORLD_LEFT) + 20.0, float(WORLD_RIGHT) - 20.0), 470.0)
+		if entrance == "drop":
+			pos.y = 300.0
+	z.global_position = pos
+	zombies.add_child(z)
+	var target := _get_nearest_alive_player(z.global_position)
+	if t is String:
+		z.setup_mutant(String(t), target)
+		_introduce_mutant(String(t))
+	else:
+		z.setup(int(t), target)
 	z.add_to_group(BLAST_GROUP)
 	z.died.connect(_on_zombie_died)
+	if entrance == "rise":
+		_entrance_rise(z)
+	return z
+
+
+# 第一次遇到某种变异丧尸：弹介绍条（这一局只弹一次）
+var _seen_mutants: Dictionary = {}
+
+
+func _introduce_mutant(mid: String) -> void:
+	if _seen_mutants.has(mid):
+		return
+	_seen_mutants[mid] = true
+	var md := EnemyDefs.get_mutant_def(mid)
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("banner"):
+		fx.banner(String(md.get("name", mid)), String(md.get("desc", "")))
+
+
+# 从地下钻出来：先冒土，身子从脚底一点点长出来，这段时间不动
+func _entrance_rise(z: Zombie) -> void:
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("dirt"):
+		fx.dirt(z.global_position + Vector2(0, -2))
+	z.set_physics_process(false)
+	z.visual.scale.y = 0.05
+	z.visual.position.y = 0.0
+	var full := absf(z.visual.scale.x)
+	var tw := z.create_tween()
+	tw.tween_property(z.visual, "scale:y", full, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(z):
+			z.set_physics_process(true))
+
+
+# V3.2 每波开始在镜头里撒几样能扔的东西（篮球、交通锥、自行车、轮胎…），场上最多 3 样
+const SCATTER_POOL := ["basketball", "basketball", "cone", "cone", "bike", "tire", "trash_lid", "iron_pipe"]
+
+
+func _scatter_throwables() -> void:
+	var have := 0
+	for c in get_children():
+		if c is ItemPickup and String(c.item_type) in SCATTER_POOL:
+			have += 1
+	var cx := camera.get_screen_center_position().x if camera else 640.0
+	for i in maxi(0, mini(2, 3 - have)):
+		var x := clampf(cx + randf_range(-200.0, 200.0), float(WORLD_LEFT) + 30.0, float(WORLD_RIGHT) - 30.0)
+		_spawn_buff_drop(Vector2(x, GROUND_Y - 34.0 + randf_range(-6, 6)), SCATTER_POOL[randi() % SCATTER_POOL.size()])
+
+
+# 尖叫丧尸叫来的同伴（不占本波计数，但受同屏上限 +3 约束）
+func spawn_extra_zombies(count: int, near: Vector2) -> void:
+	for i in count:
+		if _alive_zombie_count() >= _max_alive() + 3:
+			return
+		_make_zombie(Zombie.Type.WALKER if randf() < 0.6 else Zombie.Type.RUNNER, "rise", near)
 
 
 # ---- V1.2 关卡切换：释放旧 Level 节点，从 LevelConfig 加载新场景并重置波次 ----
@@ -561,6 +684,22 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	# V3.1 收枪空手时拳脚更狠
 	if not source_player.gun_drawn and source_player.equipped_melee_weapon == "":
 		dmg = int(ceil(float(dmg) * Player.UNARMED_DMG_MULT))
+	# V3.2 连击第 3 拳：抓起最近的丧尸摔出去（巨型丧尸、Boss 抓不动）
+	if source_player.melee_finisher and source_player.equipped_melee_weapon == "":
+		source_player.melee_finisher = false
+		var best: Zombie = null
+		var best_d := 99999.0
+		for child in zombies.get_children():
+			var zz := child as Zombie
+			if zz and zz.can_be_grabbed():
+				var ddx: float = zz.global_position.x - source_player.global_position.x
+				if ddx * float(source_player.facing) > -4.0 and absf(ddx) < range_x and absf(zz.global_position.y - source_player.global_position.y) < 64.0 and absf(ddx) < best_d:
+					best = zz
+					best_d = absf(ddx)
+		if best:
+			best.get_thrown(float(source_player.facing))
+			source_player.add_energy(10.0)
+			return
 	for child in zombies.get_children():
 		if child is Zombie and not child.is_queued_for_deletion():
 			var z: Zombie = child
@@ -854,6 +993,9 @@ func _on_item_picked(item_type: String) -> void:
 			_get_nearest_alive_player(player.global_position).equip_melee_weapon("trash_lid")
 		"armor_vest":
 			player.add_buff("armor_vest", 20.0)
+		"basketball", "cone", "bike":
+			# V3.2 举起来，按「扔」扔出去
+			_get_nearest_alive_player(player.global_position).carry(item_type)
 		"ammo":
 			_refill_ammo()
 		"first_aid":

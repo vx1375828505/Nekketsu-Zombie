@@ -57,6 +57,7 @@ func _run() -> void:
 	_test_v23_boss_taunts()
 	_test_v23_boss_visual_nodes()
 	_test_v23_level5_arena()
+	_test_v32_mutants()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1726,3 +1727,39 @@ func _test_v23_level5_arena() -> void:
 	assert(label != null and label.text == "决 斗", "V2.3 标语文本为 决 斗")
 	l5.queue_free()
 	print("v23 level5 arena ok")
+
+
+# ---- V3.2 变异丧尸 / 扔东西 / 抓摔 ----
+func _test_v32_mutants() -> void:
+	for mid in ["bomber", "spitter", "armored", "screamer", "leaper", "vampire", "giant"]:
+		assert(EnemyDefs.MUTANTS.has(mid), "变异丧尸定义存在：" + mid)
+	var z := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(z)
+	z.setup_mutant("armored", null)
+	assert(z.mutation != null and z.mutation.kind == "armored", "铁皮丧尸挂上能力")
+	assert(z.hp == 10, "铁皮丧尸血量 10")
+	z.take_damage(5)
+	assert(z.hp == 9, "铁皮丧尸正面挨子弹只掉 1 点")
+	z.last_hit_kind = "melee"
+	z.take_damage(5, true)
+	assert(z.hp == 4, "铁皮丧尸挨拳脚照常掉血")
+	z.queue_free()
+	var g := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(g)
+	g.setup_mutant("giant", null)
+	assert(not g.can_be_grabbed(), "巨型丧尸抓不动")
+	g.queue_free()
+	var w := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(w)
+	w.setup(Zombie.Type.WALKER, null)
+	assert(w.can_be_grabbed(), "普通丧尸能抓摔")
+	w.queue_free()
+	assert(Thrown.is_throwable("basketball") and Thrown.is_throwable("bike"), "篮球、自行车能扔")
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	p.carry("basketball")
+	assert(p.carry_item == "basketball", "举起篮球")
+	p.queue_free()
+	var fxs: GDScript = load("res://scripts/fx.gd")
+	assert(fxs.rank_of(40)[1] == "S" and fxs.rank_of(7)[1] == "C", "连击评价")
+	print("v32 mutants ok")

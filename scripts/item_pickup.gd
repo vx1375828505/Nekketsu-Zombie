@@ -22,7 +22,8 @@ func _ready() -> void:
 		_setup_icon_visual()
 
 
-const ITEM_NAMES := {"weapon_mg": "机枪", "weapon_shotgun": "霰弹枪", "weapon_grenade": "手雷+3"}
+const ITEM_NAMES := {"weapon_mg": "机枪", "weapon_shotgun": "霰弹枪", "weapon_grenade": "手雷+3",
+	"basketball": "篮球", "cone": "交通锥", "bike": "自行车", "iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "桶盖"}
 
 
 func _setup_icon_visual() -> void:
@@ -90,7 +91,9 @@ func _setup_melee_weapon_visual() -> void:
 
 
 func _setup_first_aid_visual() -> void:
-	var icon: ColorRect = $Icon
+	var icon := get_node_or_null("Icon") as ColorRect
+	if icon == null:
+		return  # 售货机 / 可破坏物掉的急救箱是代码生成的，没有 Icon 节点
 	icon.color = Color(0.95, 0.95, 0.95, 1.0)  # 白底
 	# 红色十字（竖 + 横）
 	var v := ColorRect.new()
@@ -110,6 +113,9 @@ func _setup_first_aid_visual() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
+	# V3.2 已经举着东西就不再捡能扔的东西（走开再走回来才捡）
+	if body is Player and item_type in ["basketball", "cone", "bike"] and (body as Player).carry_item != "":
+		return
 	if body is Player and not is_queued_for_deletion():
 		item_picked.emit(item_type)
 		queue_free()
