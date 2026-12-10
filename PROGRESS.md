@@ -4,64 +4,32 @@
 
 ## 🧭 当前状态（2026-12-10）
 
-**是什么**：《热血僵尸》（2026-12-10 作者定名，不再用「热血物语：末日丧尸」），2.5D 横版街头格斗 + 丧尸，Godot 4.3（GDScript），横屏安卓 APK（包名 `com.hotblood.zombie`，版本 2.1.1）。定位：热血系列为主 + 合金弹头的射击爽感。免费开源二创。
+**是什么**：《热血僵尸》（2026-12-10 作者定名，不再用「热血物语：末日丧尸」），2.5D 横版街头格斗 + 丧尸，Godot 4.3（GDScript），横屏安卓 APK（包名 `com.hotblood.zombie`，版本 3.0.0）。定位：热血系列为主 + 合金弹头的射击爽感。免费开源二创。
 
 **做到哪了**
 - 2026-12-10 作者同意按改进方案 5 步做：① 人物放大 ② 重排按键血条 ③ 对话框+开场剧情 ④ 统一热血风格 ⑤ 加长关卡。①②③④⑤ 全部完成。
 - 2026-12-10：修好「打开就卡死」，启动入口接回**完整版**（标题 → 选人 → 5 关 / Boss / 商店 / 成就），虚拟摇杆和按键手感重做。电脑上用 Godot 4.3 实际跑通：标题 → 选人 → 第 1 关 → 第 2 关，无报错；冒烟测试全部通过。
 - 简单版（6 波）的文件 `scripts/main.gd`、`enemy.gd`、`enemy_spawner.gd`、`combat_config.gd`、`hitbox.gd`、`scenes/enemy.tscn` 还在仓库里，但已不再使用。
-- 界面美术、剧情只写了改进方案：[docs/plans/改进方案-美术与剧情.md](docs/plans/改进方案-美术与剧情.md)，等作者点头再动手。
+- 2026-12-10 **3.0 画面大改 + 横屏 + 全菜单触屏**：屏幕方向改回横屏；标题、选人、暂停、商店、成就、结算都有虚拟方向键 + 确认 / 返回键，也能直接点；5 关换成画好的分层街景，丧尸换成有动作的画风贴图，主角放大并有出拳 / 踢腿 / 受击动作，加了打击特效、磨砂界面、转场。素材署名见 [CREDITS.md](CREDITS.md)。
 
 **下一步**
-0. ⚠️ 先看上面「🚧 交接」一节：横屏已修，菜单虚拟键做了一半，画质大改素材已选好未放入。
-1. 作者在手机上装新 APK，确认不卡、摇杆好用。
-2. 作者看美术、剧情方案，点头后开工。
+1. 作者在手机上装 3.0.0 APK，确认横屏、虚拟键、菜单好用，看画面满不满意。
+2. 可继续：对话头像换高清立绘（NPC 现在是色块 + 字）、顶部血条 HUD 换质感、主角走路帧（现在只有两帧交替）。
 3. 统一说明文件（README / PROJECT.md / 项目完整说明.md），链接改到当前账号。
 
-## 🚧 交接：2026-12-10 横屏 + 触屏菜单 + 画质大改（做到一半，换智能体接着做）
+## 🛠 怎么在电脑上跑和截图（接手必看）
 
-> 作者试玩反馈（原话）：「画质比训练师还磕碜」「我要的横屏，虚拟按键打开应用就要出现，怎么选功能菜单？？？」「画质很低，一点没有热血的风格」。
-> 作者偏好：放开做、先出截图给她看；中文大白话、回复要短。检查通过的 PR 可自己合并。
-
-**已完成（本次提交）**
-1. **横屏**：根因是 `project.godot` 里 `window/handheld/orientation=1`（Godot 4 里 1 = 竖屏！）。已改成 `4`（横屏，可随手机左右翻转）；`export_presets.cfg` 的 `screen/orientation` 同步改 4。
-2. **菜单虚拟键** `scripts/menu_pad.gd`（新 Autoload `MenuPad`）：在标题、选人、暂停、商店、成就、对话、结算等「菜单状态」显示左下十字方向键 + 右下「确认」「返回」大圆键；发送 `ui_up/down/left/right/ui_accept/ui_cancel`。没有高亮按钮时自动高亮最上层界面的第一个按钮（按钮加 `set_meta("default_focus", true)` 可指定默认，`set_meta("no_auto_focus", true)` 可排除）。菜单状态下自动隐藏战斗用的 TouchControls。全局按钮「选中」样式 = 黄色粗框 + 外发光。电脑上截图确认：标题页、选人页已显示虚拟键，方向键能移动高亮。
-3. `scripts/ui_kit.gd`（`class_name UiKit`）：街机风按钮 / 面板 / 大标题字样式工具，还没在各菜单里用上。
-4. `tests/_shot_driver.gd`：截图驱动（见下「怎么跑和截图」）。
-
-**没做完（按顺序接着做）**
-1. **菜单逐个适配虚拟键**（都还没改）：
-   - `title.gd`：现在点屏幕任意处（包括虚拟键）就进选人页。应改成真正的菜单按钮「开始游戏 / 成就」（用 `UiKit.arcade`），去掉 `_input` 里的「任意点击就开始」。
-   - `select.gd`：虚拟键挡住了左下的卡片 → 卡片区上移或缩小；卡片按钮 `focus_entered` 时直接选中该角色，已选中的再按确认 = 开始；第 318 行 `get_viewport()` 换场景后为空会报错（`get_viewport().set_input_as_handled()` 前判空）。
-   - `pause_menu.gd`：`open()` 里 `resume_button.grab_focus()`；按钮放大用 `UiKit.arcade`；`ui_cancel` = 继续游戏。
-   - `shop.gd`：`open()` 里高亮第一个分类；`ui_cancel` 关闭。
-   - `achievement_panel.gd`：层级 11 比暂停菜单 12 低，从暂停菜单打开会被挡住 → 改成 20；`close()` 会把游戏取消暂停，从暂停菜单打开时应恢复成暂停；`open()` 里高亮关闭键。
-   - `dialog_box.gd`：`_unhandled_input` 只认键盘，要加 `ui_accept`=下一句、`ui_cancel`=跳过；「跳过」按钮设 `focus_mode = FOCUS_NONE`，否则自动高亮后按确认会整段跳过。
-   - `hud.gd` 结算框（GameOver）：加「再来一次 / 回主菜单」两个按钮（结算时 TouchControls 被 MenuPad 隐藏了，原来的重开键在 TouchControls 里）。
-2. **画质大改**（素材已选好，还没放进仓库）：
-   - **背景**：CraftPix「Pixel Art Street Backgrounds」4 套分层街景（OGA-BY 3.0，需署名）https://opengameart.org/content/pixel-art-street-backgrounds ，下载 `pixel-art-street-2d-backgrounds.zip`。每层 1920x1080，是 4 倍放大的像素画，用最近邻缩小到 480x270 无损（已验证），省安装包体积。图层叠放顺序（从后到前，已和成品图逐像素核对）：
-     - City1（涂鸦墙、轮胎、垃圾箱 → 适合第 3 关暴走族 / 第 1 关后巷）：Sky, buildings, wall2, wall1, boxes&container, wheels&hydrant, road&border
-     - City2（酒吧、电话亭街道 → 第 2 关）：Sky, back, houses3, houses1, minishop&callbox, road&lamps
-     - City3（电影院霓虹夜街 → 第 5 关）：sky, houses3, houded2, houses1, road, crosswalk
-     - City4（夕阳咖啡馆广场 → 第 1 关黄昏町 + 标题页）：Sky, road, houses, fountain&bush, houses2, houses1, umbrella&policebox
-     - 每套还有 Pale（灰暗）版本，可做每关「第二段」。
-     - 第 4 关工厂 / 实验室远景：CraftPix「Industrial Zone Tileset」背景层（OGA-BY 3.0）https://opengameart.org/node/126698 ；或 ansimuz「Industrial Parallax Background」（CC0）https://opengameart.org/content/industrial-parallax-background 。夜景远景：CraftPix「Night city pixel art background」（OGA-BY 3.0）https://opengameart.org/content/night-city-pixel-art-background 。
-     - 做法：`level.gd` 里隐藏 `FarLayer / MidLayer / NearLayer / Decor` 四个色块层（保留 `Props`、`Boundaries`），按关卡加 `Parallax2D` 图层（天空 0.05、远楼 0.3~0.6、贴地的一层及路面 1.0，横向 repeat）；关卡配置在 `level_config.gd` 加 `backdrop` 字段。左右边缘多数层基本无缝，可直接平铺。
-   - **丧尸**：ashuuya「128x128 2D Zombies Spritesheet」（CC0）https://opengameart.org/content/128x128-2d-zombies-spritesheet ，3 种（绿皮男、灰皮男、金发女高中生，正好配白鹰高中），各有走路 4 帧 + 攻击 4 帧。现在丧尸是 `zombie.tscn` 里 ColorRect 拼的方块人 —— 在 `Visual` 下加 `AnimatedSprite2D` 换皮、隐藏色块（`zombie.gd` 里 `head/eye/mouth/arm/leg` 仍被动画代码引用，别删节点，只设不可见）。缩放约 0.45、开线性过滤。
-   - **主角**：仓库已有的国夫系贴图（21x34，`assets/characters/*/NNN.png`），现在只用一张站立图（`player.tscn` 的 `CharaTex`，缩放 1.5）。帧序号没有说明，需要看图挑出：站立 000、出拳约 038~040、踢腿约 105、受击约 060、倒地约 027/108~115（以国夫为准，其他角色序号未核对）。OpenGameArt 上没找到合适的免费高清主角素材。
-   - **镜头/尺寸**：`game.gd` 的 `CAMERA_ZOOM` 现为 2、世界宽 1280。计划：人物缩放 1.6、zoom 2.5（人物约占屏高 1/5）；背景按「1 个画面像素 ≈ 1.2 世界单位」缩放，和人物像素粗细接近。
-   - **特效 / 动效**（都还没做）：受击闪白（shader 或 modulate 提到 >1）、命中火花、震屏、打击停顿（极短 `Engine.time_scale`）、伤害数字弹跳、脚下影子、换关转场（擦除 / 圈收）、Boss（现在是方块）换成放大染色的人物贴图。
-   - **CREDITS**：仓库根目录新建 `CREDITS.md`，写清每份素材名、作者、链接、许可（OGA-BY 3.0 要署名 CraftPix.net；CC0 也写上作者表示感谢）。不要再从商业游戏里提取新素材。
-3. 全部做完后截图（标题 / 选人 / 战斗 / 暂停 / 商店 / 结算）给作者看，再更新本文件。
-
-**怎么跑和截图（电脑上）**
 - Godot 4.3：`https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip`，先 `--headless --import`。
+- 冒烟测试：`godot --headless --path . --script res://tests/smoke.gd`（跑之前删掉 `~/.local/share/godot/app_userdata/热血僵尸`，否则之前存的成就会让「初始未解锁」断言失败）。
 - 截图：在项目根目录临时建 `override.cfg`（**不要提交**，否则正式版也会加载）：
   ```
   [autoload]
   ShotDriver="*res://tests/_shot_driver.gd"
   ```
-  然后 `SHOT_DIR=/tmp/out SHOT_PLAN="wait:2;shot:title;act:ui_right;key:Enter;wait:3;skipdlg;wait:3;shot:fight" xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 1280x720 --path .`。命令：`wait:秒`、`shot:名字`、`key:Enter`、`act:ui_accept`、`tap:x:y`、`skipdlg`（跳过对话）。
+  然后 `SHOT_DIR=/tmp/out SHOT_PLAN="wait:2;shot:title;act:ui_accept;wait:1.5;act:ui_accept;wait:3;skipdlg;wait:3;shot:fight" xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 1280x720 --path .`。
+  命令：`wait:秒` `shot:名字` `key:Enter` `down:A` / `up:A`（按住 / 松开）`act:ui_accept` `tap:x:y` `scene:res://…` `skipdlg`（跳过对话）`boss:final_boss:450` `elite:zombie_butcher:300` `gameover`。
+- 画面相关的代码在哪：背景 `scripts/backdrop.gd`（每套脚底行、视差系数）+ `level_config.gd` 的 `backdrop` / `backdrop2`；丧尸皮 `zombie.gd` 的 `_apply_skin`；Boss / 精英皮 `scripts/skin_kit.gd`；主角动作帧 `player.gd` 的 `POSE_*`；特效 `scripts/fx.gd`（Autoload `Fx`，核心脚本里用 `get_node_or_null("/root/Fx")` 调，因为冒烟测试的 `--script` 模式没有 Autoload 全局名）；菜单虚拟键 `scripts/menu_pad.gd`；按钮 / 面板样式 `scripts/ui_kit.gd`。
+- 素材处理脚本没进仓库：街景 = 原图最近邻缩小 4 倍；丧尸 = 按列切帧、脚底对齐、加 1 像素黑描边（见 CREDITS.md）。
 
 ## 🙋 用户需求登记（作者提过的需求）
 
@@ -77,8 +45,9 @@
 | 8 | 每个仓库一份进度日志，登记需求和未修复事项 | 12-10 | ✅ 就是本文件 |
 | 9 | 游戏名就叫「热血僵尸」，不要再用「热血物语」 | 12-10 | ✅ 已改 |
 | 10 | 要横屏 | 12-10 | ✅ 已改（原设置写成了竖屏），待真机确认 |
-| 11 | 虚拟按键一打开应用就要出现；所有菜单（标题、选人、商店、暂停等）都要能触屏选 | 12-10 | 🔧 做了一半：虚拟方向键+确认/返回键已在标题、选人页出现，各菜单的高亮和返回键还没逐个适配（见交接） |
-| 12 | 画质太差（比《AI 训练师》还差），没有热血风格：要明亮街景、分层背景、人物大、粗黑描边漫画感、命中火花、夸张受击、技能特效、转场、数字跳动；可用 CC0/CC-BY/CC-BY-NC 素材并署名 | 12-10 | ⏳ 素材已选好，未开始换（见交接） |
+| 11 | 虚拟按键一打开应用就要出现；所有菜单（标题、选人、商店、暂停等）都要能触屏选 | 12-10 | ✅ 标题 / 选人 / 暂停 / 商店 / 成就 / 结算都有方向键 + 确认 / 返回，也能直接点；对话点屏幕翻页、右上「跳过」（待真机确认） |
+| 12 | 画质太差（比《AI 训练师》还差），没有热血风格：要明亮街景、分层背景、人物大、粗黑描边漫画感、命中火花、夸张受击、技能特效、转场、数字跳动；可用 CC0/CC-BY/CC-BY-NC 素材并署名 | 12-10 | ✅ 3.0 已换（背景、丧尸、主角动作、Boss、特效、界面）；对话高清立绘未做 |
+| 13 | 能不能像《AI 训练师》那样高清（高清背景分层、立绘、打击特效、闪白、震屏、磨砂界面） | 12-10 | 🔧 背景 / 特效 / 闪白 / 震屏 / 磨砂界面已做；会动的人物找不到同档次免费整套动作图，仍是放大的像素人物（已跟作者说明）；对话高清立绘待做 |
 
 ## 🐞 未修复事项（已知问题）
 
@@ -91,15 +60,29 @@
 7. ~~人物颜色忽黄忽白~~ → 12-10 已修（见改动记录）。
 8. **NPC 没有头像**：小雪、暴走族干部、白岳社长在对话框里暂时用色块 + 名字首字代替，第 4 步补画。
 9. **未在真机验证**：本次修复只在电脑上跑过，需要作者装 APK 确认。
-10. **选人页虚拟键挡住左下角卡片**（12-10 新加的菜单虚拟键），待调整布局。
-11. **选人页换场景时报错**：`select.gd:318` 换场景后 `get_viewport()` 为空。
-12. **成就面板被暂停菜单挡住**：成就层级 11 < 暂停 12；关闭成就还会把游戏取消暂停。
-13. **对话框不认虚拟键**：只认键盘，需加 `ui_accept` / `ui_cancel`。
-14. **标题页点虚拟键也会直接进选人页**（点屏幕任意处都算开始），应改成真正的菜单按钮。
+10. ~~选人页虚拟键挡住卡片 / 换场景报错 / 成就面板被暂停菜单挡住 / 对话框不认虚拟键 / 标题页点哪都开始~~ → 12-10 3.0 已修。
+11. **对话头像**：小雪、暴走族干部、白岳社长仍是色块 + 名字首字。
+12. **主角走路只有两帧交替**：贴图目录里没找到标准走路循环帧（帧号没有说明）。
+13. **鬼冢 Boss 是 21x34 小像素图放大 2.7 倍**，颗粒比较粗。
+14. **道具（贩卖机、垃圾桶、掉落物）仍是色块**，只加了黑描边和高光。
 
 ---
 
 ## 📝 改动记录（新的写在最上面）
+
+### 2026-12-10（3.0：画面大改 + 全菜单触屏，版本 3.0.0）
+原因：作者试玩说「画质比训练师还磕碜」「没有热血风格」「虚拟按键打开应用就要出现，怎么选功能菜单」。
+- **背景**：5 关的色块背景换成 CraftPix 画好的分层街景（OGA-BY 3.0）：第 1 关夕阳咖啡馆广场、第 2 关酒吧街、第 3 关涂鸦后巷、第 4 关工厂剪影 + 箱子、第 5 关电影院霓虹街；每关第二段换另一套 / 灰暗版本（淡入切换）。远处楼房视差慢走，贴地的那几层和人物同速。灰色地面色块隐藏。（`scripts/backdrop.gd`、`level.gd` 的 `use_backdrop`、`level_config.gd` 的 `backdrop`）
+- **镜头**：放大倍数 2 → 2.5；主角贴图 1.5 → 1.8 倍，并修了主角脚底比地面高 22 像素（贴图没对齐碰撞框底部）。
+- **丧尸**：色块方块人 → ashuuya 的 CC0 丧尸贴图（绿皮 / 灰皮 / 金发女高中生），有走路和攻击动画，加了黑描边；胖子 = 放大的灰皮、不良少年 / 暴走族染色区分。
+- **Boss / 精英**：色块 → 贴图（鬼冢 = 放大的鬼冢像素人物，白岳 = 巨大紫色变异丧尸，屠夫 = 放大染红的灰皮丧尸，干部 = 染紫的鬼冢）。（`scripts/skin_kit.gd`）
+- **主角动作**：原来全程一张站立图 → 按状态换帧：出拳（两种交替）、踢腿、跳、下蹲、受击、倒地，走路两帧交替（帧号 5 个角色通用，已逐个核对）。
+- **打击感**（`scripts/fx.gd`，Autoload `Fx`）：命中火花、受击闪白、伤害数字弹跳、近战震屏 + 顿帧、连击数「N HIT!」、主角挨打红火花 + 震屏、换关 / 换场景黑色斜切转场。
+- **菜单**：标题页改成画好的街景 + 两位主角 + 「开始游戏 / 成就」按钮（原来点屏幕任意处就开始）；选人页压暗街景背景、卡片上移给虚拟键让位、方向键移到哪张就选哪张、再按确认开始、返回键回标题；暂停 / 商店 / 成就改成磨砂玻璃背景 + 街机风大按钮，打开时自动高亮第一项，返回键关闭；成就面板层级提到暂停菜单之上、从暂停打开再关掉保持暂停；商店和成就的关闭键挪到左上 / 右上（原来被虚拟返回键挡住）；结算框加「再来一次 / 回主菜单」按钮；对话时隐藏菜单虚拟键（会挡住文字），确认键 = 下一句、返回键 = 跳过，「跳过」按钮不会被自动高亮。
+- **道具**：贩卖机、垃圾桶、掉落物等色块加黑色粗描边 + 高光 + 暗面。
+- **修 bug**：连续换关时旧关卡没删掉（新关卡同名被自动改名，下次找不到「Level」），换背景后两套叠在一起才发现；选人页换场景时 `get_viewport()` 为空报错。
+- 新增 `CREDITS.md`（素材署名），版本 2.1.1 → 3.0.0（code 30）。
+- 验证：导入无报错，冒烟测试全部通过；自动脚本截图检查了标题、选人、对话、暂停、成就、商店、结算、5 个关卡、Boss / 精英、出拳命中特效。未在真机上测。
 
 ### 2026-12-10（横屏 + 菜单虚拟键，未完成，见上方交接）
 - **横屏**：`project.godot` 的 `window/handheld/orientation` 从 1（Godot 4 里是竖屏）改成 4（横屏，可左右翻转）；`export_presets.cfg` 同步。原因：作者手机上不是横屏。

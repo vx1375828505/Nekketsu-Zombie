@@ -67,6 +67,34 @@ static func panel_box(bg: Color = Color(0.07, 0.06, 0.12, 0.94), border: Color =
 	return sb
 
 
+# 磨砂玻璃背景：把 ColorRect 换成「后面画面模糊 + 压暗」
+static func frost(rect: ColorRect, tint: Color = Color(0.06, 0.04, 0.12, 0.55)) -> void:
+	var sh := load("res://assets/shaders/frosted.gdshader") as Shader
+	if sh == null:
+		return
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("tint", tint)
+	rect.material = m
+
+
+# 面板：深色半透明 + 白色粗边，放到 parent 的指定位置
+static func add_panel(parent: Node, rect: Rect2, anchor: Vector2 = Vector2(0.5, 0.5)) -> Panel:
+	var p := Panel.new()
+	p.anchor_left = anchor.x
+	p.anchor_right = anchor.x
+	p.anchor_top = anchor.y
+	p.anchor_bottom = anchor.y
+	p.offset_left = rect.position.x
+	p.offset_top = rect.position.y
+	p.offset_right = rect.end.x
+	p.offset_bottom = rect.end.y
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", panel_box(Color(0.1, 0.08, 0.16, 0.72), Color(1, 1, 1, 0.9)))
+	parent.add_child(p)
+	return p
+
+
 # 大标题字：粗黑描边
 static func title_label(lbl: Label, col: Color, size: int, outline: int = 10) -> void:
 	lbl.add_theme_color_override("font_color", col)

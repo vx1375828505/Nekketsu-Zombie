@@ -34,6 +34,7 @@ var _arrow_t := 0.0
 
 
 func _init() -> void:
+	add_to_group("dialog_box")   # V3.0 菜单虚拟键看到对话框时自动隐藏（对话框点屏幕就能翻页）
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -172,6 +173,7 @@ func _build_ui() -> void:
 	_skip.add_theme_font_size_override("font_size", 26)
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.pressed.connect(_finish)
+	_skip.focus_mode = Control.FOCUS_NONE   # 不让虚拟键自动高亮「跳过」，免得按确认整段跳过
 	root.add_child(_skip)
 
 
@@ -249,6 +251,15 @@ func _on_dim_input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _done:
+		return
+	# V3.0 菜单虚拟键：确认 = 下一句，返回 = 跳过整段
+	if event.is_action_pressed("ui_cancel") and not (event is InputEventKey):
+		_finish()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_accept") and not (event is InputEventKey):
+		_advance()
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:

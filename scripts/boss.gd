@@ -135,6 +135,11 @@ func _ready() -> void:
 	add_to_group("boss")
 	_apply_phase_def(1)
 	emit_signal("hp_changed", hp, max_hp)
+	# V3.0 换皮：总长鬼冢 = 放大的鬼冢像素人物；终章白岳 = 巨大的紫色变异丧尸
+	if boss_id == "final_boss":
+		SkinKit.apply(visual, "gray", 35.0, 110.0, Color(0.85, 0.6, 1.0))
+	else:
+		SkinKit.apply(visual, "onizuka", 35.0, 92.0)
 
 
 func setup(target: Node2D) -> void:
@@ -444,6 +449,9 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 	if dying:
 		return
 	var final_dmg := int(dmg)
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.hit(global_position + Vector2(0, -50), final_dmg, _is_melee, false)
 	# 格挡减伤
 	if _block_state == "blocking":
 		final_dmg = int(round(float(dmg) * BLOCK_DAMAGE_MULT))

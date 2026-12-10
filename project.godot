@@ -23,6 +23,7 @@ Economy="*res://scripts/economy.gd"
 Achievements="*res://scripts/achievements.gd"
 CharacterData="*res://scripts/character_data.gd"
 MenuPad="*res://scripts/menu_pad.gd"
+Fx="*res://scripts/fx.gd"
 
 [display]
 

@@ -264,11 +264,58 @@ func set_buffs(active: Array) -> void:
 		buff_bar.add_child(item)
 
 func show_game_over(s: int, w: int) -> void:
-	if OS.has_feature("mobile"):
-		final_score.text = "分数 %d · 撑到第 %d 波\n点击重开按钮重新开始" % [s, w]
-	else:
-		final_score.text = "分数 %d · 撑到第 %d 波\n按 R 或小键盘 * 重新开始" % [s, w]
+	final_score.text = "分数 %d · 撑到第 %d 波" % [s, w]
+	_ensure_game_over_buttons()
 	game_over.visible = true
+	if _go_retry:
+		_go_retry.grab_focus.call_deferred()
+
+
+# V3.0 结算框加两个大按钮：「再来一次」「回主菜单」，能点，也能用方向键 + 确认选
+var _go_retry: Button = null
+
+func _ensure_game_over_buttons() -> void:
+	if _go_retry != null:
+		return
+	var margin := game_over.get_node_or_null("Margin") as MarginContainer
+	if margin == null:
+		return
+	game_over.offset_top = -150
+	game_over.offset_bottom = 150
+	game_over.offset_left = -320
+	game_over.offset_right = 320
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 22)
+	margin.remove_child(final_score)
+	vb.add_child(final_score)
+	final_score.add_theme_font_size_override("font_size", 30)
+	var hb := HBoxContainer.new()
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 24)
+	_go_retry = Button.new()
+	_go_retry.text = "再来一次"
+	UiKit.arcade(_go_retry, Color(1.0, 0.82, 0.18), 28, Vector2(230, 70))
+	_go_retry.set_meta("default_focus", true)
+	_go_retry.pressed.connect(func() -> void:
+		var g := get_tree().current_scene
+		if g and g.has_method("_restart_game"):
+			g._restart_game())
+	var home := Button.new()
+	home.text = "回主菜单"
+	UiKit.arcade(home, Color(0.25, 0.55, 1.0), 28, Vector2(230, 70))
+	home.pressed.connect(func() -> void:
+		get_tree().paused = false
+		Economy.reset()
+		var fx := get_node_or_null("/root/Fx")
+		if fx:
+			fx.change_scene("res://scenes/title.tscn")
+		else:
+			get_tree().change_scene_to_file("res://scenes/title.tscn"))
+	hb.add_child(_go_retry)
+	hb.add_child(home)
+	vb.add_child(hb)
+	margin.add_child(vb)
+	game_over.process_mode = Node.PROCESS_MODE_ALWAYS
 
 func hide_game_over() -> void:
 	game_over.visible = false

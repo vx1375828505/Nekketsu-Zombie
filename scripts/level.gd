@@ -7,6 +7,71 @@ extends Node2D
 
 @export var level_index: int = 1
 
+var backdrop: Backdrop = null
+
+
+# V3.0 道具（贩卖机、垃圾桶、轮胎、掉落物）原来是平涂色块，和画好的背景放一起很突兀：
+# 每块加黑色粗描边 + 顶部高光 + 底部暗面，变成漫画风的小物件
+var _props_done := false
+
+func _comicify_props() -> void:
+	if _props_done:
+		return
+	_props_done = true
+	var props := get_node_or_null("Props")
+	if props == null:
+		return
+	for c in props.find_children("*", "ColorRect", true, false):
+		var r := c as ColorRect
+		if r == null or r.color.a < 0.9 or r.get_parent() is Zombie or r.name.begins_with("_"):
+			continue
+		var sz := r.size
+		if sz.x < 2 or sz.y < 2:
+			continue
+		var ol := ColorRect.new()
+		ol.name = "_Outline"
+		ol.color = Color(0.04, 0.03, 0.06)
+		ol.position = Vector2(-1.5, -1.5)
+		ol.size = sz + Vector2(3, 3)
+		ol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ol.show_behind_parent = true   # 挂在色块下面画在它后面；色块被打碎隐藏时描边一起消失
+		r.add_child(ol)
+		var hi := ColorRect.new()
+		hi.name = "_Hi"
+		hi.color = Color(1, 1, 1, 0.28)
+		hi.size = Vector2(sz.x, maxf(1.0, sz.y * 0.18))
+		hi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.add_child(hi)
+		var sh := ColorRect.new()
+		sh.name = "_Sh"
+		sh.color = Color(0, 0, 0, 0.25)
+		sh.position = Vector2(0, sz.y * 0.75)
+		sh.size = Vector2(sz.x, sz.y * 0.25)
+		sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.add_child(sh)
+
+
+# V3.0 换成画好的分层街景：藏起原来色块拼的远景 / 中景 / 近景 / 装饰，保留道具和边界
+func use_backdrop(set_name: String, ground_y: float, world_left: float, world_right: float) -> void:
+	for n in ["FarLayer", "MidLayer", "NearLayer", "Decor"]:
+		var c := get_node_or_null(n) as CanvasItem
+		if c:
+			c.visible = false
+	_comicify_props()
+	var old := backdrop
+	backdrop = Backdrop.new()
+	backdrop.name = "Backdrop"
+	add_child(backdrop)
+	move_child(backdrop, 0)
+	backdrop.build(set_name, ground_y, world_left, world_right)
+	if old and is_instance_valid(old):
+		# 第二段换背景：新背景淡入，旧的淡出后删掉
+		backdrop.modulate.a = 0.0
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(backdrop, "modulate:a", 1.0, 0.8)
+		tw.tween_property(old, "modulate:a", 0.0, 0.8)
+		tw.chain().tween_callback(old.queue_free)
+
 
 func _ready() -> void:
 	_apply_bright_palette()
@@ -32,6 +97,9 @@ func _setup_idle_shows() -> void:
 	for z in find_children("*", "Zombie", true, false):
 		if not (z is Node2D):
 			continue
+		# V3.0 摆在关卡里发呆的丧尸也换上画好的皮肤
+		if z.has_method("_apply_skin") and z.get("skin") == null:
+			z._apply_skin()
 		if z.is_in_group("hair_fix") and z.has_node("Visual/ArmR"):
 			var arm: Node2D = z.get_node("Visual/ArmR")
 			var tw := create_tween().set_loops()

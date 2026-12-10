@@ -21,10 +21,43 @@ func _ready() -> void:
 	shop_button.pressed.connect(_on_shop)
 	main_menu_button.pressed.connect(_on_main_menu)
 	close_button.pressed.connect(_on_resume)
+	# V3.0 磨砂玻璃背景 + 半透明面板（替换原来的紫色贴图面板）
+	var bg := get_node_or_null("Background") as ColorRect
+	if bg:
+		UiKit.frost(bg)
+	for n in ["Panel", "PanelBgTex"]:
+		var c := get_node_or_null(n) as CanvasItem
+		if c:
+			c.visible = false
+	var pnl := UiKit.add_panel(self, Rect2(-210, -250, 420, 480))
+	move_child(pnl, 1)
+	var title := get_node_or_null("TitleLabel") as Label
+	if title:
+		UiKit.title_label(title, Color(1.0, 0.85, 0.2), 40, 10)
+		title.offset_top = -238
+		title.offset_bottom = -180
+	# V3.0 街机风大按钮，方向键能上下选、确认键按下
+	var cols := [Color(1.0, 0.82, 0.18), Color(0.95, 0.35, 0.35), Color(0.3, 0.75, 0.45), Color(0.25, 0.55, 1.0), Color(0.6, 0.6, 0.68)]
+	var btns := [resume_button, restart_button, achievements_button, shop_button, main_menu_button]
+	for i in btns.size():
+		UiKit.arcade(btns[i], cols[i], 24, Vector2(300, 56))
+	resume_button.set_meta("default_focus", true)
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.visible = false     # 「继续游戏」就是关闭，不再重复
+	var vol := find_child("VolumeLabel", true, false) as CanvasItem
+	if vol:
+		vol.visible = false            # 音量只是个摆设文字（没有真的调节），先藏起来
+	var box := get_node_or_null("ButtonContainer") as BoxContainer
+	if box:
+		box.add_theme_constant_override("separation", 14)
+		box.offset_top = -170
+		box.offset_left = -150
+		box.offset_right = 150
 
 
 func open() -> void:
 	visible = true
+	resume_button.grab_focus.call_deferred()
 
 
 func close() -> void:
@@ -78,15 +111,22 @@ func _on_main_menu() -> void:
 	close()
 	get_tree().paused = false
 	Economy.reset()
-	get_tree().change_scene_to_file("res://scenes/select.tscn")
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.change_scene("res://scenes/select.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	# 桌面端 R（restart 动作）或 ESC：继续游戏
-	if event.is_action_pressed("restart"):
+	if event.is_action_pressed("restart") or event.is_action_pressed("ui_cancel"):
+		# 成就面板开着时，返回键先关成就面板（由成就面板自己处理）
+		var ach := get_node_or_null("/root/Achievements")
+		if event.is_action_pressed("ui_cancel") and ach and ach.get("_panel") and ach._panel.visible:
+			return
 		_on_resume()
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_on_resume()

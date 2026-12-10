@@ -177,6 +177,9 @@ func is_menu_state() -> bool:
 	if cs == null:
 		return false
 	# 战斗场景：暂停 / 商店 / 成就 / 对话（都会暂停游戏）或者结算时
+	# 对话中不显示（虚拟键会挡住对话文字；点屏幕任意处翻页，右上角有「跳过」）
+	if not get_tree().get_nodes_in_group("dialog_box").is_empty():
+		return false
 	if cs.has_method("toggle_pause"):
 		if get_tree().paused:
 			return true

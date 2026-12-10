@@ -43,13 +43,28 @@ func _process(delta: float) -> void:
 			if t < float(parts[1]): return
 		"shot": shot(parts[1])
 		"key": key(OS.find_keycode_from_string(parts[1]))
+		"down", "up":
+			var e := InputEventKey.new()
+			var k := OS.find_keycode_from_string(parts[1])
+			e.keycode = k; e.physical_keycode = k; e.pressed = parts[0] == "down"
+			Input.parse_input_event(e)
 		"act": act(parts[1])
 		"tap": tap(Vector2(float(parts[1]), float(parts[2])))
-		"scene": get_tree().change_scene_to_file(parts[1])
+		"scene": get_tree().change_scene_to_file(cmd.substr(6))
 		"call":
 			var n := get_tree().current_scene
 			if parts.size() > 2: n = n.get_node(parts[2])
 			n.call(parts[1])
+		"boss":
+			get_tree().current_scene.spawn_boss(Vector2(float(parts[2]), 420), parts[1])
+		"elite":
+			get_tree().current_scene.spawn_elite(parts[1], Vector2(float(parts[2]), 470))
+		"gameover":
+			var g := get_tree().current_scene
+			if not ("game_over" in g):
+				return
+			g.game_over = true
+			g.hud.show_game_over(1234, 5)
 		"skipdlg":
 			for d in get_tree().root.find_children("*", "", true, false):
 				if d.has_method("_finish") and d.get_script() and str(d.get_script().resource_path).ends_with("dialog_box.gd"):

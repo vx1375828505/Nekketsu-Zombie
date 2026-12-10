@@ -218,6 +218,8 @@ func apply_character(char_id: String) -> void:
 		var chara := visual.get_node_or_null("CharaTex") as Sprite2D
 		if chara != null and tex_path != "" and ResourceLoader.exists(tex_path):
 			chara.texture = load(tex_path)
+			_pose_dir = tex_path.get_base_dir()
+			_pose_cache.clear()
 
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----
@@ -548,6 +550,66 @@ func _screen_shake(duration: float, amplitude: float) -> void:
 	tw.tween_property(visual, "position", base, duration / steps)
 
 
+# ---- V3.0 主角动作帧：原来全程只有一张站立图，现在按状态换帧 ----
+# 帧号在 5 个角色的贴图目录里是一致的（已逐个对过）：
+# 0 站立 / 2 走路交替 / 6 下蹲 / 9 出拳 / 14 重拳(上勾) / 105 踢腿 / 24 跳 / 104 受击 / 27 倒地
+const POSE_IDLE := 0
+const POSE_WALK := [0, 2]
+const POSE_CROUCH := 6
+const POSE_PUNCH := [9, 14]
+const POSE_KICK := 105
+const POSE_JUMP := 24
+const POSE_HURT := 104
+const POSE_DOWN := 27
+var _pose_dir := ""
+var _pose_cache: Dictionary = {}
+var _pose_frame := -1
+var _pose_timer := 0.0
+var _punch_alt := 0
+
+
+func _pose_tex(idx: int) -> Texture2D:
+	if _pose_dir == "":
+		return null
+	if not _pose_cache.has(idx):
+		var path := "%s/%03d.png" % [_pose_dir, idx]
+		_pose_cache[idx] = load(path) if ResourceLoader.exists(path) else null
+	return _pose_cache[idx]
+
+
+func _show_pose(idx: int, dur: float) -> void:
+	_pose_frame = idx
+	_pose_timer = dur
+
+
+func _update_pose_frame(delta: float) -> void:
+	if _pose_timer > 0.0:
+		_pose_timer = maxf(_pose_timer - delta, 0.0)
+	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
+	if chara == null:
+		return
+	if _pose_dir == "" and chara.texture:
+		_pose_dir = chara.texture.resource_path.get_base_dir()
+	var idx := POSE_IDLE
+	if dead or _anim_state == "death":
+		idx = POSE_DOWN
+	elif _pose_timer > 0.0:
+		idx = _pose_frame
+	elif _hurt_time > 0.0:
+		idx = POSE_HURT
+	elif not is_on_floor():
+		idx = POSE_JUMP
+	elif _is_crouch_held() and not is_bot:
+		idx = POSE_CROUCH
+	elif _anim_state == "run":
+		idx = POSE_WALK[int(_anim_time * 8.0) % POSE_WALK.size()]
+	var tex := _pose_tex(idx)
+	if tex and chara.texture != tex:
+		chara.texture = tex
+		# 不同帧尺寸不一样，保持脚底对齐（标准帧高 34）
+		chara.offset = Vector2(0, (34.0 - tex.get_height()) / 2.0)
+
+
 func _set_anim(n: String) -> void:
 	if n == _anim_state:
 		return
@@ -570,6 +632,7 @@ func _start_death_anim() -> void:
 
 func _update_anim(delta: float) -> void:
 	_anim_time += delta
+	_update_pose_frame(delta)
 	if _hurt_time > 0.0:
 		_hurt_time = maxf(_hurt_time - delta, 0.0)
 	if _recoil > 0.0:
@@ -839,6 +902,7 @@ func _try_kick() -> void:
 	_anim_tweens.append(_melee_swing_tween)
 	_melee_swing_tween.tween_property(leg, "rotation", -0.8, 0.08)
 	_melee_swing_tween.tween_property(leg, "rotation", 0.0, 0.14)
+	_show_pose(POSE_KICK, 0.25)
 	velocity.x += facing * 120.0
 	melee_requested.emit(global_position, Vector2(facing, 0.0))
 
@@ -863,6 +927,7 @@ func _try_jump_kick() -> void:
 	_anim_tweens.append(_melee_swing_tween)
 	_melee_swing_tween.tween_property(leg, "rotation", -1.2, 0.1)
 	_melee_swing_tween.tween_property(leg, "rotation", 0.0, 0.15)
+	_show_pose(POSE_KICK, 0.3)
 	melee_requested.emit(global_position, Vector2(facing, 0.0))
 
 
@@ -907,6 +972,8 @@ func _play_melee_anim(side: int, lunge: bool) -> void:
 	_anim_tweens.append(_melee_swing_tween)
 	_melee_swing_tween.tween_property(arm, "rotation", -1.5, 0.08)
 	_melee_swing_tween.tween_property(arm, "rotation", 0.0, 0.14)
+	_punch_alt = (_punch_alt + 1) % POSE_PUNCH.size()
+	_show_pose(POSE_PUNCH[_punch_alt] if not lunge else POSE_PUNCH[1], 0.2)
 	if lunge:
 		velocity.x += facing * 260.0
 
@@ -1000,6 +1067,13 @@ func take_damage(dmg: int) -> void:
 	invincible = true
 	visual.modulate = Color(1.0, 0.45, 0.45, 1.0)
 	_hurt_time = HURT_DURATION
+	# V3.0 挨打：红色火花 + 震屏（只有 1P 挨打才震，队友挨打不震）
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.spark(global_position + Vector2(0, -24), false, Color(1.0, 0.3, 0.25))
+	if player_index == 1 and not is_bot:
+		if _fx:
+			_fx.shake(4.0, 0.15)
 	_temp_expr = "stare"
 	_expr_timer = 0.3
 	var flash := create_tween()
