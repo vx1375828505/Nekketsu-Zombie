@@ -44,7 +44,7 @@ var unlocked_specials: Dictionary = {}     # key=skill_id（如 mach_kick）, va
 const SPECIALS_SAVE_PATH := "user://specials.json"
 
 # 商品分类顺序（左侧分类按钮自上而下）
-const CATEGORIES: Array = ["ammo", "gear", "food", "skill"]
+const CATEGORIES: Array = ["ammo", "gear", "food", "skill", "upgrade"]  # V3.4 加「武器升级」
 
 
 func _ready() -> void:
@@ -125,6 +125,17 @@ func on_player_death() -> void:
 # item_id: SHOP_ITEMS 的 key；player: 收货玩家（P1 或最近存活玩家）
 # 返回 true=购买成功并已生效；false=商品不存在/金币不足/技能书已拥有
 func buy_item(item_id: String, player: Player) -> bool:
+	# V3.4 武器升级（永久，存在 GameProfile）
+	if item_id.begins_with("up_"):
+		var w := item_id.substr(3)
+		var cost := GameProfile.upgrade_cost(w)
+		if cost < 0 or coins < cost:
+			return false
+		spend_coins(cost)
+		GameProfile.upgrade_weapon(w)
+		if player:
+			player._refresh_ammo_hud()
+		return true
 	if not SHOP_ITEMS.has(item_id):
 		return false
 	var item: Dictionary = SHOP_ITEMS[item_id]
@@ -184,6 +195,10 @@ func buy_item(item_id: String, player: Player) -> bool:
 # ---- 查询接口 ----
 func get_items_by_category(category: String) -> Array:
 	var result: Array = []
+	if category == "upgrade":
+		for w in GameProfile.UPGRADE_WEAPONS:
+			result.append("up_" + w)
+		return result
 	for item_id in SHOP_ITEMS.keys():
 		if str(SHOP_ITEMS[item_id]["category"]) == category:
 			result.append(item_id)
@@ -195,6 +210,14 @@ func get_categories() -> Array:
 
 
 func get_item(item_id: String) -> Dictionary:
+	if item_id.begins_with("up_"):
+		var w := item_id.substr(3)
+		var lv := GameProfile.weapon_level(w)
+		var nm := String(GameProfile.UPGRADE_NAMES.get(w, w))
+		if lv >= GameProfile.MAX_WEAPON_LEVEL:
+			return {"name": "%s 满级（金色子弹）" % nm, "price": 0, "category": "upgrade", "maxed": true, "desc": "已经满级"}
+		return {"name": "%s Lv%d → Lv%d" % [nm, lv, lv + 1], "price": GameProfile.upgrade_cost(w), "category": "upgrade",
+			"desc": "%s 射速 +12%%、弹夹 +25%%、伤害 +20%%（永久）%s" % [nm, "，满级子弹变金色" if lv + 1 == GameProfile.MAX_WEAPON_LEVEL else ""]}
 	return SHOP_ITEMS.get(item_id, {})
 
 

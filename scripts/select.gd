@@ -86,6 +86,21 @@ func _v3_layout() -> void:
 		p1_indicator.visible = false
 	if p2_indicator:
 		p2_indicator.visible = false
+	# V3.4 显示这次玩什么模式、什么难度
+	var ml := Label.new()
+	ml.anchor_left = 0.5
+	ml.anchor_right = 0.5
+	ml.anchor_top = 1.0
+	ml.anchor_bottom = 1.0
+	ml.offset_left = -400
+	ml.offset_right = 400
+	ml.offset_top = -160
+	ml.offset_bottom = -124
+	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiKit.title_label(ml, Color(1.0, 0.88, 0.3), 24, 6)
+	var mode_name := {"story": "剧情模式", "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
+	ml.text = "%s    难度：%s" % [mode_name.get(GameProfile.mode, ""), String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])]
+	add_child(ml)
 	if start_button:
 		start_button.text = "开 始"
 		UiKit.arcade(start_button, Color(1.0, 0.82, 0.18), 34, Vector2(300, 80))
@@ -146,7 +161,7 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 
 	# 角色名
 	var name_lbl := Label.new()
-	name_lbl.text = data.get("name", "?")
+	name_lbl.text = "%s  Lv%d" % [data.get("name", "?"), GameProfile.get_level(char_id)]  # V3.4 角色等级
 	name_lbl.add_theme_font_size_override("font_size", 24)
 	name_lbl.add_theme_color_override("font_color", Color.WHITE)
 	name_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
@@ -349,7 +364,8 @@ func _update_indicators() -> void:
 
 func _update_subtitle() -> void:
 	if subtitle != null:
-		subtitle.text = "← → 选角色 · 按「确认」开始（2P 是电脑队友）"
+		var mode_name := {"story": "剧情模式", "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
+		subtitle.text = "%s · 难度%s · ← → 选角色 · 按「确认」开始" % [mode_name.get(GameProfile.mode, ""), String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])]
 
 
 func _mark_all_cards() -> void:
