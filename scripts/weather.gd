@@ -109,6 +109,13 @@ func set_weather(name: String) -> void:
 		_fog.visible = float(cfg.get("fog", 0.0)) > 0.0
 		(_fog.material as ShaderMaterial).set_shader_parameter("density", float(cfg.get("fog", 0.0)))
 		(_fog.material as ShaderMaterial).set_shader_parameter("wind", 0.02 + absf(float(cfg.get("wind", 0.0))) * 0.05)
+	# V3.5 环境声：下雨放雨声，有风放风声
+	if int(cfg.get("rain", 0)) > 0:
+		SoundKit.ambient("rain")
+	elif absf(float(cfg.get("wind", 0.0))) >= 0.3 or float(cfg.get("fog", 0.0)) > 0.0:
+		SoundKit.ambient("wind")
+	else:
+		SoundKit.ambient("")
 	var vs := _view_size()
 	_drops.clear()
 	for i in int(cfg.get("rain", 0)):
@@ -121,6 +128,18 @@ func set_weather(name: String) -> void:
 	_strikes.clear()
 	_bolts.clear()
 	_scorches.clear()
+	apply_quality()
+
+
+# V3.5 画质「低」：关掉全屏调色和雾（这两个最吃手机显卡），雨点减半
+func apply_quality() -> void:
+	var low := String(GameProfile.setting("quality", "high")) == "low"
+	if _grade:
+		_grade.visible = not low
+	if _fog:
+		_fog.visible = not low and float(cfg.get("fog", 0.0)) > 0.0
+	if low and _drops.size() > 60:
+		_drops.resize(_drops.size() / 2)
 
 
 func _view_size() -> Vector2:
@@ -246,6 +265,8 @@ func strike_at(x: float) -> void:
 
 func _do_strike(x: float) -> void:
 	_flash = 0.9
+	SoundKit.play("thunder", 2.0, 0.15)
+	SoundKit.vibrate(80)
 	# 闪电折线：从画面顶端劈到地面
 	var top := (_canvas_xf().affine_inverse() * Vector2(0, -20)).y
 	var pts := PackedVector2Array()

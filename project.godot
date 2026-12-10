@@ -24,6 +24,7 @@ Achievements="*res://scripts/achievements.gd"
 CharacterData="*res://scripts/character_data.gd"
 MenuPad="*res://scripts/menu_pad.gd"
 Fx="*res://scripts/fx.gd"
+Sound="*res://scripts/sound.gd"
 
 [display]
 

@@ -308,40 +308,48 @@ func _decide_attack() -> void:
 		# 近距
 		if roll < 0.30 and avail.has("punch_combo"):
 			_punch_state = "telegraph"
-			_punch_timer = 0.2
+			_punch_timer = 0.3
 			_punch_step = 0
+			_warn("hit")
 		elif roll < 0.45 and avail.has("throw"):
 			_throw_state = "grabbing"
 			_throw_timer = 0.4
 			_throw_succeeded = false
 		elif roll < 0.55 and avail.has("dash_charge"):
 			dash_state = "telegraph"
-			_dash_timer = 0.35
+			_dash_timer = 0.6
 			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
+			_warn("dash")
 		elif roll < 0.60 and avail.has("body_slam"):
 			slam_state = "telegraph"
-			_slam_timer = 0.4
+			_slam_timer = 0.7
+			_warn("slam")
 	elif dist <= 150.0:
 		# 中距
 		if roll < 0.25 and avail.has("high_kick"):
 			_kick_state = "telegraph"
-			_kick_timer = 0.3
+			_kick_timer = 0.4
+			_warn("hit")
 		elif roll < 0.55 and avail.has("dash_charge"):
 			dash_state = "telegraph"
-			_dash_timer = 0.35
+			_dash_timer = 0.6
 			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
+			_warn("dash")
 		elif roll < 0.70 and avail.has("body_slam"):
 			slam_state = "telegraph"
-			_slam_timer = 0.4
+			_slam_timer = 0.7
+			_warn("slam")
 	else:
 		# 远距
 		if roll < 0.40 and avail.has("dash_charge"):
 			dash_state = "telegraph"
-			_dash_timer = 0.35
+			_dash_timer = 0.6
 			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
+			_warn("dash")
 		elif roll < 0.60 and avail.has("body_slam"):
 			slam_state = "telegraph"
-			_slam_timer = 0.4
+			_slam_timer = 0.7
+			_warn("slam")
 		# else: 接近玩家（由 _move_toward_player 处理）
 
 
@@ -425,6 +433,12 @@ func _on_phase_change(new_phase: int) -> void:
 		eye_l.color = Color(1.0, 0.6, 0.1, 1.0)
 		eye_r.color = Color(1.0, 0.6, 0.1, 1.0)
 	emit_signal("phase_changed", new_phase)
+	# V3.5 换阶段：横幅告诉玩家「它要变招了」+ 雷声 + 震屏
+	var fxp := get_node_or_null("/root/Fx")
+	if fxp:
+		fxp.banner("第 %d 阶段" % new_phase, String(_phase_def.get("name", "")) + "——招式变了，小心！", Color(1.0, 0.25, 0.2))
+		fxp.shake(8.0, 0.4)
+	SoundKit.play("thunder", 0.0, 0.0)
 	# 0.5s 过渡后进入 POSE 1.5s（期间弱点激活）
 	var cb := func() -> void:
 		if not is_instance_valid(self):
@@ -817,3 +831,55 @@ func get_current_ability() -> float:
 
 func get_current_phase() -> int:
 	return current_phase
+
+
+
+# ---- V3.5 出招预警：冲刺 = 地上一条红带，砸地 = 红圈慢慢变大，拳 / 踢 = 头上「！」----
+func _warn(kind: String) -> void:
+	var world := get_tree().current_scene
+	if world == null:
+		return
+	SoundKit.play("ui_back", -6.0, 0.0)
+	match kind:
+		"dash":
+			var strip := Polygon2D.new()
+			var x0 := global_position.x
+			var x1 := x0 + _dash_dir * (dash_range + 40.0)
+			var y := global_position.y + 30.0
+			strip.polygon = PackedVector2Array([Vector2(x0, y - 9), Vector2(x1, y - 9), Vector2(x1 + _dash_dir * 18.0, y), Vector2(x1, y + 9), Vector2(x0, y + 9)])
+			strip.color = Color(1.0, 0.15, 0.1, 0.0)
+			strip.z_index = 2
+			world.add_child(strip)
+			var tw := strip.create_tween()
+			for k in 3:
+				tw.tween_property(strip, "color:a", 0.5, 0.1)
+				tw.tween_property(strip, "color:a", 0.15, 0.1)
+			tw.tween_callback(strip.queue_free)
+		"slam":
+			var ring := Line2D.new()
+			ring.width = 3.0
+			ring.default_color = Color(1.0, 0.2, 0.1, 0.8)
+			ring.z_index = 2
+			for k in 33:
+				var a := TAU * float(k) / 32.0
+				ring.add_point(Vector2(cos(a) * slam_radius, sin(a) * slam_radius * 0.3))
+			ring.position = global_position + Vector2(0, 30)
+			ring.scale = Vector2(0.2, 0.2)
+			world.add_child(ring)
+			var tw2 := ring.create_tween()
+			tw2.tween_property(ring, "scale", Vector2.ONE, 0.65)
+			tw2.tween_property(ring, "modulate:a", 0.0, 0.15)
+			tw2.tween_callback(ring.queue_free)
+		_:
+			var l := Label.new()
+			l.text = "!"
+			l.add_theme_font_size_override("font_size", 40)
+			l.add_theme_color_override("font_color", Color(1.0, 0.9, 0.2))
+			l.add_theme_color_override("font_outline_color", Color.BLACK)
+			l.add_theme_constant_override("outline_size", 8)
+			l.position = global_position + Vector2(-8, -150)
+			l.z_index = 60
+			world.add_child(l)
+			var tw3 := l.create_tween()
+			tw3.tween_property(l, "position:y", l.position.y - 12.0, 0.3)
+			tw3.tween_callback(l.queue_free)

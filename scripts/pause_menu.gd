@@ -40,7 +40,20 @@ func _ready() -> void:
 	var cols := [Color(1.0, 0.82, 0.18), Color(0.95, 0.35, 0.35), Color(0.3, 0.75, 0.45), Color(0.25, 0.55, 1.0), Color(0.6, 0.6, 0.68)]
 	var btns := [resume_button, restart_button, achievements_button, shop_button, main_menu_button]
 	for i in btns.size():
-		UiKit.arcade(btns[i], cols[i], 24, Vector2(300, 56))
+		UiKit.arcade(btns[i], cols[i], 24, Vector2(300, 50))
+	# V3.5 设置（音量、震动、按键大小、画质）
+	var set_btn := Button.new()
+	set_btn.name = "SettingsButton"
+	set_btn.text = "设置"
+	UiKit.arcade(set_btn, Color(0.55, 0.45, 0.85), 24, Vector2(300, 50))
+	set_btn.pressed.connect(func() -> void:
+		var sp := SettingsPanel.new()
+		add_child(sp)
+		sp.closed.connect(func() -> void: set_btn.grab_focus()))
+	var bc := get_node_or_null("ButtonContainer")
+	if bc:
+		bc.add_child(set_btn)
+		bc.move_child(set_btn, 3)
 	resume_button.set_meta("default_focus", true)
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.visible = false     # 「继续游戏」就是关闭，不再重复
@@ -49,7 +62,7 @@ func _ready() -> void:
 		vol.visible = false            # 音量只是个摆设文字（没有真的调节），先藏起来
 	var box := get_node_or_null("ButtonContainer") as BoxContainer
 	if box:
-		box.add_theme_constant_override("separation", 14)
+		box.add_theme_constant_override("separation", 10)
 		box.offset_top = -170
 		box.offset_left = -150
 		box.offset_right = 150

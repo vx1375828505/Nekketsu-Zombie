@@ -8,6 +8,7 @@ extends RefCounted
 
 const LEVELS = {
 	1: {
+		"bgm": "street",          # V3.5 背景音乐（assets/audio/bgm/）
 		"name": "黄昏町街道",
 		"backdrop": "city4",          # V3.0 分层街景（assets/backgrounds/）
 		"weather": "dusk_wind",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
@@ -30,6 +31,7 @@ const LEVELS = {
 		"bg_color": Color(0.25, 0.22, 0.18, 1),
 	},
 	2: {
+		"bgm": "school",          # V3.5 背景音乐（assets/audio/bgm/）
 		"name": "白鹰高中",
 		"backdrop": "city2",          # V3.0 分层街景（assets/backgrounds/）
 		"weather": "rain",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
@@ -52,6 +54,7 @@ const LEVELS = {
 		"bg_color": Color(0.28, 0.25, 0.20, 1),
 	},
 	3: {
+		"bgm": "bosozoku",          # V3.5 背景音乐（assets/audio/bgm/）
 		"name": "暴走族聚集地",
 		"backdrop": "city1",          # V3.0 分层街景（assets/backgrounds/）
 		"weather": "storm",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
@@ -74,6 +77,7 @@ const LEVELS = {
 		"bg_color": Color(0.20, 0.25, 0.32, 1),
 	},
 	4: {
+		"bgm": "factory",          # V3.5 背景音乐（assets/audio/bgm/）
 		"name": "白岳制药工厂",
 		"backdrop": "factory",          # V3.0 分层街景（assets/backgrounds/）
 		"weather": "toxic_fog",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
@@ -98,6 +102,7 @@ const LEVELS = {
 		"bg_color": Color(0.10, 0.12, 0.14, 1),
 	},
 	5: {
+		"bgm": "final",          # V3.5 背景音乐（assets/audio/bgm/）
 		"name": "终章·最终 Boss 战",
 		"backdrop": "city3",          # V3.0 分层街景（assets/backgrounds/）
 		"weather": "neon_rain",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）

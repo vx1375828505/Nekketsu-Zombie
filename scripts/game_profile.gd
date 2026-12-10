@@ -53,6 +53,8 @@ static func _default() -> Dictionary:
 		"codex": {"zombies": {}, "mutants": {}, "bosses": {}, "weapons": {}, "items": {}},
 		"stats": {"kills": 0, "best_combo": 0, "clears": 0, "play_time": 0.0, "deaths": 0},
 		"level_rank": {},       # "关卡号" → 最好评价 S/A/B/C/D
+		# V3.5 设置：音乐 / 音效音量（0~1）、震动、按键大小（倍数）、画质 high / low（low 关掉雾和调色）
+		"settings": {"music": 0.7, "sfx": 1.0, "vibrate": true, "btn_scale": 1.0, "quality": "high"},
 	}
 
 
@@ -88,6 +90,16 @@ static func save() -> void:
 static func reset_all() -> void:
 	_data = _default()
 	_loaded = true
+	save()
+
+
+# ================= 设置 =================
+static func setting(key: String, def: Variant = null) -> Variant:
+	return (data()["settings"] as Dictionary).get(key, def)
+
+
+static func set_setting(key: String, v: Variant) -> void:
+	(data()["settings"] as Dictionary)[key] = v
 	save()
 
 

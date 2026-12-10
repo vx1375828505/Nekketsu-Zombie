@@ -34,6 +34,10 @@ func _ready() -> void:
 	_build()
 	_set_active(false)
 	_setup_focus_style()
+	# V3.5 菜单里换高亮的按钮时「嘀」一声
+	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void:
+		if _active:
+			SoundKit.play("ui_move", -8.0, 0.0))
 
 
 # 所有菜单按钮统一的「被选中」样式：亮黄粗框 + 外发光，一眼能看出当前选的是哪个
@@ -114,6 +118,10 @@ func _on_key_input(event: InputEvent, k: PadKey, action: String) -> void:
 
 
 func _press(action: String) -> void:
+	if action == "ui_accept":
+		SoundKit.play("ui_ok", -4.0, 0.0)
+	elif action == "ui_cancel":
+		SoundKit.play("ui_back", -4.0, 0.0)
 	# 方向键第一次按下时，如果还没有任何按钮被高亮，先高亮默认按钮
 	if action.begins_with("ui_") and action != "ui_cancel" and get_viewport().gui_get_focus_owner() == null:
 		if focus_default() and action != "ui_accept":
