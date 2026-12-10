@@ -91,6 +91,16 @@ offset_bottom = 85.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("sb_pad")
 
+[node name="StickTex" type="TextureRect" parent="JoyArea/JoyBase"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("6_stick")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
 [node name="JoyKnob" type="Panel" parent="JoyArea/JoyBase"]
 layout_mode = 1
 offset_left = 43.0
@@ -434,13 +444,3 @@ theme_override_font_sizes/font_size = 16
 text = "重开"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="StickTex" type="TextureRect" parent="JoyBase"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-texture = ExtResource("6_stick")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
