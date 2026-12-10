@@ -506,15 +506,15 @@ func _test_levels() -> void:
 	var lv1 = LevelConfig.get_level(1)
 	assert(not lv1.is_empty(), "第1关配置存在")
 	assert(lv1.get("name") == "黄昏町街道", "第1关名称正确")
-	assert(LevelConfig.get_total_waves(1) == 5, "第1关 5 波")
+	assert(LevelConfig.get_total_waves(1) == 7, "第1关 7 波（V2.4 加长）")
 	var lv2 = LevelConfig.get_level(2)
 	assert(not lv2.is_empty(), "第2关配置存在")
 	assert(lv2.get("name") == "白鹰高中", "第2关名称正确")
-	assert(LevelConfig.get_total_waves(2) == 5, "第2关 5 波")
+	assert(LevelConfig.get_total_waves(2) == 8, "第2关 8 波（V2.4 加长）")
 	var lv3 = LevelConfig.get_level(3)
 	assert(not lv3.is_empty(), "第3关配置存在")
 	assert(lv3.get("name") == "暴走族聚集地", "第3关名称正确")
-	assert(LevelConfig.get_total_waves(3) == 6, "第3关 6 波")
+	assert(LevelConfig.get_total_waves(3) == 8, "第3关 8 波（V2.4 加长）")
 	# 每波波次配置非空
 	for lv_idx in [1, 2, 3]:
 		var total = LevelConfig.get_total_waves(lv_idx)
@@ -953,7 +953,7 @@ func _test_v2_levels() -> void:
 	assert(not lv4.is_empty(), "第4关配置存在")
 	assert(lv4.get("name") == "白岳制药工厂", "第4关名称正确")
 	assert(lv4.get("scene") == "res://scenes/level4.tscn", "第4关场景路径正确")
-	assert(LevelConfig.get_total_waves(4) == 6, "第4关 6 波")
+	assert(LevelConfig.get_total_waves(4) == 9, "第4关 9 波（V2.4 加长）")
 	assert(lv4.get("bg_color") == Color(0.10, 0.12, 0.14, 1), "第4关灰白冷调配色")
 	# 第 5 关配置
 	var lv5 = LevelConfig.get_level(5)
