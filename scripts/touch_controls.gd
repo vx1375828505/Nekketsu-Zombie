@@ -1,12 +1,19 @@
 extends CanvasLayer
-# 移动端触摸控件 V2.1：左下角常驻半透明大摇杆 + 右下角大圆按钮组。
-# 强制显示：打开游戏即出现虚拟按键，不做设备检测。
-# 摇杆：左右 = move_left/move_right（按住），上 = jump（轻点），下 = crouch（按住）。
-# 右下红按钮=拳(punch)、蓝按钮=跳(jump)、黄按钮=武器(weapon)、白按钮=脚踢(kick)。
-# 按钮通过 Input.action_press / Input.action_release 驱动已注册输入动作，与键盘共用同一套 action。
+# 移动端触摸控件 V2.1（手感重做）
+# - 浮动摇杆：左半屏任意位置按下，摇杆就以手指为中心出现；松手回到左下角原位。
+# - 摇杆左右 = 移动，往下推 = 下蹲/上车（不再需要去点左上角小按钮）。
+# - 按钮判定改为「圆形 + 放大 20%」，并支持手指在按钮之间滑动切换（格斗游戏常用搓招方式）。
+# - 离开场景 / 切到后台时自动松开所有按键，修复「重开后人物自己一直走」的问题。
+# 通过 Input.action_press / Input.action_release 驱动已注册输入动作。
 
-const DEAD_ZONE := 15.0
-const KNOB_RADIUS := 55.0
+const DEAD_ZONE := 18.0          # 摇杆死区（像素），小于此偏移不算移动
+const KNOB_RADIUS := 70.0        # 摇杆头最大偏移
+const CROUCH_RATIO := 0.6        # 往下推超过半径 60% 且明显偏下 → 下蹲
+const JOY_ZONE_WIDTH := 0.45     # 左侧 45% 屏幕都可以按出摇杆
+const JOY_ZONE_TOP := 150.0      # 顶部 150 像素留给血条和小按钮
+const BUTTON_HIT_SCALE := 1.2    # 按钮判定半径放大倍数（手指粗，判定要宽松）
+const JOY_IDLE_ALPHA := 0.55
+const JOY_ACTIVE_ALPHA := 0.95
 
 # 各按钮正常/按下配色（按下提亮 + 提高不透明度）
 const SHOOT_NORMAL := Color(0.85, 0.15, 0.15, 0.85)
@@ -22,12 +29,21 @@ const SMALL_PRESSED := Color(0.95, 0.95, 1.0, 0.85)
 const CUSTOM_NORMAL := Color(0.25, 0.25, 0.3, 0.5)
 const CUSTOM_PRESSED := Color(0.45, 0.45, 0.55, 0.85)
 
+# 主按钮显示的中文字（原先显示的是 A/B/X/Y 手柄图标，玩家看不懂哪个是哪个）
+const BUTTON_TEXT := {
+	"BtnShoot": "射/踢",
+	"BtnJump": "跳",
+	"BtnMelee": "拳",
+	"BtnSpecial": "必杀",
+}
+
 var joy_area: Control
 var joy_base: Panel
 var joy_knob: Panel
 var joy_index := -1
 var joy_h_dir := ""
-var joy_v_dir := ""
+var joy_crouch := false
+var _joy_home := Vector2.ZERO    # 摇杆底座原位（左上角坐标）
 var buttons: Dictionary = {}
 var custom_buttons: Dictionary = {}
 
@@ -35,26 +51,55 @@ var p2_touch_enabled: bool = false
 
 
 func _ready() -> void:
-	# 强制显示虚拟按键：不做设备检测，打开游戏即出现
-	visible = true
-
 	joy_area = $JoyArea
 	joy_base = $JoyArea/JoyBase
 	joy_knob = $JoyArea/JoyBase/JoyKnob
 	joy_base.visible = true
+	joy_base.modulate.a = JOY_IDLE_ALPHA
 
-	_register_button("BtnShoot", "punch", SHOOT_NORMAL, SHOOT_PRESSED)
+	_register_button("BtnShoot", "shoot", SHOOT_NORMAL, SHOOT_PRESSED)
 	_register_button("BtnJump", "jump", JUMP_NORMAL, JUMP_PRESSED)
-	_register_button("BtnMelee", "kick", WHITE_NORMAL, WHITE_PRESSED)
-	_register_button("BtnSpecial", "weapon", SPECIAL_NORMAL, SPECIAL_PRESSED)
+	_register_button("BtnMelee", "melee", WHITE_NORMAL, WHITE_PRESSED)
+	_register_button("BtnSpecial", "special", SPECIAL_NORMAL, SPECIAL_PRESSED)
 	_register_button("BtnCrouch", "crouch", SMALL_NORMAL, SMALL_PRESSED)
 	_register_button("BtnRestart", "restart", CUSTOM_NORMAL, CUSTOM_PRESSED)
-
 	# 互动键复用 crouch 动作
 	_register_button("BtnInteract", "crouch", SMALL_NORMAL, SMALL_PRESSED)
 	# 商店 / 暂停（自定义回调）
 	_register_custom_button("BtnShop", "shop")
 	_register_custom_button("BtnPause", "pause")
+
+	_apply_button_text()
+	# 等布局算完再记录摇杆原位
+	_capture_joy_home.call_deferred()
+
+
+func _capture_joy_home() -> void:
+	_joy_home = joy_base.position
+	_reset_knob()
+
+
+# 主按钮：隐藏手柄字母图标，显示中文字
+func _apply_button_text() -> void:
+	for node_name in BUTTON_TEXT:
+		var btn := get_node_or_null(node_name)
+		if btn == null:
+			continue
+		var icon := btn.get_node_or_null("IconTex")
+		if icon:
+			icon.visible = false
+		var label := btn.get_node_or_null("Label") as Label
+		if label:
+			label.visible = true
+			label.text = BUTTON_TEXT[node_name]
+			label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+			label.add_theme_constant_override("outline_size", 6)
+			# 文字框撑满按钮，保证居中
+			label.set_anchors_preset(Control.PRESET_FULL_RECT)
+			label.offset_left = 0
+			label.offset_top = 0
+			label.offset_right = 0
+			label.offset_bottom = 0
 
 
 # 把按钮 Panel 的共享 stylebox 复制成独立实例，避免按一个按钮污染其它。
@@ -90,6 +135,13 @@ func _register_custom_button(node_name: String, kind: String) -> void:
 	custom_buttons[n] = { "kind": kind, "index": -1, "style": sb, "normal": CUSTOM_NORMAL, "pressed": CUSTOM_PRESSED }
 
 
+# 圆形判定（放大 20%），比原来的方框判定更贴手指
+func _hit(ctrl: Control, pos: Vector2) -> bool:
+	var r := ctrl.get_global_rect()
+	var radius := maxf(r.size.x, r.size.y) * 0.5 * BUTTON_HIT_SCALE
+	return pos.distance_to(r.get_center()) <= radius
+
+
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -99,53 +151,114 @@ func _input(event: InputEvent) -> void:
 		_drag(event as InputEventScreenDrag)
 
 
+func _notification(what: int) -> void:
+	# 切到后台 / 来电 / 下拉通知栏时，手指的抬起事件可能丢失，统一松开
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		release_all()
+
+
+func _exit_tree() -> void:
+	# 重开/换场景时松开所有按键（Input 状态是全局的，不松开会带到下一局）
+	release_all()
+
+
+func release_all() -> void:
+	if joy_index != -1 or joy_h_dir != "" or joy_crouch:
+		_release_joy()
+	for b in buttons:
+		var info: Dictionary = buttons[b]
+		if info["index"] != -1:
+			_release_button(info)
+	for b in custom_buttons:
+		var info: Dictionary = custom_buttons[b]
+		info["index"] = -1
+		if info["style"]:
+			info["style"].bg_color = info["normal"]
+
+
+func _in_joy_zone(pos: Vector2) -> bool:
+	var vp := get_viewport().get_visible_rect().size
+	return pos.x <= vp.x * JOY_ZONE_WIDTH and pos.y >= JOY_ZONE_TOP
+
+
 func _touch(ev: InputEventScreenTouch) -> void:
 	if ev.pressed:
-		if joy_index == -1 and joy_area.get_global_rect().has_point(ev.position):
-			joy_index = ev.index
-			_move_knob(ev.position)
-			return
+		# 先看是不是按在按钮上（按钮优先，避免左上角小按钮被摇杆抢走）
 		for b in buttons:
 			var info: Dictionary = buttons[b]
-			if info["index"] == -1 and b.get_global_rect().has_point(ev.position):
-				info["index"] = ev.index
-				Input.action_press(info["action"])
-				if info["style"]:
-					info["style"].bg_color = info["pressed"]
-				if info["action"] == "restart" and _is_game_over():
-					get_tree().reload_current_scene()
+			if info["index"] == -1 and _hit(b, ev.position):
+				_press_button(info, ev.index)
 				return
-	else:
-		if ev.index == joy_index:
-			_release_joy()
-			return
-		for b in buttons:
-			var info: Dictionary = buttons[b]
-			if info["index"] == ev.index:
-				Input.action_release(info["action"])
-				info["index"] = -1
-				if info["style"]:
-					info["style"].bg_color = info["normal"]
-				return
-
-	# 自定义按钮（商店/暂停）
-	if ev.pressed:
 		for b in custom_buttons:
 			var info: Dictionary = custom_buttons[b]
-			if info["index"] == -1 and b.get_global_rect().has_point(ev.position):
+			if info["index"] == -1 and _hit(b, ev.position):
 				info["index"] = ev.index
 				if info["style"]:
 					info["style"].bg_color = info["pressed"]
 				_on_custom_button_pressed(info["kind"])
 				return
-	else:
-		for b in custom_buttons:
-			var info: Dictionary = custom_buttons[b]
-			if info["index"] == ev.index:
-				info["index"] = -1
-				if info["style"]:
-					info["style"].bg_color = info["normal"]
-				return
+		# 左半屏：浮动摇杆，以手指位置为中心出现
+		if joy_index == -1 and _in_joy_zone(ev.position):
+			joy_index = ev.index
+			_place_joy_at(ev.position)
+			joy_base.modulate.a = JOY_ACTIVE_ALPHA
+			_move_knob(ev.position)
+		return
+
+	# 抬起
+	if ev.index == joy_index:
+		_release_joy()
+		return
+	for b in buttons:
+		var info: Dictionary = buttons[b]
+		if info["index"] == ev.index:
+			_release_button(info)
+			return
+	for b in custom_buttons:
+		var info: Dictionary = custom_buttons[b]
+		if info["index"] == ev.index:
+			info["index"] = -1
+			if info["style"]:
+				info["style"].bg_color = info["normal"]
+			return
+
+
+func _drag(ev: InputEventScreenDrag) -> void:
+	if ev.index == joy_index:
+		_move_knob(ev.position)
+		return
+	# 手指按着一个按钮滑到另一个按钮上：松开旧的、按下新的（只在主动作按钮之间切换）
+	var held: Dictionary = {}
+	for b in buttons:
+		if buttons[b]["index"] == ev.index:
+			held = buttons[b]
+			if _hit(b, ev.position):
+				return  # 还在原按钮上
+			break
+	if held.is_empty():
+		return
+	for b in buttons:
+		var info: Dictionary = buttons[b]
+		if info["index"] == -1 and info["action"] != "restart" and _hit(b, ev.position):
+			_release_button(held)
+			_press_button(info, ev.index)
+			return
+
+
+func _press_button(info: Dictionary, index: int) -> void:
+	info["index"] = index
+	Input.action_press(info["action"])
+	if info["style"]:
+		info["style"].bg_color = info["pressed"]
+	if info["action"] == "restart" and _is_game_over():
+		_restart_game()
+
+
+func _release_button(info: Dictionary) -> void:
+	Input.action_release(info["action"])
+	info["index"] = -1
+	if info["style"]:
+		info["style"].bg_color = info["normal"]
 
 
 func _on_custom_button_pressed(kind: String) -> void:
@@ -158,6 +271,15 @@ func _on_custom_button_pressed(kind: String) -> void:
 		g.toggle_pause()
 
 
+func _restart_game() -> void:
+	# 走游戏主控的重开（会清空本局金币），找不到时退回直接重载
+	var g := _find_game()
+	if g and g.has_method("_restart_game"):
+		g._restart_game()
+	else:
+		get_tree().reload_current_scene()
+
+
 func _find_game() -> Node:
 	var cs := get_tree().current_scene
 	if cs and (cs.has_method("_toggle_shop") or cs.has_method("toggle_pause")):
@@ -168,10 +290,12 @@ func _find_game() -> Node:
 	return null
 
 
-func _drag(ev: InputEventScreenDrag) -> void:
-	if ev.index != joy_index:
-		return
-	_move_knob(ev.position)
+# 把摇杆底座移到以 pos 为中心（不超出屏幕）
+func _place_joy_at(pos: Vector2) -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var half := joy_base.size * 0.5
+	var center := Vector2(clampf(pos.x, half.x, vp.x - half.x), clampf(pos.y, half.y, vp.y - half.y))
+	joy_base.global_position = center - half
 
 
 func _move_knob(world_pos: Vector2) -> void:
@@ -181,7 +305,7 @@ func _move_knob(world_pos: Vector2) -> void:
 		off = off.normalized() * KNOB_RADIUS
 	joy_knob.position = joy_base.size * 0.5 - joy_knob.size * 0.5 + off
 
-	# ---- 水平轴：左右移动（按住） ----
+	# 左右移动
 	var h := off.x
 	if absf(h) > DEAD_ZONE:
 		var dir := "right" if h > 0.0 else "left"
@@ -192,30 +316,29 @@ func _move_knob(world_pos: Vector2) -> void:
 	else:
 		_release_h_dir()
 
-	# ---- 垂直轴：上 = 跳（轻点），下 = 蹲（按住） ----
-	var v := off.y
-	if v < -DEAD_ZONE:
-		# 上推 → 跳（仅在进入上推边缘时触发一次）
-		if joy_v_dir != "up":
-			_release_v_dir()
-			Input.action_press("jump")
-			Input.action_release("jump")
-			joy_v_dir = "up"
-	elif v > DEAD_ZONE:
-		# 下推 → 蹲（按住）
-		if joy_v_dir != "down":
-			_release_v_dir()
+	# 往下推 = 下蹲（需明显偏下，避免左右移动时误蹲）
+	var want_crouch := off.y > KNOB_RADIUS * CROUCH_RATIO and off.y > absf(off.x) * 1.2
+	if want_crouch != joy_crouch:
+		joy_crouch = want_crouch
+		if want_crouch:
 			Input.action_press("crouch")
-			joy_v_dir = "down"
-	else:
-		_release_v_dir()
+		else:
+			Input.action_release("crouch")
 
 
 func _release_joy() -> void:
 	_release_h_dir()
-	_release_v_dir()
+	if joy_crouch:
+		Input.action_release("crouch")
+		joy_crouch = false
 	joy_index = -1
-	# 摇杆底座常驻：只复位 knob，不隐藏
+	# 底座回到原位，摇杆头复位
+	joy_base.position = _joy_home
+	joy_base.modulate.a = JOY_IDLE_ALPHA
+	_reset_knob()
+
+
+func _reset_knob() -> void:
 	joy_knob.position = joy_base.size * 0.5 - joy_knob.size * 0.5
 
 
@@ -225,12 +348,6 @@ func _release_h_dir() -> void:
 	elif joy_h_dir == "right":
 		Input.action_release("move_right")
 	joy_h_dir = ""
-
-
-func _release_v_dir() -> void:
-	if joy_v_dir == "down":
-		Input.action_release("crouch")
-	joy_v_dir = ""
 
 
 func _is_game_over() -> bool:
