@@ -98,7 +98,8 @@ func _apply_safe_area() -> void:
 	if safe == Rect2():
 		return
 	var visible := get_viewport().get_visible_rect()
-	var xform := get_viewport().get_canvas_transform().affine_inverse()
+	# 用最终显示变换（不含镜头），镜头拉近后这里也不会算错
+	var xform := get_viewport().get_final_transform().affine_inverse()
 	var a: Vector2 = xform * safe.position
 	var b: Vector2 = xform * safe.end
 	var left_margin: float = a.x - visible.position.x
