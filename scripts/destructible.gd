@@ -111,9 +111,13 @@ func _spawn_single_drop(drop_item: String, offset_x: float) -> void:
 	drop.set("item_type", drop_item)
 
 	var parent_node := get_parent()
-	var local_pos := to_local(global_position)
-	parent_node.add_child(drop)
+	var local_pos := position  # 原来写成 to_local(global_position)=0，掉落物跑到关卡最左边
 	drop.position = local_pos + Vector2(offset_x, 0.0)
+	if Engine.is_in_physics_frame():
+		# 常在子弹碰撞回调里被打爆，那时不能直接加 Area2D，延后一帧
+		parent_node.add_child.call_deferred(drop)
+	else:
+		parent_node.add_child(drop)
 
 	# 触发碰撞体
 	var cs := CollisionShape2D.new()
