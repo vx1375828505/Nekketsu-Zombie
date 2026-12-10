@@ -1,6 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/select.gd" id="1_select"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_yellow_01.png" id="2_deco"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start"]
 bg_color = Color(1, 0.82, 0.25, 1)
@@ -14,7 +15,6 @@ content_margin_top = 10.0
 content_margin_right = 18.0
 content_margin_bottom = 10.0
 
-[ext_resource type="Texture2D" path="res://assets/ui/icon_yellow_01.png" id="2_deco"]
 [node name="SelectScene" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
