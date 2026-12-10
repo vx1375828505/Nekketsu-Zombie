@@ -123,6 +123,13 @@ func _process(delta: float) -> void:
 # 由丧尸 / Boss 的 take_damage 调用：火花 + 数字 + 轻微震屏 + 连击计数，重击加顿帧
 func hit(pos: Vector2, dmg: int, melee: bool, kill: bool = false) -> void:
 	var heavy := dmg >= 4 or kill
+	# V3.5 打击声：拳脚「啪」、子弹「噗」，打死加一声丧尸惨叫
+	if melee:
+		SoundKit.play("kick" if heavy else "punch", -2.0)
+	else:
+		SoundKit.play("hit_flesh", -6.0)
+	if kill:
+		SoundKit.play_any("zombie_die", 2, -4.0)
 	spark(pos, heavy)
 	number(pos + Vector2(0, -16), dmg, dmg >= 6)
 	if melee:
@@ -253,6 +260,7 @@ func wipe(mid_callback: Callable = Callable(), dur: float = 0.35) -> void:
 
 
 func change_scene(path: String) -> void:
+	SoundKit.play("ui_ok", -4.0)
 	wipe(func() -> void: get_tree().change_scene_to_file(path))
 
 
@@ -395,6 +403,8 @@ class Shell extends Node2D:
 
 # ---------------- V3.1 爆炸（手雷 / 落雷 / 自爆丧尸共用）----------------
 func explosion(pos: Vector2, radius: float = 80.0) -> void:
+	SoundKit.play("explosion" if radius >= 60.0 else "explosion_small", 0.0, 0.1)
+	SoundKit.vibrate(60)
 	var w := _world()
 	if w == null:
 		return
@@ -582,6 +592,7 @@ func _show_banner(title: String, desc: String, col: Color) -> void:
 
 # ---------------- V3.3 电弧 / 激光 ----------------
 func zap(a: Vector2, b: Vector2) -> void:
+	SoundKit.play("zap", -6.0)
 	var w := _world()
 	if w == null:
 		return
@@ -608,6 +619,7 @@ func zap(a: Vector2, b: Vector2) -> void:
 
 
 func beam(a: Vector2, b: Vector2) -> void:
+	SoundKit.play("laser", -3.0)
 	var w := _world()
 	if w == null:
 		return

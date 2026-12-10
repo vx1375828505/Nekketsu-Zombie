@@ -495,6 +495,7 @@ func _physics_process(delta: float) -> void:
 			current_melee_range_mult = float(Weapons.MELEE_WEAPONS["chainsaw"]["range_mult"])
 			melee_finisher = false
 			melee_weapon_durability -= 1
+			SoundKit.play("chainsaw", -4.0)
 			_show_pose(POSE_PUNCH[0], 0.14)
 			melee_requested.emit(global_position, Vector2(facing, 0.0))
 			if melee_weapon_durability <= 0:
@@ -969,6 +970,7 @@ func throw_item() -> bool:
 	th.setup(id, global_position + Vector2(14.0 * facing, -48.0), float(facing), global_position.y)
 	get_tree().current_scene.add_child(th)
 	_show_pose(POSE_PUNCH[1], 0.22)
+	SoundKit.play("throw")
 	return true
 
 
@@ -986,6 +988,7 @@ func throw_grenade() -> void:
 			fx.text(global_position + Vector2(0, -70), "没雷了", Color(0.8, 0.8, 0.8))
 		return
 	weapon_ammo["grenade"] = n - 1
+	SoundKit.play("throw")
 	grenade_requested.emit(global_position + Vector2(10.0 * facing, -30.0), Vector2(facing, 0.0))
 	_show_pose(POSE_PUNCH[0], 0.18)
 	_refresh_ammo_hud()
@@ -1023,6 +1026,7 @@ func _try_shoot() -> void:
 		if current_weapon != "grenade":
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
+	SoundKit.play(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
 	match current_weapon:
 		"pistol", "machine_gun", "rocket":
 			shoot_requested.emit(muzzle, d)
@@ -1312,6 +1316,9 @@ func take_damage(dmg: int) -> void:
 	if real > 0:
 		hits_taken += 1
 		got_hit.emit(real)
+		if not is_bot:
+			SoundKit.play("hurt", -2.0)
+			SoundKit.vibrate(50)
 	# V3.4「不死身」被动：每关一次，被打倒时满血站起
 	if (hp - real) <= 0 and not second_wind_used and has_passive("second_wind"):
 		second_wind_used = true
@@ -2045,6 +2052,7 @@ func pick_item(id: String) -> bool:
 	var d := ItemDefs.get_item(id)
 	if d.is_empty():
 		return false
+	SoundKit.play("powerup" if (d.get("effect", {}) as Dictionary).has("special") or id in ["star", "magnet"] else "pickup", -3.0)
 	var e: Dictionary = d.get("effect", {})
 	var fx := get_node_or_null("/root/Fx")
 	var actual_max := int(100 * char_hp_mult)

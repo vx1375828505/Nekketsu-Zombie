@@ -22,6 +22,7 @@ func _init() -> void:
 
 
 func open(info: Dictionary) -> void:
+	SoundKit.play(String(info.get("sound", "level_clear")))
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	var root := Control.new()
@@ -79,6 +80,7 @@ func open(info: Dictionary) -> void:
 		tw.tween_property(rl, "modulate:a", 1.0, 0.05)
 		tw.parallel().tween_property(rl, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_callback(func() -> void:
+			SoundKit.play("rank_s" if rank == "S" else "stamp")
 			var fx := get_node_or_null("/root/Fx")
 			if fx and fx.has_method("shake"):
 				fx.shake(6.0, 0.2))

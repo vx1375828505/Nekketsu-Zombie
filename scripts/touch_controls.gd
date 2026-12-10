@@ -74,6 +74,7 @@ func _ready() -> void:
 	_apply_layout()
 	# 等布局算完再记录摇杆原位
 	_capture_joy_home.call_deferred()
+	apply_button_scale.call_deferred()
 
 
 func _capture_joy_home() -> void:
@@ -91,6 +92,21 @@ func _set_rect(ctrl: Control, anchor: Vector2, rect: Rect2) -> void:
 	ctrl.offset_top = rect.position.y
 	ctrl.offset_right = rect.end.x
 	ctrl.offset_bottom = rect.end.y
+
+
+# V3.5 设置里的「按键大小」：按钮和摇杆整体放大 / 缩小（以各自中心为准）
+func apply_button_scale() -> void:
+	var s := float(GameProfile.setting("btn_scale", 1.0))
+	var nodes: Array = buttons.keys()
+	var ja := get_node_or_null("JoyArea") as Control
+	if ja:
+		nodes.append(ja)
+	for n in nodes:
+		var c := n as Control
+		if c == null or not is_instance_valid(c):
+			continue
+		c.pivot_offset = c.size / 2.0
+		c.scale = Vector2(s, s)
 
 
 func _apply_layout() -> void:

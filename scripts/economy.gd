@@ -102,6 +102,8 @@ func _load_specials() -> void:
 
 # ---- 金币增删 ----
 func add_coins(amount: int) -> void:
+	if amount > 0:
+		SoundKit.play("coin", -8.0, 0.02)
 	coins += amount
 	total_earned += amount
 	coins_changed.emit(coins)

@@ -315,6 +315,12 @@ func _boss_entrance(id: String, is_boss: bool) -> void:
 		return
 	var x := clampf(player.global_position.x + 260.0 * player.facing, 120.0, 1160.0)
 	var node: Node = spawn_boss(Vector2(x, 420), id) if is_boss else spawn_elite(id, Vector2(x, 470))
+	# V3.5 Boss 战换 Boss 音乐，打倒后换回本关音乐
+	SoundKit.music("boss")
+	if node != null and node.has_signal("died"):
+		node.died.connect(func(_n: Node2D) -> void:
+			if is_instance_valid(self):
+				_play_level_music())
 	var defeat: Array = StoryData.BOSS_DEFEAT.get(id, [])
 	if node != null and node.has_signal("died") and not defeat.is_empty():
 		node.died.connect(func(_n: Node2D) -> void:
@@ -378,6 +384,7 @@ var story_enabled: bool = true
 
 func _begin_first_level() -> void:
 	_reset_level_stats()
+	_play_level_music()
 	if GameProfile.mode != "story":
 		_start_mode()
 		return
@@ -517,6 +524,8 @@ func _make_zombie(t: Variant, entrance: String = "walk", near: Vector2 = Vector2
 		z.max_hp = maxi(1, int(round(float(z.max_hp) * dh)))
 		z.hp = z.max_hp
 	z.speed *= GameProfile.diff("speed")
+	if randf() < 0.35:
+		SoundKit.play_any("zombie_groan", 3, -12.0)
 	z.add_to_group(BLAST_GROUP)
 	z.died.connect(_on_zombie_died)
 	if entrance == "rise":
@@ -611,6 +620,7 @@ func load_level(index: int, with_story: bool = true) -> void:
 	if new_level.has_method("use_backdrop") and String(lv.get("backdrop", "")) != "":
 		new_level.use_backdrop(String(lv["backdrop"]), GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
 	_apply_level_weather(false)
+	_play_level_music()
 	# 重置波次并启动第一波
 	wave = 0
 	_spawn_queue.clear()
@@ -1226,6 +1236,8 @@ func _on_player_died() -> void:
 	GameProfile.add_xp(player.character_id, kills / 2)
 	GameProfile.stat_add("deaths", 1)
 	GameProfile.save()
+	SoundKit.music("")
+	SoundKit.play("game_over")
 	hud.show_game_over(score, wave)
 
 
@@ -1376,6 +1388,14 @@ var _rules: Dictionary = {}
 var _challenge_time := 0.0
 var _challenge_kills := 0
 var _mode_ended := false
+
+
+# V3.5 本关背景音乐：关卡表里的 bgm，无尽模式用 endless
+func _play_level_music() -> void:
+	if GameProfile.mode == "endless":
+		SoundKit.music("endless")
+		return
+	SoundKit.music(String(LevelConfig.get_level(current_level).get("bgm", "street")))
 
 
 func _reset_level_stats() -> void:
@@ -1595,7 +1615,7 @@ func _endless_end() -> void:
 	var rows: Array = [["撑到", "第 %d 波" % reached]]
 	rows.append_array(_result_rows())
 	await get_tree().create_timer(1.2).timeout
-	_open_mode_result("无尽模式 结束", rows, "", lines)
+	_open_mode_result("无尽模式 结束", rows, "", lines, "game_over")
 
 
 func _challenge_end(win: bool) -> void:
@@ -1617,15 +1637,16 @@ func _challenge_end(win: bool) -> void:
 	var rows: Array = [["挑战", String(cd.get("name", ""))], ["结果", "成功" if win else "失败"]]
 	rows.append_array(_result_rows().slice(0, 3))
 	await get_tree().create_timer(0.8).timeout
-	_open_mode_result("挑战成功！" if win else "挑战失败", rows, "S" if win and player.hits_taken == 0 else "", lines)
+	_open_mode_result("挑战成功！" if win else "挑战失败", rows, "S" if win and player.hits_taken == 0 else "", lines, "level_clear" if win else "game_over")
 
 
-func _open_mode_result(title: String, rows: Array, rank: String, lines: Array) -> void:
+func _open_mode_result(title: String, rows: Array, rank: String, lines: Array, snd: String = "level_clear") -> void:
 	if not is_instance_valid(self):
 		return
+	SoundKit.music("")
 	var rp := ResultPanel.new()
 	add_child(rp)
-	rp.open({"title": title, "rows": rows, "rank": rank, "lines": lines, "buttons": [["再来一次", "retry"], ["回标题", "title"]]})
+	rp.open({"title": title, "rows": rows, "rank": rank, "lines": lines, "sound": snd, "buttons": [["再来一次", "retry"], ["回标题", "title"]]})
 	var choice: String = await rp.closed
 	if choice == "retry":
 		_restart_game()

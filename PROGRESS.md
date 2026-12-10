@@ -4,7 +4,7 @@
 
 ## 🧭 当前状态（2026-12-10）
 
-**是什么**：《热血僵尸》（2026-12-10 作者定名，不再用「热血物语：末日丧尸」），2.5D 横版街头格斗 + 丧尸，Godot 4.3（GDScript），横屏安卓 APK（包名 `com.hotblood.zombie`，版本 3.4.0）。定位：热血系列为主 + 合金弹头的射击爽感（持枪打丧尸为主、贴脸拳脚）。免费开源二创。
+**是什么**：《热血僵尸》（2026-12-10 作者定名，不再用「热血物语：末日丧尸」），2.5D 横版街头格斗 + 丧尸，Godot 4.3（GDScript），横屏安卓 APK（包名 `com.hotblood.zombie`，版本 3.5.0）。定位：热血系列为主 + 合金弹头的射击爽感（持枪打丧尸为主、贴脸拳脚）。免费开源二创。
 
 **总规划**：[docs/plans/完整游戏路线图.md](docs/plans/完整游戏路线图.md)（6 个阶段做成完整成品游戏 + DLC 剧情包接口）。作者 12-10 指示：不再逐步问她，照规划一路做，每阶段出安装包 + 截图。
 
@@ -22,7 +22,34 @@
 
 - 2026-12-10 **3.4 = 路线图阶段 4（成长和反复玩）完成**：过关结算页（S～D 评价）、角色经验升级 + 每 5 级一个被动、商店武器升级（每把枪 3 级，满级金色子弹）、难度（简单 / 普通 / 地狱）、无尽模式、5 个挑战关、图鉴、8 个新成就。标题页改成「剧情 / 无尽 / 挑战 / 图鉴 / 成就 / 难度」。
 
-**下一步**：路线图阶段 5「内容和包装」（音效、BGM、漫画过场、关卡扩到 8 关、Boss 多阶段、设置菜单、DLC 剧情包接口）。
+- 2026-12-10 **3.5 = 路线图阶段 5 做了一半**（作者 12-10 晚收尾，项目交给普通会话继续）：已做 音效 32 个 + 背景音乐 8 首 + 雨声风声（全部代码合成）、设置菜单、Boss 出招预警和换阶段横幅。没做：漫画过场、新关卡、DLC 剧情包入口。
+
+## 🔚 交接（2026-12-10 收尾，下一位从这里接）
+
+**路线图**：[docs/plans/完整游戏路线图.md](docs/plans/完整游戏路线图.md)，每行后面有 ✅ 的是做完的。
+
+| 阶段 | 版本 | 状态 |
+|---|---|---|
+| 1 手感和氛围（枪、天气、调色） | 3.1 | ✅ 完成 |
+| 2 打得爽（变异丧尸、扔东西、抓摔、连击评价） | 3.2 | ✅ 完成 |
+| 3 道具和技能（掉落表、特殊子弹、新武器、道具栏） | 3.3 | ✅ 完成 |
+| 4 成长和反复玩（结算评价、升级、武器升级、难度、无尽、挑战、图鉴） | 3.4 | ✅ 完成 |
+| 5 内容和包装 | 3.5 | 🔨 一半：5.1 音效 ✅、5.2 BGM ✅、5.5 Boss 预警 ✅、5.6 设置 ✅；**5.3 漫画过场、5.4 新关卡、5.7 剧情包入口 没做** |
+| 6 打磨（教学关、平衡、性能、正式签名） | 4.0 | ❌ 没开始（正式签名的密钥要作者同意） |
+
+**阶段 5 剩下的怎么做（建议）**
+- 5.4 + 5.7 合在一起做：把「地铁站 / 医院 / 码头」3 关做成第一个剧情包 `dlc/chapter2/pack.gd`（续章），既加了关卡又验证了剧情包接口。需要：
+  1. `LevelConfig` 加 `static var pack_levels`，`get_level()` 有剧情包时优先读它；
+  2. `StoryData` 加一个按 kind（opening / intro / outro / segment / boss_intro / boss_defeat / ending）查对话的函数，剧情包的对话优先，`game.gd` 里 `StoryData.LEVEL_INTRO.get(...)` 这些地方都改成调它；
+  3. 启动时扫 `res://dlc/*/pack.gd`，每个包提供 `info()`（名字、简介）、`register()`（调 `ItemDefs.register_item`、`EnemyDefs.register_mutant`、`Weather.register_preset`、`ModeDefs.register_challenge`）、`levels()`、`story()`；
+  4. 标题页加「剧情包」按钮，选了以后 `GameProfile.mode = "pack"` 再进选人；
+  5. 新背景：OpenGameArt 上找 OGA-BY / CC0 分层背景，署名写进 CREDITS.md。
+- 5.3 漫画过场：`dialog_box.gd` 现在是一句一句的对话框，可以改成 2～3 格倾斜分镜 + 大头像 + 对话气泡。
+- 场景机关（漏电水坑、爆炸油桶、广告牌倒下）：可以仿照 `destructible.gd` 做。
+
+**DLC 接口现在已经能用的**：`ItemDefs.register_item`（道具）、`EnemyDefs.register_mutant`（变异丧尸）、`Weather.register_preset / register_grade`（天气、色调）、`ModeDefs.register_challenge`（挑战关）、`GameProfile.register_difficulty`（难度）、`DlcRegistry.register_dlc`（武器 / 角色 / 敌人 / 关卡的旧接口）。
+
+**已知问题**：见下面「未修复事项」；另外：全部没在真手机上测过；音乐和音效是代码合成的，电脑上没法试听，音量平衡要真机听了再调（`tools/make_audio.py` 改参数重跑，或在 `scripts/sound.gd` 调音量）。
 其它待办：统一说明文件（README 已按 3.1 改玩法说明；PROJECT.md / 项目完整说明.md 还是旧的），链接改到当前账号。
 
 ## 🛠 怎么在电脑上跑和截图（接手必看）
@@ -36,6 +63,7 @@
   ```
   然后 `SHOT_DIR=/tmp/out SHOT_PLAN="wait:2;shot:title;act:ui_accept;wait:1.5;act:ui_accept;wait:3;skipdlg;wait:3;shot:fight" xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 1280x720 --path .`。
   命令：`wait:秒` `shot:名字` `key:Enter` `down:A` / `up:A`（按住 / 松开）`act:ui_accept` `tap:x:y` `scene:res://…` `skipdlg`（跳过对话）`boss:final_boss:450` `elite:zombie_butcher:300` `gameover`。
+- 3.5 声音在哪：`tools/make_audio.py`（numpy + ffmpeg 合成，`python3 tools/make_audio.py all`）→ `assets/audio/sfx/*.wav`、`bgm/*.ogg`、`amb/*.ogg`；播放 `scripts/sound.gd`（Autoload `Sound`，静态调用 `SoundKit.play("pistol")`、`SoundKit.music("street")`、`SoundKit.ambient("rain")`、`SoundKit.vibrate()`）；每关音乐在 `level_config.gd` 的 `bgm`。设置菜单 `scripts/settings_panel.gd`（存在 `GameProfile` 的 `settings`）。Boss 预警 `boss.gd` 的 `_warn()`。
 - 3.4 成长系统在哪：长期存档 `scripts/game_profile.gd`（GameProfile，静态类，存 `user://profile.json`：角色经验、武器等级、难度、无尽纪录、挑战、图鉴、统计、每关最好评价；难度表 DIFFICULTIES、被动表 PASSIVES）；无尽波次生成 + 挑战关数据 `scripts/mode_defs.gd`（ModeDefs，DLC 用 `register_challenge`）；结算页 `scripts/result_panel.gd`；图鉴 `scripts/codex_panel.gd`；挑战选择 `scripts/challenge_menu.gd`；本局模式 = `GameProfile.mode`（story / endless / challenge）。截图命令新增 `mode:challenge:horde`（先设模式再 `scene:` 进主场景）、`call1:方法:参数:节点`。冒烟测试跑之前要删 `user://profile.json`（和成就一起删整个 app_userdata 目录就行）。
 - 3.3 道具在哪：道具表 `scripts/item_defs.gd`（ITEMS / SPECIAL_AMMO / DROP_TABLE / BIG_WEAPONS，DLC 用 `ItemDefs.register_item` 加）；新枪数值 `weapons.gd`；子弹效果 `bullet.gd`；丧尸燃烧 / 冰冻 `zombie.gd` 的 `apply_status`；玩家吃道具 `player.gd` 的 `pick_item` / `_tick_items`。截图：`drop:weapon_laser:20`、`drop:ammo_ice:20`、`mutant:0:150`（数字 = 普通丧尸类型）。桌面 O 键用道具。
 - 3.2 新增截图命令：`mutant:bomber:80`（在主角右边 80 处放一只变异丧尸）、`drop:bike:10`（在主角旁边放掉落物）。变异丧尸数值 `enemy_defs.gd` 的 MUTANTS、行为 `scripts/zombie_mutation.gd`；能扔的东西 `scripts/thrown.gd` 的 THROWABLES；每波变异丧尸在 `level_config.gd` 的 `"mutants": {...}`。
@@ -63,7 +91,8 @@
 | 14 | 「是用枪的？你用手？」——原设定是持枪打丧尸（合金弹头式），2.1 版被改成只用拳脚 | 12-10 | ✅ 3.1 枪回到主力，拳脚保留，可收枪 |
 | 15 | 画面塑料感、没风格；要天气系统（风、雨、雷劈能劈到人） | 12-10 | ✅ 3.1 天气 5 种 + 落雷伤害 + 每关调色 |
 | 16 | 近战远程都要有，能收枪，地上东西能捡起来砸；丧尸种类多各有能力；道具系统（回血回蓝、特殊道具）、子弹特效技能、特效动效要丰富；一屏能塞多少丧尸 | 12-10 | ✅ 3.2 扔东西、抓摔、7 种变异丧尸、一屏 12～15 只；3.3 道具（回血 / 回气 / 无敌 / 磁铁 / 道具栏）、6 种特殊子弹、4 件新武器、必杀加火加电 |
-| 17 | 要的是「完整成品游戏、能娱乐」，像 Steam 上的那种；自己定详细规划直接做，别逐步汇报；留好 DLC 接口以后加新剧情 | 12-10 | 🔨 路线图 docs/plans/完整游戏路线图.md，阶段 1～4 完成 |
+| 17 | 要的是「完整成品游戏、能娱乐」，像 Steam 上的那种；自己定详细规划直接做，别逐步汇报；留好 DLC 接口以后加新剧情 | 12-10 | 🔨 路线图 docs/plans/完整游戏路线图.md，阶段 1～4 完成，阶段 5 一半（见上面「交接」） |
+| 18 | 项目收尾：登记好日志和没做完的，之后用普通会话继续 | 12-10 | ✅ 见上面「交接」 |
 | 13 | 能不能像《AI 训练师》那样高清（高清背景分层、立绘、打击特效、闪白、震屏、磨砂界面） | 12-10 | 🔧 背景 / 特效 / 闪白 / 震屏 / 磨砂界面已做；会动的人物找不到同档次免费整套动作图，仍是放大的像素人物（已跟作者说明）；对话高清立绘待做 |
 
 ## 🐞 未修复事项（已知问题）
@@ -87,6 +116,12 @@
 ---
 
 ## 📝 改动记录（新的写在最上面）
+
+### 2026-12-10（3.5 前半：声音、设置、Boss 预警，版本 3.5.0；作者要求收尾）
+- **为什么**：路线图阶段 5「像个正经出品的游戏」，先做最影响观感的声音；作者随后要求收尾，剩下的写进「交接」。
+- **声音**（新文件 `tools/make_audio.py`、`scripts/sound.gd`，Autoload `Sound`）：32 个音效（每把枪不同的枪声、拳脚、子弹打肉、爆炸、雷、丧尸叫、惨叫、金币、拾取、强化、菜单嘀声、过关 / 失败 / S 评价小曲）+ 8 首背景音乐（标题、5 关各一首、Boss、无尽）+ 雨声风声循环。全部代码合成，原创无版权问题。接入：开枪、命中、爆炸、电击、激光、雷劈、扔东西、电锯、挨打、捡道具、金币、菜单、结算盖章、每关 / Boss 换音乐、天气换环境声，手机上爆炸 / 雷 / 挨打会震动。
+- **设置菜单**（新文件 `scripts/settings_panel.gd`）：标题页和暂停菜单都有「设置」：音乐音量、音效音量、震动开关、按键大小（小 / 中 / 大）、画质（低 = 关掉全屏调色和雾、雨点减半）。存档在 `GameProfile.settings`。
+- **Boss 出招预警**：冲刺前地上闪红带、砸地前红圈变大、出拳踢腿前头上「！」，预警时间加长（冲刺 0.35→0.6 秒、砸地 0.4→0.7 秒）；换阶段弹横幅「第 N 阶段——招式变了」+ 雷声 + 震屏。
 
 ### 2026-12-10（3.4：成长和反复玩，版本 3.4.0 = 路线图阶段 4）
 - **为什么**：作者要「能娱乐」的完整游戏：打完一关想再打，越打越强，有反复玩的理由。

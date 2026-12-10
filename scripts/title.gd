@@ -10,6 +10,8 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
+	SoundKit.music("title")
+	SoundKit.ambient("")
 	_apply_hotblood_style()
 	_apply_v3_scene()
 
@@ -93,7 +95,8 @@ func _apply_v3_scene() -> void:
 	_add_btn(row1, "图鉴", Color(0.25, 0.55, 1.0), _open_codex)
 	_ach_btn = _add_btn(row2, "成就", Color(0.25, 0.55, 1.0), _open_achievements)
 	_diff_btn = _add_btn(row2, "", Color(0.35, 0.35, 0.45), _cycle_difficulty)
-	_diff_btn.custom_minimum_size = Vector2(250, 54)
+	_diff_btn.custom_minimum_size = Vector2(220, 54)
+	_add_btn(row2, "设置", Color(0.55, 0.45, 0.85), _open_settings)
 	_refresh_diff()
 	_start_btn.grab_focus.call_deferred()
 	if press_label:
@@ -155,6 +158,12 @@ func _open_challenges() -> void:
 		GameProfile.challenge_id = id
 		_go_select())
 	m.closed.connect(func() -> void: _start_btn.grab_focus())
+
+
+func _open_settings() -> void:
+	var sp := SettingsPanel.new()
+	add_child(sp)
+	sp.closed.connect(func() -> void: _start_btn.grab_focus())
 
 
 func _open_codex() -> void:
