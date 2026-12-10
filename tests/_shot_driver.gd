@@ -59,6 +59,13 @@ func _process(delta: float) -> void:
 			get_tree().current_scene.spawn_boss(Vector2(float(parts[2]), 420), parts[1])
 		"elite":
 			get_tree().current_scene.spawn_elite(parts[1], Vector2(float(parts[2]), 470))
+		"level":
+			get_tree().current_scene.load_level(int(parts[1]))
+		"strike":
+			var g := get_tree().current_scene
+			g.weather.strike_at(g.player.global_position.x + float(parts[1]))
+		"weather":
+			get_tree().current_scene.weather.set_weather(parts[1])
 		"gameover":
 			var g := get_tree().current_scene
 			if not ("game_over" in g):

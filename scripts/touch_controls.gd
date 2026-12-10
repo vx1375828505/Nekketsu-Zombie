@@ -31,7 +31,7 @@ const CUSTOM_PRESSED := Color(0.45, 0.45, 0.55, 0.85)
 
 # 主按钮显示的中文字（原先显示的是 A/B/X/Y 手柄图标，玩家看不懂哪个是哪个）
 const BUTTON_TEXT := {
-	"BtnShoot": "射/踢",
+	"BtnShoot": "射击",
 	"BtnJump": "跳",
 	"BtnMelee": "拳",
 	"BtnSpecial": "必杀",
@@ -69,6 +69,7 @@ func _ready() -> void:
 	_register_custom_button("BtnShop", "shop")
 	_register_custom_button("BtnPause", "pause")
 
+	_add_extra_buttons()
 	_apply_button_text()
 	_apply_layout()
 	# 等布局算完再记录摇杆原位
@@ -128,6 +129,38 @@ func _process(_delta: float) -> void:
 	var restart_btn := get_node_or_null("BtnRestart") as Control
 	if restart_btn:
 		restart_btn.visible = _is_game_over()
+
+
+# V3.1 新增两个小圆键：「雷」扔手雷、「收枪」收枪/掏枪（复制拳键的样子）
+func _add_extra_buttons() -> void:
+	var src := get_node_or_null("BtnMelee") as Control
+	if src == null or get_node_or_null("BtnGrenade"):
+		return
+	var specs := [
+		["BtnGrenade", "grenade", "雷", Rect2(-282, -112, 78, 78), Color(0.35, 0.55, 0.2, 0.9), Color(0.55, 0.8, 0.35, 1.0)],
+		["BtnHolster", "holster", "收枪", Rect2(-388, -98, 70, 70), Color(0.3, 0.3, 0.36, 0.85), Color(0.5, 0.5, 0.6, 1.0)],
+	]
+	for sp in specs:
+		var b := src.duplicate() as Control
+		b.name = sp[0]
+		add_child(b)
+		_set_rect(b, Vector2(1, 1), sp[3])
+		var icon := b.get_node_or_null("IconTex")
+		if icon:
+			icon.visible = false
+		var lbl := b.get_node_or_null("Label") as Label
+		if lbl:
+			lbl.visible = true
+			lbl.text = sp[2]
+			lbl.add_theme_font_size_override("font_size", 24 if String(sp[2]).length() > 1 else 30)
+			lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+			lbl.add_theme_constant_override("outline_size", 6)
+			lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+			lbl.offset_left = 0
+			lbl.offset_top = 0
+			lbl.offset_right = 0
+			lbl.offset_bottom = 0
+		_register_button(sp[0], sp[1], sp[4], sp[5])
 
 
 # 主按钮：隐藏手柄字母图标，显示中文字

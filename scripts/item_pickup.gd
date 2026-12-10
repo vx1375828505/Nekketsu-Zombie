@@ -17,6 +17,51 @@ func _ready() -> void:
 	# V2.1 近战武器拾取视觉
 	elif item_type in ["iron_pipe", "tire", "trash_lid"]:
 		_setup_melee_weapon_visual()
+	# V3.1 枪械 / 手雷：像素图标 + 上下浮动 + 闪光 + 名字
+	if ResourceLoader.exists("res://assets/items/%s.png" % item_type):
+		_setup_icon_visual()
+
+
+const ITEM_NAMES := {"weapon_mg": "机枪", "weapon_shotgun": "霰弹枪", "weapon_grenade": "手雷+3"}
+
+
+func _setup_icon_visual() -> void:
+	var icon := get_node_or_null("Icon") as CanvasItem
+	if icon:
+		icon.visible = false
+	var holder := Node2D.new()
+	add_child(holder)
+	var glow := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 16:
+		var ang := TAU * i / 16.0
+		pts.append(Vector2(cos(ang) * 20.0, sin(ang) * 9.0))
+	glow.polygon = pts
+	glow.color = Color(1.0, 0.85, 0.2, 0.35)
+	glow.position = Vector2(0, 6)
+	holder.add_child(glow)
+	var spr := Sprite2D.new()
+	spr.texture = load("res://assets/items/%s.png" % item_type)
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	spr.scale = Vector2(2, 2)
+	spr.position = Vector2(0, -8)
+	holder.add_child(spr)
+	var l := Label.new()
+	l.text = String(ITEM_NAMES.get(item_type, ""))
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3))
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 4)
+	l.position = Vector2(-30, -34)
+	l.size = Vector2(60, 14)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	holder.add_child(l)
+	var tw := spr.create_tween().set_loops()
+	tw.tween_property(spr, "position:y", -14.0, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(spr, "position:y", -8.0, 0.45).set_trans(Tween.TRANS_SINE)
+	var tw2 := glow.create_tween().set_loops()
+	tw2.tween_property(glow, "modulate:a", 0.3, 0.45)
+	tw2.tween_property(glow, "modulate:a", 1.0, 0.45)
 
 
 func _setup_melee_weapon_visual() -> void:

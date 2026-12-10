@@ -107,6 +107,7 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	_setup_camera()
+	_setup_weather()
 	# V3.0 第 1 关直接摆在 main.tscn 里，也换上分层街景
 	var lv0 := $World.get_node_or_null("Level")
 	var cfg0: Dictionary = LevelConfig.get_level(current_level)
@@ -317,10 +318,39 @@ func _blocking_enemy_alive() -> bool:
 	return false
 
 
+# ---- V3.1 天气 + 调色 ----
+var weather: Weather = null
+
+
+func _setup_weather() -> void:
+	weather = Weather.new()
+	weather.name = "Weather"
+	weather.ground_y = GROUND_Y - 30.0
+	add_child(weather)
+	# 天气层在 1，血条和触屏按键往上挪，不被雨和调色盖住
+	if hud:
+		hud.layer = 2
+	var tc := get_node_or_null("TouchControls") as CanvasLayer
+	if tc:
+		tc.layer = 3
+	_apply_level_weather(false)
+
+
+func _apply_level_weather(second_segment: bool) -> void:
+	if weather == null:
+		return
+	var cfg: Dictionary = LevelConfig.get_level(current_level)
+	var w := String(cfg.get("weather", "clear"))
+	if second_segment and String(cfg.get("weather2", "")) != "":
+		w = String(cfg["weather2"])
+	weather.set_weather(w)
+
+
 # 第二段换个色调，让玩家感觉到了新地方
 func _apply_segment_tint() -> void:
 	var lv := $World.get_node_or_null("Level") as CanvasItem
 	var cfg: Dictionary = LevelConfig.get_level(current_level)
+	_apply_level_weather(true)
 	var bd2 := String(cfg.get("backdrop2", ""))
 	if lv and lv.has_method("use_backdrop") and bd2 != "" and bd2 != String(cfg.get("backdrop", "")):
 		lv.use_backdrop(bd2, GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
@@ -421,6 +451,7 @@ func load_level(index: int) -> void:
 	# V3.0 分层街景背景
 	if new_level.has_method("use_backdrop") and String(lv.get("backdrop", "")) != "":
 		new_level.use_backdrop(String(lv["backdrop"]), GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
+	_apply_level_weather(false)
 	# 重置波次并启动第一波
 	wave = 0
 	_spawn_queue.clear()
@@ -527,6 +558,9 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	_check_combo_attack()
 	var range_x := 60.0 * source_player.get_buff_multiplier("melee_range")
 	var dmg := int(round(source_player.current_melee_damage * source_player.get_buff_multiplier("attack")))
+	# V3.1 收枪空手时拳脚更狠
+	if not source_player.gun_drawn and source_player.equipped_melee_weapon == "":
+		dmg = int(ceil(float(dmg) * Player.UNARMED_DMG_MULT))
 	for child in zombies.get_children():
 		if child is Zombie and not child.is_queued_for_deletion():
 			var z: Zombie = child
@@ -790,10 +824,12 @@ func _try_connect_pickup(n: Node) -> void:
 func _on_item_picked(item_type: String) -> void:
 	match item_type:
 		"weapon_mg":
+			player.gun_drawn = true
 			player.switch_weapon("machine_gun")
 			player.weapon_ammo["machine_gun"] = 120
 			player._refresh_ammo_hud()
 		"weapon_shotgun":
+			player.gun_drawn = true
 			player.switch_weapon("shotgun")
 			player.weapon_ammo["shotgun"] = 24
 			player._refresh_ammo_hud()
@@ -878,9 +914,12 @@ func _on_zombie_died(z: Node2D) -> void:
 		if not pool.is_empty():
 			var bt: String = str(pool[randi() % pool.size()])
 			_spawn_buff_drop(z.global_position, bt)
-	# V2.1：精英/Boss 死亡 15% 概率掉落实用枪械（machine_gun/shotgun）
-	if z.is_in_group("elites") or z.is_in_group("boss"):
-		if randf() < 0.15:
+	# V3.1 枪回到主力：普通丧尸 5% 掉机枪/霰弹，精英/Boss 60%；另有 4% 掉手雷
+	if randf() < 0.04:
+		_spawn_buff_drop(z.global_position + Vector2(14, 0), "weapon_grenade")
+	var gun_chance := 0.6 if (z.is_in_group("elites") or z.is_in_group("boss")) else 0.05
+	if true:
+		if randf() < gun_chance:
 			var wt: String = "weapon_mg" if randf() < 0.5 else "weapon_shotgun"
 			_spawn_buff_drop(z.global_position, wt)
 	# ---- V1.2 金币掉落（按丧尸类型，不影响既有掉落物/buff/能量逻辑）----

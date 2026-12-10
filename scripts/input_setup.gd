@@ -1,6 +1,6 @@
 extends Node
 # 输入映射注册（代码注册，避免手写复杂的事件对象）
-# 桌面端：A/D 或方向键移动，W/空格 跳跃，S 下蹲，J/鼠标左键 射击，K 近战，L 必杀，R 重开
+# 桌面端：A/D 或方向键移动，W/空格 跳跃，S 下蹲，J/鼠标左键 射击，K 近战，L 必杀，U 收枪/掏枪，I 手雷，R 重开
 
 const PIXEL_FONT := "res://assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf"
 
@@ -15,6 +15,9 @@ func _ready() -> void:
 	_add_key_action("melee", [KEY_K])
 	_add_key_action("special", [KEY_L])
 	_add_key_action("restart", [KEY_R])
+	# V3.1 收枪/掏枪、扔手雷
+	_add_key_action("holster", [KEY_U])
+	_add_key_action("grenade", [KEY_I])
 
 	# ---- V1.1 本地双人：P2 键位（小键盘，与 P1 完全不冲突）----
 	_add_key_action("p2_move_left", [KEY_KP_4])
@@ -25,6 +28,8 @@ func _ready() -> void:
 	_add_key_action("p2_melee", [KEY_KP_ADD])
 	_add_key_action("p2_special", [KEY_KP_SUBTRACT])
 	_add_key_action("p2_restart", [KEY_KP_MULTIPLY])
+	_add_key_action("p2_holster", [KEY_KP_7])
+	_add_key_action("p2_grenade", [KEY_KP_9])
 
 	# 鼠标左键射击只在电脑上开：手机上已打开「触摸模拟鼠标」（让按钮能点），
 	# 若也绑定左键，每次摸屏幕（包括推摇杆）都会误触发射击。

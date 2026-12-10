@@ -195,7 +195,7 @@ func set_energy(v: float, m: float) -> void:
 # V2.4 武器名显示中文、无限弹药显示 ∞（原先显示 pistol、-1/-1）
 const WEAPON_NAMES := {
 	"pistol": "手枪", "machine_gun": "机关枪", "shotgun": "霰弹枪", "grenade": "手雷",
-	"iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "垃圾桶盖",
+	"iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "垃圾桶盖", "fist": "空手（拳脚 ×1.3）",
 }
 
 static func _weapon_text(id: String) -> String:

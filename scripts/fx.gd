@@ -224,3 +224,176 @@ class Spark extends Node2D:
 		draw_colored_polygon(_star(sz * 1.25, sz * 0.4, 8, 0.2), Color(0, 0, 0, a * 0.8))
 		draw_colored_polygon(_star(sz, sz * 0.32, 8, 0.2), Color(col.r, col.g, col.b, a))
 		draw_colored_polygon(_star(sz * 0.55, sz * 0.2, 6, 0.6), Color(1, 1, 1, a))
+
+
+# ---------------- V3.1 枪械特效 ----------------
+# 枪口火光：沿射击方向拉长的星形，机枪小而密，霰弹大
+func muzzle(pos: Vector2, dir: Vector2, weapon: String = "pistol") -> void:
+	var w := _world()
+	if w == null:
+		return
+	var m := Muzzle.new()
+	m.dir = dir
+	m.size = 1.6 if weapon == "shotgun" else (0.8 if weapon == "machine_gun" else 1.0)
+	m.global_position = pos
+	m.z_index = 55
+	w.add_child(m)
+	if weapon == "shotgun":
+		shake(3.0, 0.08)
+
+
+# 弹壳：往后上方弹出，落地弹一下再消失
+func shell(pos: Vector2, facing: int, floor_y: float) -> void:
+	var w := _world()
+	if w == null:
+		return
+	var s := Shell.new()
+	s.global_position = pos
+	s.vel = Vector2(-float(facing) * randf_range(50, 90), randf_range(-170, -120))
+	s.floor_y = floor_y + randf_range(-3, 3)
+	s.z_index = 45
+	w.add_child(s)
+
+
+# 飘字（「掏枪!」「空手!」「没雷了」等）
+func text(pos: Vector2, msg: String, col: Color = Color(1.0, 0.9, 0.3)) -> void:
+	var w := _world()
+	if w == null:
+		return
+	var l := Label.new()
+	l.text = msg
+	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	l.z_index = 60
+	l.position = pos + Vector2(-30, 0)
+	l.size = Vector2(60, 20)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	w.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", l.position.y - 20.0, 0.5).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(l.queue_free)
+
+
+class Muzzle extends Node2D:
+	var dir := Vector2.RIGHT
+	var size := 1.0
+	var _t := 0.0
+	const LIFE := 0.06
+
+	func _ready() -> void:
+		rotation = dir.angle()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := 1.0 - _t / LIFE
+		var L := 16.0 * size * (0.8 + randf() * 0.4)
+		var H := 6.0 * size
+		var outer := PackedVector2Array([Vector2(-2, 0), Vector2(L * 0.35, -H), Vector2(L * 0.55, -H * 0.4), Vector2(L, 0), Vector2(L * 0.55, H * 0.4), Vector2(L * 0.35, H)])
+		draw_colored_polygon(outer, Color(1.0, 0.55, 0.1, k))
+		var inner := PackedVector2Array([Vector2(0, 0), Vector2(L * 0.3, -H * 0.5), Vector2(L * 0.7, 0), Vector2(L * 0.3, H * 0.5)])
+		draw_colored_polygon(inner, Color(1.0, 0.95, 0.6, k))
+		draw_circle(Vector2(2, 0), 4.0 * size, Color(1, 1, 1, k))
+
+
+class Shell extends Node2D:
+	var vel := Vector2.ZERO
+	var floor_y := 0.0
+	var _bounced := false
+	var _life := 0.9
+
+	func _process(delta: float) -> void:
+		_life -= delta
+		vel.y += 700.0 * delta
+		position += vel * delta
+		rotation += 18.0 * delta * signf(vel.x)
+		if global_position.y >= floor_y and vel.y > 0.0:
+			global_position.y = floor_y
+			if _bounced:
+				vel = Vector2.ZERO
+			else:
+				vel = Vector2(vel.x * 0.4, -vel.y * 0.35)
+				_bounced = true
+		modulate.a = clampf(_life / 0.3, 0.0, 1.0)
+		if _life <= 0.0:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_rect(Rect2(-2.5, -1.2, 5, 2.4), Color(0.1, 0.06, 0.0))
+		draw_rect(Rect2(-2, -0.8, 4, 1.6), Color(0.95, 0.75, 0.25))
+
+
+# ---------------- V3.1 爆炸（手雷 / 落雷 / 自爆丧尸共用）----------------
+func explosion(pos: Vector2, radius: float = 80.0) -> void:
+	var w := _world()
+	if w == null:
+		return
+	var e := Boom.new()
+	e.radius = radius
+	e.global_position = pos
+	e.z_index = 52
+	w.add_child(e)
+	# 飞溅碎块
+	for i in 14:
+		var d := ColorRect.new()
+		d.size = Vector2(4, 4)
+		d.color = [Color(1.0, 0.8, 0.2), Color(0.25, 0.2, 0.18), Color(1.0, 0.45, 0.1)][i % 3]
+		d.position = pos - d.size / 2.0
+		d.z_index = 53
+		w.add_child(d)
+		var ang := randf_range(PI * 1.05, PI * 1.95)
+		var dist := randf_range(0.5, 1.1) * radius
+		var tw := d.create_tween().set_parallel(true)
+		tw.tween_property(d, "position", d.position + Vector2(cos(ang), sin(ang)) * dist, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(d, "modulate:a", 0.0, 0.5)
+		tw.chain().tween_callback(d.queue_free)
+	shake(9.0, 0.3)
+	hitstop(0.05)
+
+
+class Boom extends Node2D:
+	var radius := 80.0
+	var _t := 0.0
+	const LIFE := 0.7
+	var _puffs: Array = []
+
+	func _ready() -> void:
+		for i in 9:
+			var a := randf() * TAU
+			_puffs.append([Vector2(cos(a) * randf_range(0.1, 0.5), sin(a) * randf_range(0.1, 0.35) - 0.2), randf_range(0.3, 0.55)])
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := _t / LIFE
+		# 冲击波圈
+		var ring_r := radius * (0.3 + k * 1.1)
+		draw_arc(Vector2.ZERO, ring_r, 0, TAU, 40, Color(1, 0.95, 0.8, maxf(0.0, 0.8 - k * 1.6)), 4.0)
+		# 第一帧白闪
+		if k < 0.08:
+			draw_circle(Vector2.ZERO, radius * 0.9, Color(1, 1, 0.9, 0.9))
+		# 火球 → 烟
+		for p in _puffs:
+			var off: Vector2 = p[0] * radius
+			off.y -= k * radius * 0.6
+			var r: float = float(p[1]) * radius * (0.6 + k * 0.7)
+			var fire := clampf(1.0 - k * 2.2, 0.0, 1.0)
+			var col := Color(0.18, 0.15, 0.14, 0.85 * (1.0 - k)).lerp(Color(1.0, 0.55, 0.12, 1.0), fire)
+			draw_circle(off + Vector2(2, 3), r, Color(0, 0, 0, 0.5 * (1.0 - k)))
+			draw_circle(off, r, col)
+			if fire > 0.3:
+				draw_circle(off + Vector2(-r * 0.2, -r * 0.2), r * 0.55, Color(1.0, 0.92, 0.5, fire))
