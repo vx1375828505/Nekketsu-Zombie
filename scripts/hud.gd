@@ -76,7 +76,36 @@ func _ready() -> void:
 	game_over.visible = false
 	_collect_squares()
 	_start_coin_blink()
+	_apply_mobile_layout()
 	_apply_safe_area()
+
+
+# V2.4 手机布局重排：屏幕下方只留摇杆和按键，信息全部挪到上方，互不遮挡。
+# - 1P 武器面板：左下 → 左上（顶部黑条下方），缩小到 70%
+# - 2P 武器面板：隐藏（2P 是电脑队友，玩家不需要看它的弹药）
+# - 波次/击倒/金币/时间：底部中间 → 顶部中间（Boss 血条下方）
+const WEAPON_PANEL_SCALE := 0.7
+func _apply_mobile_layout() -> void:
+	var wp_w := weapon_panel.offset_right - weapon_panel.offset_left
+	var wp_h := weapon_panel.offset_bottom - weapon_panel.offset_top
+	weapon_panel.anchor_top = 0.0
+	weapon_panel.anchor_bottom = 0.0
+	weapon_panel.offset_left = 16.0
+	weapon_panel.offset_top = 66.0
+	weapon_panel.offset_right = 16.0 + wp_w
+	weapon_panel.offset_bottom = 66.0 + wp_h
+	weapon_panel.scale = Vector2(WEAPON_PANEL_SCALE, WEAPON_PANEL_SCALE)
+	weapon_panel2.visible = false
+	var ib := $InfoBar as HBoxContainer
+	ib.anchor_top = 0.0
+	ib.anchor_bottom = 0.0
+	ib.offset_top = 100.0
+	ib.offset_bottom = 120.0
+	ib.alignment = BoxContainer.ALIGNMENT_CENTER
+	for lbl in ib.get_children():
+		if lbl is Label:
+			lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+			lbl.add_theme_constant_override("outline_size", 5)
 
 func _collect_squares() -> void:
 	for c in energy_grid.get_children():
@@ -118,9 +147,12 @@ func _apply_safe_area() -> void:
 	insert_coin_label.offset_right -= right_margin
 	insert_coin_label.offset_top += top_margin
 	score_label.offset_top += top_margin
-	# 左下/右下武器面板
+	# 左上武器面板（V2.4 已挪到顶部）
 	weapon_panel.offset_left += left_margin
-	weapon_panel.offset_bottom -= bottom_margin
+	weapon_panel.offset_top += top_margin
+	weapon_panel.offset_bottom += top_margin
+	$InfoBar.offset_top += top_margin
+	$InfoBar.offset_bottom += top_margin
 	weapon_panel2.offset_right -= right_margin
 	weapon_panel2.offset_bottom -= bottom_margin
 	# buff 区
@@ -160,8 +192,22 @@ func set_energy(v: float, m: float) -> void:
 			_energy_tween.kill()
 		energy_grid.modulate = Color(1, 1, 1)
 
+# V2.4 武器名显示中文、无限弹药显示 ∞（原先显示 pistol、-1/-1）
+const WEAPON_NAMES := {
+	"pistol": "手枪", "machine_gun": "机关枪", "shotgun": "霰弹枪", "grenade": "手雷",
+	"iron_pipe": "铁管", "tire": "轮胎", "trash_lid": "垃圾桶盖",
+}
+
+static func _weapon_text(id: String) -> String:
+	return WEAPON_NAMES.get(id, id)
+
+static func _ammo_text(v: int, m: int) -> String:
+	if m < 0 or v < 0:
+		return "∞"
+	return "%d/%d" % [v, m]
+
 func set_ammo(v: int, m: int) -> void:
-	ammo_label.text = "%d/%d" % [v, m]
+	ammo_label.text = _ammo_text(v, m)
 
 func set_wave(w: int) -> void:
 	wave_label.text = "第 %d 波" % w
@@ -185,7 +231,7 @@ func set_time(t: float) -> void:
 		time_label.text = "%02d:%02d" % [mm, ss]
 
 func set_weapon(name: String) -> void:
-	weapon_name.text = name
+	weapon_name.text = _weapon_text(name)
 
 func set_grenades(count: int) -> void:
 	grenade_label.text = "手雷 x%d" % count
@@ -256,10 +302,10 @@ func set_energy_p2(v: float, m: float) -> void:
 		energy_grid2.modulate = Color(1, 1, 1)
 
 func set_ammo_p2(v: int, m: int) -> void:
-	ammo_label2.text = "%d/%d" % [v, m]
+	ammo_label2.text = _ammo_text(v, m)
 
 func set_weapon_p2(name: String) -> void:
-	weapon_name2.text = name
+	weapon_name2.text = _weapon_text(name)
 
 func set_grenades_p2(count: int) -> void:
 	grenade_label2.text = "手雷 x%d" % count
