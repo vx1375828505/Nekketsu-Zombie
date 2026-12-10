@@ -96,6 +96,10 @@ var special_ammo := ""               # fire / electric / ice / pierce / explosiv
 var special_ammo_time := 0.0
 var star_time := 0.0                 # 无敌星剩余秒数
 var magnet_time := 0.0               # 磁铁剩余秒数
+var hits_taken := 0                   # V3.4 本关挨打次数（结算评价用）
+var second_wind_used := false         # V3.4「不死身」被动本关用过没有
+var gun_locked := false               # V3.4 挑战关：不许用枪
+signal got_hit(dmg: int)
 var bag: Array = []                  # 道具栏（最多 2 个）
 var _saw_timer := 0.0
 
@@ -228,6 +232,9 @@ func apply_character(char_id: String) -> void:
 	char_speed_mult = float(data.get("speed_mult", 1.0))
 	char_atk_mult = float(data.get("atk_mult", 1.0))
 	char_hp_mult = float(data.get("hp_mult", 1.0))
+	# V3.4 角色等级：每级 +4% 血、+3% 攻（GameProfile 长期存档）
+	char_hp_mult *= GameProfile.hp_mult(char_id)
+	char_atk_mult *= GameProfile.atk_mult(char_id)
 	char_jump_mult = float(data.get("jump_mult", 1.0))
 	char_melee_range_mult = float(data.get("melee_range_mult", 1.0))
 	# 体力倍率：不改 MAX_HP 常量，只调整实际 hp 上限
@@ -458,6 +465,8 @@ func _physics_process(delta: float) -> void:
 				_try_kick()
 		elif is_on_floor() and _enemy_close_in_front():
 			_try_kick()
+			if has_passive("kick_knock"):
+				_kick_knock()
 		else:
 			_try_shoot()
 	elif gun_drawn and not half_zombie and current_weapon in ["machine_gun", "flamer", "laser"] and _is_shoot_held():
@@ -861,7 +870,10 @@ func switch_weapon(name: String) -> bool:
 
 
 func get_weapon_max_ammo(name: String) -> int:
-	return int(WEAPONS.get(name, {}).get("max_ammo", -1))
+	var m := int(WEAPONS.get(name, {}).get("max_ammo", -1))
+	if m > 0:
+		m = int(round(float(m) * GameProfile.weapon_clip_mult(name)))  # V3.4 武器升级：弹夹变大
+	return m
 
 
 func _refresh_ammo_hud() -> void:
@@ -883,11 +895,27 @@ func has_gun_equipped() -> bool:
 func toggle_gun() -> void:
 	if dead or half_zombie:
 		return
+	if gun_locked and not gun_drawn:
+		var fxl := get_node_or_null("/root/Fx")
+		if fxl:
+			fxl.text(global_position + Vector2(0, -70), "这关不许用枪!", Color(1.0, 0.45, 0.3))
+		return
 	gun_drawn = not gun_drawn
 	var fx := get_node_or_null("/root/Fx")
 	if fx and fx.has_method("text"):
 		fx.text(global_position + Vector2(0, -70), "掏枪!" if gun_drawn else "空手!", Color(1.0, 0.85, 0.2) if gun_drawn else Color(1.0, 0.45, 0.3))
 	weapon_changed.emit(current_weapon if gun_drawn else "fist")
+
+
+# V3.4「贴脸踢带击退」被动：贴脸踢把前面的丧尸踢倒往后滑
+func _kick_knock() -> void:
+	for z in get_tree().get_nodes_in_group("zombies"):
+		var n := z as Node2D
+		if n == null or n.is_queued_for_deletion() or not n.has_method("knock_down"):
+			continue
+		var dx := n.global_position.x - global_position.x
+		if dx * float(facing) > -6.0 and absf(dx) < CLOSE_KICK_RANGE + 8.0 and absf(n.global_position.y - global_position.y) < 40.0:
+			n.knock_down(float(facing))
 
 
 # 前方贴脸有没有敌人（有 → 射击键自动变踢）
@@ -985,7 +1013,7 @@ func _try_shoot() -> void:
 		return
 	if cur > 0:
 		weapon_ammo[current_weapon] = cur - 1
-	shoot_cooldown = float(WEAPONS[current_weapon].cooldown)
+	shoot_cooldown = float(WEAPONS[current_weapon].cooldown) / GameProfile.weapon_rate_mult(current_weapon)  # V3.4 武器升级
 
 	var d := Vector2(facing, 0.0)
 	var muzzle := get_muzzle_pos()
@@ -1278,7 +1306,21 @@ func take_damage(dmg: int) -> void:
 		melee_weapon_durability -= 2
 		if melee_weapon_durability <= 0:
 			_break_melee_weapon()
+	# V3.4 难度和「铁骨」被动
+	real = int(round(float(real) * GameProfile.diff("hurt") * (0.85 if has_passive("tough") else 1.0)))
 	real = maxi(real, 0)
+	if real > 0:
+		hits_taken += 1
+		got_hit.emit(real)
+	# V3.4「不死身」被动：每关一次，被打倒时满血站起
+	if (hp - real) <= 0 and not second_wind_used and has_passive("second_wind"):
+		second_wind_used = true
+		hp = int(100 * char_hp_mult)
+		hp_changed.emit(hp, hp)
+		var fxs := get_node_or_null("/root/Fx")
+		if fxs:
+			fxs.text(global_position + Vector2(0, -90), "不死身！", Color(1.0, 0.4, 0.3))
+		return
 	# ---- V2.2 根性起身：本次伤害会致死时，消耗热血魂原地站起 ----
 	var actual_max := int(100 * char_hp_mult)
 	if (hp - real) <= 0 and can_stand_up and energy >= STAND_UP_ENERGY_COST and energy < MAX_ENERGY:
@@ -2050,6 +2092,9 @@ func _apply_effect(e: Dictionary) -> void:
 
 func _tick_items(delta: float) -> void:
 	_update_melee_spr(delta)
+	if gun_locked and gun_drawn:
+		gun_drawn = false
+		weapon_changed.emit("fist")
 	var changed := false
 	if special_ammo_time > 0.0:
 		special_ammo_time -= delta
@@ -2116,3 +2161,10 @@ func _update_melee_spr(_delta: float) -> void:
 			if fx and fx.has_method("spark"):
 				fx.spark(to_global(base + Vector2(9.0 * facing, 0)), false, Color(1.0, 0.8, 0.3))
 	_melee_spr.position = base
+
+
+# ---- V3.4 角色等级被动 ----
+func has_passive(pid: String) -> bool:
+	if is_bot:
+		return false
+	return GameProfile.has_passive(character_id, pid)

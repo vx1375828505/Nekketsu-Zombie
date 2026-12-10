@@ -73,6 +73,29 @@ var _hz_tween: Tween = null
 var _hz_tween2: Tween = null
 
 # ---- V3.3 道具状态条（武器框上面一行）：特殊子弹剩余秒数、无敌星、磁铁、道具栏 ----
+# V3.4 无尽 / 挑战模式：屏幕上方中间显示「第几波 / 剩几秒 / 击倒几只」
+var _mode_label: Label = null
+
+
+func set_mode_text(t: String) -> void:
+	if _mode_label == null:
+		_mode_label = Label.new()
+		_mode_label.anchor_left = 0.5
+		_mode_label.anchor_right = 0.5
+		_mode_label.offset_left = -360
+		_mode_label.offset_right = 360
+		_mode_label.offset_top = 56
+		_mode_label.offset_bottom = 88
+		_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_mode_label.add_theme_font_size_override("font_size", 24)
+		_mode_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+		_mode_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_mode_label.add_theme_constant_override("outline_size", 8)
+		add_child(_mode_label)
+	_mode_label.text = t
+	_mode_label.visible = t != ""
+
+
 var _item_label: Label = null
 var _item_player: Node = null
 

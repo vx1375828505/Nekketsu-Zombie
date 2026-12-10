@@ -48,7 +48,7 @@ func _apply_v3_scene() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.add_child(shade)
 	# 两位主角（国夫、阿力）站在广场上
-	for spec in [["res://assets/characters/kunio/000.png", Vector2(370, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(910, 640), -1.0]]:
+	for spec in [["res://assets/characters/kunio/000.png", Vector2(250, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(1030, 640), -1.0]]:
 		var sp := Sprite2D.new()
 		sp.texture = load(spec[0])
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -60,31 +60,41 @@ func _apply_v3_scene() -> void:
 		var tw := sp.create_tween().set_loops()
 		tw.tween_property(sp, "position:y", spec[1].y - 6, 0.6).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(sp, "position:y", spec[1].y, 0.6).set_trans(Tween.TRANS_SINE)
-	# 菜单按钮
+	# 菜单按钮（V3.4：剧情 / 无尽 / 挑战 / 图鉴 / 成就 / 难度）
 	var box := VBoxContainer.new()
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
 	box.anchor_top = 1.0
 	box.anchor_bottom = 1.0
-	box.offset_left = -170
-	box.offset_right = 170
-	box.offset_top = -300
-	box.offset_bottom = -110
-	box.add_theme_constant_override("separation", 18)
+	box.offset_left = -330
+	box.offset_right = 330
+	box.offset_top = -330
+	box.offset_bottom = -96
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 14)
 	add_child(box)
 	_start_btn = Button.new()
-	_start_btn.text = "开始游戏"
-	UiKit.arcade(_start_btn, Color(1.0, 0.82, 0.18), 34, Vector2(340, 78))
+	_start_btn.text = "剧情模式"
+	UiKit.arcade(_start_btn, Color(1.0, 0.82, 0.18), 34, Vector2(340, 76))
 	_start_btn.set_meta("default_focus", true)
 	_start_btn.pressed.connect(_advance)
+	_start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_start_btn)
-	_ach_btn = Button.new()
-	_ach_btn.text = "成就"
-	UiKit.arcade(_ach_btn, Color(0.25, 0.55, 1.0), 28, Vector2(340, 64))
-	_ach_btn.pressed.connect(_open_achievements)
-	box.add_child(_ach_btn)
-	_start_btn.focus_neighbor_bottom = _ach_btn.get_path()
-	_ach_btn.focus_neighbor_top = _start_btn.get_path()
+	var row1 := HBoxContainer.new()
+	row1.alignment = BoxContainer.ALIGNMENT_CENTER
+	row1.add_theme_constant_override("separation", 14)
+	box.add_child(row1)
+	var row2 := HBoxContainer.new()
+	row2.alignment = BoxContainer.ALIGNMENT_CENTER
+	row2.add_theme_constant_override("separation", 14)
+	box.add_child(row2)
+	_add_btn(row1, "无尽模式", Color(0.9, 0.35, 0.25), _start_endless)
+	_add_btn(row1, "挑战关", Color(0.9, 0.35, 0.25), _open_challenges)
+	_add_btn(row1, "图鉴", Color(0.25, 0.55, 1.0), _open_codex)
+	_ach_btn = _add_btn(row2, "成就", Color(0.25, 0.55, 1.0), _open_achievements)
+	_diff_btn = _add_btn(row2, "", Color(0.35, 0.35, 0.45), _cycle_difficulty)
+	_diff_btn.custom_minimum_size = Vector2(250, 54)
+	_refresh_diff()
 	_start_btn.grab_focus.call_deferred()
 	if press_label:
 		press_label.text = "方向键选择 · 确认键进入"
@@ -105,6 +115,61 @@ static func _bg_files(dir: String) -> Array:
 			out.append(fn)
 	out.sort()
 	return out
+
+
+var _diff_btn: Button
+
+
+func _add_btn(parent: Node, text: String, col: Color, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	UiKit.arcade(b, col, 24, Vector2(170, 54))
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+func _refresh_diff() -> void:
+	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+	_diff_btn.text = "难度：" + String(d.get("name", ""))
+
+
+func _cycle_difficulty() -> void:
+	GameProfile.cycle_difficulty()
+	_refresh_diff()
+	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+	if press_label:
+		press_label.text = String(d.get("desc", ""))
+
+
+func _start_endless() -> void:
+	GameProfile.mode = "endless"
+	_go_select()
+
+
+func _open_challenges() -> void:
+	var m := ChallengeMenu.new()
+	add_child(m)
+	m.picked.connect(func(id: String) -> void:
+		GameProfile.mode = "challenge"
+		GameProfile.challenge_id = id
+		_go_select())
+	m.closed.connect(func() -> void: _start_btn.grab_focus())
+
+
+func _open_codex() -> void:
+	var c := CodexPanel.new()
+	add_child(c)
+	c.closed.connect(func() -> void: _start_btn.grab_focus())
+
+
+func _go_select() -> void:
+	_can_advance = false
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("change_scene"):
+		fx.change_scene("res://scenes/select.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/select.tscn")
 
 
 func _open_achievements() -> void:
@@ -204,6 +269,7 @@ func _process(delta: float) -> void:
 func _advance() -> void:
 	if not _can_advance:
 		return
+	GameProfile.mode = "story"
 	_can_advance = false
 	var fx := get_node_or_null("/root/Fx")
 	if fx:

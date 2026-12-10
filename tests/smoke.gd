@@ -59,6 +59,7 @@ func _run() -> void:
 	_test_v23_level5_arena()
 	_test_v32_mutants()
 	_test_v33_items()
+	_test_v34_progress()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -493,7 +494,7 @@ func _test_economy() -> void:
 	assert(economy.total_earned == 0, "重置后累计金币为 0")
 	# 商品数据
 	assert(economy.SHOP_ITEMS.size() >= 10, "商店至少 10 种商品")
-	assert(economy.get_categories().size() == 4, "商店 4 个分类")
+	assert(economy.get_categories().size() == 5, "商店 5 个分类（V3.4 加武器升级）")
 	assert(economy.get_items_by_category("ammo").size() >= 3, "弹药分类至少 3 件")
 	assert(economy.get_items_by_category("skill").size() >= 2, "技能书分类至少 2 件")
 	# coins_changed 信号存在
@@ -1800,3 +1801,82 @@ func _test_v33_items() -> void:
 	assert(z._burn_t > 0.0, "燃烧弹点着")
 	z.queue_free()
 	print("v33 items ok")
+
+
+
+# ---- V3.4 成长和反复玩：等级 / 被动 / 武器升级 / 难度 / 评价 / 无尽 / 挑战 / 图鉴 ----
+func _test_v34_progress() -> void:
+	GameProfile.reset_all()
+	assert(GameProfile.get_level("pompadour") == 1, "新存档 1 级")
+	var up := GameProfile.add_xp("pompadour", 120 + 160 + 200 + 240)   # 升到 5 级
+	assert(int(up["to"]) == 5, "经验够了升到 5 级")
+	assert((up["passives"] as Array).size() == 1, "5 级解锁一个被动")
+	assert(GameProfile.has_passive("pompadour", "kick_knock"), "5 级被动：贴脸踢带击退")
+	assert(not GameProfile.has_passive("pompadour", "lucky"), "10 级被动还没有")
+	assert(GameProfile.hp_mult("pompadour") > 1.1, "等级加血")
+	# 武器升级
+	assert(GameProfile.upgrade_cost("machine_gun") == GameProfile.UPGRADE_COST[0], "升级价格")
+	var Economy = load("res://scripts/economy.gd").new()
+	Economy.add_coins(5000)
+	assert(Economy.buy_item("up_machine_gun", null), "商店能升级机枪")
+	assert(GameProfile.weapon_level("machine_gun") == 1, "机枪 1 级")
+	assert(GameProfile.weapon_dmg_mult("machine_gun") > 1.0, "升级加伤害")
+	Economy.buy_item("up_machine_gun", null)
+	Economy.buy_item("up_machine_gun", null)
+	assert(GameProfile.weapon_maxed("machine_gun"), "机枪满级")
+	assert(not Economy.buy_item("up_machine_gun", null), "满级不能再升")
+	assert(bool(Economy.get_item("up_machine_gun").get("maxed", false)), "商店显示满级")
+	assert(Economy.get_items_by_category("upgrade").size() == GameProfile.UPGRADE_WEAPONS.size(), "升级页列出所有枪")
+	Economy.free()
+	# 难度
+	GameProfile.set_difficulty("hell")
+	assert(GameProfile.diff("count") > 1.0, "地狱丧尸更多")
+	assert(GameProfile.cycle_difficulty() == "easy", "难度循环 地狱→简单")
+	GameProfile.set_difficulty("normal")
+	# 评价
+	assert(String(GameProfile.calc_rank(60, 40, 40, 0, 150)["rank"]) == "S", "快、连击高、没挨打 = S")
+	assert(String(GameProfile.calc_rank(400, 5, 2, 12, 150)["rank"]) == "D", "慢、挨打多 = D")
+	GameProfile.record_rank(1, "B")
+	GameProfile.record_rank(1, "C")
+	assert(GameProfile.best_rank(1) == "B", "只记最好评价")
+	# 无尽
+	var w1 := ModeDefs.endless_wave(1)
+	var w12 := ModeDefs.endless_wave(12)
+	assert(int(w12["walkers"]) > int(w1["walkers"]), "无尽一波比一波多")
+	assert(not w1.has("mutants") and w12.has("mutants"), "第 3 波后有变异丧尸")
+	assert(ModeDefs.endless_wave(10).has("boss_id") and ModeDefs.endless_wave(5).has("elite_id"), "每 5 波精英、每 10 波 Boss")
+	assert(GameProfile.record_wave(7) and not GameProfile.record_wave(3), "无尽纪录只记更高的")
+	# 挑战
+	assert(ModeDefs.challenge_ids().size() >= 5, "至少 5 个挑战")
+	for id in ModeDefs.challenge_ids():
+		var cd := ModeDefs.get_challenge(id)
+		assert(String(cd.get("name", "")) != "" and cd.has("rules"), "挑战 %s 有名字和规则" % id)
+		assert(not LevelConfig.get_level(int(cd.get("level", 1))).is_empty(), "挑战 %s 的场地存在" % id)
+	assert(GameProfile.clear_challenge("fists") and not GameProfile.clear_challenge("fists"), "第一次通过才算首通")
+	ModeDefs.register_challenge("dlc_test", {"name": "测试", "rules": {"waves": 1}, "level": 1})
+	assert(ModeDefs.challenge_ids().has("dlc_test"), "DLC 能加挑战")
+	ModeDefs.CHALLENGES.erase("dlc_test")
+	ModeDefs.CHALLENGE_ORDER.erase("dlc_test")
+	# 图鉴
+	assert(GameProfile.codex_add("mutants", "bomber"), "第一次遇到记进图鉴")
+	assert(not GameProfile.codex_add("mutants", "bomber"), "第二次不算新")
+	assert(GameProfile.codex_count("mutants", "bomber") == 2, "图鉴记次数")
+	# 存档读回
+	GameProfile.save()
+	GameProfile.load_save()
+	assert(GameProfile.get_level("pompadour") == 5 and GameProfile.weapon_level("machine_gun") == 3, "存档读回")
+	# 结算页 / 图鉴页 / 挑战页能建出来
+	var rp := ResultPanel.new()
+	root.add_child(rp)
+	rp.open({"title": "测试", "rows": [["用时", "1:00"]], "rank": "A", "lines": ["x"], "buttons": [["继续", "next"]]})
+	rp._close("next")
+	root.get_tree().paused = false
+	var cp := CodexPanel.new()
+	root.add_child(cp)
+	cp._show("items")
+	cp.close()
+	var cm := ChallengeMenu.new()
+	root.add_child(cm)
+	cm.close()
+	GameProfile.reset_all()
+	print("v34 progress ok")

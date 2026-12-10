@@ -20,6 +20,15 @@ const ACHIEVEMENTS := {
 	"special_x10": {"name": "热血魂爆发", "desc": "累计释放必杀 10 次", "icon": "🔥"},
 	"capture_x5": {"name": "援护收藏家", "desc": "收服 5 只援护丧尸", "icon": "🤝"},
 	"vehicle_squash": {"name": "马路杀手", "desc": "驾驶载具撞击 10 只丧尸", "icon": "🚗"},
+	# ---- V3.4 成长和反复玩 ----
+	"endless_10": {"name": "撑住了", "desc": "无尽模式撑到第 10 波", "icon": ""},
+	"endless_25": {"name": "不死的街道", "desc": "无尽模式撑到第 25 波", "icon": ""},
+	"challenge_one": {"name": "挑战者", "desc": "通过任意一个挑战关", "icon": ""},
+	"challenge_all": {"name": "全能王", "desc": "通过全部挑战关", "icon": ""},
+	"rank_s": {"name": "S 级热血", "desc": "过关评价拿到 S", "icon": ""},
+	"level_10": {"name": "老江湖", "desc": "任意角色升到 10 级", "icon": ""},
+	"codex_half": {"name": "丧尸研究员", "desc": "图鉴收集过半", "icon": ""},
+	"hell_clear": {"name": "地狱归来", "desc": "地狱难度通过任意一关", "icon": ""},
 }
 
 var unlocked: Dictionary = {}
@@ -144,6 +153,41 @@ func _check_all_achievements() -> void:
 		unlock("capture_x5")
 	if float(stats.get("vehicle_drive_time", 0.0)) >= DRIVE_SECONDS_FOR_VEHICLE_ACH:
 		unlock("vehicle_squash")
+	_check_v34()
+
+
+# V3.4：读 GameProfile 长期存档判断
+func _check_v34() -> void:
+	if GameProfile.best_wave() >= 10:
+		unlock("endless_10")
+	if GameProfile.best_wave() >= 25:
+		unlock("endless_25")
+	var cleared := 0
+	for id in ModeDefs.challenge_ids():
+		if GameProfile.challenge_cleared(id):
+			cleared += 1
+	if cleared >= 1:
+		unlock("challenge_one")
+	if cleared >= ModeDefs.challenge_ids().size():
+		unlock("challenge_all")
+	var ranks: Dictionary = GameProfile.data().get("level_rank", {})
+	if ranks.values().has("S"):
+		unlock("rank_s")
+	if GameProfile.stat("hell_clears") > 0:
+		unlock("hell_clear")
+	var cd := get_node_or_null("/root/CharacterData")
+	if cd:
+		for cid in cd.CHARACTERS:
+			if GameProfile.get_level(String(cid)) >= 10:
+				unlock("level_10")
+				break
+	var got := 0
+	var total := 0
+	for kind in ["zombies", "mutants", "bosses", "weapons", "items"]:
+		got += (GameProfile.data()["codex"] as Dictionary).get(kind, {}).size()
+	total = 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size()
+	if got * 2 >= total:
+		unlock("codex_half")
 
 
 # ---- 解锁 ----

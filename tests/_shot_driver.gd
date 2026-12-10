@@ -55,6 +55,13 @@ func _process(delta: float) -> void:
 			var n := get_tree().current_scene
 			if parts.size() > 2: n = n.get_node(parts[2])
 			n.call(parts[1])
+		"call1":
+			var n1 := get_tree().current_scene
+			if parts.size() > 3: n1 = n1.get_node(parts[3])
+			n1.call(parts[1], parts[2])
+		"mode":
+			GameProfile.mode = parts[1]
+			if parts.size() > 2: GameProfile.challenge_id = parts[2]
 		"boss":
 			get_tree().current_scene.spawn_boss(Vector2(float(parts[2]), 420), parts[1])
 		"elite":

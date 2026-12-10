@@ -63,7 +63,7 @@ func _refresh_list() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var icon_l := Label.new()
-		icon_l.text = str(data.get("icon", ""))
+		icon_l.text = "★" if is_unlocked else "☆"  # 像素字库没有 emoji，用星号
 		icon_l.add_theme_font_size_override("font_size", 22)
 		var name_l := Label.new()
 		name_l.text = str(data.get("name", ""))
@@ -73,12 +73,12 @@ func _refresh_list() -> void:
 		desc_l.add_theme_font_size_override("font_size", 16)
 		var mark_l := Label.new()
 		if is_unlocked:
-			mark_l.text = "  ✓"
+			mark_l.text = "  已解锁"
 			name_l.add_theme_color_override("font_color", Color.WHITE)
 			desc_l.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 			mark_l.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4))
 		else:
-			mark_l.text = "  🔒"
+			mark_l.text = "  未解锁"
 			name_l.add_theme_color_override("font_color", Color(0.45, 0.45, 0.45))
 			desc_l.add_theme_color_override("font_color", Color(0.35, 0.35, 0.35))
 		row.add_child(icon_l)

@@ -236,6 +236,8 @@ func _physics_process(delta: float) -> void:
 	# ---- V2.2 合体技冷却倒计时 + 救援加速检测 ----
 	_combo_cooldown = maxf(_combo_cooldown - delta, 0.0)
 	_apply_rescue_haste()
+	if GameProfile.mode == "challenge":
+		_tick_challenge(delta)
 
 
 # ---- V1.1 双玩家：丧尸周期性切换到最近的存活玩家 ----
@@ -271,11 +273,12 @@ func _start_wave() -> void:
 		return
 	wave += 1
 	# ---- V1.2 数据驱动：本关波次是否已全部打完 ----
-	var total: int = LevelConfig.get_total_waves(current_level)
+	var total: int = _total_waves()
 	if wave > total:
 		_on_level_cleared()
 		return
-	var wc: Dictionary = LevelConfig.get_wave_config(current_level, wave - 1)
+	var wc: Dictionary = _wave_cfg(wave - 1)
+	_on_mode_wave_start()
 	# V2.4 关卡第二段：横幅 + 画面换个色调 + 段落对话
 	var seg: String = String(wc.get("segment", ""))
 	if seg != "":
@@ -374,6 +377,10 @@ var story_enabled: bool = true
 
 
 func _begin_first_level() -> void:
+	_reset_level_stats()
+	if GameProfile.mode != "story":
+		_start_mode()
+		return
 	if not StoryData.opening_seen:
 		StoryData.opening_seen = true
 		await _play_story(StoryData.OPENING)
@@ -409,6 +416,12 @@ func _build_spawn_queue(wc: Dictionary) -> void:
 	var extra := int(ceil(float(_spawn_queue.size()) * (CROWD_MULT - 1.0)))
 	for i in extra:
 		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.7 else Zombie.Type.RUNNER)
+	# V3.4 难度：普通丧尸数量 ×count
+	var want := maxi(1, int(round(float(_spawn_queue.size()) * GameProfile.diff("count"))))
+	while _spawn_queue.size() < want:
+		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.6 else Zombie.Type.RUNNER)
+	while _spawn_queue.size() > want:
+		_spawn_queue.pop_back()
 	# V3.2 变异丧尸：wave_config 里写 "mutants": {"bomber": 1, "spitter": 2}
 	var mut: Dictionary = wc.get("mutants", {})
 	for mid in mut:
@@ -443,7 +456,9 @@ const MAX_ALIVE_DEFAULT := 12
 func _max_alive() -> int:
 	var cfg: Dictionary = LevelConfig.get_level(current_level)
 	var m := int(cfg.get("max_alive", MAX_ALIVE_DEFAULT))
-	var wc: Dictionary = LevelConfig.get_wave_config(current_level, wave - 1)
+	if GameProfile.mode == "challenge" and _rules.has("max_alive"):
+		return int(_rules["max_alive"])
+	var wc: Dictionary = _wave_cfg(wave - 1)
 	if String(wc.get("boss_id", "")) != "" or wc.has("mutants") and int((wc["mutants"] as Dictionary).get("giant", 0)) > 0:
 		m += 3   # 大波
 	return m
@@ -465,6 +480,9 @@ func _pick_entrance() -> String:
 	if r < 0.34:
 		return "drop"
 	return "walk"
+
+
+const ZOMBIE_TYPE_IDS := ["walker", "runner", "fat", "delinquent", "bosozoku"]
 
 
 func _make_zombie(t: Variant, entrance: String = "walk", near: Vector2 = Vector2.INF) -> Zombie:
@@ -489,8 +507,16 @@ func _make_zombie(t: Variant, entrance: String = "walk", near: Vector2 = Vector2
 	if t is String:
 		z.setup_mutant(String(t), target)
 		_introduce_mutant(String(t))
+		GameProfile.codex_add("mutants", String(t))
 	else:
 		z.setup(int(t), target)
+		GameProfile.codex_add("zombies", ZOMBIE_TYPE_IDS[clampi(int(t), 0, ZOMBIE_TYPE_IDS.size() - 1)])
+	# V3.4 难度：血量、速度
+	var dh := GameProfile.diff("hp")
+	if dh != 1.0:
+		z.max_hp = maxi(1, int(round(float(z.max_hp) * dh)))
+		z.hp = z.max_hp
+	z.speed *= GameProfile.diff("speed")
 	z.add_to_group(BLAST_GROUP)
 	z.died.connect(_on_zombie_died)
 	if entrance == "rise":
@@ -554,7 +580,7 @@ func spawn_extra_zombies(count: int, near: Vector2) -> void:
 
 
 # ---- V1.2 关卡切换：释放旧 Level 节点，从 LevelConfig 加载新场景并重置波次 ----
-func load_level(index: int) -> void:
+func load_level(index: int, with_story: bool = true) -> void:
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
 		_fx.wipe()
@@ -590,6 +616,11 @@ func load_level(index: int) -> void:
 	_spawn_queue.clear()
 	hud.hide_game_over()
 	var lv_name: String = lv.get("name", "")
+	_reset_level_stats()
+	if not with_story:
+		level_transitioning = false
+		_start_wave()
+		return
 	_show_transition_banner("第%d关：%s" % [index, lv_name])
 	print("V1.2 加载关卡：%s" % lv_name)
 	# V2.4：进关剧情
@@ -606,6 +637,9 @@ func _on_level_cleared() -> void:
 	level_transitioning = true
 	spawn_timer.stop()
 	next_wave_timer.stop()
+	if GameProfile.mode == "challenge":
+		_challenge_end(true)
+		return
 	# V2.0 数据驱动：下一关存在则推进，否则进入最终胜利
 	var next_lv: Dictionary = LevelConfig.get_level(current_level + 1)
 	if not next_lv.is_empty():
@@ -613,6 +647,9 @@ func _on_level_cleared() -> void:
 		print("V1.2 关卡通过：%s，准备进入下一关" % lv_name)
 		_show_transition_banner("第%d关 通过！" % current_level)
 		await get_tree().create_timer(2.0).timeout
+		if not is_instance_valid(self) or game_over:
+			return
+		await _show_level_result()
 		if not is_instance_valid(self) or game_over:
 			return
 		# V2.4：过关剧情
@@ -623,6 +660,9 @@ func _on_level_cleared() -> void:
 		print("V2.0 全部关卡通关！")
 		_show_transition_banner("终章通关！热血僵尸完结！")
 		await get_tree().create_timer(2.5).timeout
+		if not is_instance_valid(self) or game_over:
+			return
+		await _show_level_result()
 		if not is_instance_valid(self) or game_over:
 			return
 		# V2.4：结局剧情。搭档也活着打到最后 = 好结局，否则普通结局
@@ -667,9 +707,11 @@ func _on_shoot_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	var w: String = source_player.current_weapon
 	var base_dmg: int = int(Player.WEAPONS.get(w, {}).get("damage", 2))
 	var spd: float = float(Player.WEAPONS.get(w, {}).get("speed", 640.0))
-	var dmg := int(round(base_dmg * source_player.get_buff_multiplier("attack")))
+	var dmg := int(round(base_dmg * source_player.get_buff_multiplier("attack") * GameProfile.weapon_dmg_mult(w)))
 	var eff := source_player.special_ammo if w != "flamer" else ""
 	b.setup(dir, dmg, spd, w, eff)
+	if GameProfile.weapon_maxed(w) and eff == "":
+		b.modulate = GameProfile.MAXED_TINT   # 满级：金色子弹
 	# V1.1 记录子弹发射者（子弹 collision_mask=2 仅检测丧尸层，本就不命中玩家；
 	# 该属性供后续友军伤害/归属统计使用。bullet.gd 不可改，用 set 动态挂属性）
 	b.set("owner_player", source_player)
@@ -678,7 +720,7 @@ func _on_shoot_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 
 # V3.3 激光：一条直线瞬间打穿前方所有丧尸
 func _on_laser_fired(pos: Vector2, dir: Vector2, source_player: Player = player) -> void:
-	var dmg := int(round(float(Player.WEAPONS["laser"]["damage"]) * source_player.get_buff_multiplier("attack")))
+	var dmg := int(round(float(Player.WEAPONS["laser"]["damage"]) * source_player.get_buff_multiplier("attack") * GameProfile.weapon_dmg_mult("laser")))
 	var end := pos + dir * 620.0
 	for n in get_tree().get_nodes_in_group("zombies"):
 		var z := n as Node2D
@@ -1015,6 +1057,7 @@ func _try_connect_pickup(n: Node) -> void:
 
 
 func _on_item_picked(item_type: String) -> void:
+	_codex_item(item_type)
 	# V3.3 道具表里有的（吃的、特殊子弹、无敌星…）统一走 ItemDefs
 	if ItemDefs.has_item(item_type):
 		var who: Player = _get_nearest_alive_player(player.global_position)
@@ -1124,7 +1167,13 @@ func _on_zombie_died(z: Node2D) -> void:
 	else:
 		Economy.add_coins(randi_range(5, 10))
 	# V3.3 掉落表（ItemDefs.DROP_TABLE）：吃的、回气、特殊子弹、无敌星、磁铁…
-	if randf() < ItemDefs.DROP_CHANCE:
+	_lv_kills += 1
+	GameProfile.stat_add("kills", 1)
+	if GameProfile.mode == "challenge":
+		_challenge_kills += 1
+		if int(_rules.get("kill_target", 0)) > 0 and _challenge_kills >= int(_rules["kill_target"]):
+			_challenge_end(true)
+	if randf() < ItemDefs.DROP_CHANCE * _drop_mult():
 		_spawn_buff_drop(z.global_position + Vector2(-12, 0), ItemDefs.roll_drop())
 	# V3.1 枪回到主力：普通丧尸 5% 掉机枪/霰弹，精英/Boss 60%；另有 4% 掉手雷
 	if randf() < 0.04:
@@ -1160,6 +1209,12 @@ func _on_player_died() -> void:
 		return
 	if not (player.dead and player2.dead):
 		return
+	if GameProfile.mode == "endless":
+		_endless_end()
+		return
+	if GameProfile.mode == "challenge":
+		_challenge_end(false)
+		return
 	# ---- V2.2 死亡回上街区：当前关 > 1 时回退上一关，否则保持 game over ----
 	if current_level > 1:
 		_rollback_to_previous_level()
@@ -1167,6 +1222,10 @@ func _on_player_died() -> void:
 	game_over = true
 	spawn_timer.stop()
 	next_wave_timer.stop()
+	# V3.4 剧情模式死了也给点经验（击倒数的一半）
+	GameProfile.add_xp(player.character_id, kills / 2)
+	GameProfile.stat_add("deaths", 1)
+	GameProfile.save()
 	hud.show_game_over(score, wave)
 
 
@@ -1256,6 +1315,7 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	# V2.0：在 add_child 前设置 export 值（_ready 在 add_child 时执行）
 	boss.boss_id = boss_id
 	boss.global_position = pos
+	GameProfile.codex_add("bosses", boss_id)
 	zombies.add_child(boss)
 	if boss.has_method("setup"):
 		boss.setup(player)
@@ -1289,6 +1349,7 @@ func spawn_elite(elite_id: String, pos: Vector2) -> Node:
 	var e: Node = ELITE_SCENE.instantiate()
 	e.elite_id = elite_id
 	e.global_position = pos
+	GameProfile.codex_add("bosses", elite_id)
 	zombies.add_child(e)
 	# 追踪目标：最近存活玩家
 	e.setup(_get_nearest_alive_player(pos))
@@ -1304,3 +1365,280 @@ func spawn_elite(elite_id: String, pos: Vector2) -> Node:
 				_spawn_buff_drop(_eb.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
 			_spawn_buff_drop(_eb.global_position + Vector2(24, 0), ItemDefs.roll_drop()))
 	return e
+
+
+
+# ======================= V3.4 成长和反复玩 =======================
+# 每关统计（结算页用）
+var _lv_start_time := 0.0
+var _lv_kills := 0
+var _rules: Dictionary = {}
+var _challenge_time := 0.0
+var _challenge_kills := 0
+var _mode_ended := false
+
+
+func _reset_level_stats() -> void:
+	_lv_start_time = elapsed_time
+	_lv_kills = 0
+	for p in [player, player2]:
+		if is_instance_valid(p):
+			p.hits_taken = 0
+			p.second_wind_used = false
+	var fx := get_node_or_null("/root/Fx")
+	if fx and "best_combo" in fx:
+		fx.best_combo = 0
+
+
+func _drop_mult() -> float:
+	var m := GameProfile.diff("drop")
+	if player.has_passive("lucky"):
+		m *= 1.3
+	return m
+
+
+func _codex_item(item_type: String) -> void:
+	var w := ""
+	if item_type.begins_with("weapon_"):
+		w = item_type.substr(7)
+		if w == "mg":
+			w = "machine_gun"
+	elif item_type in ["chainsaw", "iron_pipe", "tire", "trash_lid"]:
+		w = item_type
+	if w != "":
+		GameProfile.codex_add("weapons", w)
+	elif ItemDefs.has_item(item_type):
+		GameProfile.codex_add("items", item_type)
+
+
+# 波次来源：剧情 = 关卡表；无尽 / 挑战 = ModeDefs 生成
+func _wave_cfg(w_index: int) -> Dictionary:
+	match GameProfile.mode:
+		"endless":
+			return ModeDefs.endless_wave(w_index + 1)
+		"challenge":
+			var wc := ModeDefs.endless_wave(int(_rules.get("start_wave", 1)) + w_index)
+			wc.erase("boss_id")
+			wc.erase("elite_id")
+			if _rules.has("interval"):
+				wc["interval"] = float(_rules["interval"])
+			return wc
+	return LevelConfig.get_wave_config(current_level, w_index)
+
+
+func _total_waves() -> int:
+	match GameProfile.mode:
+		"endless":
+			return 1000000
+		"challenge":
+			return int(_rules.get("waves", 1000000))
+	return LevelConfig.get_total_waves(current_level)
+
+
+# 开局：无尽 / 挑战不播剧情，直接换场地开打
+func _start_mode() -> void:
+	var idx := 1
+	var title := ""
+	if GameProfile.mode == "endless":
+		idx = 1 + randi() % 5
+		title = "无尽模式  最高纪录：第 %d 波" % GameProfile.best_wave()
+	else:
+		var cd := ModeDefs.get_challenge(GameProfile.challenge_id)
+		if cd.is_empty():
+			GameProfile.mode = "story"
+			_begin_first_level()
+			return
+		_rules = cd.get("rules", {})
+		idx = int(cd.get("level", 1))
+		title = "挑战：" + String(cd.get("name", ""))
+		if bool(_rules.get("no_gun", false)):
+			player.gun_locked = true
+			player.gun_drawn = false
+			player.weapon_changed.emit("fist")
+		if bool(_rules.get("fail_on_hit", false)):
+			player.got_hit.connect(func(_d: int) -> void: _challenge_end(false))
+	load_level(idx, false)
+	if GameProfile.mode == "challenge":
+		var wn := String(ModeDefs.get_challenge(GameProfile.challenge_id).get("weather", ""))
+		if wn != "" and weather:
+			weather.set_weather(wn)
+		var cd2 := ModeDefs.get_challenge(GameProfile.challenge_id)
+		var fx := get_node_or_null("/root/Fx")
+		if fx and fx.has_method("banner"):
+			fx.banner(String(cd2.get("name", "")), String(cd2.get("desc", "")), Color(1.0, 0.75, 0.2))
+	_show_transition_banner(title)
+	_update_mode_label()
+
+
+func _on_mode_wave_start() -> void:
+	if GameProfile.mode == "endless":
+		if wave > 1 and (wave - 1) % 5 == 0 and weather:
+			weather.set_weather(ModeDefs.endless_weather(wave))
+		if wave > 1:
+			_show_transition_banner("第 %d 波" % wave)
+	_update_mode_label()
+
+
+func _update_mode_label() -> void:
+	if not hud.has_method("set_mode_text"):
+		return
+	match GameProfile.mode:
+		"endless":
+			hud.set_mode_text("无尽 第 %d 波   纪录 %d" % [maxi(wave, 1), GameProfile.best_wave()])
+		"challenge":
+			var cd := ModeDefs.get_challenge(GameProfile.challenge_id)
+			var t := String(cd.get("name", ""))
+			if _rules.has("time_limit"):
+				t += "   剩 %d 秒" % int(ceil(maxf(float(_rules["time_limit"]) - _challenge_time, 0.0)))
+			if int(_rules.get("kill_target", 0)) > 0:
+				t += "   击倒 %d/%d" % [_challenge_kills, int(_rules["kill_target"])]
+			if _rules.has("waves"):
+				t += "   第 %d/%d 波" % [clampi(wave, 1, int(_rules["waves"])), int(_rules["waves"])]
+			hud.set_mode_text(t)
+		_:
+			hud.set_mode_text("")
+
+
+var _mode_label_t := 0.0
+
+
+func _tick_challenge(delta: float) -> void:
+	if _mode_ended or level_transitioning:
+		return
+	if bool(_rules.get("inf_grenades", false)):
+		for p in [player, player2]:
+			if is_instance_valid(p) and int(p.weapon_ammo.get("grenade", 0)) < 9:
+				p.weapon_ammo["grenade"] = 9
+				p._refresh_ammo_hud()
+	if _rules.has("time_limit"):
+		_challenge_time += delta
+		if _challenge_time >= float(_rules["time_limit"]):
+			_challenge_end(bool(_rules.get("survive", false)))
+			return
+	_mode_label_t -= delta
+	if _mode_label_t <= 0.0:
+		_mode_label_t = 0.25
+		_update_mode_label()
+
+
+func _stop_fighting() -> void:
+	game_over = true
+	spawn_timer.stop()
+	next_wave_timer.stop()
+
+
+func _result_rows() -> Array:
+	var fx := get_node_or_null("/root/Fx")
+	var combo := int(fx.best_combo) if fx and "best_combo" in fx else 0
+	return [
+		["用时", ResultPanel.fmt_time(elapsed_time - _lv_start_time)],
+		["击倒", str(_lv_kills)],
+		["最高连击", str(combo)],
+		["挨打", "%d 次" % player.hits_taken],
+		["难度", String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])],
+	]
+
+
+# 给经验，返回结算页要显示的几行字（升级 / 新被动）
+func _grant_xp(amount: int) -> Array:
+	var lines: Array = []
+	var up := GameProfile.add_xp(player.character_id, amount)
+	var cname := String(CharacterData.get_character(player.character_id).get("name", "")) if has_node("/root/CharacterData") else ""
+	if int(up["to"]) > int(up["from"]):
+		lines.append("%s 升到 %d 级！血和攻击都变强了" % [cname, int(up["to"])])
+		# 升级当场生效（顺便回满血）
+		player.apply_character(player.character_id)
+	for ps in up["passives"]:
+		lines.append("解锁被动「%s」：%s" % [ps["name"], ps["desc"]])
+	return lines
+
+
+func _show_level_result() -> void:
+	var fx := get_node_or_null("/root/Fx")
+	var combo := int(fx.best_combo) if fx and "best_combo" in fx else 0
+	var t := elapsed_time - _lv_start_time
+	var par := 40.0 + 14.0 * float(LevelConfig.get_total_waves(current_level))
+	var r := GameProfile.calc_rank(t, _lv_kills, combo, player.hits_taken, par)
+	var rank := String(r["rank"])
+	var coins := int(round(float(GameProfile.RANK_COINS[rank]) * GameProfile.diff("coin")))
+	var xp := int(GameProfile.RANK_XP[rank]) + _lv_kills
+	Economy.add_coins(coins)
+	GameProfile.record_rank(current_level, rank)
+	GameProfile.stat_add("clears", 1)
+	if GameProfile.difficulty() == "hell":
+		GameProfile.stat_add("hell_clears", 1)
+	GameProfile.stat_max("best_combo", combo)
+	var lines: Array = ["+%d 金币    +%d 经验" % [coins, xp]]
+	lines.append_array(_grant_xp(xp))
+	GameProfile.save()
+	var rp := ResultPanel.new()
+	add_child(rp)
+	rp.open({"title": "第%d关 通过！" % current_level, "rows": _result_rows(), "rank": rank, "lines": lines, "buttons": [["继续", "next"]]})
+	await rp.closed
+
+
+func _endless_end() -> void:
+	if _mode_ended:
+		return
+	_mode_ended = true
+	_stop_fighting()
+	var reached := maxi(wave, 1)
+	var new_best := GameProfile.record_wave(reached)
+	var coins := int(round(float(reached * 20) * GameProfile.diff("coin")))
+	Economy.add_coins(coins)
+	var xp := reached * 10 + _lv_kills / 2
+	var fx := get_node_or_null("/root/Fx")
+	GameProfile.stat_max("best_combo", int(fx.best_combo) if fx and "best_combo" in fx else 0)
+	var lines: Array = ["新纪录！" if new_best else "最高纪录：第 %d 波" % GameProfile.best_wave(), "+%d 金币    +%d 经验" % [coins, xp]]
+	lines.append_array(_grant_xp(xp))
+	GameProfile.save()
+	var rows: Array = [["撑到", "第 %d 波" % reached]]
+	rows.append_array(_result_rows())
+	await get_tree().create_timer(1.2).timeout
+	_open_mode_result("无尽模式 结束", rows, "", lines)
+
+
+func _challenge_end(win: bool) -> void:
+	if _mode_ended:
+		return
+	_mode_ended = true
+	_stop_fighting()
+	var cd := ModeDefs.get_challenge(GameProfile.challenge_id)
+	var lines: Array = []
+	if win:
+		var first := GameProfile.clear_challenge(GameProfile.challenge_id)
+		var reward := int(cd.get("reward", 500)) if first else int(cd.get("reward", 500)) / 5
+		Economy.add_coins(reward)
+		lines.append(("第一次通过！" if first else "再次通过") + "  +%d 金币" % reward)
+		lines.append_array(_grant_xp(60 + _lv_kills / 2))
+	else:
+		lines.append("差一点！再来一次")
+	GameProfile.save()
+	var rows: Array = [["挑战", String(cd.get("name", ""))], ["结果", "成功" if win else "失败"]]
+	rows.append_array(_result_rows().slice(0, 3))
+	await get_tree().create_timer(0.8).timeout
+	_open_mode_result("挑战成功！" if win else "挑战失败", rows, "S" if win and player.hits_taken == 0 else "", lines)
+
+
+func _open_mode_result(title: String, rows: Array, rank: String, lines: Array) -> void:
+	if not is_instance_valid(self):
+		return
+	var rp := ResultPanel.new()
+	add_child(rp)
+	rp.open({"title": title, "rows": rows, "rank": rank, "lines": lines, "buttons": [["再来一次", "retry"], ["回标题", "title"]]})
+	var choice: String = await rp.closed
+	if choice == "retry":
+		_restart_game()
+	else:
+		go_to_title()
+
+
+func go_to_title() -> void:
+	get_tree().paused = false
+	Economy.reset()
+	GameProfile.mode = "story"
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("change_scene"):
+		fx.change_scene("res://scenes/title.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/title.tscn")
