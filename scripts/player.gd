@@ -84,8 +84,16 @@ var char_melee_range_mult: float = 1.0
 
 # ---- V1.0 武器状态 ----
 var current_weapon: String = "pistol"
-var weapon_ammo: Dictionary = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": 0}
+var weapon_ammo: Dictionary = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES}
 var shoot_cooldown: float = 0.0
+
+# ---- V3.1 持枪为主（回到最初的合金弹头式设定）----
+# gun_drawn = 掏枪状态：射击键开枪，贴脸时自动踢；收枪 = 空手，拳脚伤害 ×1.3、跑得更快
+const START_GRENADES := 3
+const CLOSE_KICK_RANGE := 38.0
+const UNARMED_DMG_MULT := 1.3
+const UNARMED_SPEED_MULT := 1.1
+var gun_drawn: bool = true
 
 # ---- V1.0 格斗连击 / 蓄力 ----
 var combo_count: int = 0
@@ -247,6 +255,22 @@ func _is_shoot_pressed() -> bool:
 	return Input.is_action_just_pressed("shoot")
 
 
+func _is_shoot_held() -> bool:
+	if player_index == 2:
+		return Input.is_action_pressed("p2_shoot")
+	return Input.is_action_pressed("shoot")
+
+
+func _is_holster_pressed() -> bool:
+	var a := "p2_holster" if player_index == 2 else "holster"
+	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+
+
+func _is_grenade_pressed() -> bool:
+	var a := "p2_grenade" if player_index == 2 else "grenade"
+	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+
+
 func _is_melee_pressed() -> bool:
 	if player_index == 2:
 		return Input.is_action_just_pressed("p2_melee")
@@ -371,7 +395,7 @@ func _physics_process(delta: float) -> void:
 		dash_timer = maxf(dash_timer - delta, 0.0)
 		if dash_timer <= 0.0:
 			dash_active = false
-	var speed := SPEED * get_buff_multiplier("speed") * (0.5 if crouching else 1.0)
+	var speed := SPEED * get_buff_multiplier("speed") * (0.5 if crouching else 1.0) * (1.0 if gun_drawn else UNARMED_SPEED_MULT)
 	if dash_active:
 		speed *= DASH_SPEED_MULT
 	velocity.x = dir * speed
@@ -401,13 +425,23 @@ func _physics_process(delta: float) -> void:
 	_update_expression(delta)
 
 	if _is_shoot_pressed():
-		# V2.1：空中按 shoot = 跳踢；地面按 shoot = 有枪射击 / 无枪踢击
-		if not is_on_floor():
-			_try_jump_kick()
-		elif has_gun_equipped():
-			_try_shoot()
-		else:
+		# V3.1：掏枪时射击键 = 开枪（地面空中都能打），贴脸自动变踢（合金弹头式）；
+		# 收枪 / 半尸化时射击键 = 踢（空中跳踢）
+		if not gun_drawn or half_zombie:
+			if not is_on_floor():
+				_try_jump_kick()
+			else:
+				_try_kick()
+		elif is_on_floor() and _enemy_close_in_front():
 			_try_kick()
+		else:
+			_try_shoot()
+	elif gun_drawn and not half_zombie and current_weapon == "machine_gun" and _is_shoot_held():
+		_try_shoot()  # 机枪按住连发
+	if _is_holster_pressed():
+		toggle_gun()
+	if _is_grenade_pressed():
+		throw_grenade()
 
 	# ---- V1.1 半尸化：血腥喷射代替射击（按住持续喷射，0.1s 间隔）----
 	if half_zombie and not in_vehicle:
@@ -566,6 +600,11 @@ var _pose_cache: Dictionary = {}
 var _pose_frame := -1
 var _pose_timer := 0.0
 var _punch_alt := 0
+var _pose_frame_shown := -1
+
+
+func _aim_char_key() -> String:
+	return _pose_dir.get_file()
 
 
 func _pose_tex(idx: int) -> Texture2D:
@@ -573,6 +612,8 @@ func _pose_tex(idx: int) -> Texture2D:
 		return null
 	if not _pose_cache.has(idx):
 		var path := "%s/%03d.png" % [_pose_dir, idx]
+		if idx >= 900:
+			path = "%s/aim_%02d.png" % [_pose_dir, idx - 900]
 		_pose_cache[idx] = load(path) if ResourceLoader.exists(path) else null
 	return _pose_cache[idx]
 
@@ -591,6 +632,7 @@ func _update_pose_frame(delta: float) -> void:
 	if _pose_dir == "" and chara.texture:
 		_pose_dir = chara.texture.resource_path.get_base_dir()
 	var idx := POSE_IDLE
+	var aiming := gun_drawn and not half_zombie and not in_vehicle
 	if dead or _anim_state == "death":
 		idx = POSE_DOWN
 	elif _pose_timer > 0.0:
@@ -603,11 +645,31 @@ func _update_pose_frame(delta: float) -> void:
 		idx = POSE_CROUCH
 	elif _anim_state == "run":
 		idx = POSE_WALK[int(_anim_time * 8.0) % POSE_WALK.size()]
+	# V3.1 持枪姿势：站 / 走 / 跳 / 蹲 换成手里拿枪的帧（出拳出脚、受伤、倒地时不换）
+	if aiming and _pose_timer <= 0.0 and _hurt_time <= 0.0 and not dead and _anim_state != "death":
+		var base := 0
+		if idx == POSE_JUMP:
+			base = 2
+		elif idx == POSE_CROUCH:
+			base = 3
+		elif idx == POSE_WALK[1]:
+			base = 1
+		var gi := 0
+		match current_weapon:
+			"machine_gun": gi = 1
+			"shotgun": gi = 2
+		idx = 900 + base * 10 + gi
 	var tex := _pose_tex(idx)
+	_pose_frame_shown = idx if tex else -1
 	if tex and chara.texture != tex:
 		chara.texture = tex
 		# 不同帧尺寸不一样，保持脚底对齐（标准帧高 34）
-		chara.offset = Vector2(0, (34.0 - tex.get_height()) / 2.0)
+		var ox := 0.0
+		var ch := _aim_char_key()
+		if idx >= 900 and AimFrames.DATA.has(ch) and AimFrames.DATA[ch].has(idx):
+			# 持枪帧右边加宽了一截（手臂 + 枪），身体要保持在原位
+			ox = (float(AimFrames.DATA[ch][idx][2]) - float(AimFrames.DATA[ch][idx][3])) / 2.0
+		chara.offset = Vector2(ox, (34.0 - tex.get_height()) / 2.0)
 
 
 func _set_anim(n: String) -> void:
@@ -759,15 +821,65 @@ func _refresh_ammo_hud() -> void:
 	grenade_changed.emit(int(weapon_ammo.get("grenade", 0)))
 
 
-# ---- V2.1 判断当前是否装备了可射击的枪械（非 pistol 且弹药 > 0）----
-# 用于区分 shoot 键是"射击"还是"踢击"
+# ---- 判断当前能不能开枪（V3.1：手枪也算，掏枪状态下永远有枪）----
 func has_gun_equipped() -> bool:
-	if half_zombie:
-		return false
-	if current_weapon == "pistol":
+	if half_zombie or not gun_drawn:
 		return false
 	var cur: int = int(weapon_ammo.get(current_weapon, 0))
-	return cur > 0
+	return cur != 0
+
+
+# ---- V3.1 收枪 / 掏枪 ----
+func toggle_gun() -> void:
+	if dead or half_zombie:
+		return
+	gun_drawn = not gun_drawn
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("text"):
+		fx.text(global_position + Vector2(0, -70), "掏枪!" if gun_drawn else "空手!", Color(1.0, 0.85, 0.2) if gun_drawn else Color(1.0, 0.45, 0.3))
+	weapon_changed.emit(current_weapon if gun_drawn else "fist")
+
+
+# 前方贴脸有没有敌人（有 → 射击键自动变踢）
+func _enemy_close_in_front() -> bool:
+	for z in get_tree().get_nodes_in_group("zombies"):
+		var n := z as Node2D
+		if n == null or n.is_queued_for_deletion():
+			continue
+		if "dead" in n and n.dead:
+			continue
+		var dx := n.global_position.x - global_position.x
+		if dx * float(facing) > -6.0 and absf(dx) < CLOSE_KICK_RANGE and absf(n.global_position.y - global_position.y) < 40.0:
+			return true
+	return false
+
+
+# ---- V3.1 手雷单独一个键（合金弹头式），不用切武器 ----
+func throw_grenade() -> void:
+	if dead or half_zombie:
+		return
+	var n: int = int(weapon_ammo.get("grenade", 0))
+	if n <= 0:
+		var fx := get_node_or_null("/root/Fx")
+		if fx and fx.has_method("text"):
+			fx.text(global_position + Vector2(0, -70), "没雷了", Color(0.8, 0.8, 0.8))
+		return
+	weapon_ammo["grenade"] = n - 1
+	grenade_requested.emit(global_position + Vector2(10.0 * facing, -30.0), Vector2(facing, 0.0))
+	_show_pose(POSE_PUNCH[0], 0.18)
+	_refresh_ammo_hud()
+
+
+# 当前帧的枪口世界坐标（持枪姿势帧里记录了枪口像素位置）
+func get_muzzle_pos() -> Vector2:
+	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
+	var ch := _aim_char_key()
+	if chara and chara.texture and _pose_frame_shown >= 900 and AimFrames.DATA.has(ch) and AimFrames.DATA[ch].has(_pose_frame_shown):
+		var m: Array = AimFrames.DATA[ch][_pose_frame_shown]
+		var sz := chara.texture.get_size()
+		var local := Vector2(float(m[0]), float(m[1])) - sz / 2.0 + chara.offset
+		return chara.to_global(local)
+	return global_position + Vector2(22.0 * facing, -30.0)
 
 
 func _try_shoot() -> void:
@@ -783,7 +895,12 @@ func _try_shoot() -> void:
 	shoot_cooldown = float(WEAPONS[current_weapon].cooldown)
 
 	var d := Vector2(facing, 0.0)
-	var muzzle := global_position + Vector2(16.0 * facing, -14.0)
+	var muzzle := get_muzzle_pos()
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("muzzle"):
+		fx.muzzle(muzzle, d, current_weapon)
+		if current_weapon != "grenade":
+			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	match current_weapon:
 		"pistol", "machine_gun":
 			shoot_requested.emit(muzzle, d)
@@ -939,6 +1056,7 @@ func equip_melee_weapon(weapon_name: String) -> void:
 		_break_melee_weapon()
 	equipped_melee_weapon = weapon_name
 	melee_weapon_durability = int(Weapons.MELEE_WEAPONS[weapon_name].get("durability", 10))
+	gun_drawn = false  # 捡起铁管 / 轮胎 / 桶盖 → 自动收枪，用道具打
 	_temp_expr = "grin"
 	_expr_timer = 0.4
 
@@ -1309,7 +1427,8 @@ func reset() -> void:
 	_recoil = 0.0
 	# ---- V1.0 新增状态复位 ----
 	current_weapon = "pistol"
-	weapon_ammo = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": 0}
+	weapon_ammo = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES}
+	gun_drawn = true
 	shoot_cooldown = 0.0
 	combo_count = 0
 	combo_timer = 0.0

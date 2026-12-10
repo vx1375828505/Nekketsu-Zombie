@@ -1166,8 +1166,15 @@ func _test_save_version() -> void:
 func _test_v21_kick_combo() -> void:
 	var p := load("res://scenes/player.tscn").instantiate() as Player
 	root.add_child(p)
-	# 初始无枪 → shoot 键应触发踢击而非射击
-	assert(not p.has_gun_equipped(), "初始 pistol 不算已装备枪械")
+	# V3.1：开局掏着手枪（射击键开枪）；收枪后射击键变踢
+	assert(p.has_gun_equipped(), "开局掏着手枪")
+	p.toggle_gun()
+	assert(not p.gun_drawn and not p.has_gun_equipped(), "收枪后不算持枪")
+	p.toggle_gun()
+	assert(p.gun_drawn, "再按一次掏枪")
+	assert(int(p.weapon_ammo["grenade"]) == Player.START_GRENADES, "开局带 3 颗手雷")
+	p.throw_grenade()
+	assert(int(p.weapon_ammo["grenade"]) == Player.START_GRENADES - 1, "扔雷少一颗")
 	# 踢击 2 段连击
 	p._try_kick()
 	assert(p.kick_count == 1, "踢击第 1 段")
@@ -1236,12 +1243,12 @@ func _test_v21_melee_weapon() -> void:
 	print("v21 melee weapon ok")
 
 
-# ---- V2.1 枪械降级 ----
+# ---- V2.1 枪械降级（V3.1 改：手枪也算持枪）----
 func _test_v21_gun_downgrade() -> void:
 	var p := load("res://scenes/player.tscn").instantiate() as Player
 	root.add_child(p)
-	# pistol 是默认副武器，has_gun_equipped 应为 false
-	assert(not p.has_gun_equipped(), "pistol 不算已装备枪械")
+	# V3.1：手枪无限子弹，掏枪状态下永远能开枪
+	assert(p.has_gun_equipped(), "手枪算持枪")
 	# machine_gun 有弹药 → has_gun_equipped true
 	p.weapon_ammo["machine_gun"] = 120
 	p.switch_weapon("machine_gun")
@@ -1251,7 +1258,9 @@ func _test_v21_gun_downgrade() -> void:
 	p.shoot_cooldown = 0.0
 	p._try_shoot()
 	assert(p.current_weapon == "pistol", "机枪打空自动切回 pistol")
-	assert(not p.has_gun_equipped(), "切回 pistol 后 has_gun_equipped=false")
+	assert(p.has_gun_equipped(), "切回手枪后照样能开枪")
+	p.equip_melee_weapon("iron_pipe")
+	assert(not p.gun_drawn, "捡铁管自动收枪")
 	# MELEE_WEAPONS 表存在
 	assert(Weapons.MELEE_WEAPONS.has("iron_pipe"), "MELEE_WEAPONS 含 iron_pipe")
 	assert(Weapons.MELEE_WEAPONS["iron_pipe"]["damage"] == 6, "铁管伤害 6")

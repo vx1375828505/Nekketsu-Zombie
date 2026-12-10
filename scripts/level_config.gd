@@ -10,6 +10,8 @@ const LEVELS = {
 	1: {
 		"name": "黄昏町街道",
 		"backdrop": "city4",          # V3.0 分层街景（assets/backgrounds/）
+		"weather": "dusk_wind",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
+		"weather2": "storm",         # 第二段的天气
 		"backdrop2": "city1",         # 第二段换的背景
 		"subtitle": "鞋柜区·异变始动",
 		"scene": "res://scenes/level1.tscn",
@@ -30,6 +32,8 @@ const LEVELS = {
 	2: {
 		"name": "白鹰高中",
 		"backdrop": "city2",          # V3.0 分层街景（assets/backgrounds/）
+		"weather": "rain",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
+		"weather2": "rain",         # 第二段的天气
 		"backdrop2": "city2_pale",         # 第二段换的背景
 		"subtitle": "教室与走廊",
 		"scene": "res://scenes/level2.tscn",
@@ -50,6 +54,8 @@ const LEVELS = {
 	3: {
 		"name": "暴走族聚集地",
 		"backdrop": "city1",          # V3.0 分层街景（assets/backgrounds/）
+		"weather": "storm",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
+		"weather2": "storm",         # 第二段的天气
 		"backdrop2": "city1_pale",         # 第二段换的背景
 		"subtitle": "天台与体育馆",
 		"scene": "res://scenes/level3.tscn",
@@ -70,6 +76,8 @@ const LEVELS = {
 	4: {
 		"name": "白岳制药工厂",
 		"backdrop": "factory",          # V3.0 分层街景（assets/backgrounds/）
+		"weather": "toxic_fog",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
+		"weather2": "toxic_fog",         # 第二段的天气
 		"backdrop2": "factory",         # 第二段换的背景
 		"subtitle": "商店街·霓虹夜",
 		"scene": "res://scenes/level4.tscn",
@@ -92,6 +100,8 @@ const LEVELS = {
 	5: {
 		"name": "终章·最终 Boss 战",
 		"backdrop": "city3",          # V3.0 分层街景（assets/backgrounds/）
+		"weather": "neon_rain",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
+		"weather2": "storm",         # 第二段的天气
 		"backdrop2": "city3_pale",         # 第二段换的背景
 		"subtitle": "工厂深处·终局",
 		"scene": "res://scenes/level5.tscn",

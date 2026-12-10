@@ -15,6 +15,18 @@ var _blink_timer := 0.0
 var _exploded := false
 
 @onready var body_rect: ColorRect = $Body
+var _spr: Sprite2D
+
+
+func _ready() -> void:
+	# V3.1 用像素手雷图代替绿色方块
+	if ResourceLoader.exists("res://assets/items/weapon_grenade.png"):
+		_spr = Sprite2D.new()
+		_spr.texture = load("res://assets/items/weapon_grenade.png")
+		_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_spr.scale = Vector2(1.6, 1.6)
+		add_child(_spr)
+		body_rect.color = Color(0, 0, 0, 0)
 
 
 func setup(d: Vector2) -> void:
@@ -27,6 +39,10 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
 	move_and_slide()
+	if _spr:
+		if not is_on_floor():
+			_spr.rotation += 14.0 * delta * signf(velocity.x)
+		_spr.modulate = Color(1, 0.3, 0.3) if (_fuse_started and fmod(_blink_timer, 0.2) < 0.1) else Color.WHITE
 
 	# 落地 → 启动引信
 	if not _fuse_started and is_on_floor():
@@ -47,29 +63,15 @@ func _explode() -> void:
 		return
 	_exploded = true
 	body_rect.visible = false
+	if _spr:
+		_spr.visible = false
 	# AOE 伤害：对半径内所有丧尸
 	for z in get_tree().get_nodes_in_group("zombies"):
 		if z is Zombie and not z.is_queued_for_deletion():
 			if global_position.distance_to(z.global_position) <= BLAST_RADIUS:
 				z.take_damage(int(BLAST_DAMAGE))
-	# 爆炸视觉：快速放大的色块 + 淡出
-	var fx := ColorRect.new()
-	fx.color = Color(1.0, 0.6, 0.15, 0.9)
-	fx.offset_left = -BLAST_RADIUS
-	fx.offset_top = -BLAST_RADIUS
-	fx.offset_right = BLAST_RADIUS
-	fx.offset_bottom = BLAST_RADIUS
-	var parent_node := get_parent()
-	if parent_node == null:
-		parent_node = get_tree().current_scene
-	parent_node.add_child(fx)
-	fx.global_position = global_position
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(fx, "scale", Vector2(1.6, 1.6), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(fx, "modulate:a", 0.0, 0.3)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(fx):
-			fx.queue_free()
-	)
+	# V3.1 爆炸视觉：火球 + 烟 + 冲击波圈 + 碎片 + 震屏（原来是一个橙色方块）
+	var fxn := get_node_or_null("/root/Fx")
+	if fxn and fxn.has_method("explosion"):
+		fxn.explosion(global_position, BLAST_RADIUS)
 	queue_free()
