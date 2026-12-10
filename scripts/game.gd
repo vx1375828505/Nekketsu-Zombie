@@ -248,6 +248,10 @@ func _start_wave() -> void:
 		return
 	if level_transitioning:
 		return
+	# V2.4：Boss / 精英还活着就不进下一波（原来刷完小怪 3 秒就算过波，Boss 没打死也能过关）
+	if _blocking_enemy_alive():
+		next_wave_timer.start(1.0)
+		return
 	wave += 1
 	# ---- V1.2 数据驱动：本关波次是否已全部打完 ----
 	var total: int = LevelConfig.get_total_waves(current_level)
@@ -255,6 +259,15 @@ func _start_wave() -> void:
 		_on_level_cleared()
 		return
 	var wc: Dictionary = LevelConfig.get_wave_config(current_level, wave - 1)
+	# V2.4 关卡第二段：横幅 + 画面换个色调 + 段落对话
+	var seg: String = String(wc.get("segment", ""))
+	if seg != "":
+		_show_transition_banner("第%d关·%s" % [current_level, seg])
+		_apply_segment_tint()
+		var lvl_now := current_level
+		await _play_story(StoryData.SEGMENT.get("%d:%s" % [current_level, seg], []))
+		if not is_instance_valid(self) or game_over or current_level != lvl_now:
+			return
 	_build_spawn_queue(wc)
 	alive_needed = _spawn_queue.size()
 	spawn_timer.wait_time = float(wc.get("interval", SPAWN_WAIT))
@@ -263,10 +276,45 @@ func _start_wave() -> void:
 	# V2.0：Boss 波——普通丧尸生成完毕后延迟 1 秒召唤 Boss（不占用 alive_needed 计数）
 	var boss_id: String = String(wc.get("boss_id", ""))
 	if boss_id != "":
-		var t := get_tree().create_timer(1.0)
-		t.timeout.connect(func() -> void:
-			if is_instance_valid(self) and not game_over and not level_transitioning:
-				spawn_boss(Vector2(640, 420), boss_id))
+		_boss_entrance(boss_id, true)
+	# V2.4：精英波——同样延迟 1 秒登场，打倒才能继续
+	var elite_id: String = String(wc.get("elite_id", ""))
+	if elite_id != "":
+		_boss_entrance(elite_id, false)
+
+
+# V2.4 Boss / 精英登场：等 1 秒 → 播登场台词 → 出现在 1P 前方；打倒时播倒下台词
+func _boss_entrance(id: String, is_boss: bool) -> void:
+	var lvl_now := current_level
+	await get_tree().create_timer(1.0).timeout
+	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now:
+		return
+	await _play_story(StoryData.BOSS_INTRO.get(id, []))
+	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now:
+		return
+	var x := clampf(player.global_position.x + 260.0 * player.facing, 120.0, 1160.0)
+	var node: Node = spawn_boss(Vector2(x, 420), id) if is_boss else spawn_elite(id, Vector2(x, 470))
+	var defeat: Array = StoryData.BOSS_DEFEAT.get(id, [])
+	if node != null and node.has_signal("died") and not defeat.is_empty():
+		node.died.connect(func(_n: Node2D) -> void:
+			if is_instance_valid(self) and not game_over:
+				_play_story(defeat))
+
+
+func _blocking_enemy_alive() -> bool:
+	for group in ["boss", "elites"]:
+		for n in get_tree().get_nodes_in_group(group):
+			if is_instance_valid(n) and not n.is_queued_for_deletion() and int(n.get("hp")) > 0:
+				return true
+	return false
+
+
+# 第二段换个色调，让玩家感觉到了新地方
+func _apply_segment_tint() -> void:
+	var lv := $World.get_node_or_null("Level") as CanvasItem
+	if lv:
+		var tw := create_tween()
+		tw.tween_property(lv, "modulate", Color(0.92, 0.88, 1.0), 1.0)
 
 
 # ---- V2.4 剧情 ----
@@ -391,8 +439,9 @@ func _on_level_cleared() -> void:
 		await get_tree().create_timer(2.5).timeout
 		if not is_instance_valid(self) or game_over:
 			return
-		# V2.4：结局剧情
-		await _play_story(StoryData.ENDING)
+		# V2.4：结局剧情。搭档也活着打到最后 = 好结局，否则普通结局
+		var good := not player.dead and is_instance_valid(player2) and not player2.dead
+		await _play_story(StoryData.ENDING_GOOD if good else StoryData.ENDING_NORMAL)
 		if is_instance_valid(self) and not game_over:
 			hud.show_game_over(score, wave)
 			game_over = true
@@ -953,7 +1002,8 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 				_spawn_buff_drop(_b.global_position, wt))
 	# V2.0：HUD 血条名称从 Boss 定义读取（不再写死）
 	var boss_def: Dictionary = EnemyDefs.get_boss_def(boss_id)
-	var boss_name: String = String(boss_def.get("name", boss_id))
+	# V2.4：有 display_name（如「暴走族总长·鬼冢」）优先显示
+	var boss_name: String = String(boss_def.get("display_name", boss_def.get("name", boss_id)))
 	var boss_max_hp: int = int(boss_def.get("hp", 400))
 	hud.show_boss_bar(boss_name, boss_max_hp)
 	return boss
