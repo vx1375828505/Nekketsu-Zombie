@@ -1,5 +1,5 @@
 extends Control
-# 开场标题画面：暗灰废墟 + 白色"热血" + 金色"末日丧尸" + 闪烁 PRESS START
+# 开场标题画面：暗灰废墟 + 白色"热血" + 金色"僵尸"（游戏名：热血僵尸） + 闪烁 PRESS START
 
 @onready var press_label: Label = $PressLabel
 @onready var title_red: Label = $TitleLayer/TitleRed

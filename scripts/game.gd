@@ -307,7 +307,7 @@ func _on_level_cleared() -> void:
 			load_level(current_level + 1)
 	else:
 		print("V2.0 全部关卡通关！")
-		_show_transition_banner("终章通关！热血物语完结！")
+		_show_transition_banner("终章通关！热血僵尸完结！")
 		await get_tree().create_timer(2.5).timeout
 		if is_instance_valid(self) and not game_over:
 			hud.show_game_over(score, wave)
