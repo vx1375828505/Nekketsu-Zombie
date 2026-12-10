@@ -64,6 +64,13 @@ func _process(delta: float) -> void:
 		"strike":
 			var g := get_tree().current_scene
 			g.weather.strike_at(g.player.global_position.x + float(parts[1]))
+		"mutant":
+			var g := get_tree().current_scene
+			var z = g._make_zombie(parts[1], "walk")
+			z.global_position = Vector2(g.player.global_position.x + float(parts[2]), 470)
+		"drop":
+			var g := get_tree().current_scene
+			g._spawn_buff_drop(g.player.global_position + Vector2(float(parts[2]), -4), parts[1])
 		"weather":
 			get_tree().current_scene.weather.set_weather(parts[1])
 		"gameover":

@@ -94,6 +94,10 @@ const CLOSE_KICK_RANGE := 38.0
 const UNARMED_DMG_MULT := 1.3
 const UNARMED_SPEED_MULT := 1.1
 var gun_drawn: bool = true
+# ---- V3.2 举着的东西（篮球 / 交通锥 / 自行车…），按「扔」扔出去 ----
+var carry_item: String = ""
+var _carry_spr: Sprite2D = null
+var melee_finisher: bool = false   # 这一拳是连击第 3 下（会抓摔）
 
 # ---- V1.0 格斗连击 / 蓄力 ----
 var combo_count: int = 0
@@ -424,7 +428,9 @@ func _physics_process(delta: float) -> void:
 	_update_anim(delta)
 	_update_expression(delta)
 
-	if _is_shoot_pressed():
+	if _is_shoot_pressed() and carry_item != "":
+		throw_item()   # 举着东西时按射击也是扔
+	elif _is_shoot_pressed():
 		# V3.1：掏枪时射击键 = 开枪（地面空中都能打），贴脸自动变踢（合金弹头式）；
 		# 收枪 / 半尸化时射击键 = 踢（空中跳踢）
 		if not gun_drawn or half_zombie:
@@ -595,6 +601,7 @@ const POSE_KICK := 105
 const POSE_JUMP := 24
 const POSE_HURT := 104
 const POSE_DOWN := 27
+const POSE_CARRY := [16, 17]   # V3.2 双手举过头（举东西）
 var _pose_dir := ""
 var _pose_cache: Dictionary = {}
 var _pose_frame := -1
@@ -632,7 +639,7 @@ func _update_pose_frame(delta: float) -> void:
 	if _pose_dir == "" and chara.texture:
 		_pose_dir = chara.texture.resource_path.get_base_dir()
 	var idx := POSE_IDLE
-	var aiming := gun_drawn and not half_zombie and not in_vehicle
+	var aiming := gun_drawn and not half_zombie and not in_vehicle and carry_item == ""
 	if dead or _anim_state == "death":
 		idx = POSE_DOWN
 	elif _pose_timer > 0.0:
@@ -645,6 +652,9 @@ func _update_pose_frame(delta: float) -> void:
 		idx = POSE_CROUCH
 	elif _anim_state == "run":
 		idx = POSE_WALK[int(_anim_time * 8.0) % POSE_WALK.size()]
+	# V3.2 举着东西：双手举过头顶的帧
+	if carry_item != "" and _pose_timer <= 0.0 and _hurt_time <= 0.0 and not dead and is_on_floor():
+		idx = POSE_CARRY[int(_anim_time * 6.0) % POSE_CARRY.size()] if _anim_state == "run" else POSE_CARRY[0]
 	# V3.1 持枪姿势：站 / 走 / 跳 / 蹲 换成手里拿枪的帧（出拳出脚、受伤、倒地时不换）
 	if aiming and _pose_timer <= 0.0 and _hurt_time <= 0.0 and not dead and _anim_state != "death":
 		var base := 0
@@ -854,9 +864,52 @@ func _enemy_close_in_front() -> bool:
 	return false
 
 
+# ---- V3.2 举起地上的东西（像热血物语那样举过头顶）----
+func carry(item: String) -> void:
+	if item == "":
+		return
+	if carry_item != "":
+		throw_item()
+	carry_item = item
+	if _carry_spr == null:
+		_carry_spr = Sprite2D.new()
+		_carry_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_carry_spr.scale = Vector2(2, 2)
+		_carry_spr.z_index = 5
+		add_child(_carry_spr)
+	var path := "res://assets/items/%s.png" % item
+	_carry_spr.texture = load(path) if ResourceLoader.exists(path) else null
+	_carry_spr.position = Vector2(0, -45)
+	_carry_spr.visible = true
+
+
+# 扔：举着东西就扔东西；拿着铁管等就把它扔出去；都没有就扔手雷
+func throw_item() -> bool:
+	var id := carry_item
+	if id == "" and equipped_melee_weapon != "" and Thrown.is_throwable(equipped_melee_weapon):
+		id = equipped_melee_weapon
+		equipped_melee_weapon = ""
+		melee_weapon_durability = 0
+		current_melee_range_mult = 1.0
+	elif id != "":
+		carry_item = ""
+		if _carry_spr:
+			_carry_spr.visible = false
+	if id == "":
+		return false
+	var th := Thrown.new()
+	th.setup(id, global_position + Vector2(14.0 * facing, -48.0), float(facing), global_position.y)
+	get_tree().current_scene.add_child(th)
+	_show_pose(POSE_PUNCH[1], 0.22)
+	return true
+
+
 # ---- V3.1 手雷单独一个键（合金弹头式），不用切武器 ----
+# V3.2：这个键现在叫「扔」，先扔手上 / 头顶的东西，没有才扔手雷
 func throw_grenade() -> void:
 	if dead or half_zombie:
+		return
+	if throw_item():
 		return
 	var n: int = int(weapon_ammo.get("grenade", 0))
 	if n <= 0:
@@ -965,6 +1018,7 @@ func _resolve_melee() -> void:
 	current_melee_range_mult = 1.0
 	if charge_time >= CHARGE_THRESHOLD:
 		# 蓄力重击
+		melee_finisher = false
 		current_melee_damage = CHARGE_DAMAGE
 		combo_count = 0
 		combo_timer = 0.0
@@ -974,6 +1028,7 @@ func _resolve_melee() -> void:
 	else:
 		# 连击推进
 		combo_count = (combo_count % 3) + 1
+		melee_finisher = combo_count == 3
 		combo_timer = COMBO_WINDOW
 		current_melee_damage = COMBO_DAMAGES[combo_count - 1]
 		_temp_expr = "grin"

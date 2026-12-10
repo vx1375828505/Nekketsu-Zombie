@@ -266,6 +266,8 @@ func _do_strike(x: float) -> void:
 	for n in get_tree().get_nodes_in_group("zombies"):
 		var z := n as Node2D
 		if z and not z.is_queued_for_deletion() and absf(z.global_position.x - x) < STRIKE_RADIUS and absf(z.global_position.y - ground_y) < 50.0:
+			if "last_hit_kind" in z:
+				z.last_hit_kind = "lightning"
 			if z.has_method("take_damage"):
 				z.take_damage(STRIKE_ZOMBIE_DMG)
 			if is_instance_valid(z):

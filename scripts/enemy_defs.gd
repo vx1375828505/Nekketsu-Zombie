@@ -271,6 +271,36 @@ const BURST_STATES := {
 	},
 }
 
+# ---- V3.2 变异丧尸（每种一个记得住的能力，行为在 scripts/zombie_mutation.gd）----
+# base：用哪种普通丧尸当底子；skin：贴图（green/gray/girl）；size：大小倍率；tint：染色
+# hp / speed / damage：覆盖底子的数值；name：图鉴和提示里显示的名字
+# DLC 可以用 EnemyDefs.register_mutant() 加新的变异种（行为复用已有 kind，或在 DLC 脚本里扩展）
+static var MUTANTS := {
+	"bomber": {"name": "自爆胖子", "kind": "bomber", "base": "fat", "skin": "gray", "size": 1.25, "tint": Color(1.0, 0.7, 0.55),
+		"hp": 6, "speed": 60.0, "damage": 22, "desc": "靠近会冒烟，1 秒后爆炸；打死它也会炸，能把旁边的丧尸一起炸了"},
+	"spitter": {"name": "吐酸丧尸", "kind": "spitter", "base": "walker", "skin": "green", "size": 1.0, "tint": Color(0.75, 1.0, 0.55),
+		"hp": 4, "speed": 55.0, "damage": 8, "desc": "站远处吐绿酸，地上留酸池，踩上去掉血"},
+	"armored": {"name": "铁皮丧尸", "kind": "armored", "base": "walker", "skin": "gray", "size": 1.1, "tint": Color(0.75, 0.82, 0.95),
+		"hp": 10, "speed": 58.0, "damage": 12, "desc": "戴安全帽穿防弹衣，正面子弹只打 1 点——绕到背后，或者收枪用拳脚"},
+	"screamer": {"name": "尖叫丧尸", "kind": "screamer", "base": "runner", "skin": "girl", "size": 1.0, "tint": Color(0.85, 0.75, 1.0),
+		"hp": 3, "speed": 50.0, "damage": 6, "desc": "看到你就尖叫，喊来 3 只同伴，先打它"},
+	"leaper": {"name": "跳跃丧尸", "kind": "leaper", "base": "runner", "skin": "girl", "size": 0.95, "tint": Color(0.6, 0.6, 0.7),
+		"hp": 3, "speed": 95.0, "damage": 14, "desc": "蹲一下就扑过来，看到它蹲下赶紧跳开或开枪"},
+	"vampire": {"name": "吸血丧尸", "kind": "vampire", "base": "walker", "skin": "green", "size": 1.0, "tint": Color(1.0, 0.55, 0.6),
+		"hp": 5, "speed": 80.0, "damage": 10, "desc": "咬你一口回一大口血，越打越精神"},
+	"giant": {"name": "巨型丧尸", "kind": "giant", "base": "fat", "skin": "gray", "size": 1.9, "tint": Color(0.7, 0.85, 0.7),
+		"hp": 40, "speed": 42.0, "damage": 18, "desc": "小 Boss：举手砸地，震波掀翻一片；打不退"},
+}
+
+
+static func register_mutant(id: String, def: Dictionary) -> void:
+	MUTANTS[id] = def
+
+
+static func get_mutant_def(id: String) -> Dictionary:
+	return MUTANTS.get(id, {})
+
+
 # ---- 工具函数 ----
 static func get_normal_def(ztype_name: String) -> Dictionary:
 	if NORMAL_ZOMBIES.has(ztype_name):

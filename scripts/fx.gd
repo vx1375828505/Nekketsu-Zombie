@@ -109,10 +109,14 @@ func _process(delta: float) -> void:
 	if _combo_timer > 0.0:
 		_combo_timer -= real
 		if _combo_timer <= 0.0:
-			_combo = 0
+			_combo_end()
 			if _combo_label:
 				var tw := _combo_label.create_tween()
+				tw.tween_interval(0.6)
 				tw.tween_property(_combo_label, "modulate:a", 0.0, 0.3)
+			if _rank_label and is_instance_valid(_rank_label):
+				var tw3 := _rank_label.create_tween()
+				tw3.tween_property(_rank_label, "modulate:a", 0.0, 0.4)
 
 
 # ---------------- 一次命中（统一入口）----------------
@@ -125,13 +129,42 @@ func hit(pos: Vector2, dmg: int, melee: bool, kill: bool = false) -> void:
 		shake(5.0 if heavy else 2.5, 0.14 if heavy else 0.08)
 		hitstop(0.07 if heavy else 0.035)
 		_add_combo()
-	elif kill:
-		shake(2.0, 0.08)
+	else:
+		# V3.2 子弹命中也算连击（时间窗口短一点）
+		_add_combo(0.9)
+		if kill:
+			shake(2.0, 0.08)
 
 
-func _add_combo() -> void:
+# V3.2 连击评价：D / C / B / A / S，连击断掉时按连击数给金币奖励
+const RANKS := [[40, "S", Color(1.0, 0.3, 0.25)], [25, "A", Color(1.0, 0.6, 0.15)], [14, "B", Color(1.0, 0.85, 0.2)], [7, "C", Color(0.5, 0.9, 1.0)], [2, "D", Color(0.8, 0.8, 0.8)]]
+var _rank_label: Label = null
+var best_combo := 0
+
+
+static func rank_of(n: int) -> Array:
+	for r in RANKS:
+		if n >= int(r[0]):
+			return r
+	return []
+
+
+func _combo_end() -> void:
+	if _combo >= 7:
+		var bonus := _combo / 2
+		var eco := get_node_or_null("/root/Economy")
+		if eco and eco.has_method("add_coins"):
+			eco.add_coins(bonus)
+		if _combo_label and is_instance_valid(_combo_label):
+			_combo_label.text = "+%d 金币" % bonus
+			_combo_label.modulate.a = 1.0
+	_combo = 0
+
+
+func _add_combo(window: float = 1.3) -> void:
 	_combo += 1
-	_combo_timer = 1.3
+	best_combo = maxi(best_combo, _combo)
+	_combo_timer = maxf(_combo_timer, window)
 	if _combo < 2:
 		return
 	if _combo_label == null or not is_instance_valid(_combo_label):
@@ -142,9 +175,9 @@ func _add_combo() -> void:
 		_combo_label.add_theme_constant_override("outline_size", 12)
 		_combo_label.anchor_left = 1.0
 		_combo_label.anchor_right = 1.0
-		_combo_label.offset_left = -330
-		_combo_label.offset_top = 140
-		_combo_label.offset_right = -110
+		_combo_label.offset_left = -520
+		_combo_label.offset_top = 236
+		_combo_label.offset_right = -230
 		_combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_combo_label.pivot_offset = Vector2(200, 30)
 		_ui.add_child(_combo_label)
@@ -153,6 +186,32 @@ func _add_combo() -> void:
 	_combo_label.scale = Vector2(1.5, 1.5)
 	var tw := _combo_label.create_tween()
 	tw.tween_property(_combo_label, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK)
+	# 评价字母（升级那一下放大闪一下）
+	var r := rank_of(_combo)
+	if r.is_empty():
+		return
+	if _rank_label == null or not is_instance_valid(_rank_label):
+		_rank_label = Label.new()
+		_rank_label.add_theme_font_size_override("font_size", 64)
+		_rank_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_rank_label.add_theme_constant_override("outline_size", 14)
+		_rank_label.anchor_left = 1.0
+		_rank_label.anchor_right = 1.0
+		_rank_label.offset_left = -222
+		_rank_label.offset_top = 220
+		_rank_label.offset_right = -140
+		_rank_label.pivot_offset = Vector2(30, 40)
+		_ui.add_child(_rank_label)
+	var changed := _rank_label.text != String(r[1])
+	_rank_label.text = String(r[1])
+	_rank_label.add_theme_color_override("font_color", r[2])
+	_rank_label.modulate.a = 1.0
+	if changed:
+		_rank_label.scale = Vector2(2.2, 2.2)
+		_rank_label.rotation = -0.2
+		var tw2 := _rank_label.create_tween().set_parallel(true)
+		tw2.tween_property(_rank_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
+		tw2.tween_property(_rank_label, "rotation", 0.0, 0.2)
 
 
 # 换场景时清掉连击、顿帧、震屏
@@ -164,6 +223,8 @@ func reset() -> void:
 	_combo_timer = 0.0
 	if _combo_label and is_instance_valid(_combo_label):
 		_combo_label.modulate.a = 0.0
+	if _rank_label and is_instance_valid(_rank_label):
+		_rank_label.modulate.a = 0.0
 
 
 # ---------------- 转场：黑色斜切幕布扫过 ----------------
@@ -397,3 +458,123 @@ class Boom extends Node2D:
 			draw_circle(off, r, col)
 			if fire > 0.3:
 				draw_circle(off + Vector2(-r * 0.2, -r * 0.2), r * 0.55, Color(1.0, 0.92, 0.5, fire))
+
+
+# ---------------- V3.2 溅血 / 成灰 ----------------
+func blood(pos: Vector2, dir: Vector2) -> void:
+	var w := _world()
+	if w == null:
+		return
+	for i in 8:
+		var d := ColorRect.new()
+		d.size = Vector2(3, 3)
+		d.color = Color(0.55, 0.05, 0.05) if i % 2 == 0 else Color(0.35, 0.02, 0.04)
+		d.position = pos
+		d.z_index = 44
+		w.add_child(d)
+		var v := (dir.normalized() + Vector2(randf_range(-0.4, 0.4), randf_range(-0.6, 0.2))) * randf_range(20, 45)
+		var tw := d.create_tween().set_parallel(true)
+		tw.tween_property(d, "position", pos + v + Vector2(0, 18), 0.35).set_ease(Tween.EASE_OUT)
+		tw.tween_property(d, "modulate:a", 0.0, 0.5)
+		tw.chain().tween_callback(d.queue_free)
+
+
+func ash(pos: Vector2) -> void:
+	var w := _world()
+	if w == null:
+		return
+	for i in 18:
+		var d := ColorRect.new()
+		d.size = Vector2(3, 3)
+		d.color = [Color(0.15, 0.13, 0.12), Color(0.3, 0.28, 0.26), Color(1.0, 0.5, 0.15)][i % 3]
+		d.position = pos + Vector2(randf_range(-10, 10), randf_range(-24, 20))
+		d.z_index = 44
+		w.add_child(d)
+		var tw := d.create_tween().set_parallel(true)
+		tw.tween_property(d, "position", d.position + Vector2(randf_range(-14, 14), randf_range(-30, -8)), 0.9).set_ease(Tween.EASE_OUT)
+		tw.tween_property(d, "modulate:a", 0.0, 0.9)
+		tw.chain().tween_callback(d.queue_free)
+
+
+
+# 从地下钻出来时冒的土
+func dirt(pos: Vector2) -> void:
+	var w := _world()
+	if w == null:
+		return
+	for i in 12:
+		var d := ColorRect.new()
+		d.size = Vector2(4, 4)
+		d.color = [Color(0.35, 0.25, 0.15), Color(0.5, 0.38, 0.22), Color(0.2, 0.15, 0.1)][i % 3]
+		d.position = pos + Vector2(randf_range(-12, 12), 0)
+		d.z_index = 44
+		w.add_child(d)
+		var tw := d.create_tween().set_parallel(true)
+		tw.tween_property(d, "position", d.position + Vector2(randf_range(-20, 20), randf_range(-28, -10)), 0.3).set_ease(Tween.EASE_OUT)
+		tw.chain().tween_property(d, "position:y", pos.y, 0.25).set_ease(Tween.EASE_IN)
+		tw.tween_property(d, "modulate:a", 0.0, 0.3)
+		tw.chain().tween_callback(d.queue_free)
+
+
+# ---------------- V3.2 新敌人介绍条（第一次遇到某种变异丧尸时弹一下）----------------
+var _banner_queue: Array = []
+var _banner_busy := false
+
+
+func banner(title: String, desc: String, col: Color = Color(1.0, 0.4, 0.25)) -> void:
+	_banner_queue.append([title, desc, col])
+	if not _banner_busy:
+		_next_banner()
+
+
+func _next_banner() -> void:
+	if _banner_queue.is_empty():
+		_banner_busy = false
+		return
+	_banner_busy = true
+	var b: Array = _banner_queue.pop_front()
+	_show_banner(String(b[0]), String(b[1]), b[2])
+
+
+func _show_banner(title: String, desc: String, col: Color) -> void:
+	var box := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.03, 0.06, 0.88)
+	sb.border_color = col
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	box.add_theme_stylebox_override("panel", sb)
+	var v := VBoxContainer.new()
+	box.add_child(v)
+	var t := Label.new()
+	t.text = "【新敌人】" + title
+	t.add_theme_font_size_override("font_size", 26)
+	t.add_theme_color_override("font_color", col)
+	t.add_theme_color_override("font_outline_color", Color.BLACK)
+	t.add_theme_constant_override("outline_size", 6)
+	v.add_child(t)
+	var d := Label.new()
+	d.text = desc
+	d.add_theme_font_size_override("font_size", 18)
+	d.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85))
+	v.add_child(d)
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.offset_top = 150
+	_ui.add_child(box)
+	await get_tree().process_frame
+	if not is_instance_valid(box):
+		_banner_busy = false
+		return
+	box.position.x = (get_viewport().get_visible_rect().size.x - box.size.x) / 2.0
+	box.modulate.a = 0.0
+	var tw := box.create_tween()
+	tw.tween_property(box, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(2.6)
+	tw.tween_property(box, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(box.queue_free)
+	tw.tween_callback(_next_banner)

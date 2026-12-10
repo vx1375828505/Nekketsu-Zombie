@@ -130,6 +130,13 @@ const BOSO_DASH_DAMAGE := 25.0
 var _anim_time := 0.0
 var _hurt_tween: Tween
 
+# ---- V3.2 变异 / 伤害来源 / 死法 ----
+var mutant_id := ""                 # 变异种 id（EnemyDefs.MUTANTS），空 = 普通丧尸
+var mutation: ZombieMutation = null
+var contact_damage := 10            # 贴身抓挠伤害
+var last_hit_kind := "bullet"       # 这一下是什么打的：bullet / melee / explosion / lightning / fire / electric / throw
+var _death_kind := "bullet"
+
 @onready var visual: Node2D = $Visual
 @onready var head: Node2D = $Visual/Head
 @onready var body_rect: ColorRect = $Visual/Body
@@ -182,6 +189,9 @@ func _apply_skin() -> void:
 	var skin_name := "green"
 	var size_mult := 1.0
 	var tint := Color.WHITE
+	if skin and is_instance_valid(skin):
+		skin.queue_free()
+		skin = null
 	match ztype:
 		Type.WALKER:
 			skin_name = "green" if randf() < 0.6 else "gray"
@@ -213,6 +223,13 @@ func _apply_skin() -> void:
 	var k := SKIN_BASE_SCALE * size_mult
 	skin.scale = Vector2(k / maxf(vs.x, 0.01), k / maxf(vs.y, 0.01))
 	skin.position = Vector2(-SKIN_ANCHOR_X * skin.scale.x, -(SKIN_FRAME.y - 2) * skin.scale.y + 20.0 / maxf(vs.y, 0.01))
+	if mutant_id != "":
+		var md := EnemyDefs.get_mutant_def(mutant_id)
+		skin.sprite_frames = _skin_frames(String(md.get("skin", skin_name)))
+		skin.self_modulate = md.get("tint", Color.WHITE)
+		var k2 := SKIN_BASE_SCALE * float(md.get("size", 1.0))
+		skin.scale = Vector2(k2 / maxf(vs.x, 0.01), k2 / maxf(vs.y, 0.01))
+		skin.position = Vector2(-SKIN_ANCHOR_X * skin.scale.x, -(SKIN_FRAME.y - 2) * skin.scale.y + 20.0 / maxf(vs.y, 0.01))
 	skin.play("walk")
 	skin.speed_scale = randf_range(0.85, 1.15)
 	visual.add_child(skin)
@@ -226,6 +243,8 @@ func _update_skin(delta: float, moving: bool) -> void:
 	var near := false
 	if player and is_instance_valid(player) and not player.dead:
 		near = absf(player.global_position.x - global_position.x) < 56.0
+	if mutation and mutation.state != "":
+		near = true   # 变异能力发动时摆攻击姿势
 	if _attack_anim_timer > 0.0 or near or lunging:
 		if skin.animation != "attack":
 			skin.play("attack")
@@ -323,6 +342,9 @@ func _physics_process(delta: float) -> void:
 	if dying:
 		velocity = Vector2.ZERO
 		return
+	if _thrown_t >= 0.0:
+		_process_thrown(delta)
+		return
 	if begging:
 		# 求饶状态：不追踪不攻击，只维持重力与碰撞，保持跪姿
 		if not is_on_floor():
@@ -401,10 +423,10 @@ func _physics_process(delta: float) -> void:
 						and _boso_dash_state == "none" \
 						and absf(player.global_position.x - global_position.x) < 42.0 \
 						and absf(player.global_position.y - global_position.y) < 64.0:
-					var contact_dmg := 10
+					var contact_dmg := contact_damage
 					if runner_dashing:
 						# 爆发状态接触伤害 × 1.5
-						contact_dmg = int(round(10.0 * DASH_DAMAGE_MULT))
+						contact_dmg = int(round(float(contact_damage) * DASH_DAMAGE_MULT))
 					player.take_damage(contact_dmg)
 					attack_cooldown = 1.0
 					# V1.3 吸血：玩家未死亡则按实际造成伤害回血
@@ -415,7 +437,11 @@ func _physics_process(delta: float) -> void:
 			_apply_surround_offset(delta, want_track)
 
 	# ---- V1.1 FAT 撕咬突进：覆盖正常追踪速度（不干扰 begging/silly 状态）----
-	_process_lunge(delta)
+	if mutation == null or mutation.kind in ["vampire", "armored"]:
+		_process_lunge(delta)
+	# ---- V3.2 变异能力：发动时接管移动 ----
+	if mutation and silly_state == "none" and not fleeing:
+		mutation.process(delta)
 	# V1.3 能力档位随爆发状态更新
 	_update_current_ability()
 
@@ -598,6 +624,12 @@ func _update_walk_anim(delta: float, moving: bool) -> void:
 func take_damage(dmg: int, is_melee: bool = false) -> void:
 	if dying or begging:
 		return
+	if is_melee and last_hit_kind == "bullet":
+		last_hit_kind = "melee"
+	if mutation:
+		dmg = mutation.modify_damage(dmg, is_melee)
+	_death_kind = last_hit_kind
+	last_hit_kind = "bullet"
 	hp -= dmg
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
@@ -649,6 +681,8 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 		beg_threshold = 4
 	if hp <= 0:
 		died.emit(self)
+		if mutation:
+			mutation.on_death()
 		_start_death_anim()
 	elif is_melee and hp > 0:
 		if fleeing and randf() < FLEE_MELEE_TO_BEG_CHANCE:
@@ -732,14 +766,152 @@ func _start_death_anim() -> void:
 	if humanoid and randf() < 0.20:
 		var last_words := ["我还会回来的...", "老大..."]
 		_speak(last_words[randi() % last_words.size()], 1.0)
+	remove_from_group("zombies")
+	_play_death_style(_death_kind)
+
+
+# ---- V3.2 不同死法：枪打出血倒地 / 拳脚打飞 / 炸飞 / 雷劈成灰 / 烧焦 / 电抽搐 ----
+func _play_death_style(kind: String) -> void:
+	var fx := get_node_or_null("/root/Fx")
+	var f := signf(visual.scale.x)
+	if f == 0.0:
+		f = 1.0
 	var t := create_tween()
-	t.set_parallel(true)
-	t.tween_property(visual, "rotation", -PI / 2.0, 0.4)
-	t.tween_property(visual, "modulate:a", 0.0, 0.6)
+	match kind:
+		"explosion", "throw":
+			# 炸飞：往后上方飞出去打转，落地再消失
+			var away := -f
+			if player and is_instance_valid(player):
+				away = signf(global_position.x - player.global_position.x)
+			t.set_parallel(true)
+			t.tween_property(self, "global_position:x", global_position.x + away * randf_range(70, 120), 0.6).set_ease(Tween.EASE_OUT)
+			t.tween_property(visual, "position:y", -60.0, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			t.tween_property(visual, "rotation", away * TAU * 1.5, 0.6)
+			t.chain().tween_property(visual, "position:y", 0.0, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			t.tween_property(visual, "modulate:a", 0.0, 0.4)
+		"lightning", "fire":
+			# 劈焦 / 烧焦：变黑 → 原地碎成灰
+			visual.modulate = Color(0.12, 0.1, 0.1)
+			t.tween_interval(0.35)
+			t.tween_callback(func() -> void:
+				if fx and fx.has_method("ash"):
+					fx.ash(global_position + Vector2(0, -26)))
+			t.tween_property(visual, "scale:y", 0.05, 0.25)
+			t.parallel().tween_property(visual, "modulate:a", 0.0, 0.25)
+		"electric":
+			# 电得抽搐：抖几下变黑倒下
+			for i in 6:
+				t.tween_property(visual, "position:x", 3.0 if i % 2 == 0 else -3.0, 0.04)
+				t.parallel().tween_property(visual, "modulate", Color(1.6, 1.6, 2.5) if i % 2 == 0 else Color(0.2, 0.2, 0.3), 0.04)
+			t.tween_property(visual, "rotation", -f * PI / 2.0, 0.25)
+			t.tween_property(visual, "modulate:a", 0.0, 0.4)
+		"melee":
+			# 拳脚：被打飞后倒地弹一下（热血那种）
+			var away := -f
+			if player and is_instance_valid(player):
+				away = signf(global_position.x - player.global_position.x)
+			t.set_parallel(true)
+			t.tween_property(self, "global_position:x", global_position.x + away * 46.0, 0.35).set_ease(Tween.EASE_OUT)
+			t.tween_property(visual, "rotation", away * PI / 2.0, 0.3)
+			t.tween_property(visual, "position:y", -16.0, 0.15).set_ease(Tween.EASE_OUT)
+			t.chain().tween_property(visual, "position:y", 0.0, 0.15).set_ease(Tween.EASE_IN)
+			t.tween_property(visual, "position:y", -5.0, 0.08)
+			t.tween_property(visual, "position:y", 0.0, 0.08)
+			t.tween_interval(0.3)
+			t.tween_property(visual, "modulate:a", 0.0, 0.4)
+		_:
+			# 枪打：往后仰倒，溅血
+			if fx and fx.has_method("blood"):
+				fx.blood(global_position + Vector2(0, -30), Vector2(-f, -0.3))
+			t.set_parallel(true)
+			t.tween_property(visual, "rotation", -f * PI / 2.0, 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			t.chain().tween_interval(0.25)
+			t.tween_property(visual, "modulate:a", 0.0, 0.4)
 	t.chain().tween_callback(func() -> void:
 		if is_instance_valid(self):
 			queue_free()
 	)
+
+
+# ---- V3.2 被扔中：往后踉跄 ----
+func knock_down(dir: float) -> void:
+	if dying or super_armor:
+		return
+	_knockback_vx = dir * 140.0
+	_knockback_timer = 0.25
+	visual.rotation = dir * 0.4
+	var tw := create_tween()
+	tw.tween_property(visual, "rotation", 0.0, 0.3)
+
+
+# ---- V3.2 被抓摔：连击第 3 拳抓起来往前扔，一路撞倒别的丧尸 ----
+var _thrown_t := -1.0
+var _thrown_dir := 1.0
+var _thrown_start := Vector2.ZERO
+var _thrown_hit: Dictionary = {}
+const THROWN_TIME := 0.45
+const THROWN_DIST := 140.0
+
+
+func can_be_grabbed() -> bool:
+	return not dying and not begging and _thrown_t < 0.0 and (mutation == null or mutation.kind != "giant")
+
+
+func get_thrown(dir: float) -> void:
+	if not can_be_grabbed():
+		return
+	_thrown_t = 0.0
+	_thrown_dir = dir
+	_thrown_start = global_position
+	_thrown_hit = {}
+	velocity = Vector2.ZERO
+	var fx := get_node_or_null("/root/Fx")
+	if fx and fx.has_method("text"):
+		fx.text(global_position + Vector2(0, -84), "抓摔!", Color(1.0, 0.85, 0.2))
+
+
+func _process_thrown(delta: float) -> void:
+	_thrown_t += delta
+	var k := minf(_thrown_t / THROWN_TIME, 1.0)
+	global_position = Vector2(_thrown_start.x + _thrown_dir * THROWN_DIST * k, _thrown_start.y - sin(k * PI) * 55.0)
+	visual.rotation = _thrown_dir * k * TAU
+	for n in get_tree().get_nodes_in_group("zombies"):
+		var o := n as Node2D
+		if o == null or o == self or _thrown_hit.has(o) or o.is_queued_for_deletion():
+			continue
+		if absf(o.global_position.x - global_position.x) < 26.0 and absf(o.global_position.y - _thrown_start.y) < 40.0:
+			_thrown_hit[o] = true
+			if "last_hit_kind" in o:
+				o.last_hit_kind = "throw"
+			o.take_damage(3)
+			if o.has_method("knock_down"):
+				o.knock_down(_thrown_dir)
+	if k >= 1.0:
+		_thrown_t = -1.0
+		visual.rotation = 0.0
+		global_position.y = _thrown_start.y
+		var fx := get_node_or_null("/root/Fx")
+		if fx:
+			fx.shake(7.0, 0.18)
+			fx.spark(global_position + Vector2(0, -6), true, Color(0.9, 0.85, 0.7))
+		last_hit_kind = "throw"
+		take_damage(4)
+
+
+# ---- V3.2 生成变异丧尸：先按 base 普通类型 setup，再挂上变异能力 ----
+func setup_mutant(mid: String, target: Node2D) -> void:
+	var md := EnemyDefs.get_mutant_def(mid)
+	var base_name := String(md.get("base", "walker"))
+	var bt: Type = Type.WALKER
+	match base_name:
+		"runner": bt = Type.RUNNER
+		"fat": bt = Type.FAT
+	mutant_id = mid
+	setup(bt, target)
+	mutation = ZombieMutation.new()
+	add_child(mutation)
+	mutation.setup(self, mid)
+	_apply_skin()
 
 
 # ---- V1.1 FAT 丧尸特殊攻击：撕咬突进 ----
