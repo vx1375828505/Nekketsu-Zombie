@@ -9,6 +9,7 @@ extends Node2D
 
 
 func _ready() -> void:
+	_apply_bright_palette()
 	_setup_neon_flicker()
 	_setup_idle_shows()
 	# V1.2 追加：新关卡氛围闪烁（level1 无 flicker/fire 组节点，调用为空操作）
@@ -65,3 +66,25 @@ func _setup_fire_glow() -> void:
 			tw.tween_property(c, "color", hot, 0.45).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(c, "color", dim, 0.7).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(c, "color", base, 0.35).set_trans(Tween.TRANS_SINE)
+
+
+# ---- V2.4 热血化配色：原背景偏暗偏灰，整体提亮、加饱和，接近热血系列的明快色调 ----
+# 只改关卡里的色块（背景、建筑、地面），不影响人物；灯光闪烁类色块保持原样。
+const BRIGHT_VALUE_MULT := 1.45
+const BRIGHT_VALUE_ADD := 0.06
+const BRIGHT_VALUE_CAP := 0.72      # 提亮后的上限，避免浅色块被冲成一片白
+const BRIGHT_ONLY_BELOW := 0.55     # 只提亮原本偏暗的色块，浅色块保持原样
+const BRIGHT_SAT_MULT := 1.2
+
+func _apply_bright_palette() -> void:
+	for c in find_children("*", "ColorRect", true, false):
+		if not (c is ColorRect):
+			continue
+		if c.is_in_group("neon") or c.is_in_group("fire") or c.is_in_group("flicker"):
+			continue
+		var col: Color = c.color
+		var v := col.v
+		if v < BRIGHT_ONLY_BELOW:
+			v = minf(v * BRIGHT_VALUE_MULT + BRIGHT_VALUE_ADD, BRIGHT_VALUE_CAP)
+		var s := minf(col.s * BRIGHT_SAT_MULT, 1.0)
+		c.color = Color.from_hsv(col.h, s, v, col.a)

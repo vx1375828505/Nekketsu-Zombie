@@ -16,11 +16,11 @@ const JOY_IDLE_ALPHA := 0.55
 const JOY_ACTIVE_ALPHA := 0.95
 
 # 各按钮正常/按下配色（按下提亮 + 提高不透明度）
-const SHOOT_NORMAL := Color(0.85, 0.15, 0.15, 0.85)
+const SHOOT_NORMAL := Color(0.9, 0.12, 0.12, 0.9)
 const SHOOT_PRESSED := Color(1.0, 0.38, 0.38, 1.0)
-const JUMP_NORMAL := Color(0.2, 0.45, 0.85, 0.85)
+const JUMP_NORMAL := Color(0.15, 0.45, 0.95, 0.9)
 const JUMP_PRESSED := Color(0.4, 0.65, 1.0, 1.0)
-const SPECIAL_NORMAL := Color(0.95, 0.75, 0.15, 0.85)
+const SPECIAL_NORMAL := Color(1.0, 0.8, 0.1, 0.9)
 const SPECIAL_PRESSED := Color(1.0, 0.9, 0.35, 1.0)
 const WHITE_NORMAL := Color(0.92, 0.92, 0.95, 0.8)
 const WHITE_PRESSED := Color(1.0, 1.0, 1.0, 0.95)
@@ -94,6 +94,10 @@ func _set_rect(ctrl: Control, anchor: Vector2, rect: Rect2) -> void:
 
 func _apply_layout() -> void:
 	# 左上「↓」下蹲键去掉：摇杆往下推就是下蹲
+	# 右下按钮背后的灰色大底板去掉，按钮直接放在画面上（街机风）
+	var group_bg := get_node_or_null("ActionGroup") as Control
+	if group_bg:
+		group_bg.visible = false
 	var crouch_btn := get_node_or_null("BtnCrouch") as Control
 	if crouch_btn:
 		crouch_btn.visible = false
@@ -158,6 +162,13 @@ func _make_unique_style(node: Node) -> StyleBoxFlat:
 	if sb == null:
 		return null
 	var dup := sb.duplicate() as StyleBoxFlat
+	# V2.4 街机按钮样式：黑色粗边 + 底部投影，像街机台上的圆按钮
+	dup.border_color = Color(0, 0, 0, 0.9)
+	dup.set_border_width_all(5)
+	dup.shadow_color = Color(0, 0, 0, 0.45)
+	dup.shadow_size = 0
+	dup.shadow_offset = Vector2(0, 6)
+	dup.shadow_size = 1
 	panel.add_theme_stylebox_override("panel", dup)
 	return dup
 

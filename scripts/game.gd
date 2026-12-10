@@ -408,6 +408,8 @@ func _show_transition_banner(text: String) -> void:
 		_transition_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_transition_label.add_theme_font_size_override("font_size", 44)
 		_transition_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3, 1.0))
+		_transition_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
+		_transition_label.add_theme_constant_override("outline_size", 10)
 		# V2.4：横幅放到 HUD 层，不跟镜头放大/移动
 		hud.add_child(_transition_label)
 	_transition_label.text = text
