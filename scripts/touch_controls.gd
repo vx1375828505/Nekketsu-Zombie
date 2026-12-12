@@ -146,6 +146,7 @@ func _process(_delta: float) -> void:
 	var restart_btn := get_node_or_null("BtnRestart") as Control
 	if restart_btn:
 		restart_btn.visible = _is_game_over()
+	_update_skill_button_cds()
 
 
 # V3.1 新增两个小圆键：「雷」扔手雷、「收枪」收枪/掏枪（复制拳键的样子）
@@ -513,7 +514,7 @@ func _is_game_over() -> bool:
 	return go != null and go.visible
 
 
-func _process(_delta: float) -> void:
+func _update_skill_button_cds() -> void:
 	if _skill_buttons.is_empty():
 		return
 	var g := _find_game()
