@@ -24,6 +24,21 @@ static var ITEMS := {
 	"ammo_pierce": {"name": "穿透弹", "effect": {"special": ["pierce", 15.0]}, "color": Color(1, 1, 1)},
 	"ammo_explosive": {"name": "爆裂弹", "effect": {"special": ["explosive", 15.0]}, "color": Color(1.0, 0.4, 0.2)},
 	"ammo_spread": {"name": "散射弹", "effect": {"special": ["spread", 15.0]}, "color": Color(1.0, 1.0, 0.6)},
+	# V4.0 新增：五行元素珠（金木水火土）与热血/DNF 特色特殊道具
+	"elem_metal": {"name": "金灵珠", "effect": {"element": ["metal", 18.0]}, "color": Color(1.0, 0.86, 0.25)},
+	"elem_wood": {"name": "木灵珠", "effect": {"element": ["wood", 18.0]}, "color": Color(0.28, 0.90, 0.45)},
+	"elem_water": {"name": "水灵珠", "effect": {"element": ["water", 18.0]}, "color": Color(0.25, 0.80, 1.0)},
+	"elem_fire": {"name": "火灵珠", "effect": {"element": ["fire", 18.0]}, "color": Color(1.0, 0.36, 0.14)},
+	"elem_earth": {"name": "土灵珠", "effect": {"element": ["earth", 18.0]}, "color": Color(0.88, 0.62, 0.28)},
+	"elem_wind": {"name": "风灵珠", "effect": {"element": ["wind", 18.0]}, "color": Color(0.32, 0.96, 0.78)},
+	"elem_thunder": {"name": "雷灵珠", "effect": {"element": ["thunder", 18.0]}, "color": Color(0.75, 0.55, 1.0)},
+	"elem_scroll": {"name": "五行灵符", "effect": {"element": ["random", 22.0], "energy": 25}, "color": Color(1.0, 0.92, 0.45)},
+	"takoyaki": {"name": "热血章鱼烧", "effect": {"heal": 45, "super_armor": 6.0}, "color": Color(1.0, 0.65, 0.28), "bag": true},
+	"dragon_pill": {"name": "热血龙魂丹", "effect": {"energy": 100}, "color": Color(1.0, 0.28, 0.22), "bag": true},
+	"time_watch": {"name": "子弹怀表", "effect": {"time_slow": 8.0}, "color": Color(0.55, 0.88, 1.0)},
+	"shadow_cloak": {"name": "疾风残影披风", "effect": {"shadow_cloak": 12.0, "buff": ["sports_drink", 12.0]}, "color": Color(0.72, 0.45, 1.0)},
+	"turret_box": {"name": "便携机枪炮台", "effect": {"turret": 6}, "color": Color(0.85, 0.9, 0.95)},
+	"gold_magnet": {"name": "超级聚宝磁铁", "effect": {"magnet": 18.0, "coins": 30}, "color": Color(1.0, 0.85, 0.18)},
 }
 
 # 特殊子弹：名字 / 子弹颜色
@@ -37,11 +52,13 @@ static var SPECIAL_AMMO := {
 }
 
 # 普通丧尸死亡时的掉落表：[道具, 权重]；总掉率 DROP_CHANCE
-const DROP_CHANCE := 0.16
+const DROP_CHANCE := 0.22
 static var DROP_TABLE := [
 	["food_onigiri", 22], ["food_noodles", 12], ["energy_drink", 12], ["food_bento", 5],
 	["ammo_fire", 6], ["ammo_electric", 6], ["ammo_ice", 6], ["ammo_pierce", 5], ["ammo_explosive", 4], ["ammo_spread", 5],
 	["chili_rice", 5], ["food_drink", 5], ["armor_vest", 4], ["star", 2], ["magnet", 3], ["ammo", 6],
+	["elem_metal", 4], ["elem_wood", 4], ["elem_water", 4], ["elem_fire", 4], ["elem_earth", 4], ["elem_wind", 4], ["elem_thunder", 4], ["elem_scroll", 3],
+	["takoyaki", 5], ["dragon_pill", 2], ["time_watch", 3], ["shadow_cloak", 3], ["turret_box", 3], ["gold_magnet", 3],
 ]
 # 精英 / Boss 额外掉的大件武器
 static var BIG_WEAPONS := ["weapon_mg", "weapon_shotgun", "weapon_flamer", "weapon_rocket", "weapon_laser", "chainsaw"]

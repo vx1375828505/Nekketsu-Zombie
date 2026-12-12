@@ -11,6 +11,9 @@ var speed := 640.0
 var life := 2.0
 var weapon := "pistol"
 var effect := ""
+var element := ""
+var weather_name := "clear"
+var owner_player: Node = null
 var _col := Color(1.0, 0.9, 0.3)
 var _trail := 18.0
 var _age := 0.0
@@ -19,12 +22,14 @@ var _hit: Dictionary = {}
 
 @onready var rect: ColorRect = $Rect
 
-func setup(d: Vector2, dmg: int, spd: float = 640.0, weapon_name: String = "", fx_kind: String = "") -> void:
+func setup(d: Vector2, dmg: int, spd: float = 640.0, weapon_name: String = "", fx_kind: String = "", el_kind: String = "", w_name: String = "clear") -> void:
 	dir = d
 	damage = dmg
 	speed = spd
 	weapon = weapon_name
 	effect = fx_kind
+	element = el_kind
+	weather_name = w_name
 	match weapon_name:
 		"machine_gun":
 			_col = Color(1.0, 0.75, 0.25)   # 机枪 → 橙黄长拖尾
@@ -45,6 +50,11 @@ func setup(d: Vector2, dmg: int, spd: float = 640.0, weapon_name: String = "", f
 	if effect != "" and weapon_name != "flamer" and ItemDefs.SPECIAL_AMMO.has(effect):
 		_col = ItemDefs.SPECIAL_AMMO[effect]["color"]
 		_trail += 6.0
+	elif element != "" and weapon_name != "flamer":
+		var ed := ElementDefs.get_element(element)
+		if not ed.is_empty():
+			_col = ed["color"]
+			_trail += 8.0
 	if effect == "pierce":
 		_pierce_left = 5
 	rotation = dir.angle()
@@ -114,6 +124,8 @@ func _on_hit(body: Node2D) -> void:
 		if effect == "electric" and "last_hit_kind" in body:
 			body.last_hit_kind = "electric"
 		body.take_damage(damage)
+	if is_instance_valid(body) and element != "":
+		ElementDefs.apply_hit(element, body, owner_player, weather_name)
 	if is_instance_valid(body):
 		match effect:
 			"fire", "ice":

@@ -35,7 +35,7 @@ const MAX_WEAPON_LEVEL := 3
 const MAXED_TINT := Color(1.0, 0.85, 0.3)
 
 # ---- 本局模式（不存盘）----
-static var mode := "story"           # story 剧情 / pack 剧情包 / endless 无尽 / challenge 挑战
+static var mode := "story"           # story 剧情 / pack 剧情包 / tutorial 教学 / endless 无尽 / challenge 挑战
 static var challenge_id := ""
 static var pack_id := ""
 
@@ -52,6 +52,8 @@ static func _default() -> Dictionary:
 		"best_wave": 0,         # 无尽最高波数
 		"challenges": {},       # 挑战 id → 最好成绩（true / 用时）
 		"pack_clears": {},      # V3.6 剧情包 id → true
+		"tutorial_done": false,
+		"ng_plus": 0, # V4.0 新手教学是否完成
 		"codex": {"zombies": {}, "mutants": {}, "bosses": {}, "weapons": {}, "items": {}},
 		"stats": {"kills": 0, "best_combo": 0, "clears": 0, "play_time": 0.0, "deaths": 0},
 		"level_rank": {},       # "关卡号" → 最好评价 S/A/B/C/D
@@ -306,6 +308,15 @@ static func clear_pack(id: String) -> bool:
 	return first
 
 
+static func tutorial_done() -> bool:
+	return bool(data().get("tutorial_done", false))
+
+
+static func set_tutorial_done() -> void:
+	data()["tutorial_done"] = true
+	save()
+
+
 const RANK_ORDER := ["D", "C", "B", "A", "S"]
 
 
@@ -344,3 +355,23 @@ static func calc_rank(time_s: float, kills: int, best_combo: int, hits: int, par
 
 const RANK_COINS := {"S": 300, "A": 200, "B": 120, "C": 70, "D": 40}
 const RANK_XP := {"S": 120, "A": 90, "B": 70, "C": 50, "D": 35}
+
+
+# V4.0 多周目（NG+）系统：通关后开启更高周目，野怪更耐打、冠军怪更多、金币/经验收益更高
+static func ng_plus() -> int:
+	return int(data().get("ng_plus", 0))
+
+
+static func advance_ng_plus() -> int:
+	var d := data()
+	d["ng_plus"] = int(d.get("ng_plus", 0)) + 1
+	save()
+	return int(d["ng_plus"])
+
+
+static func ng_hp_mult() -> float:
+	return 1.0 + float(ng_plus()) * 0.45
+
+
+static func ng_reward_mult() -> float:
+	return 1.0 + float(ng_plus()) * 0.35

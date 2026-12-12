@@ -5,7 +5,7 @@ extends RefCounted
 # ================= 无尽模式 =================
 # 一波比一波多；第 3 波起混变异丧尸；每 5 波一个精英，每 10 波一个 Boss；每 5 波换天气。
 const ENDLESS_MUTANTS := ["vampire", "bomber", "spitter", "armored", "screamer", "leaper", "giant"]
-const ENDLESS_WEATHER := ["dusk_wind", "rain", "storm", "neon_rain", "toxic_fog", "fog"]
+const ENDLESS_WEATHER := ["dusk_wind", "rain", "storm", "blizzard", "tornado", "quake", "heatwave", "meteor_iron", "pollen_gale", "neon_rain", "toxic_fog"]
 const ENDLESS_ELITES := ["zombie_butcher", "bosozoku_leader"]
 const ENDLESS_BOSSES := ["street_boss", "final_boss"]
 

@@ -16,6 +16,10 @@ const CHARACTERS := {
 		# ---- V2.2 专属必杀（个人武技）----
 		"special_skill": "mach_kick",
 		"special_damage": 15,
+		"awakening_name": "真·热血流星连蹴",
+		"awakening_sub": "AWAKENING · METEOR KICK",
+		"awakening_color": Color(1.0, 0.82, 0.18, 1.0),
+		"awakening_style": "meteor",
 	},
 	"fighter": {
 		"sprite": "res://assets/characters/riki/000.png",  # V2.4 游戏内贴图
@@ -29,6 +33,10 @@ const CHARACTERS := {
 		"melee_range_mult": 1.1,
 		"special_skill": "mach_punch",
 		"special_damage": 18,
+		"awakening_name": "真·极武霸皇拳",
+		"awakening_sub": "AWAKENING · EMPEROR FIST",
+		"awakening_color": Color(1.0, 0.25, 0.20, 1.0),
+		"awakening_style": "emperor",
 	},
 	"sprinter": {
 		"sprite": "res://assets/characters/sugata/000.png",  # V2.4 游戏内贴图
@@ -42,6 +50,10 @@ const CHARACTERS := {
 		"melee_range_mult": 1.0,
 		"special_skill": "tornado_kick",
 		"special_damage": 14,
+		"awakening_name": "真·苍穹飓风乱舞",
+		"awakening_sub": "AWAKENING · TEMPEST",
+		"awakening_color": Color(0.22, 0.88, 1.0, 1.0),
+		"awakening_style": "tempest",
 	},
 	"tank": {
 		"sprite": "res://assets/characters/gouda/000.png",  # V2.4 游戏内贴图
@@ -55,6 +67,10 @@ const CHARACTERS := {
 		"melee_range_mult": 1.3,
 		"special_skill": "earthquake",
 		"special_damage": 12,
+		"awakening_name": "真·崩山裂地斩",
+		"awakening_sub": "AWAKENING · EARTHSHAKER",
+		"awakening_color": Color(1.0, 0.48, 0.12, 1.0),
+		"awakening_style": "quake",
 	},
 	"bosozoku": {
 		"sprite": "res://assets/characters/onizuka/000.png",  # V2.4 游戏内贴图
@@ -70,6 +86,10 @@ const CHARACTERS := {
 		# 贵≠强反差：书最贵 8000，但伤害仅 8，且有搞笑弹回演出
 		"special_skill": "human_torpedo",
 		"special_damage": 8,
+		"awakening_name": "真·鬼神夜叉斩",
+		"awakening_sub": "AWAKENING · PHANTOM SLASH",
+		"awakening_color": Color(0.78, 0.25, 1.0, 1.0),
+		"awakening_style": "phantom",
 	},
 }
 

@@ -10,7 +10,7 @@ const BGM_DIR := "res://assets/audio/bgm/"
 const AMB_DIR := "res://assets/audio/amb/"
 const VOICES := 14
 # 同一个音效最短间隔（毫秒），防止一屏丧尸同时挨打时声音糊成一片
-const MIN_GAP := {"hit_flesh": 45, "machine_gun": 40, "flamer": 120, "chainsaw": 150, "coin": 60, "zombie_groan": 700, "zombie_die": 80, "punch": 40, "ui_move": 30}
+const MIN_GAP := {"hit_flesh": 45, "machine_gun": 40, "flamer": 120, "chainsaw": 150, "coin": 60, "zombie_groan": 700, "zombie_die": 80, "punch": 40, "ui_move": 30, "crit_hit": 45, "slash_light": 40, "awakening_slash": 55, "shockwave": 80}
 
 var _voices: Array = []
 var _next := 0

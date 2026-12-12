@@ -22,6 +22,7 @@ func _ready() -> void:
 	if destructible_type == "vending_machine":
 		_max_hits = VENDING_MAX_HITS
 		_setup_vending_machine_visual()
+	_setup_polished_art()
 	var area := get_node_or_null("HitArea") as Area2D
 	if area:
 		area.area_entered.connect(_on_area_entered)
@@ -71,10 +72,13 @@ func _on_area_entered(area: Area2D) -> void:
 
 func take_damage(_dmg: int) -> void:
 	_hits += 1
+	var f: float = clampf(1.0 - float(_hits) / float(_max_hits) * 0.55, 0.35, 1.0)
 	var body := get_node_or_null("Body") as ColorRect
 	if body:
-		var f: float = clampf(1.0 - float(_hits) / float(_max_hits), 0.15, 1.0)
 		body.modulate = Color(f, f, f)
+	var pspr := get_node_or_null("PropSprite") as Sprite2D
+	if pspr:
+		pspr.modulate = Color(1.0, f, f)
 	# 命中左右抖动
 	var shake := create_tween()
 	shake.tween_property(self, "position:x", position.x + 3.0, 0.05)
@@ -85,8 +89,102 @@ func take_damage(_dmg: int) -> void:
 
 
 func _destroy() -> void:
+	var fx := get_node_or_null("/root/Fx")
+	if fx:
+		fx.spark(global_position, true, Color(1.0, 0.8, 0.3))
+		if fx.has_method("shockwave"):
+			fx.shockwave(global_position + Vector2(0, 16), 44.0, Color(0.95, 0.78, 0.4))
+	SoundKit.play("shockwave", -6.0, 0.18)
 	_spawn_drop()
 	queue_free()
+
+
+# V4.0 地图街景物精细化绘制：替换掉简陋纯色块，画出粗黑描边 + 霓虹贩卖机陈列窗/饮料罐 或 铆钉木纹板条箱
+const PROP_SPRITES := {
+	"vending_machine": "res://assets/props/vending_machine.png",
+	"crate": "res://assets/props/crate.png",
+	"barrel": "res://assets/props/barrel.png",
+	"trash_can": "res://assets/props/trash_can.png",
+}
+
+func _pick_prop_path() -> String:
+	if destructible_type == "vending_machine":
+		return PROP_SPRITES["vending_machine"]
+	if PROP_SPRITES.has(destructible_type):
+		return PROP_SPRITES[destructible_type]
+	var pool := ["crate", "barrel", "trash_can"]
+	var idx := absi(int(position.x) / 73 + int(position.y)) % pool.size()
+	return PROP_SPRITES[pool[idx]]
+
+func _setup_polished_art() -> void:
+	var body := get_node_or_null("Body") as CanvasItem
+	if body:
+		body.visible = false
+	for n_name in ["DisplayWindow", "PickupHole"]:
+		var old := get_node_or_null(n_name) as CanvasItem
+		if old:
+			old.visible = false
+	var ppath := _pick_prop_path()
+	if ResourceLoader.exists(ppath):
+		var tex := load(ppath) as Texture2D
+		if tex:
+			var sh := Polygon2D.new()
+			var pts := PackedVector2Array()
+			var rx := 20.0 if destructible_type == "vending_machine" else 17.0
+			for i in 12:
+				var a := TAU * float(i) / 12.0
+				pts.append(Vector2(cos(a) * rx, sin(a) * 5.0))
+			sh.polygon = pts
+			sh.color = Color(0.0, 0.0, 0.0, 0.42)
+			sh.position = Vector2(0, 24.0 if destructible_type == "vending_machine" else 15.0)
+			sh.z_index = 1
+			add_child(sh)
+			var spr := Sprite2D.new()
+			spr.name = "PropSprite"
+			spr.texture = tex
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			spr.position = Vector2(0, -6.0 if destructible_type == "vending_machine" else -3.0)
+			spr.z_index = 2
+			add_child(spr)
+			return
+	var art := Node2D.new()
+	art.name = "PolishedArt"
+	art.z_index = 2
+	art.draw.connect(_draw_polished_art.bind(art))
+	add_child(art)
+	art.queue_redraw()
+
+
+func _draw_polished_art(ci: Node2D) -> void:
+	if destructible_type == "vending_machine":
+		# 投影 + 粗黑漫画描边外壳
+		ci.draw_rect(Rect2(-15, 22, 30, 6), Color(0, 0, 0, 0.42))
+		ci.draw_rect(Rect2(-14, -27, 28, 54), Color(0.06, 0.05, 0.08))
+		ci.draw_rect(Rect2(-12, -25, 24, 50), Color(0.84, 0.16, 0.18))
+		ci.draw_rect(Rect2(-12, -25, 4, 50), Color(1.0, 0.36, 0.32))
+		# 顶部发光灯箱 + 展示窗 + 两排彩色饮料罐
+		ci.draw_rect(Rect2(-10, -23, 20, 4), Color(1.0, 0.92, 0.45))
+		ci.draw_rect(Rect2(-10, -17, 20, 16), Color(0.12, 0.2, 0.32))
+		ci.draw_rect(Rect2(-9, -16, 18, 14), Color(0.75, 0.92, 1.0))
+		var can_cols := [Color(0.95, 0.25, 0.25), Color(0.25, 0.8, 0.35), Color(0.25, 0.65, 1.0), Color(1.0, 0.78, 0.2)]
+		for r in 2:
+			for c in 4:
+				ci.draw_rect(Rect2(-8 + c * 4, -15 + r * 7, 3, 5), can_cols[(c + r) % 4])
+		# 投币口 + 取货口
+		ci.draw_rect(Rect2(5, 2, 4, 5), Color(0.2, 0.22, 0.26))
+		ci.draw_rect(Rect2(-9, 10, 18, 10), Color(0.08, 0.08, 0.1))
+		ci.draw_rect(Rect2(-7, 12, 14, 2), Color(0.35, 0.38, 0.45))
+	else:
+		# 铆钉加强木纹板条箱（带地面投影与粗黑描边）
+		ci.draw_rect(Rect2(-16, 13, 32, 6), Color(0, 0, 0, 0.38))
+		ci.draw_rect(Rect2(-15, -15, 30, 30), Color(0.07, 0.05, 0.04))
+		ci.draw_rect(Rect2(-13, -13, 26, 26), Color(0.66, 0.43, 0.22))
+		ci.draw_rect(Rect2(-13, -13, 26, 4), Color(0.82, 0.58, 0.32))
+		ci.draw_line(Vector2(-11, -11), Vector2(11, 11), Color(0.42, 0.24, 0.10), 3.0)
+		ci.draw_line(Vector2(11, -11), Vector2(-11, 11), Color(0.42, 0.24, 0.10), 3.0)
+		for rx in [-10, 10]:
+			for ry in [-10, 10]:
+				ci.draw_circle(Vector2(rx, ry), 1.6, Color(0.85, 0.85, 0.9))
 
 
 func _spawn_drop() -> void:
