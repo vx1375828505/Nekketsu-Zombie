@@ -60,6 +60,7 @@ func _run() -> void:
 	_test_v32_mutants()
 	_test_v33_items()
 	_test_v34_progress()
+	_test_v36_stage5_complete()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1880,3 +1881,64 @@ func _test_v34_progress() -> void:
 	cm.close()
 	GameProfile.reset_all()
 	print("v34 progress ok")
+
+
+# ---- V3.6 阶段 5 收尾：漫画过场 / 场景机关 / DLC 剧情包（地铁站、医院、码头） ----
+func _test_v36_stage5_complete() -> void:
+	# 1. NPC 头像文件齐全
+	for npc in StoryData.NPC_PORTRAITS:
+		var p: String = StoryData.NPC_PORTRAITS[npc]
+		assert(ResourceLoader.exists(p), "NPC 头像存在：" + npc)
+	# 2. 剧情包自动发现与注册
+	PackLoader.ensure_loaded()
+	var packs := PackLoader.list_packs()
+	assert(packs.size() >= 1, "至少发现 1 个 DLC 剧情包")
+	var c2 := PackLoader.get_pack_info("chapter2")
+	assert(not c2.is_empty() and int(c2.get("levels_count", 0)) == 3, "续章剧情包包含 3 关")
+	for bg_name in ["subway", "hospital", "harbor"]:
+		assert(Backdrop.SETS.has(bg_name), "新背景已注册：" + bg_name)
+	for w_name in ["subway_flicker", "hospital_mist", "harbor_gale"]:
+		assert(Weather.PRESETS.has(w_name), "新天气已注册：" + w_name)
+	# 3. 激活剧情包 → LevelConfig / StoryData 切换到续章，清除后恢复主线
+	assert(PackLoader.activate_pack("chapter2"), "激活续章剧情包成功")
+	assert(String(LevelConfig.get_level(1).get("name", "")) == "黄昏地铁站", "续章第 1 关为地铁站")
+	assert(String(LevelConfig.get_level(2).get("name", "")) == "白岳附属医院", "续章第 2 关为医院")
+	assert(String(LevelConfig.get_level(3).get("name", "")) == "黄昏货柜码头", "续章第 3 关为码头")
+	assert(StoryData.get_story("opening").size() >= 3, "续章开场剧情存在")
+	assert(StoryData.get_story("level_intro", 2).size() >= 2, "续章第 2 关进关剧情存在")
+	assert(StoryData.get_story("ending_good").size() >= 3, "续章好结局存在")
+	PackLoader.clear_active_pack()
+	GameProfile.mode = "story"
+	assert(String(LevelConfig.get_level(1).get("name", "")) == "黄昏町街道", "清除剧情包后恢复主线第 1 关")
+	# 4. 剧情包菜单能打开关闭
+	var pm := PackMenu.new()
+	root.add_child(pm)
+	pm.close()
+	# 5. 场景机关（漏电水坑 / 爆炸油桶 / 坍塌广告牌）
+	for kind in ["puddle", "barrel", "billboard"]:
+		var hz := StageHazard.new()
+		hz.setup(kind, 400.0, 490.0)
+		root.add_child(hz)
+		if kind == "barrel":
+			hz.take_damage(1)
+			assert(not hz._triggered, "油桶 1 击未爆")
+			hz.take_damage(1)
+			assert(hz._triggered, "油桶 2 击引爆")
+		elif kind == "billboard":
+			hz.take_damage(1)
+			assert(not hz._triggered, "广告牌 1 击未塌")
+			hz.take_damage(1)
+			assert(hz._triggered, "广告牌 2 击触发坍塌")
+		hz.queue_free()
+	# 6. 漫画分镜对话框能正常播放、推进与结束
+	var db := DialogBox.new()
+	root.add_child(db)
+	db.play([
+		{"who": "narr", "text": "轰——！测试漫画分镜！", "place": "测试场景"},
+		{"who": "小雪", "text": "哥，小心前面！"},
+	])
+	db._advance()
+	db._advance()
+	db._finish()
+	root.get_tree().paused = false
+	print("v36 stage5 complete ok")

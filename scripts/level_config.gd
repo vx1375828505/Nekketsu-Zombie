@@ -62,6 +62,7 @@ const LEVELS = {
 		"backdrop2": "city1_pale",         # 第二段换的背景
 		"subtitle": "天台与体育馆",
 		"scene": "res://scenes/level3.tscn",
+		"hazards": [{"type": "barrel", "x": 460.0}, {"type": "billboard", "x": 860.0}],
 		"waves": 8,
 		"wave_config": [
 			{"walkers": 5, "runners": 2, "fat": 1, "interval": 1.2, "mutants": {"leaper": 1}},
@@ -85,6 +86,7 @@ const LEVELS = {
 		"backdrop2": "factory",         # 第二段换的背景
 		"subtitle": "商店街·霓虹夜",
 		"scene": "res://scenes/level4.tscn",
+		"hazards": [{"type": "puddle", "x": 420.0}, {"type": "barrel", "x": 760.0}],
 		"waves": 9,
 		"wave_config": [
 			# 每波：{walkers: int, runners: int, fat: int, interval: float}
@@ -123,7 +125,24 @@ const LEVELS = {
 }
 
 
+# V3.6 剧情包关卡覆盖表（当 GameProfile.mode == "pack" 时优先读取）
+static var pack_levels: Dictionary = {}
+static var active_pack_id: String = ""
+
+
+static func set_pack_levels(pack_id: String, lvls: Dictionary) -> void:
+	active_pack_id = pack_id
+	pack_levels = lvls.duplicate(true)
+
+
+static func clear_pack_levels() -> void:
+	active_pack_id = ""
+	pack_levels.clear()
+
+
 static func get_level(index: int) -> Dictionary:
+	if GameProfile.mode == "pack" and not pack_levels.is_empty():
+		return pack_levels.get(index, {})
 	return LEVELS.get(index, {})
 
 

@@ -29,7 +29,21 @@ const PORTRAITS := {
 	"bosozoku": "res://assets/characters/onizuka/000.png",
 }
 
-# 没有头像图的人物：用色块 + 名字首字代替（第 4 步统一美术时再画）
+# V3.6 NPC 像素头像（SVG 原生导入）
+const NPC_PORTRAITS := {
+	"小雪": "res://assets/portraits/xiaoxue.svg",
+	"路人": "res://assets/portraits/civilian.svg",
+	"暴走族干部": "res://assets/portraits/bosozoku_sub.svg",
+	"白岳社长": "res://assets/portraits/shiradake.svg",
+	"鬼冢": "res://assets/characters/onizuka/000.png",
+	"食堂大叔": "res://assets/portraits/butcher.svg",
+	"改造兵": "res://assets/portraits/cyborg.svg",
+	"???": "res://assets/portraits/mystery.svg",
+	"护士长": "res://assets/portraits/nurse.svg",
+	"码头老大": "res://assets/portraits/dock_boss.svg",
+}
+
+# 兜底色块（若外部 DLC 未提供头像时使用）
 const NPC_COLORS := {
 	"小雪": Color(0.95, 0.55, 0.7),
 	"路人": Color(0.5, 0.55, 0.5),
@@ -39,7 +53,13 @@ const NPC_COLORS := {
 	"食堂大叔": Color(0.9, 0.75, 0.55),
 	"改造兵": Color(0.45, 0.75, 0.45),
 	"???": Color(0.3, 0.3, 0.35),
+	"护士长": Color(0.35, 0.75, 0.7),
+	"码头老大": Color(0.85, 0.45, 0.15),
 }
+
+# V3.6 剧情包覆盖表（DLC 通过 PackLoader 注入）
+static var pack_story: Dictionary = {}
+static var pack_portraits: Dictionary = {}
 
 const OPENING := [
 	{"who": "narr", "text": "黄昏町，放学铃刚响。", "place": "黄昏町 · 放学后"},
@@ -190,10 +210,54 @@ static func speaker_name(who: String) -> String:
 	return who
 
 
+static func set_pack_story(data: Dictionary) -> void:
+	pack_story = data.duplicate(true)
+	pack_portraits = (data.get("portraits", {}) as Dictionary).duplicate(true)
+
+
+static func clear_pack_story() -> void:
+	pack_story.clear()
+	pack_portraits.clear()
+
+
+# V3.6 统一对话查询：剧情包模式优先读 pack_story，否则读主线常量
+# kind: opening / level_intro / level_outro / segment / boss_intro / boss_defeat / ending_good / ending_normal
+static func get_story(kind: String, key: Variant = null) -> Array:
+	if GameProfile.mode == "pack" and not pack_story.is_empty():
+		var entry: Variant = pack_story.get(kind, null)
+		if entry is Array:
+			return entry
+		if entry is Dictionary and key != null:
+			return (entry as Dictionary).get(key, [])
+		return []
+	match kind:
+		"opening":
+			return OPENING
+		"level_intro":
+			return LEVEL_INTRO.get(key, [])
+		"level_outro":
+			return LEVEL_OUTRO.get(key, [])
+		"segment":
+			return SEGMENT.get(key, [])
+		"boss_intro":
+			return BOSS_INTRO.get(key, [])
+		"boss_defeat":
+			return BOSS_DEFEAT.get(key, [])
+		"ending_good":
+			return ENDING_GOOD
+		"ending_normal":
+			return ENDING_NORMAL
+	return []
+
+
 static func portrait_path(who: String) -> String:
 	match who:
 		"hero":
 			return PORTRAITS.get(hero_id(), "")
 		"buddy":
 			return PORTRAITS.get(buddy_id(), "")
+	if pack_portraits.has(who):
+		return String(pack_portraits[who])
+	if NPC_PORTRAITS.has(who):
+		return String(NPC_PORTRAITS[who])
 	return ""

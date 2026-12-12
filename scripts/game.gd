@@ -285,7 +285,7 @@ func _start_wave() -> void:
 		_show_transition_banner("第%d关·%s" % [current_level, seg])
 		_apply_segment_tint()
 		var lvl_now := current_level
-		await _play_story(StoryData.SEGMENT.get("%d:%s" % [current_level, seg], []))
+		await _play_story(StoryData.get_story("segment", "%d:%s" % [current_level, seg]))
 		if not is_instance_valid(self) or game_over or current_level != lvl_now:
 			return
 	_build_spawn_queue(wc)
@@ -310,7 +310,7 @@ func _boss_entrance(id: String, is_boss: bool) -> void:
 	await get_tree().create_timer(1.0).timeout
 	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now:
 		return
-	await _play_story(StoryData.BOSS_INTRO.get(id, []))
+	await _play_story(StoryData.get_story("boss_intro", id))
 	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now:
 		return
 	var x := clampf(player.global_position.x + 260.0 * player.facing, 120.0, 1160.0)
@@ -321,7 +321,7 @@ func _boss_entrance(id: String, is_boss: bool) -> void:
 		node.died.connect(func(_n: Node2D) -> void:
 			if is_instance_valid(self):
 				_play_level_music())
-	var defeat: Array = StoryData.BOSS_DEFEAT.get(id, [])
+	var defeat: Array = StoryData.get_story("boss_defeat", id)
 	if node != null and node.has_signal("died") and not defeat.is_empty():
 		node.died.connect(func(_n: Node2D) -> void:
 			if is_instance_valid(self) and not game_over:
@@ -382,15 +382,47 @@ func _apply_segment_tint() -> void:
 var story_enabled: bool = true
 
 
+func _spawn_stage_hazards(cfg: Dictionary) -> void:
+	for old in get_tree().get_nodes_in_group("stage_hazards"):
+		if is_instance_valid(old):
+			old.queue_free()
+	var hlist: Array = cfg.get("hazards", [])
+	for h in hlist:
+		if not (h is Dictionary):
+			continue
+		var hz := StageHazard.new()
+		hz.setup(String(h.get("type", "barrel")), float(h.get("x", 500.0)), GROUND_Y - 30.0)
+		$World.add_child(hz)
+
+
 func _begin_first_level() -> void:
 	_reset_level_stats()
+	if GameProfile.mode == "pack":
+		PackLoader.ensure_loaded()
+		if LevelConfig.pack_levels.is_empty() and GameProfile.pack_id != "":
+			PackLoader.activate_pack(GameProfile.pack_id)
+		var lv1: Dictionary = LevelConfig.get_level(1)
+		var lv0 := $World.get_node_or_null("Level")
+		if lv0 and lv0.has_method("use_backdrop") and String(lv1.get("backdrop", "")) != "":
+			lv0.use_backdrop(String(lv1["backdrop"]), GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
+		_apply_level_weather(false)
+		_play_level_music()
+		_spawn_stage_hazards(lv1)
+		_update_mode_label()
+		if not StoryData.opening_seen:
+			StoryData.opening_seen = true
+			await _play_story(StoryData.get_story("opening"))
+		if is_instance_valid(self) and not game_over:
+			_start_wave()
+		return
 	_play_level_music()
+	_spawn_stage_hazards(LevelConfig.get_level(current_level))
 	if GameProfile.mode != "story":
 		_start_mode()
 		return
 	if not StoryData.opening_seen:
 		StoryData.opening_seen = true
-		await _play_story(StoryData.OPENING)
+		await _play_story(StoryData.get_story("opening"))
 	if is_instance_valid(self) and not game_over:
 		_start_wave()
 
@@ -621,6 +653,7 @@ func load_level(index: int, with_story: bool = true) -> void:
 		new_level.use_backdrop(String(lv["backdrop"]), GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
 	_apply_level_weather(false)
 	_play_level_music()
+	_spawn_stage_hazards(lv)
 	# 重置波次并启动第一波
 	wave = 0
 	_spawn_queue.clear()
@@ -635,7 +668,7 @@ func load_level(index: int, with_story: bool = true) -> void:
 	print("V1.2 加载关卡：%s" % lv_name)
 	# V2.4：进关剧情
 	level_transitioning = true
-	await _play_story(StoryData.LEVEL_INTRO.get(index, []))
+	await _play_story(StoryData.get_story("level_intro", index))
 	if not is_instance_valid(self) or game_over or current_level != index:
 		return
 	level_transitioning = false
@@ -663,7 +696,7 @@ func _on_level_cleared() -> void:
 		if not is_instance_valid(self) or game_over:
 			return
 		# V2.4：过关剧情
-		await _play_story(StoryData.LEVEL_OUTRO.get(current_level, []))
+		await _play_story(StoryData.get_story("level_outro", current_level))
 		if is_instance_valid(self) and not game_over:
 			load_level(current_level + 1)
 	else:
@@ -675,9 +708,11 @@ func _on_level_cleared() -> void:
 		await _show_level_result()
 		if not is_instance_valid(self) or game_over:
 			return
+		if GameProfile.mode == "pack" and GameProfile.pack_id != "":
+			GameProfile.clear_pack(GameProfile.pack_id)
 		# V2.4：结局剧情。搭档也活着打到最后 = 好结局，否则普通结局
 		var good := not player.dead and is_instance_valid(player2) and not player2.dead
-		await _play_story(StoryData.ENDING_GOOD if good else StoryData.ENDING_NORMAL)
+		await _play_story(StoryData.get_story("ending_good" if good else "ending_normal"))
 		if is_instance_valid(self) and not game_over:
 			hud.show_game_over(score, wave)
 			game_over = true
@@ -1515,6 +1550,9 @@ func _update_mode_label() -> void:
 			if _rules.has("waves"):
 				t += "   第 %d/%d 波" % [clampi(wave, 1, int(_rules["waves"])), int(_rules["waves"])]
 			hud.set_mode_text(t)
+		"pack":
+			var pinfo := PackLoader.get_pack_info(GameProfile.pack_id)
+			hud.set_mode_text("剧情包 · %s" % String(pinfo.get("name", GameProfile.pack_id)))
 		_:
 			hud.set_mode_text("")
 
@@ -1657,6 +1695,7 @@ func _open_mode_result(title: String, rows: Array, rank: String, lines: Array, s
 func go_to_title() -> void:
 	get_tree().paused = false
 	Economy.reset()
+	PackLoader.clear_active_pack()
 	GameProfile.mode = "story"
 	var fx := get_node_or_null("/root/Fx")
 	if fx and fx.has_method("change_scene"):
