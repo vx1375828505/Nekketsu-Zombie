@@ -1448,7 +1448,7 @@ func _tick_25d_and_telegraph(delta: float) -> void:
 	if _affix_label and is_instance_valid(_affix_label):
 		_affix_label.position.y = -52.0 + depth_y
 	# 冠军怪 / 霸体怪 / 重型怪周期性释放地面红圈重击预警
-	var can_telegraph := champion_affix != "" or super_armor or ztype in [Type.FAT, Type.ZOMBIE_BUTCHER, Type.BOSOZOKU_LEADER]
+	var can_telegraph := champion_affix != "" or super_armor or ztype in [Type.FAT, Type.DELINQUENT, Type.BOSOZOKU]
 	if can_telegraph and is_instance_valid(player) and not dying:
 		_telegraph_cd = maxf(_telegraph_cd - delta, 0.0)
 		if telegraph_timer > 0.0:
@@ -1460,7 +1460,7 @@ func _tick_25d_and_telegraph(delta: float) -> void:
 				var pdy := float(player.get("depth_y")) if "depth_y" in player else 0.0
 				if absf(player.global_position.x - global_position.x) <= 68.0 and absf(pdy - depth_y) <= 28.0:
 					if player.has_method("take_damage"):
-						player.take_damage(maxi(damage, 12))
+						player.take_damage(maxi(int(round(10.0 * current_ability)), 8))
 				var fx_s := get_node_or_null("/root/Fx")
 				if fx_s and fx_s.has_method("shockwave"):
 					fx_s.shockwave(global_position + Vector2(0, 12 + depth_y), 58.0, Color(1.0, 0.25, 0.2))

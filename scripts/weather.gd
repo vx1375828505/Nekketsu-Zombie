@@ -51,8 +51,8 @@ const STRIKE_PLAYER_DMG := 12
 const STRIKE_ZOMBIE_DMG := 10
 const MAX_SPLASHES := 48
 const PERF_ZOMBIE_THRESHOLD := 12
-const DEBRIS_POLY_1 := PackedVector2Array([Vector2(-6, 0), Vector2(0, -4), Vector2(6, 0), Vector2(0, 4)])
-const DEBRIS_POLY_2 := PackedVector2Array([Vector2(-5, 0), Vector2(0, -3), Vector2(5, 0), Vector2(0, 3)])
+static var DEBRIS_POLY_1 := PackedVector2Array([Vector2(-6, 0), Vector2(0, -4), Vector2(6, 0), Vector2(0, 4)])
+static var DEBRIS_POLY_2 := PackedVector2Array([Vector2(-5, 0), Vector2(0, -3), Vector2(5, 0), Vector2(0, 3)])
 
 var preset_name := "clear"
 var cfg: Dictionary = {}
