@@ -35,8 +35,9 @@ const MAX_WEAPON_LEVEL := 3
 const MAXED_TINT := Color(1.0, 0.85, 0.3)
 
 # ---- 本局模式（不存盘）----
-static var mode := "story"           # story 剧情 / endless 无尽 / challenge 挑战
+static var mode := "story"           # story 剧情 / pack 剧情包 / endless 无尽 / challenge 挑战
 static var challenge_id := ""
+static var pack_id := ""
 
 static var _data: Dictionary = {}
 static var _loaded := false
@@ -50,6 +51,7 @@ static func _default() -> Dictionary:
 		"weapon_lv": {},        # 武器 → 0~3
 		"best_wave": 0,         # 无尽最高波数
 		"challenges": {},       # 挑战 id → 最好成绩（true / 用时）
+		"pack_clears": {},      # V3.6 剧情包 id → true
 		"codex": {"zombies": {}, "mutants": {}, "bosses": {}, "weapons": {}, "items": {}},
 		"stats": {"kills": 0, "best_combo": 0, "clears": 0, "play_time": 0.0, "deaths": 0},
 		"level_rank": {},       # "关卡号" → 最好评价 S/A/B/C/D
@@ -282,6 +284,24 @@ static func challenge_cleared(id: String) -> bool:
 static func clear_challenge(id: String) -> bool:
 	var first := not challenge_cleared(id)
 	(data()["challenges"] as Dictionary)[id] = true
+	save()
+	return first
+
+
+static func pack_cleared(id: String) -> bool:
+	if id == "":
+		return false
+	var pc: Dictionary = data().get("pack_clears", {})
+	return pc.has(id)
+
+
+static func clear_pack(id: String) -> bool:
+	if id == "":
+		return false
+	var first := not pack_cleared(id)
+	if not data().has("pack_clears") or not (data()["pack_clears"] is Dictionary):
+		data()["pack_clears"] = {}
+	(data()["pack_clears"] as Dictionary)[id] = true
 	save()
 	return first
 

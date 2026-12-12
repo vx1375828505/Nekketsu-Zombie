@@ -10,6 +10,7 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
+	PackLoader.ensure_loaded()
 	SoundKit.music("title")
 	SoundKit.ambient("")
 	_apply_hotblood_style()
@@ -90,6 +91,7 @@ func _apply_v3_scene() -> void:
 	row2.alignment = BoxContainer.ALIGNMENT_CENTER
 	row2.add_theme_constant_override("separation", 14)
 	box.add_child(row2)
+	_add_btn(row1, "剧情包", Color(0.18, 0.70, 0.54), _open_packs)
 	_add_btn(row1, "无尽模式", Color(0.9, 0.35, 0.25), _start_endless)
 	_add_btn(row1, "挑战关", Color(0.9, 0.35, 0.25), _open_challenges)
 	_add_btn(row1, "图鉴", Color(0.25, 0.55, 1.0), _open_codex)
@@ -146,14 +148,25 @@ func _cycle_difficulty() -> void:
 
 
 func _start_endless() -> void:
+	PackLoader.clear_active_pack()
 	GameProfile.mode = "endless"
 	_go_select()
+
+
+func _open_packs() -> void:
+	var pm := PackMenu.new()
+	add_child(pm)
+	pm.picked.connect(func(id: String) -> void:
+		if PackLoader.activate_pack(id):
+			_go_select())
+	pm.closed.connect(func() -> void: _start_btn.grab_focus())
 
 
 func _open_challenges() -> void:
 	var m := ChallengeMenu.new()
 	add_child(m)
 	m.picked.connect(func(id: String) -> void:
+		PackLoader.clear_active_pack()
 		GameProfile.mode = "challenge"
 		GameProfile.challenge_id = id
 		_go_select())
@@ -278,6 +291,7 @@ func _process(delta: float) -> void:
 func _advance() -> void:
 	if not _can_advance:
 		return
+	PackLoader.clear_active_pack()
 	GameProfile.mode = "story"
 	_can_advance = false
 	var fx := get_node_or_null("/root/Fx")
