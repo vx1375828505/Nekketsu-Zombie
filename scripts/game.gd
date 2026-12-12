@@ -397,6 +397,10 @@ func _spawn_stage_hazards(cfg: Dictionary) -> void:
 
 func _begin_first_level() -> void:
 	_reset_level_stats()
+	_init_run_bounty()
+	if GameProfile.mode == "tutorial":
+		_start_tutorial()
+		return
 	if GameProfile.mode == "pack":
 		PackLoader.ensure_loaded()
 		if LevelConfig.pack_levels.is_empty() and GameProfile.pack_id != "":
@@ -550,12 +554,18 @@ func _make_zombie(t: Variant, entrance: String = "walk", near: Vector2 = Vector2
 	else:
 		z.setup(int(t), target)
 		GameProfile.codex_add("zombies", ZOMBIE_TYPE_IDS[clampi(int(t), 0, ZOMBIE_TYPE_IDS.size() - 1)])
-	# V3.4 难度：血量、速度
-	var dh := GameProfile.diff("hp")
-	if dh != 1.0:
-		z.max_hp = maxi(1, int(round(float(z.max_hp) * dh)))
-		z.hp = z.max_hp
-	z.speed *= GameProfile.diff("speed")
+	# V4.0 丧尸耐打度渐进成长：基础耐打 2.0× + 每关 +35% + 每波 +8% + 续章 +30% + 周目倍率
+	var prog_hp := _zombie_toughness_mult()
+	var total_hp_mult := GameProfile.diff("hp") * prog_hp
+	z.max_hp = maxi(4, int(round(float(z.max_hp) * total_hp_mult)))
+	z.hp = z.max_hp
+	z.speed *= GameProfile.diff("speed") * (1.0 + minf(float(maxi(current_level - 1, 0)) * 0.04, 0.20))
+	# V4.0 冠军词缀野怪（第 2 波起刷出，耐打+高回报，提升反复刷图乐趣）
+	var champ_chance := (0.14 + float(current_level) * 0.03 + float(GameProfile.ng_plus()) * 0.06) if wave >= 2 else 0.0
+	if GameProfile.mode != "tutorial" and randf() < minf(champ_chance, 0.38):
+		var affixes := ["iron", "berserk", "vampire", "thunder", "golden"]
+		var pick: String = "golden" if randf() < 0.16 else affixes[randi() % 4]
+		z.apply_champion_affix(pick)
 	if randf() < 0.35:
 		SoundKit.play_any("zombie_groan", 3, -12.0)
 	z.add_to_group(BLAST_GROUP)
@@ -710,6 +720,9 @@ func _on_level_cleared() -> void:
 			return
 		if GameProfile.mode == "pack" and GameProfile.pack_id != "":
 			GameProfile.clear_pack(GameProfile.pack_id)
+		if GameProfile.mode in ["story", "pack"]:
+			var new_ng := GameProfile.advance_ng_plus()
+			_show_transition_banner("已解锁第 %d 周目！野怪更耐打，奖励全面提升！" % (new_ng + 1))
 		# V2.4：结局剧情。搭档也活着打到最后 = 好结局，否则普通结局
 		var good := not player.dead and is_instance_valid(player2) and not player2.dead
 		await _play_story(StoryData.get_story("ending_good" if good else "ending_normal"))
@@ -754,7 +767,13 @@ func _on_shoot_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	var spd: float = float(Player.WEAPONS.get(w, {}).get("speed", 640.0))
 	var dmg := int(round(base_dmg * source_player.get_buff_multiplier("attack") * GameProfile.weapon_dmg_mult(w)))
 	var eff := source_player.special_ammo if w != "flamer" else ""
-	b.setup(dir, dmg, spd, w, eff)
+	var wname := weather.preset_name if weather != null else "clear"
+	var el := String(source_player.active_element)
+	if el == "" and weather != null:
+		el = weather.ambient_element()
+	if el != "":
+		dmg = ElementDefs.calc_damage(dmg, el, wname)
+	b.setup(dir, dmg, spd, w, eff, el, wname)
 	if GameProfile.weapon_maxed(w) and eff == "":
 		b.modulate = GameProfile.MAXED_TINT   # 满级：金色子弹
 	# V1.1 记录子弹发射者（子弹 collision_mask=2 仅检测丧尸层，本就不命中玩家；
@@ -802,6 +821,36 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	# V3.1 收枪空手时拳脚更狠
 	if not source_player.gun_drawn and source_player.equipped_melee_weapon == "":
 		dmg = int(ceil(float(dmg) * Player.UNARMED_DMG_MULT))
+	# V4.0 热血拳脚 DNF 化：空中音速飞踢 / 疾跑冲刺重拳 / 五行元素附魔与残影弧光斩
+	var wname := weather.preset_name if weather != null else "clear"
+	var el := String(source_player.active_element)
+	if el == "" and weather != null:
+		el = weather.ambient_element()
+	var fx_m := get_node_or_null("/root/Fx")
+	var slash_col: Color = ElementDefs.get_element(el).get("color", Color(1.0, 0.85, 0.25)) if el != "" else Color(1.0, 0.85, 0.25)
+	var is_air_kick := not source_player.is_on_floor()
+	var is_dash_hit := absf(source_player.velocity.x) > 120.0
+	if is_air_kick:
+		dmg = int(ceil(float(dmg) * 1.45))
+		range_x *= 1.25
+		source_player.velocity.x = float(source_player.facing) * 260.0
+		if fx_m:
+			fx_m.afterimage(source_player, slash_col)
+			fx_m.slash(source_player.global_position + Vector2(float(source_player.facing) * 26.0, -24.0), source_player.facing, slash_col, true)
+			fx_m.text(source_player.global_position + Vector2(0, -76), "音速飞踢!", slash_col)
+	elif is_dash_hit:
+		dmg = int(ceil(float(dmg) * 1.35))
+		if fx_m:
+			fx_m.afterimage(source_player, slash_col)
+			fx_m.slash(source_player.global_position + Vector2(float(source_player.facing) * 24.0, -26.0), source_player.facing, slash_col, true)
+			fx_m.shockwave(source_player.global_position + Vector2(float(source_player.facing) * 32.0, 8.0), 58.0, slash_col)
+	else:
+		if fx_m and fx_m.has_method("slash"):
+			fx_m.slash(source_player.global_position + Vector2(float(source_player.facing) * 22.0, -28.0), source_player.facing, slash_col, source_player.melee_finisher)
+	if source_player.shadow_cloak_time > 0.0:
+		dmg = int(ceil(float(dmg) * 1.5))
+	if el != "":
+		dmg = ElementDefs.calc_damage(dmg, el, wname)
 	# V3.2 连击第 3 拳：抓起最近的丧尸摔出去（巨型丧尸、Boss 抓不动）
 	if source_player.melee_finisher and source_player.equipped_melee_weapon == "":
 		source_player.melee_finisher = false
@@ -830,6 +879,8 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 				else:
 					# 传入 is_melee=true，残血近战可触发求饶
 					z.take_damage(dmg, true)
+					if el != "":
+						ElementDefs.apply_hit(el, z, source_player, wname)
 				source_player.add_energy(8.0)
 	# ---- V1.1 友军伤害：近战范围内可命中另一名存活玩家 ----
 	if friendly_fire:
@@ -865,13 +916,89 @@ func apply_special_element(source_player: Player) -> void:
 
 func _on_special_used(source_player: Player = player) -> void:
 	apply_special_element(source_player)
-	# 热血必杀：全屏震荡 + 援护召唤演出（只打丧尸，不伤害友军）
-	for z in zombies.get_children():
-		if z is Zombie and not z.is_queued_for_deletion():
-			z.take_damage(60)
+	_run_dnf_awakening(source_player)
+	summon_assist("default", source_player)
+
+
+# V4.0 DNF 风格觉醒大招：特写 Cut-In + 角色专属多段斩击/冲击波/冲天光柱 + 觉醒无敌帧
+func _run_dnf_awakening(source_player: Player) -> void:
+	if not is_instance_valid(source_player):
+		return
+	var cdata: Dictionary = CharacterData.get_character(source_player.character_id)
+	var title := String(cdata.get("awakening_name", "真·热血觉醒"))
+	var sub := String(cdata.get("awakening_sub", "AWAKENING · ULTIMATE"))
+	var col: Color = cdata.get("awakening_color", Color(1.0, 0.82, 0.18, 1.0))
+	var style := String(cdata.get("awakening_style", "meteor"))
+	var portrait := String(cdata.get("sprite", ""))
+	var fx := get_node_or_null("/root/Fx")
+	# 觉醒期间短暂无敌
+	var prev_inv := source_player.invincible
+	source_player.invincible = true
+	if fx and fx.has_method("awakening_cutin"):
+		fx.awakening_cutin(title, sub, col, portrait)
+	if fx and fx.has_method("camera_punch"):
+		fx.camera_punch(0.28, 0.55)
+	var origin := source_player.global_position
+	var dir := source_player.facing
+	# 第 1 段：疾风连斩 / 斗气冲击（0.18s）
+	await get_tree().create_timer(0.18).timeout
+	if not is_instance_valid(self) or not is_instance_valid(source_player):
+		return
+	SoundKit.play("awakening_slash", 1.0, 0.08)
+	if fx:
+		fx.afterimage(source_player, Color(col.r, col.g, col.b, 0.75))
+		for i in 4:
+			var p := origin + Vector2(float(dir) * (40.0 + i * 55.0), -26.0 + randf_range(-18.0, 18.0))
+			fx.slash(p, dir if i % 2 == 0 else -dir, col, true)
+			if style == "tempest":
+				fx.zap(origin + Vector2(0, -30), p)
+		fx.shockwave(origin + Vector2(0, 10), 110.0, col)
+		fx.shake(8.0, 0.2)
+	_damage_all_enemies(22, col)
+	# 第 2 段：全屏乱舞 / 裂地波（0.20s 后）
+	await get_tree().create_timer(0.20).timeout
+	if not is_instance_valid(self) or not is_instance_valid(source_player):
+		return
+	SoundKit.play("awakening_slash", 1.5, 0.1)
+	SoundKit.play("shockwave", 0.0, 0.08)
+	if fx:
+		fx.afterimage(source_player, Color(1.0, 1.0, 1.0, 0.7))
+		for i in 5:
+			var p := origin + Vector2(randf_range(-180.0, 220.0) * float(dir), -32.0 + randf_range(-24.0, 20.0))
+			fx.slash(p, 1 if i % 2 == 0 else -1, col, true)
+		if style == "quake" or style == "emperor":
+			fx.shockwave(origin + Vector2(float(dir) * 90.0, 10), 150.0, col)
+		fx.shake(10.0, 0.25)
+	_damage_all_enemies(28, col)
+	# 第 3 段：终结破空光柱 + 全屏巨爆（0.24s 后）
+	await get_tree().create_timer(0.24).timeout
+	if not is_instance_valid(self) or not is_instance_valid(source_player):
+		return
+	SoundKit.play("awakening_boom", 2.0, 0.05)
+	SoundKit.vibrate(140)
+	if fx:
+		var fin_pos := origin + Vector2(float(dir) * 110.0, 8.0)
+		fx.pillar(fin_pos, col, 86.0)
+		fx.pillar(fin_pos + Vector2(-95.0, 0.0), col, 48.0)
+		fx.pillar(fin_pos + Vector2(95.0, 0.0), col, 48.0)
+		fx.shockwave(fin_pos, 210.0, col)
+		fx.explosion(fin_pos + Vector2(0, -24), 115.0)
+		fx.flash_screen(Color(col.r, col.g, col.b, 0.48), 0.28)
+		fx.shake(15.0, 0.45)
+		fx.hitstop(0.08)
+	_damage_all_enemies(45, col)
+	source_player.invincible = prev_inv
+
+
+func _damage_all_enemies(dmg: int, col: Color) -> void:
+	var fx := get_node_or_null("/root/Fx")
+	for n in get_tree().get_nodes_in_group("zombies"):
+		if is_instance_valid(n) and not n.is_queued_for_deletion() and n.has_method("take_damage"):
+			n.take_damage(dmg)
+			if fx and is_instance_valid(n) and n is Node2D:
+				fx.spark((n as Node2D).global_position + Vector2(0, -20), true, col)
 			score += 5
 	hud.set_score(score)
-	summon_assist("default", source_player)
 
 
 # ======================================================================
@@ -1200,6 +1327,7 @@ func _spawn_buff_drop(pos: Vector2, buff_name: String) -> void:
 
 
 func _on_zombie_died(z: Node2D) -> void:
+	_on_champion_and_bounty_kill(z)
 	kills += 1
 	score += 10
 	hud.set_kills(kills)
@@ -1550,6 +1678,8 @@ func _update_mode_label() -> void:
 			if _rules.has("waves"):
 				t += "   第 %d/%d 波" % [clampi(wave, 1, int(_rules["waves"])), int(_rules["waves"])]
 			hud.set_mode_text(t)
+		"tutorial":
+			hud.set_mode_text("第 0 关 · 新手教学")
 		"pack":
 			var pinfo := PackLoader.get_pack_info(GameProfile.pack_id)
 			hud.set_mode_text("剧情包 · %s" % String(pinfo.get("name", GameProfile.pack_id)))
@@ -1702,3 +1832,142 @@ func go_to_title() -> void:
 		fx.change_scene("res://scenes/title.tscn")
 	else:
 		get_tree().change_scene_to_file("res://scenes/title.tscn")
+
+
+# ---- V4.0 新手教学关（第 0 关，路线图 6.1）----
+var _tutorial: TutorialController = null
+
+
+func _start_tutorial() -> void:
+	current_level = 1
+	wave = 0
+	alive_needed = 0
+	spawn_timer.stop()
+	next_wave_timer.stop()
+	if weather:
+		weather.set_weather("clear")
+	_play_level_music()
+	_update_mode_label()
+	if is_instance_valid(player2):
+		player2.visible = false
+		player2.set_physics_process(false)
+		player2.set_process(false)
+	player.global_position = Vector2(360.0, GROUND_Y - 30.0)
+	player.gun_drawn = true
+	player.weapon_ammo["grenade"] = maxi(int(player.weapon_ammo.get("grenade", 0)), 3)
+	if player.has_method("_refresh_ammo_hud"):
+		player._refresh_ammo_hud()
+	_tutorial = TutorialController.new()
+	add_child(_tutorial)
+	_tutorial.attach(self, player)
+	_tutorial.tutorial_finished.connect(_on_tutorial_finished)
+
+
+func spawn_tutorial_throwable(x: float) -> void:
+	var px := clampf(x, float(WORLD_LEFT) + 80.0, float(WORLD_RIGHT) - 80.0)
+	_spawn_buff_drop(Vector2(px, GROUND_Y - 34.0), "basketball")
+
+
+func spawn_tutorial_dummies(count: int) -> void:
+	for i in count:
+		var sx := clampf(player.global_position.x + 220.0 + float(i) * 90.0, float(WORLD_LEFT) + 80.0, float(WORLD_RIGHT) - 80.0)
+		var z := _make_zombie(Zombie.Type.WALKER, "walk", Vector2(sx, GROUND_Y - 30.0))
+		if is_instance_valid(z):
+			z.global_position = Vector2(sx, GROUND_Y - 30.0)
+
+
+func _on_tutorial_finished(completed: bool) -> void:
+	if not is_instance_valid(self):
+		return
+	var rp := ResultPanel.new()
+	add_child(rp)
+	rp.open({
+		"title": "新手教学完成！" if completed else "已跳过新手教学",
+		"rows": [["进度", "7 / 7 全部掌握" if completed else "已跳过"]],
+		"rank": "S" if completed else "B",
+		"lines": ["随时可在标题页再次进入新手教学"],
+		"buttons": [["开始第 1 关", "story"], ["回标题", "title"]],
+	})
+	var act: String = await rp.closed
+	if not is_instance_valid(self):
+		return
+	if act == "story":
+		GameProfile.mode = "story"
+		get_tree().change_scene_to_file("res://scenes/main.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/title.tscn")
+
+
+# ---- V4.0 丧尸渐进耐打度 + 冠军怪战利品 + 每局动态悬赏任务（拒绝流水线通关）----
+var bounty_id: String = ""
+var bounty_title: String = ""
+var bounty_target: int = 0
+var bounty_progress: int = 0
+var bounty_done: bool = false
+
+
+func _zombie_toughness_mult() -> float:
+	if GameProfile.mode == "tutorial":
+		return 1.0
+	var lv_bonus := 1.0 + float(maxi(current_level - 1, 0)) * 0.35
+	var w_bonus := 1.0 + float(maxi(wave - 1, 0)) * 0.08
+	var pack_bonus := 1.30 if GameProfile.mode == "pack" else 1.0
+	return 2.0 * lv_bonus * w_bonus * pack_bonus * GameProfile.ng_hp_mult()
+
+
+func _init_run_bounty() -> void:
+	bounty_done = false
+	bounty_progress = 0
+	if GameProfile.mode == "tutorial":
+		bounty_id = ""
+		bounty_title = ""
+		return
+	var pool := [
+		["kills", "街头清道夫：击倒 25 只丧尸", 25],
+		["champions", "赏金猎人：击倒 2 只冠军词缀怪", 2],
+		["air_or_combo", "热血格斗家：达成 18 连击", 18],
+	]
+	var pick: Array = pool[randi() % pool.size()]
+	bounty_id = String(pick[0])
+	bounty_title = String(pick[1])
+	bounty_target = int(pick[2])
+	if hud and hud.has_method("set_bounty_text"):
+		hud.set_bounty_text("悬赏：%s (0/%d)" % [bounty_title, bounty_target])
+
+
+func _on_champion_and_bounty_kill(z: Node2D) -> void:
+	if not is_instance_valid(z):
+		return
+	var is_champ := ("champion_affix" in z and String(z.champion_affix) != "")
+	if is_champ:
+		var af := String(z.champion_affix)
+		var bonus_coins := int(round((80.0 if af == "golden" else 30.0) * GameProfile.ng_reward_mult()))
+		Economy.add_coins(bonus_coins)
+		var fx := get_node_or_null("/root/Fx")
+		if fx:
+			fx.text(z.global_position + Vector2(0, -78), "+%d 金币 冠军战利品!" % bonus_coins, Color(1.0, 0.88, 0.2))
+		var drop_id := "dragon_pill" if af == "golden" else ItemDefs.roll_drop()
+		_spawn_buff_drop(z.global_position, drop_id)
+	if bounty_done or bounty_id == "":
+		return
+	if bounty_id == "kills":
+		bounty_progress += 1
+	elif bounty_id == "champions" and is_champ:
+		bounty_progress += 1
+	elif bounty_id == "air_or_combo":
+		var fx2 := get_node_or_null("/root/Fx")
+		if fx2 and "best_combo" in fx2:
+			bounty_progress = maxi(bounty_progress, int(fx2.best_combo))
+	if bounty_progress >= bounty_target:
+		bounty_done = true
+		var reward := int(round(150.0 * GameProfile.ng_reward_mult()))
+		Economy.add_coins(reward)
+		player.add_energy(100.0)
+		SoundKit.play("rank_s", 0.0)
+		var fx3 := get_node_or_null("/root/Fx")
+		if fx3 and fx3.has_method("banner"):
+			fx3.banner("悬赏达成！", "+%d 金币 · 觉醒能量回满！" % reward, Color(1.0, 0.85, 0.2))
+		if hud and hud.has_method("set_bounty_text"):
+			hud.set_bounty_text("悬赏完成 ✓")
+	elif hud and hud.has_method("set_bounty_text"):
+		hud.set_bounty_text("悬赏：%s (%d/%d)" % [bounty_title, bounty_progress, bounty_target])

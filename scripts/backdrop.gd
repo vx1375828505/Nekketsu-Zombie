@@ -16,6 +16,9 @@ static var SETS := {
 	"city3": {"feet": 226, "scroll": [0.05, 0.3, 0.6, 1.0, 1.0, 1.0], "ground": Color(0.15, 0.13, 0.17)},
 	"city4": {"feet": 228, "scroll": [0.05, 1.0, 0.45, 1.0, 1.0, 1.0, 1.0], "ground": Color(0.3, 0.18, 0.12)},
 	"factory": {"feet": 212, "scroll": [0.05, 0.2, 0.35, 0.55, 0.75, 1.0, 1.0], "ground": Color(0.09, 0.09, 0.11)},
+	"subway": {"feet": 222, "scroll": [0.85], "ground": Color(0.18, 0.16, 0.15)},
+	"hospital": {"feet": 224, "scroll": [0.85], "ground": Color(0.18, 0.21, 0.19)},
+	"harbor": {"feet": 222, "scroll": [0.85], "ground": Color(0.22, 0.20, 0.19)},
 }
 
 var set_name := ""
@@ -39,12 +42,15 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	if da == null:
 		push_warning("背景不存在：" + dir)
 		return
-	for f in da.get_files():
-		# 导出到安卓后 png/svg 会变成 .import / .remap，统一按原名处理
-		var fn := f.replace(".import", "").replace(".remap", "")
-		if (fn.ends_with(".png") or fn.ends_with(".svg")) and not files.has(fn):
-			files.append(fn)
-	files.sort()
+	if ResourceLoader.exists(dir + "/bg_full.png"):
+		files.append("bg_full.png")
+	else:
+		for f in da.get_files():
+			# 导出到安卓后 png/svg 会变成 .import / .remap，统一按原名处理
+			var fn := f.replace(".import", "").replace(".remap", "")
+			if (fn.ends_with(".png") or fn.ends_with(".svg")) and not files.has(fn):
+				files.append(fn)
+		files.sort()
 	var top := ground_y - float(cfg["feet"]) * ART_PX
 	var tile_w := IMG_W * ART_PX
 	var scrolls: Array = cfg["scroll"]
@@ -75,3 +81,51 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	g.z_index = -20 + files.size()
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(g)
+	# V4.0 动态环境氛围微粒（黄昏尘粒 / 霓虹光点 / 工厂火星），让像素街景更有层次感
+	var amb := AmbientMotes.new()
+	amb.setup(base_name(name), ground_y, world_left, world_right)
+	amb.z_index = -2
+	add_child(amb)
+
+
+class AmbientMotes extends Node2D:
+	var _motes: Array = []
+	var _col := Color(1.0, 0.88, 0.62, 0.45)
+	var _left := 0.0
+	var _right := 1280.0
+	var _ground := 490.0
+
+	func setup(bname: String, gy: float, wl: float, wr: float) -> void:
+		_ground = gy
+		_left = wl
+		_right = wr
+		if bname in ["city3", "subway"]:
+			_col = Color(0.45, 0.85, 1.0, 0.42)
+		elif bname in ["factory", "hospital"]:
+			_col = Color(0.75, 1.0, 0.45, 0.38)
+		else:
+			_col = Color(1.0, 0.85, 0.55, 0.42)
+		for i in 22:
+			_motes.append([Vector2(randf_range(wl, wr), randf_range(gy - 190.0, gy - 8.0)), randf_range(6.0, 18.0), randf() * TAU, randf_range(1.5, 2.8)])
+
+	func _process(delta: float) -> void:
+		if String(GameProfile.setting("quality", "high")) == "low":
+			visible = false
+			return
+		visible = true
+		for m in _motes:
+			var p: Vector2 = m[0]
+			m[2] = float(m[2]) + delta * 1.8
+			p.x += float(m[1]) * delta
+			p.y += sin(float(m[2])) * 6.0 * delta
+			if p.x > _right + 20.0:
+				p.x = _left - 20.0
+			m[0] = p
+		queue_redraw()
+
+	func _draw() -> void:
+		for m in _motes:
+			var p: Vector2 = m[0]
+			var sz: float = float(m[3])
+			var a := (0.45 + 0.55 * sin(float(m[2]))) * _col.a
+			draw_rect(Rect2(p, Vector2(sz, sz)), Color(_col.r, _col.g, _col.b, a))

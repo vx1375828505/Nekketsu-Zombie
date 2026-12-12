@@ -14,6 +14,133 @@ var _combo_timer := 0.0
 var _combo_label: Label = null
 var _ui: CanvasLayer = null
 var _hitstop_left := 0.0
+# V4.0 手机 60fps 特效粒子预算（15只丧尸同屏或低画质时自动收紧并发节点）
+const MAX_FX_NORMAL := 48
+const MAX_FX_CROWD := 22
+var _active_fx := 0
+
+# V4.0 真实开源像素特效精灵表（来源：patch-gg/pixelfx，MIT，见 CREDITS.md）
+const VFX_SHEETS := {
+	"big_explosion": {"path": "res://assets/vfx/big_explosion.png", "fw": 180, "fh": 150, "cols": 5, "frames": 20, "px": 90, "py": 131, "fps": 22.0},
+	"small_explosion": {"path": "res://assets/vfx/small_explosion.png", "fw": 150, "fh": 120, "cols": 5, "frames": 20, "px": 75, "py": 98, "fps": 24.0},
+	"flame_pillar": {"path": "res://assets/vfx/flame_pillar.png", "fw": 92, "fh": 128, "cols": 5, "frames": 20, "px": 46, "py": 116, "fps": 22.0},
+	"frost_nova": {"path": "res://assets/vfx/frost_nova.png", "fw": 144, "fh": 96, "cols": 5, "frames": 20, "px": 72, "py": 75, "fps": 22.0},
+	"crit_hit": {"path": "res://assets/vfx/crit_hit.png", "fw": 108, "fh": 68, "cols": 5, "frames": 17, "px": 42, "py": 53, "fps": 26.0},
+	"ground_slam": {"path": "res://assets/vfx/ground_slam.png", "fw": 144, "fh": 104, "cols": 5, "frames": 20, "px": 72, "py": 82, "fps": 24.0},
+	"hit_spark": {"path": "res://assets/vfx/hit_spark.png", "fw": 68, "fh": 40, "cols": 5, "frames": 10, "px": 22, "py": 32, "fps": 26.0},
+	"parry": {"path": "res://assets/vfx/parry.png", "fw": 100, "fh": 56, "cols": 5, "frames": 19, "px": 50, "py": 48, "fps": 26.0},
+	"lightning_strike": {"path": "res://assets/vfx/lightning_strike.png", "fw": 120, "fh": 132, "cols": 5, "frames": 20, "px": 60, "py": 114, "fps": 24.0},
+	"heavy_cleave": {"path": "res://assets/vfx/heavy_cleave.png", "fw": 104, "fh": 58, "cols": 5, "frames": 20, "px": 34, "py": 48, "fps": 28.0},
+	"sword_slash": {"path": "res://assets/vfx/sword_slash.png", "fw": 68, "fh": 52, "cols": 5, "frames": 15, "px": 22, "py": 46, "fps": 28.0},
+	"uppercut": {"path": "res://assets/vfx/uppercut.png", "fw": 66, "fh": 64, "cols": 5, "frames": 16, "px": 24, "py": 55, "fps": 26.0},
+	"quake": {"path": "res://assets/vfx/quake.png", "fw": 144, "fh": 52, "cols": 5, "frames": 20, "px": 72, "py": 44, "fps": 22.0},
+	"spore_burst": {"path": "res://assets/vfx/spore_burst.png", "fw": 106, "fh": 66, "cols": 5, "frames": 20, "px": 53, "py": 59, "fps": 22.0},
+	"tornado": {"path": "res://assets/vfx/tornado.png", "fw": 98, "fh": 84, "cols": 5, "frames": 20, "px": 49, "py": 76, "fps": 22.0},
+}
+const ELEMENT_VFX_MAP := {
+	"metal": "parry",
+	"wood": "spore_burst",
+	"water": "frost_nova",
+	"fire": "flame_pillar",
+	"earth": "quake",
+	"wind": "tornado",
+	"thunder": "lightning_strike",
+}
+var _vfx_cache: Dictionary = {}
+
+
+func _get_vfx_tex(key: String) -> Texture2D:
+	if _vfx_cache.has(key):
+		return _vfx_cache[key] as Texture2D
+	if not VFX_SHEETS.has(key):
+		return null
+	var p: String = String(VFX_SHEETS[key]["path"])
+	if not ResourceLoader.exists(p):
+		return null
+	var tex := load(p) as Texture2D
+	_vfx_cache[key] = tex
+	return tex
+
+
+func play_sheet(key: String, pos: Vector2, facing: int = 1, tint: Color = Color.WHITE, scale_mul: float = 1.0, z_idx: int = 56) -> bool:
+	var w := _world()
+	if w == null or not VFX_SHEETS.has(key):
+		return false
+	var tex := _get_vfx_tex(key)
+	if tex == null:
+		return false
+	var spec: Dictionary = VFX_SHEETS[key]
+	var fx := SpriteSheetFx.new()
+	fx.tex = tex
+	fx.fw = int(spec["fw"])
+	fx.fh = int(spec["fh"])
+	fx.cols = int(spec["cols"])
+	fx.frames = int(spec["frames"])
+	fx.pivot = Vector2(float(spec["px"]), float(spec["py"]))
+	fx.fps = float(spec["fps"])
+	fx.facing = 1 if facing >= 0 else -1
+	fx.scale = Vector2(scale_mul, scale_mul)
+	fx.modulate = tint
+	fx.global_position = pos
+	fx.z_index = z_idx
+	w.add_child(fx)
+	_track_fx(fx)
+	return true
+
+
+func element_vfx(el: String, pos: Vector2, facing: int = 1, scale_mul: float = 0.85) -> void:
+	if _active_fx >= _fx_budget() + 4:
+		return
+	var key := String(ELEMENT_VFX_MAP.get(el, ""))
+	if key != "":
+		play_sheet(key, pos, facing, Color.WHITE, scale_mul, 55)
+
+
+class SpriteSheetFx extends Node2D:
+	var tex: Texture2D = null
+	var fw := 64
+	var fh := 64
+	var cols := 5
+	var frames := 12
+	var pivot := Vector2(32, 32)
+	var fps := 22.0
+	var facing := 1
+	var _t := 0.0
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var idx := int(_t * fps)
+		if idx >= frames:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		if tex == null:
+			return
+		var idx := clampi(int(_t * fps), 0, frames - 1)
+		var c := idx % cols
+		var r := idx / cols
+		var src := Rect2(float(c * fw), float(r * fh), float(fw), float(fh))
+		if facing < 0:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
+		var dst := Rect2(-pivot, Vector2(float(fw), float(fh)))
+		draw_texture_rect_region(tex, dst, src)
+
+
+
+func _fx_budget() -> int:
+	var low := String(GameProfile.setting("quality", "high")) == "low"
+	var zcount := get_tree().get_nodes_in_group("zombies").size() if is_inside_tree() else 0
+	return MAX_FX_CROWD if (low or zcount >= 12) else MAX_FX_NORMAL
+
+
+func _track_fx(n: Node) -> void:
+	_active_fx += 1
+	n.tree_exiting.connect(func() -> void: _active_fx = maxi(_active_fx - 1, 0), CONNECT_ONE_SHOT)
 
 
 func _ready() -> void:
@@ -32,20 +159,26 @@ func spark(pos: Vector2, big: bool = false, col: Color = Color(1.0, 0.92, 0.35))
 	var w := _world()
 	if w == null:
 		return
-	var s := Spark.new()
-	s.big = big
-	s.col = col
-	s.global_position = pos
-	s.z_index = 50
-	w.add_child(s)
-	# 飞散的小碎块
-	for i in (10 if big else 6):
+	var sheet_ok := play_sheet("crit_hit" if big else "hit_spark", pos, 1 if randf() < 0.5 else -1, Color.WHITE.lerp(col, 0.35), 0.78 if big else 0.75, 52)
+	if not sheet_ok:
+		var s := Spark.new()
+		s.big = big
+		s.col = col
+		s.global_position = pos
+		s.z_index = 50
+		w.add_child(s)
+		_track_fx(s)
+	# 飞散的小碎块（超出并发预算时自动减半/跳过，防止手机掉帧）
+	var budget := _fx_budget()
+	var debris_n := (10 if big else 6) if _active_fx < budget else (3 if big else 0)
+	for i in debris_n:
 		var d := ColorRect.new()
 		d.size = Vector2(3, 3) if not big else Vector2(4, 4)
 		d.color = col if i % 2 == 0 else Color.WHITE
 		d.position = pos - d.size / 2.0
 		d.z_index = 50
 		w.add_child(d)
+		_track_fx(d)
 		var ang := randf() * TAU
 		var dist := randf_range(14.0, 30.0) * (1.6 if big else 1.0)
 		var tw := d.create_tween().set_parallel(true)
@@ -59,6 +192,8 @@ func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0
 	var w := _world()
 	if w == null or value <= 0:
 		return
+	if not crit and _active_fx >= _fx_budget() + 12:
+		return
 	var l := Label.new()
 	l.text = str(value)
 	l.add_theme_font_size_override("font_size", 26 if crit else 18)
@@ -70,6 +205,7 @@ func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0
 	l.pivot_offset = Vector2(10, 10)
 	l.scale = Vector2(0.4, 0.4)
 	w.add_child(l)
+	_track_fx(l)
 	var tw := l.create_tween()
 	tw.tween_property(l, "scale", Vector2(1.35, 1.35), 0.08)
 	tw.tween_property(l, "scale", Vector2(1.0, 1.0), 0.08)
@@ -82,6 +218,18 @@ func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0
 func shake(amount: float = 4.0, dur: float = 0.18) -> void:
 	_shake_amt = maxf(_shake_amt, amount)
 	_shake_time = maxf(_shake_time, dur)
+
+
+# V4.0 镜头动态冲击微缩放（觉醒/重击终结时推进再弹回，不改变原有像素比例）
+func camera_punch(zoom_add: float = 0.22, dur: float = 0.40) -> void:
+	var cam := get_viewport().get_camera_2d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var base_z := Vector2(2.5, 2.5)
+	var tw := cam.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(cam, "zoom", base_z + Vector2(zoom_add, zoom_add), dur * 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(cam, "zoom", base_z, dur * 0.72).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
 
 
 func hitstop(dur: float = 0.05) -> void:
@@ -123,24 +271,32 @@ func _process(delta: float) -> void:
 # 由丧尸 / Boss 的 take_damage 调用：火花 + 数字 + 轻微震屏 + 连击计数，重击加顿帧
 func hit(pos: Vector2, dmg: int, melee: bool, kill: bool = false) -> void:
 	var heavy := dmg >= 4 or kill
-	# V3.5 打击声：拳脚「啪」、子弹「噗」，打死加一声丧尸惨叫
-	if melee:
+	var crit := dmg >= 6 or (melee and kill)
+	# V4.0 DNF 风格打击声：暴击/重击叠加金属脆裂低频重拳，近战带破风斩击
+	if crit:
+		SoundKit.play("crit_hit", -1.0, 0.08)
+	elif melee:
 		SoundKit.play("kick" if heavy else "punch", -2.0)
+		SoundKit.play("slash_light", -6.0, 0.12)
 	else:
 		SoundKit.play("hit_flesh", -6.0)
 	if kill:
 		SoundKit.play_any("zombie_die", 2, -4.0)
-	spark(pos, heavy)
-	number(pos + Vector2(0, -16), dmg, dmg >= 6)
+	spark(pos, heavy, Color(1.0, 0.45, 0.18) if crit else Color(1.0, 0.92, 0.35))
+	if melee or crit:
+		slash(pos, 1 if randf() < 0.5 else -1, Color(1.0, 0.38, 0.15) if crit else Color(1.0, 0.9, 0.35), crit)
+	if kill and heavy:
+		shockwave(pos + Vector2(0, 14), 48.0, Color(1.0, 0.72, 0.25))
+	number(pos + Vector2(0, -16), dmg, crit)
 	if melee:
-		shake(5.0 if heavy else 2.5, 0.14 if heavy else 0.08)
-		hitstop(0.07 if heavy else 0.035)
+		shake(6.5 if crit else (4.5 if heavy else 2.5), 0.16 if crit else (0.12 if heavy else 0.08))
+		hitstop(0.075 if crit else (0.055 if heavy else 0.035))
 		_add_combo()
 	else:
 		# V3.2 子弹命中也算连击（时间窗口短一点）
 		_add_combo(0.9)
-		if kill:
-			shake(2.0, 0.08)
+		if crit or kill:
+			shake(3.0 if crit else 2.0, 0.09)
 
 
 # V3.2 连击评价：D / C / B / A / S，连击断掉时按连击数给金币奖励
@@ -408,11 +564,13 @@ func explosion(pos: Vector2, radius: float = 80.0) -> void:
 	var w := _world()
 	if w == null:
 		return
-	var e := Boom.new()
-	e.radius = radius
-	e.global_position = pos
-	e.z_index = 52
-	w.add_child(e)
+	var exp_scale := clampf(radius / 72.0, 0.75, 1.65)
+	if not play_sheet("big_explosion" if radius >= 60.0 else "small_explosion", pos + Vector2(0, 18), 1, Color.WHITE, exp_scale, 54):
+		var e := Boom.new()
+		e.radius = radius
+		e.global_position = pos
+		e.z_index = 52
+		w.add_child(e)
 	# 飞溅碎块
 	for i in 14:
 		var d := ColorRect.new()
@@ -636,3 +794,269 @@ func beam(a: Vector2, b: Vector2) -> void:
 		tw.tween_property(l, "width", 0.0, 0.18)
 		tw.tween_callback(l.queue_free)
 	spark(a, false, Color(0.85, 0.6, 1.0))
+
+
+# ---------------- V4.0 DNF 风格战斗特效 + 觉醒大招演出 ----------------
+func slash(pos: Vector2, facing: int = 1, col: Color = Color(1.0, 0.85, 0.25), big: bool = false) -> void:
+	var w := _world()
+	if w == null:
+		return
+	if not big and _active_fx >= _fx_budget():
+		return
+	if not play_sheet("heavy_cleave" if big else "sword_slash", pos + Vector2(0, 14), facing, Color.WHITE.lerp(col, 0.42), 1.05 if big else 0.92, 56):
+		var sl := SlashArc.new()
+		sl.global_position = pos
+		sl.facing = 1 if facing >= 0 else -1
+		sl.col = col
+		sl.big = big
+		sl.z_index = 56
+		w.add_child(sl)
+		_track_fx(sl)
+
+
+func shockwave(pos: Vector2, radius: float = 90.0, col: Color = Color(1.0, 0.8, 0.25)) -> void:
+	var w := _world()
+	if w == null:
+		return
+	var sw_scale := clampf(radius / 75.0, 0.7, 1.55)
+	if not play_sheet("ground_slam", pos + Vector2(0, 10), 1, Color.WHITE.lerp(col, 0.3), sw_scale, 49):
+		var sw := ShockRing.new()
+		sw.global_position = pos
+		sw.max_radius = radius
+		sw.col = col
+		sw.z_index = 48
+		w.add_child(sw)
+		_track_fx(sw)
+
+
+func pillar(pos: Vector2, col: Color = Color(1.0, 0.78, 0.2), width: float = 64.0) -> void:
+	var w := _world()
+	if w == null:
+		return
+	var pl_scale := clampf(width / 52.0, 0.9, 1.7)
+	if not play_sheet("flame_pillar", pos + Vector2(0, 18), 1, Color.WHITE.lerp(col, 0.35), pl_scale, 55):
+		var pl := AwakeningPillar.new()
+		pl.global_position = pos
+		pl.col = col
+		pl.beam_width = width
+		pl.z_index = 54
+		w.add_child(pl)
+		_track_fx(pl)
+
+
+func afterimage(target: Node2D, col: Color = Color(0.4, 0.85, 1.0, 0.65)) -> void:
+	var w := _world()
+	if w == null or not is_instance_valid(target):
+		return
+	if _active_fx >= _fx_budget() + 8:
+		return
+	var spr := target.get_node_or_null("Sprite2D") as Sprite2D
+	if spr == null or spr.texture == null:
+		return
+	var ghost := Sprite2D.new()
+	ghost.texture = spr.texture
+	ghost.flip_h = spr.flip_h
+	ghost.scale = spr.global_scale
+	ghost.global_position = spr.global_position
+	ghost.modulate = col
+	ghost.z_index = 35
+	w.add_child(ghost)
+	_track_fx(ghost)
+	var tw := ghost.create_tween()
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.22)
+	tw.tween_callback(ghost.queue_free)
+
+
+func flash_screen(col: Color = Color(1.0, 0.96, 0.85, 0.45), dur: float = 0.22) -> void:
+	if _ui == null:
+		return
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.color = col
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(rect)
+	var tw := rect.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(rect, "modulate:a", 0.0, dur)
+	tw.tween_callback(rect.queue_free)
+
+
+# DNF 经典觉醒特写 Cut-In：斜切暗黑能量条 + 速度线 + 放大角色立绘滑入 + 觉醒奥义名
+func awakening_cutin(title: String, subtitle: String, col: Color, portrait_path: String = "") -> void:
+	SoundKit.play("awakening_cutin", 2.0, 0.03)
+	SoundKit.vibrate(110)
+	hitstop(0.16)
+	shake(10.0, 0.35)
+	flash_screen(Color(col.r, col.g, col.b, 0.38), 0.25)
+	if _ui == null:
+		return
+	var vs := get_viewport().get_visible_rect().size
+	var root_ctrl := Control.new()
+	root_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(root_ctrl)
+
+	# 全屏压暗遮罩
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.02, 0.02, 0.06, 0.62)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ctrl.add_child(dim)
+
+	# 中央斜切能量带（DNF 觉醒立绘底条）
+	var band_y := vs.y * 0.26
+	var band_h := vs.y * 0.42
+	var band := Polygon2D.new()
+	band.polygon = PackedVector2Array([
+		Vector2(-60, band_y + 28),
+		Vector2(vs.x + 60, band_y - 28),
+		Vector2(vs.x + 60, band_y + band_h - 28),
+		Vector2(-60, band_y + band_h + 28),
+	])
+	band.color = Color(0.04, 0.04, 0.10, 0.94)
+	root_ctrl.add_child(band)
+
+	# 上下亮色霓虹镶边
+	for off in [0.0, band_h - 8.0]:
+		var edge := Polygon2D.new()
+		edge.polygon = PackedVector2Array([
+			Vector2(-60, band_y + off + 28),
+			Vector2(vs.x + 60, band_y + off - 28),
+			Vector2(vs.x + 60, band_y + off - 20),
+			Vector2(-60, band_y + off + 36),
+		])
+		edge.color = col
+		root_ctrl.add_child(edge)
+
+	# 高速漫画速度线
+	for i in 10:
+		var sl := ColorRect.new()
+		sl.color = Color(col.r, col.g, col.b, randf_range(0.25, 0.65))
+		sl.size = Vector2(randf_range(160, 420), randf_range(3, 8))
+		sl.position = Vector2(randf_range(0, vs.x), band_y + randf_range(10, band_h - 16))
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root_ctrl.add_child(sl)
+
+	# 左侧角色放大立绘滑入
+	if portrait_path != "" and ResourceLoader.exists(portrait_path):
+		var tex := load(portrait_path) as Texture2D
+		if tex != null:
+			var tr := TextureRect.new()
+			tr.texture = tex
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tr.size = Vector2(260, 260)
+			tr.position = Vector2(-280, band_y + 12)
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			root_ctrl.add_child(tr)
+			var tw_p := tr.create_tween()
+			tw_p.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			tw_p.tween_property(tr, "position:x", 90.0, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+	# 右侧巨大觉醒奥义名 + 英文副标
+	var sub_lbl := Label.new()
+	sub_lbl.text = subtitle
+	sub_lbl.position = Vector2(vs.x + 80, band_y + 44)
+	sub_lbl.size = Vector2(760, 42)
+	sub_lbl.add_theme_font_size_override("font_size", 24)
+	sub_lbl.add_theme_color_override("font_color", col)
+	sub_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	sub_lbl.add_theme_constant_override("outline_size", 6)
+	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ctrl.add_child(sub_lbl)
+
+	var main_lbl := Label.new()
+	main_lbl.text = title
+	main_lbl.position = Vector2(vs.x + 120, band_y + 94)
+	main_lbl.size = Vector2(820, 110)
+	main_lbl.add_theme_font_size_override("font_size", 64)
+	main_lbl.add_theme_color_override("font_color", Color.WHITE)
+	main_lbl.add_theme_color_override("font_outline_color", Color(col.r * 0.45, col.g * 0.45, col.b * 0.45, 1.0))
+	main_lbl.add_theme_constant_override("outline_size", 14)
+	main_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ctrl.add_child(main_lbl)
+
+	var tw_t := root_ctrl.create_tween().set_parallel(true)
+	tw_t.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw_t.tween_property(sub_lbl, "position:x", 380.0, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw_t.tween_property(main_lbl, "position:x", 370.0, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	tw_t.chain().tween_interval(0.55)
+	tw_t.tween_property(root_ctrl, "modulate:a", 0.0, 0.22)
+	tw_t.tween_callback(root_ctrl.queue_free)
+
+
+class SlashArc extends Node2D:
+	var facing := 1
+	var col := Color(1.0, 0.85, 0.25)
+	var big := false
+	var _t := 0.0
+	var _ang := 0.0
+	const LIFE := 0.20
+
+	func _ready() -> void:
+		_ang = randf_range(-0.45, 0.45)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := _t / LIFE
+		var a := 1.0 - k * k
+		var r := (46.0 if big else 26.0) * (0.75 + k * 0.55)
+		var w := (12.0 if big else 6.5) * (1.0 - k * 0.7)
+		var start_a := (-0.95 if facing > 0 else PI - 0.95) + _ang
+		var end_a := (0.95 if facing > 0 else PI + 0.95) + _ang
+		draw_arc(Vector2.ZERO, r, start_a, end_a, 18, Color(0, 0, 0, a * 0.8), w + 5.0)
+		draw_arc(Vector2.ZERO, r, start_a, end_a, 18, Color(col.r, col.g, col.b, a), w)
+		draw_arc(Vector2.ZERO, r * 0.94, start_a + 0.15, end_a - 0.15, 14, Color(1, 1, 1, a), w * 0.45)
+
+
+class ShockRing extends Node2D:
+	var max_radius := 90.0
+	var col := Color(1.0, 0.8, 0.25)
+	var _t := 0.0
+	const LIFE := 0.34
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := _t / LIFE
+		var a := 1.0 - k
+		var r := max_radius * (0.2 + k * 0.95)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.32))
+		draw_arc(Vector2.ZERO, r, 0, TAU, 36, Color(0, 0, 0, a * 0.6), 9.0 * a + 2.0)
+		draw_arc(Vector2.ZERO, r, 0, TAU, 36, Color(col.r, col.g, col.b, a * 0.95), 6.0 * a + 1.5)
+		draw_arc(Vector2.ZERO, r * 0.72, 0, TAU, 28, Color(1, 1, 1, a * 0.8), 2.5 * a + 1.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+class AwakeningPillar extends Node2D:
+	var col := Color(1.0, 0.78, 0.2)
+	var beam_width := 64.0
+	var _t := 0.0
+	const LIFE := 0.55
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := _t / LIFE
+		var a := 1.0 - k * k
+		var w := beam_width * (1.25 - k * 0.65)
+		draw_rect(Rect2(-w * 0.75, -520.0, w * 1.5, 540.0), Color(col.r, col.g, col.b, a * 0.35))
+		draw_rect(Rect2(-w * 0.45, -520.0, w * 0.9, 540.0), Color(col.r, col.g, col.b, a * 0.85))
+		draw_rect(Rect2(-w * 0.20, -520.0, w * 0.4, 540.0), Color(1, 1, 1, a))

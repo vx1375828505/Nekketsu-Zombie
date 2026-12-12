@@ -95,6 +95,7 @@ func _apply_v3_scene() -> void:
 	_add_btn(row1, "无尽模式", Color(0.9, 0.35, 0.25), _start_endless)
 	_add_btn(row1, "挑战关", Color(0.9, 0.35, 0.25), _open_challenges)
 	_add_btn(row1, "图鉴", Color(0.25, 0.55, 1.0), _open_codex)
+	_add_btn(row2, "新手教学", Color(0.22, 0.72, 0.35), _start_tutorial)
 	_ach_btn = _add_btn(row2, "成就", Color(0.25, 0.55, 1.0), _open_achievements)
 	_diff_btn = _add_btn(row2, "", Color(0.35, 0.35, 0.45), _cycle_difficulty)
 	_diff_btn.custom_minimum_size = Vector2(220, 54)
@@ -145,6 +146,12 @@ func _cycle_difficulty() -> void:
 	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
 	if press_label:
 		press_label.text = String(d.get("desc", ""))
+
+
+func _start_tutorial() -> void:
+	PackLoader.clear_active_pack()
+	GameProfile.mode = "tutorial"
+	_go_select()
 
 
 func _start_endless() -> void:

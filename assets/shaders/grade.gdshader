@@ -6,9 +6,9 @@ uniform vec4 tint : source_color = vec4(1.0, 0.85, 0.65, 1.0);      // 亮部染
 uniform vec4 shadow_tint : source_color = vec4(0.18, 0.1, 0.22, 1.0); // 暗部偏色
 uniform float saturation = 0.82;
 uniform float contrast = 1.18;
-uniform float levels = 20.0;      // 色阶数（越小越像老机器）
-uniform float vignette = 0.55;
-uniform float grain = 0.05;
+uniform float levels = 32.0;      // 色阶数（越小越像老机器）
+uniform float vignette = 0.28;
+uniform float grain = 0.018;
 uniform float flash = 0.0;        // 落雷闪白 0~1
 uniform float darkness = 0.0;     // 夜晚压暗 0~1
 
@@ -35,6 +35,9 @@ void fragment() {
 	c = floor(c * levels + bayer4(cell) + 0.5) / levels;
 	// 颗粒
 	c += (hash(cell + vec2(TIME * 37.0, TIME * 11.0)) - 0.5) * grain;
+	// V4.0 街机亮部微辉光（保持像素锐利，去闷灰感）
+	float hi = smoothstep(0.68, 1.0, l);
+	c += c * hi * 0.14;
 	// 暗角
 	vec2 d = SCREEN_UV - 0.5;
 	c *= 1.0 - vignette * smoothstep(0.25, 0.85, length(d * vec2(1.25, 1.0)));

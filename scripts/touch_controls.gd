@@ -34,7 +34,7 @@ const BUTTON_TEXT := {
 	"BtnShoot": "射击",
 	"BtnJump": "跳",
 	"BtnMelee": "拳",
-	"BtnSpecial": "必杀",
+	"BtnSpecial": "觉醒",
 }
 
 var joy_area: Control
@@ -48,6 +48,7 @@ var buttons: Dictionary = {}
 var custom_buttons: Dictionary = {}
 
 var p2_touch_enabled: bool = false
+var _skill_buttons: Array = []
 
 
 func _ready() -> void:
@@ -145,6 +146,7 @@ func _process(_delta: float) -> void:
 	var restart_btn := get_node_or_null("BtnRestart") as Control
 	if restart_btn:
 		restart_btn.visible = _is_game_over()
+	_update_skill_button_cds()
 
 
 # V3.1 新增两个小圆键：「雷」扔手雷、「收枪」收枪/掏枪（复制拳键的样子）
@@ -178,6 +180,34 @@ func _add_extra_buttons() -> void:
 			lbl.offset_right = 0
 			lbl.offset_bottom = 0
 		_register_button(sp[0], sp[1], sp[4], sp[5])
+	# V4.1 DNF 3 大主动功夫小技能栏（上挑 / 疾风冲 / 崩山震，带实时 CD 显示）
+	var skill_specs := [
+		["BtnSkill1", "skill_0", "挑", Rect2(-310, -216, 62, 62), Color(0.18, 0.55, 0.85, 0.88), Color(0.4, 0.82, 1.0, 1.0)],
+		["BtnSkill2", "skill_1", "冲", Rect2(-238, -238, 62, 62), Color(0.85, 0.52, 0.14, 0.88), Color(1.0, 0.78, 0.32, 1.0)],
+		["BtnSkill3", "skill_2", "震", Rect2(-166, -252, 62, 62), Color(0.76, 0.22, 0.22, 0.88), Color(1.0, 0.45, 0.35, 1.0)],
+	]
+	for ssp in skill_specs:
+		var sb := src.duplicate() as Control
+		sb.name = ssp[0]
+		add_child(sb)
+		_set_rect(sb, Vector2(1, 1), ssp[3])
+		var sicon := sb.get_node_or_null("IconTex")
+		if sicon:
+			sicon.visible = false
+		var slbl := sb.get_node_or_null("Label") as Label
+		if slbl:
+			slbl.visible = true
+			slbl.text = ssp[2]
+			slbl.add_theme_font_size_override("font_size", 24)
+			slbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+			slbl.add_theme_constant_override("outline_size", 5)
+			slbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+			slbl.offset_left = 0
+			slbl.offset_top = 0
+			slbl.offset_right = 0
+			slbl.offset_bottom = 0
+		_register_custom_button(ssp[0], ssp[1])
+		_skill_buttons.append({"node": sb, "label": slbl, "base_text": ssp[2], "slot": _skill_buttons.size()})
 
 
 # 主按钮：隐藏手柄字母图标，显示中文字
@@ -379,6 +409,11 @@ func _on_custom_button_pressed(kind: String) -> void:
 		g._toggle_shop()
 	elif kind == "pause" and g.has_method("toggle_pause"):
 		g.toggle_pause()
+	elif kind.begins_with("skill_"):
+		var slot := int(kind.replace("skill_", ""))
+		var pl := g.get("player") as Node
+		if pl and pl.has_method("cast_skill"):
+			pl.cast_skill(slot)
 
 
 func _restart_game() -> void:
@@ -426,6 +461,12 @@ func _move_knob(world_pos: Vector2) -> void:
 	else:
 		_release_h_dir()
 
+	# V4.1 2.5D 纵深走位：摇杆上下推动控制街道纵深 depth_y
+	var g25 := _find_game()
+	if g25:
+		var pl25 := g25.get("player") as Node
+		if pl25 and "touch_depth_axis" in pl25:
+			pl25.touch_depth_axis = clampf(off.y / KNOB_RADIUS, -1.0, 1.0) if absf(off.y) > DEAD_ZONE * 0.8 else 0.0
 	# 往下推 = 下蹲（需明显偏下，避免左右移动时误蹲）
 	var want_crouch := off.y > KNOB_RADIUS * CROUCH_RATIO and off.y > absf(off.x) * 1.2
 	if want_crouch != joy_crouch:
@@ -438,6 +479,11 @@ func _move_knob(world_pos: Vector2) -> void:
 
 func _release_joy() -> void:
 	_release_h_dir()
+	var g25r := _find_game()
+	if g25r:
+		var pl25r := g25r.get("player") as Node
+		if pl25r and "touch_depth_axis" in pl25r:
+			pl25r.touch_depth_axis = 0.0
 	if joy_crouch:
 		Input.action_release("crouch")
 		joy_crouch = false
@@ -466,3 +512,21 @@ func _is_game_over() -> bool:
 		return false
 	var go := hud.get_node_or_null("GameOver")
 	return go != null and go.visible
+
+
+func _update_skill_button_cds() -> void:
+	if _skill_buttons.is_empty():
+		return
+	var g := _find_game()
+	var pl := g.get("player") as Node if g else null
+	if pl == null or not ("skill_cd" in pl):
+		return
+	for item in _skill_buttons:
+		var slot: int = int(item["slot"])
+		var cd: float = float(pl.skill_cd[slot])
+		var lbl: Label = item["label"]
+		var node: Control = item["node"]
+		if lbl and is_instance_valid(lbl):
+			lbl.text = ("%d" % int(ceil(cd))) if cd > 0.05 else String(item["base_text"])
+		if node and is_instance_valid(node):
+			node.modulate = Color(0.55, 0.55, 0.62, 0.72) if cd > 0.05 else Color.WHITE

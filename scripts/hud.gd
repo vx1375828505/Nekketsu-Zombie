@@ -112,7 +112,7 @@ func _refresh_items() -> void:
 		_item_label.offset_left = 16
 		_item_label.offset_top = 132
 		_item_label.offset_right = 640
-		_item_label.offset_bottom = 156
+		_item_label.offset_bottom = 186
 		_item_label.add_theme_font_size_override("font_size", 16)
 		_item_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_item_label.add_theme_constant_override("outline_size", 6)
@@ -128,12 +128,24 @@ func _refresh_items() -> void:
 		parts.append("无敌 %d秒" % int(ceil(p.star_time)))
 	if float(p.magnet_time) > 0.0:
 		parts.append("磁铁 %d秒" % int(ceil(p.magnet_time)))
+	if "active_element" in p and String(p.active_element) != "" and float(p.element_time) > 0.0:
+		var ed := ElementDefs.get_element(String(p.active_element))
+		if not ed.is_empty():
+			parts.append("【%s】%d秒" % [String(ed["title"]), int(ceil(float(p.element_time)))])
+	if "super_armor_time" in p and float(p.super_armor_time) > 0.0:
+		parts.append("霸体 %d秒" % int(ceil(float(p.super_armor_time))))
+	if "shadow_cloak_time" in p and float(p.shadow_cloak_time) > 0.0:
+		parts.append("残影 %d秒" % int(ceil(float(p.shadow_cloak_time))))
 	if not (p.bag as Array).is_empty():
 		var names: Array = []
 		for id in p.bag:
 			names.append(String(ItemDefs.get_item(id).get("name", id)))
 		parts.append("道具栏：" + "、".join(names))
-	_item_label.text = "   ".join(parts)
+	# V4.0 界面防乱：最多展示 3 个核心状态胶囊，超长截断保持画面清爽
+	if parts.size() > 3:
+		parts.resize(3)
+	var line1 := " · ".join(parts)
+	_item_label.text = (line1 + "\n" + _bounty_text) if (_bounty_text != "" and line1 != "") else (line1 if line1 != "" else _bounty_text)
 	var col := Color(1.0, 0.9, 0.4)
 	if String(p.special_ammo) != "" and ItemDefs.SPECIAL_AMMO.has(p.special_ammo):
 		col = ItemDefs.SPECIAL_AMMO[p.special_ammo]["color"]
@@ -489,3 +501,11 @@ func _set_boss_fill_ratio(pct: float) -> void:
 	var BAR_W := 800.0
 	boss_fill.offset_left = 0.0
 	boss_fill.offset_right = BAR_W * pct
+
+
+var _bounty_text: String = ""
+
+
+func set_bounty_text(txt: String) -> void:
+	_bounty_text = txt
+	_refresh_items()

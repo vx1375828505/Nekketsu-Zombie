@@ -99,7 +99,7 @@ func _v3_layout() -> void:
 	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiKit.title_label(ml, Color(1.0, 0.88, 0.3), 24, 6)
 	var pack_title := String(PackLoader.get_pack_info(GameProfile.pack_id).get("name", GameProfile.pack_id))
-	var mode_name := {"story": "剧情模式", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
+	var mode_name := {"story": "剧情模式", "tutorial": "新手教学（第 0 关）", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
 	ml.text = "%s    难度：%s" % [mode_name.get(GameProfile.mode, ""), String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])]
 	add_child(ml)
 	if start_button:
@@ -366,7 +366,7 @@ func _update_indicators() -> void:
 func _update_subtitle() -> void:
 	if subtitle != null:
 		var pack_title := String(PackLoader.get_pack_info(GameProfile.pack_id).get("name", GameProfile.pack_id))
-		var mode_name := {"story": "剧情模式", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
+		var mode_name := {"story": "剧情模式", "tutorial": "新手教学（第 0 关）", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
 		subtitle.text = "%s · 难度%s · ← → 选角色 · 按「确认」开始" % [mode_name.get(GameProfile.mode, ""), String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])]
 
 

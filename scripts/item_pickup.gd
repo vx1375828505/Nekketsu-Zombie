@@ -43,12 +43,36 @@ func _setup_icon_visual() -> void:
 	glow.color = Color(1.0, 0.85, 0.2, 0.35)
 	glow.position = Vector2(0, 6)
 	holder.add_child(glow)
+	var tex := load("res://assets/items/%s.png" % item_type) as Texture2D
 	var spr := Sprite2D.new()
-	spr.texture = load("res://assets/items/%s.png" % item_type)
+	spr.texture = tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.scale = Vector2(2, 2)
+	var sc := 32.0 / maxf(float(tex.get_width()), 16.0) if tex else 2.0
+	spr.scale = Vector2(sc, sc)
 	spr.position = Vector2(0, -8)
 	holder.add_child(spr)
+	# V4.1 DNF 风格稀有掉落像素光柱（金色=重武器/神药，紫色=元素/特殊秘宝）
+	var beam_col := Color(0, 0, 0, 0)
+	if item_type in ["weapon_rocket", "weapon_laser", "weapon_flamer", "chainsaw", "dragon_pill", "turret_box"]:
+		beam_col = Color(1.0, 0.82, 0.20, 0.42)
+	elif item_type.begins_with("elem_") or item_type in ["shadow_cloak", "time_watch", "gold_magnet", "weapon_mg", "weapon_shotgun"]:
+		beam_col = Color(0.72, 0.42, 1.0, 0.38)
+	if beam_col.a > 0.0:
+		var beam := ColorRect.new()
+		beam.size = Vector2(10.0, 120.0)
+		beam.position = Vector2(-5.0, -116.0)
+		beam.color = beam_col
+		beam.z_index = -1
+		holder.add_child(beam)
+		var core := ColorRect.new()
+		core.size = Vector2(4.0, 112.0)
+		core.position = Vector2(-2.0, -108.0)
+		core.color = Color(1.0, 1.0, 0.92, 0.48)
+		core.z_index = -1
+		holder.add_child(core)
+		var b_tw := beam.create_tween().set_loops()
+		b_tw.tween_property(beam, "modulate:a", 0.45, 0.55)
+		b_tw.tween_property(beam, "modulate:a", 1.0, 0.55)
 	var l := Label.new()
 	l.text = String(ITEM_NAMES.get(item_type, ItemDefs.get_item(item_type).get("name", "")))
 	l.add_theme_font_size_override("font_size", 11)

@@ -21,13 +21,51 @@ permissions:
   contents: write
 
 jobs:
+  prepare-assets:
+    name: 准备 v4.0/v4.1 美术与音频素材
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装依赖并拉取/解包 55 个美术与音频素材
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          command -v node >/dev/null 2>&1 || sudo apt-get install -y -qq nodejs
+          python3 -m pip install --quiet pillow
+          python3 tools/fetch_v40_assets.py
+
+      - name: 上传素材包供构建与测试复用
+        uses: actions/upload-artifact@v4
+        with:
+          name: v40-assets
+          path: |
+            assets/vfx/
+            assets/props/
+            assets/backgrounds/subway/
+            assets/backgrounds/hospital/
+            assets/backgrounds/harbor/
+            assets/items/
+            assets/audio/sfx/
+          retention-days: 1
+
   test:
     name: 导入检查与冒烟测试
+    needs: prepare-assets
     runs-on: ubuntu-latest
     container: barichello/godot-ci:4.3
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
+
+      - name: 合并 v4.0/v4.1 美术与音频素材
+        uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
 
       - name: 无头导入（检查脚本/场景错误）
         shell: bash
@@ -44,12 +82,18 @@ jobs:
 
   export-android:
     name: 导出安卓 APK
-    needs: test
+    needs: [prepare-assets, test]
     runs-on: ubuntu-latest
     container: barichello/godot-ci:4.3
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
+
+      - name: 合并 v4.0/v4.1 美术与音频素材
+        uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
 
       - name: 准备 debug keystore
         shell: bash
@@ -102,17 +146,30 @@ jobs:
           echo "--- 覆盖后 settings 内容 ---"
           cat "$HOME/.config/godot/editor_settings-4.3.tres"
 
-      - name: 导出 APK（debug 签名）
+      - name: 导出 APK（配置正式密钥则正式签名，否则回退 debug 签名）
         shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
-          # Godot 4.3 通过环境变量兜底 keystore 的 user/password（preset 留空时）
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
           mkdir -p build/android
-          godot --headless --export-debug "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_USER:-}" ] && [ -n "${ANDROID_KEYSTORE_PASS:-}" ]; then
+            echo "检测到正式发布密钥，使用 Release 正式签名导出（支持覆盖更新安装）"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$HOME/.android/release.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.android/release.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$ANDROID_KEYSTORE_USER"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASS"
+            godot --headless --export-release "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          else
+            echo "未配置 ANDROID_KEYSTORE_BASE64 等 Secrets，回退为 debug 签名导出（配置方法见 docs/发布签名指南.md）"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+            godot --headless --export-debug "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          fi
           ls -la build/android/
 
       - name: 上传 APK 产物
