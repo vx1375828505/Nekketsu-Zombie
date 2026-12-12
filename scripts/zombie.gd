@@ -261,6 +261,19 @@ func _ready() -> void:
 	# 丧尸前伸姿势：手臂从下垂转到指向身前(+x 本地方向)
 	arm_l.rotation = 1.45
 	arm_r.rotation = 1.45
+	# V4.0 像素接地阴影（去贴纸漂浮感，保持原像素风格）
+	var sh := Polygon2D.new()
+	sh.name = "ContactShadow"
+	var pts := PackedVector2Array()
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		pts.append(Vector2(cos(a) * 14.0, sin(a) * 4.5))
+	sh.polygon = pts
+	sh.color = Color(0.0, 0.0, 0.0, 0.36)
+	sh.position = Vector2(0, 26.0)
+	sh.z_index = -1
+	add_child(sh)
+	_setup_hp_bar()
 
 
 func setup(t: Type, target: Node2D) -> void:
@@ -335,6 +348,8 @@ func setup(t: Type, target: Node2D) -> void:
 	# 记录眼睛原色（冲锋前摇会临时染红，结束后恢复）
 	_eye_orig_l = eye_l.color
 	_eye_orig_r = eye_r.color
+	depth_y = randf_range(-34.0, 26.0)
+	z_index = 20 + int(depth_y)
 	_apply_skin()
 
 
@@ -378,6 +393,7 @@ func _physics_process(delta: float) -> void:
 	var dir := 0.0
 	if want_track:
 		dir = signf(player.global_position.x - global_position.x)
+		_tick_25d_and_telegraph(delta)
 	# V2.1 生气时若记仇对象仍在，优先朝它移动（否则朝玩家）
 	if _angry and _angry_target and is_instance_valid(_angry_target):
 		var zt: Zombie = _angry_target as Zombie
@@ -638,9 +654,25 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 		last_hit_kind = "melee"
 	if mutation:
 		dmg = mutation.modify_damage(dmg, is_melee)
+	if champion_affix == "iron":
+		dmg = maxi(1, int(round(float(dmg) * 0.70)))
+	if telegraph_timer > 0.0:
+		dmg = maxi(dmg + 1, int(ceil(float(dmg) * 1.35)))
+		telegraph_timer = 0.0
+		var fx_c := get_node_or_null("/root/Fx")
+		if fx_c and fx_c.has_method("text"):
+			fx_c.text(global_position + Vector2(0, -64 + depth_y), "破招 COUNTER!", Color(1.0, 0.88, 0.22))
+		SoundKit.play("crit_hit", 0.0, 0.06)
 	_death_kind = last_hit_kind
 	last_hit_kind = "bullet"
 	hp -= dmg
+	_refresh_hp_bar()
+	if champion_affix == "thunder" and hp > 0 and randf() < 0.25 and is_instance_valid(player) and global_position.distance_to(player.global_position) < 110.0:
+		var fx_t := get_node_or_null("/root/Fx")
+		if fx_t and fx_t.has_method("zap"):
+			fx_t.zap(global_position + Vector2(0, -24), player.global_position + Vector2(0, -24))
+		if player.has_method("take_damage"):
+			player.take_damage(4)
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -26), dmg, is_melee, hp <= 0)
@@ -866,9 +898,26 @@ func apply_status(kind: String) -> void:
 				var fx := get_node_or_null("/root/Fx")
 				if fx:
 					fx.text(global_position + Vector2(0, -80), "冻住了!", Color(0.6, 0.9, 1.0))
+		"vine":
+			# 木元素：藤蔓缠绕大幅减速/短定身
+			_slow_t = maxf(_slow_t, 2.2)
+			if not super_armor:
+				_frozen_t = maxf(_frozen_t, 0.7)
+			var fx_v := get_node_or_null("/root/Fx")
+			if fx_v:
+				fx_v.text(global_position + Vector2(0, -80), "藤蔓缠绕!", Color(0.3, 0.95, 0.45))
+		"stun":
+			# 土元素：崩山震晕
+			if not super_armor:
+				_frozen_t = maxf(_frozen_t, 1.0)
+			_slow_t = maxf(_slow_t, 1.5)
+			var fx_s := get_node_or_null("/root/Fx")
+			if fx_s:
+				fx_s.text(global_position + Vector2(0, -80), "震晕!", Color(0.95, 0.75, 0.3))
 
 
 func _tick_status(delta: float) -> void:
+	_refresh_hp_bar()
 	_slow_t = maxf(_slow_t - delta, 0.0)
 	_frozen_t = maxf(_frozen_t - delta, 0.0)
 	var tint := Color.WHITE
@@ -1296,3 +1345,144 @@ func _process_bosozoku_dash(delta: float, want_track: bool) -> void:
 				# 前摇：眼睛变红（原色在 _restore_eye_color 恢复）
 				eye_l.color = Color(1, 0.1, 0.1)
 				eye_r.color = Color(1, 0.1, 0.1)
+
+
+# ---- V4.0 丧尸耐玩体系：微型像素血条 + DNF 冠军词缀野怪 + 残血狂暴 ----
+const CHAMPION_AFFIXES := {
+	"iron": {"tag": "【铁壁】", "color": Color(0.72, 0.84, 1.0), "hp_mult": 1.85, "dmg_mult": 1.1, "spd_mult": 0.92, "super_armor": true},
+	"berserk": {"tag": "【狂暴】", "color": Color(1.0, 0.32, 0.24), "hp_mult": 1.35, "dmg_mult": 1.35, "spd_mult": 1.28, "super_armor": false},
+	"vampire": {"tag": "【嗜血】", "color": Color(0.92, 0.22, 0.55), "hp_mult": 1.45, "dmg_mult": 1.15, "spd_mult": 1.08, "super_armor": false},
+	"thunder": {"tag": "【雷霆】", "color": Color(0.75, 0.55, 1.0), "hp_mult": 1.40, "dmg_mult": 1.2, "spd_mult": 1.12, "super_armor": false},
+	"golden": {"tag": "【黄金宝藏】", "color": Color(1.0, 0.86, 0.18), "hp_mult": 2.0, "dmg_mult": 0.85, "spd_mult": 1.32, "super_armor": false},
+}
+
+var champion_affix: String = ""
+var depth_y: float = 0.0
+var telegraph_timer: float = 0.0
+var _telegraph_cd: float = 2.8
+var _telegraph_node: Node2D = null
+var _enraged: bool = false
+var _hp_bar_node: Node2D = null
+var _affix_label: Label = null
+
+
+func apply_champion_affix(affix_id: String) -> void:
+	if not CHAMPION_AFFIXES.has(affix_id):
+		return
+	champion_affix = affix_id
+	var a: Dictionary = CHAMPION_AFFIXES[affix_id]
+	max_hp = maxi(max_hp + 4, int(round(float(max_hp) * float(a["hp_mult"]))))
+	hp = max_hp
+	speed *= float(a["spd_mult"])
+	contact_damage = int(round(float(contact_damage) * float(a["dmg_mult"])))
+	if bool(a["super_armor"]):
+		super_armor = true
+		stun_resist = maxf(stun_resist, 0.75)
+	if affix_id == "vampire":
+		lifesteal_rate = 0.25
+	# 冠军称号小标（极简清晰，不遮挡画面）
+	if _affix_label == null:
+		_affix_label = Label.new()
+		_affix_label.add_theme_font_size_override("font_size", 11)
+		_affix_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_affix_label.add_theme_constant_override("outline_size", 4)
+		_affix_label.position = Vector2(-42, -52)
+		_affix_label.size = Vector2(84, 16)
+		_affix_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_affix_label.z_index = 12
+		add_child(_affix_label)
+	_affix_label.text = String(a["tag"])
+	_affix_label.add_theme_color_override("font_color", a["color"])
+	if visual:
+		visual.scale *= 1.12
+	_refresh_hp_bar()
+
+
+func _setup_hp_bar() -> void:
+	_hp_bar_node = Node2D.new()
+	_hp_bar_node.name = "MiniHpBar"
+	_hp_bar_node.position = Vector2(0, -36)
+	_hp_bar_node.z_index = 11
+	_hp_bar_node.draw.connect(_draw_mini_hp_bar)
+	add_child(_hp_bar_node)
+
+
+func _refresh_hp_bar() -> void:
+	if _hp_bar_node and is_instance_valid(_hp_bar_node):
+		_hp_bar_node.queue_redraw()
+	# 残血狂暴：耐打怪（max_hp >= 12）血量跌破 35% 触发一次狂暴加速
+	if not _enraged and not dying and max_hp >= 12 and hp > 0 and float(hp) <= float(max_hp) * 0.35:
+		_enraged = true
+		speed *= 1.22
+		var fx := get_node_or_null("/root/Fx")
+		if fx and fx.has_method("text"):
+			fx.text(global_position + Vector2(0, -68), "狂暴!", Color(1.0, 0.3, 0.25))
+
+
+func _draw_mini_hp_bar() -> void:
+	if _hp_bar_node == null or dying or max_hp < 5:
+		return
+	if hp >= max_hp and champion_affix == "":
+		return
+	var ratio := clampf(float(hp) / float(maxi(max_hp, 1)), 0.0, 1.0)
+	var w := 30.0 if champion_affix != "" else 24.0
+	var h := 4.0 if champion_affix != "" else 3.0
+	_hp_bar_node.draw_rect(Rect2(-w * 0.5 - 1.0, -1.0, w + 2.0, h + 2.0), Color(0, 0, 0, 0.85))
+	_hp_bar_node.draw_rect(Rect2(-w * 0.5, 0.0, w, h), Color(0.18, 0.06, 0.08, 0.9))
+	var fill_col := Color(1.0, 0.82, 0.18) if champion_affix == "golden" else (Color(1.0, 0.35, 0.22) if _enraged else Color(0.95, 0.24, 0.24))
+	_hp_bar_node.draw_rect(Rect2(-w * 0.5, 0.0, w * ratio, h), fill_col)
+
+
+# V4.1 2.5D 纵深追击 + 精英/冠军怪地面红圈预警（玩家可 Y 轴错位躲避，或抢招触发破招 COUNTER!）
+func _tick_25d_and_telegraph(delta: float) -> void:
+	if is_instance_valid(player):
+		var target_dy := float(player.get("depth_y")) if "depth_y" in player else 0.0
+		var dy_diff := target_dy - depth_y
+		if absf(dy_diff) > 4.0:
+			depth_y = clampf(depth_y + signf(dy_diff) * minf(absf(dy_diff), 68.0 * delta), -44.0, 34.0)
+	z_index = 20 + int(depth_y)
+	if visual:
+		visual.position.y = depth_y
+	if _hp_bar_node and is_instance_valid(_hp_bar_node):
+		_hp_bar_node.position.y = -36.0 + depth_y
+	if _affix_label and is_instance_valid(_affix_label):
+		_affix_label.position.y = -52.0 + depth_y
+	# 冠军怪 / 霸体怪 / 重型怪周期性释放地面红圈重击预警
+	var can_telegraph := champion_affix != "" or super_armor or ztype in [Type.FAT, Type.ZOMBIE_BUTCHER, Type.BOSOZOKU_LEADER]
+	if can_telegraph and is_instance_valid(player) and not dying:
+		_telegraph_cd = maxf(_telegraph_cd - delta, 0.0)
+		if telegraph_timer > 0.0:
+			telegraph_timer -= delta
+			if _telegraph_node and is_instance_valid(_telegraph_node):
+				_telegraph_node.queue_redraw()
+			if telegraph_timer <= 0.0:
+				# 预警结束：结算重击（若玩家已通过 Y 轴走位或 X 轴撤离则完美躲开！）
+				var pdy := float(player.get("depth_y")) if "depth_y" in player else 0.0
+				if absf(player.global_position.x - global_position.x) <= 68.0 and absf(pdy - depth_y) <= 28.0:
+					if player.has_method("take_damage"):
+						player.take_damage(maxi(damage, 12))
+				var fx_s := get_node_or_null("/root/Fx")
+				if fx_s and fx_s.has_method("shockwave"):
+					fx_s.shockwave(global_position + Vector2(0, 12 + depth_y), 58.0, Color(1.0, 0.25, 0.2))
+				if _telegraph_node and is_instance_valid(_telegraph_node):
+					_telegraph_node.queue_redraw()
+		elif _telegraph_cd <= 0.0 and absf(player.global_position.x - global_position.x) <= 85.0:
+			telegraph_timer = 0.55
+			_telegraph_cd = 4.6
+			if _telegraph_node == null:
+				_telegraph_node = Node2D.new()
+				_telegraph_node.name = "TelegraphRing"
+				_telegraph_node.z_index = -1
+				_telegraph_node.draw.connect(_draw_telegraph_ring)
+				add_child(_telegraph_node)
+			_telegraph_node.queue_redraw()
+
+
+func _draw_telegraph_ring() -> void:
+	if _telegraph_node == null or telegraph_timer <= 0.0 or dying:
+		return
+	var k := clampf(1.0 - telegraph_timer / 0.55, 0.0, 1.0)
+	_telegraph_node.draw_set_transform(Vector2(0, 22.0 + depth_y), 0.0, Vector2(1.0, 0.36))
+	_telegraph_node.draw_circle(Vector2.ZERO, 62.0 * k, Color(1.0, 0.16, 0.14, 0.28 + 0.22 * k))
+	_telegraph_node.draw_arc(Vector2.ZERO, 62.0, 0.0, TAU, 28, Color(1.0, 0.22, 0.18, 0.92), 3.0)
+	_telegraph_node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
