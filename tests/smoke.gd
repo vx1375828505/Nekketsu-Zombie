@@ -61,6 +61,7 @@ func _run() -> void:
 	_test_v33_items()
 	_test_v34_progress()
 	_test_v36_stage5_complete()
+	_test_v40_stage6_polish()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1942,3 +1943,140 @@ func _test_v36_stage5_complete() -> void:
 	db._finish()
 	root.get_tree().paused = false
 	print("v36 stage5 complete ok")
+
+
+# ---- V4.0 阶段 6 打磨：新手教学关 / 数值平衡 / 15只丧尸+雷雨60帧优化 / 正式签名 ----
+func _test_v40_stage6_polish() -> void:
+	# 1. 新手教学控制器 7 步流程与存档状态
+	GameProfile.reset_all()
+	assert(not GameProfile.tutorial_done(), "初始状态未完成新手教学")
+	var tc := TutorialController.new()
+	root.add_child(tc)
+	var expected_steps := ["move", "shoot", "melee", "holster", "grenade", "throw", "practice"]
+	for sid in expected_steps:
+		assert(tc.current_step_id() == sid, "教学步骤顺序正确：" + sid)
+		tc.complete_step(sid)
+	assert(tc.is_finished(), "7 步完成后教学结束")
+	assert(GameProfile.tutorial_done(), "完成教学后存档记录 tutorial_done=true")
+	tc.queue_free()
+	GameProfile.reset_all()
+	# 2. 天气系统 15 只丧尸 + 雷雨 60fps 自适应降载与合批渲染
+	var w := Weather.new()
+	root.add_child(w)
+	w.set_weather("storm")
+	var mock_zombies: Array = []
+	for i in 15:
+		var n := Node2D.new()
+		n.add_to_group("zombies")
+		root.add_child(n)
+		mock_zombies.append(n)
+	for _f in 20:
+		w._process(0.025)
+	assert(w._perf_scale < 0.9, "15 只丧尸 + 高帧耗时下天气自动降载")
+	assert(w._splashes.size() <= Weather.MAX_SPLASHES, "水花数受 MAX_SPLASHES 上限约束")
+	# 3. Fx 特效粒子并发预算（15 只丧尸下自动收紧至 MAX_FX_CROWD）
+	var fx_script: GDScript = load("res://scripts/fx.gd")
+	var fx_node: Node = fx_script.new()
+	root.add_child(fx_node)
+	assert(fx_node._fx_budget() == fx_node.MAX_FX_CROWD, "15 只丧尸同屏时特效预算降为拥挤档")
+	for n in mock_zombies:
+		n.remove_from_group("zombies")
+		n.queue_free()
+	assert(fx_node._fx_budget() == fx_node.MAX_FX_NORMAL, "清屏后特效预算恢复正常档")
+	fx_node.queue_free()
+	w.queue_free()
+	# 4. 数值平衡表与正式签名指南文档齐全
+	assert(FileAccess.file_exists("res://docs/plans/数值平衡表.md"), "数值平衡表存在")
+	assert(FileAccess.file_exists("res://docs/发布签名指南.md"), "正式签名指南存在")
+	# 5. DNF 风格觉醒大招与特效/音效校验
+	for sfx_name in ["awakening_cutin", "awakening_slash", "awakening_boom", "crit_hit", "slash_light", "shockwave"]:
+		assert(FileAccess.file_exists("res://assets/audio/sfx/%s.wav" % sfx_name), "DNF 音效存在：" + sfx_name)
+	for cid in CharacterData.CHARACTERS:
+		var cd: Dictionary = CharacterData.CHARACTERS[cid]
+		assert(String(cd.get("awakening_name", "")) != "", "角色有专属觉醒奥义名：" + cid)
+		assert(String(cd.get("awakening_style", "")) != "", "角色有觉醒演出风格：" + cid)
+	var fx2: Node = fx_script.new()
+	root.add_child(fx2)
+	fx2.slash(Vector2(100, 100), 1, Color.GOLD, true)
+	fx2.shockwave(Vector2(100, 100), 80.0, Color.GOLD)
+	fx2.pillar(Vector2(100, 100), Color.GOLD, 64.0)
+	fx2.awakening_cutin("真·热血流星连蹴", "AWAKENING", Color.GOLD, "")
+	fx2.queue_free()
+	# 6. 五行元素（金木水火土）+ 扩充特殊道具 + 热血足球式互动天气校验
+	assert(ElementDefs.ORDER.size() == 7, "七大元素齐全：金木水火土+风雷")
+	assert(ElementDefs.calc_damage(10, "water", "storm") > ElementDefs.calc_damage(10, "water", "clear"), "雨天强化水元素伤害")
+	assert(ElementDefs.calc_damage(10, "fire", "dusk_wind") > ElementDefs.calc_damage(10, "fire", "rain"), "强风晴天火元素强于雨天")
+	assert(ItemDefs.ITEMS.size() >= 31, "特殊道具扩充至 31 种以上")
+	for new_item in ["elem_metal", "elem_wood", "elem_water", "elem_fire", "elem_earth", "elem_wind", "elem_thunder", "elem_scroll", "takoyaki", "dragon_pill", "time_watch", "shadow_cloak", "turret_box", "gold_magnet"]:
+		assert(ItemDefs.has_item(new_item), "新增特殊道具存在：" + new_item)
+		assert(FileAccess.file_exists("res://assets/items/%s.png" % new_item), "新道具像素图标存在：" + new_item)
+	for lv_i in range(1, 6):
+		assert(not (LevelConfig.get_level(lv_i).get("hazards", []) as Array).is_empty(), "主线第 %d 关配置了场景机关" % lv_i)
+	assert(Weather.PRESETS.has("blizzard") and Weather.PRESETS.has("tornado"), "暴雪冰面与热血龙卷风天气已注册")
+	var w2 := Weather.new()
+	root.add_child(w2)
+	w2.set_weather("tornado")
+	w2._process(0.016)
+	w2.set_weather("blizzard")
+	w2._process(0.016)
+	w2.queue_free()
+	# 7. 元素子弹 + 土元素减伤闭环校验
+	var eb := load("res://scenes/bullet.tscn").instantiate() as Bullet
+	root.add_child(eb)
+	eb.setup(Vector2.RIGHT, 5, 640.0, "pistol", "", "thunder", "storm")
+	assert(eb.element == "thunder" and eb.weather_name == "storm", "子弹正确继承七大元素与天气联动")
+	eb.queue_free()
+	# 8. 天气自带七大元素映射 + 地震/火雨/陨铁/孢子天灾校验
+	var w3 := Weather.new()
+	root.add_child(w3)
+	var weather_el_map := {
+		"meteor_iron": "metal", "pollen_gale": "wood", "blizzard": "water",
+		"heatwave": "fire", "quake": "earth", "tornado": "wind", "storm": "thunder",
+	}
+	for wn in weather_el_map:
+		assert(Weather.PRESETS.has(wn), "天灾天气已注册：" + wn)
+		w3.set_weather(wn)
+		assert(w3.ambient_element() == weather_el_map[wn], "天气自然赋予对应元素：" + wn)
+		w3._process(0.016)
+	w3.queue_free()
+	# 9. 丧尸耐玩体系：冠军词缀怪（铁壁/黄金）+ 多周目 NG+ 成长校验
+	var cz := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(cz)
+	cz.setup(Zombie.Type.WALKER, null)
+	var base_hp := cz.max_hp
+	cz.apply_champion_affix("iron")
+	assert(cz.max_hp > base_hp and cz.super_armor, "铁壁冠军怪血量大幅提升且获得霸体")
+	cz.queue_free()
+	GameProfile.reset_all()
+	assert(GameProfile.ng_plus() == 0 and GameProfile.ng_hp_mult() == 1.0, "初始周目倍率为 1.0")
+	assert(GameProfile.advance_ng_plus() == 1 and GameProfile.ng_hp_mult() > 1.4, "推进周目后怪物耐打度与收益递增")
+	GameProfile.reset_all()
+	# 10. 真实开源像素特效精灵表（15 套）与 CC0 音效文件存在性校验
+	for vk in ["big_explosion", "small_explosion", "flame_pillar", "frost_nova", "crit_hit", "ground_slam", "hit_spark", "parry", "lightning_strike", "heavy_cleave", "sword_slash", "uppercut", "quake", "spore_burst", "tornado"]:
+		assert(FileAccess.file_exists("res://assets/vfx/" + vk + ".png"), "像素特效精灵表存在：" + vk)
+	for sk in ["punch", "kick", "hit_flesh", "crit_hit", "awakening_boom", "shockwave", "awakening_slash", "slash_light", "awakening_cutin", "explosion", "powerup"]:
+		assert(FileAccess.file_exists("res://assets/audio/sfx/" + sk + ".wav"), "CC0 战斗音效存在：" + sk)
+	# 11. 续章 3 套像素背景 + 4 套街头像素道具精灵存在性校验
+	for bgk in ["subway", "hospital", "harbor"]:
+		assert(FileAccess.file_exists("res://assets/backgrounds/" + bgk + "/bg_full.png"), "续章像素背景存在：" + bgk)
+	for prk in ["vending_machine", "crate", "barrel", "trash_can"]:
+		assert(FileAccess.file_exists("res://assets/props/" + prk + ".png"), "街头像素道具存在：" + prk)
+	# 12. 真正 2.5D 纵深走位 + DNF 3 大主动技能 CD + 破招 COUNTER! 机制校验
+	var p25 := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p25)
+	p25.touch_depth_axis = 1.0
+	p25._tick_25d_and_skills(0.2)
+	assert(p25.depth_y > 0.0, "2.5D 纵深走位正常推进 depth_y")
+	assert(p25.cast_skill(0) and p25.skill_cd[0] > 0.0, "DNF 技能 1「上挑」可释放并进入冷却")
+	assert(not p25.cast_skill(0), "冷却期间不可重复释放技能 1")
+	assert(p25.cast_skill(1) and p25.cast_skill(2), "DNF 技能 2「疾风冲」与技能 3「崩山震」可独立释放")
+	var zc := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(zc)
+	zc.setup(Zombie.Type.FAT, p25)
+	var hp_before := zc.hp
+	zc.telegraph_timer = 0.4
+	zc.take_damage(4, true)
+	assert(hp_before - zc.hp >= 6 and zc.telegraph_timer == 0.0, "攻击预警中敌人触发 1.35x 破招 COUNTER!")
+	zc.queue_free()
+	p25.queue_free()
+	print("v40 stage6 polish ok")

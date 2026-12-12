@@ -334,6 +334,7 @@ func _physics_process(delta: float) -> void:
 			combo_last_type = ""
 			combo_alt_count = 0
 	_update_buffs(delta)
+	_tick_25d_and_skills(delta)
 
 	if dead:
 		velocity.x = move_toward(velocity.x, 0.0, 2000.0 * delta)
@@ -794,7 +795,8 @@ func _update_anim(delta: float) -> void:
 	leg_l.rotation = lerp_angle(leg_l.rotation, t_leg_l, k)
 	leg_r.rotation = lerp_angle(leg_r.rotation, t_leg_r, k)
 
-	visual.position.y = body_y
+	visual.position.y = body_y + depth_y
+	z_index = 20 + int(depth_y)
 	visual.position.x = -4.0 * facing * (_recoil / RECOIL_DURATION)
 	visual.rotation = body_rot + (deg_to_rad(-8.0) if _hurt_time > 0.0 else 0.0)
 
@@ -1310,8 +1312,10 @@ func take_damage(dmg: int) -> void:
 		melee_weapon_durability -= 2
 		if melee_weapon_durability <= 0:
 			_break_melee_weapon()
-	# V3.4 难度和「铁骨」被动
-	real = int(round(float(real) * GameProfile.diff("hurt") * (0.85 if has_passive("tough") else 1.0)))
+	# V3.4 难度和「铁骨」被动 + V4.0 土元素护体(-25%)与霸体减伤(-20%)
+	var el_def := 0.75 if active_element == "earth" else 1.0
+	var sa_def := 0.80 if super_armor_time > 0.0 else 1.0
+	real = int(round(float(real) * GameProfile.diff("hurt") * (0.85 if has_passive("tough") else 1.0) * el_def * sa_def))
 	real = maxi(real, 0)
 	if real > 0:
 		hits_taken += 1
@@ -2095,11 +2099,37 @@ func _apply_effect(e: Dictionary) -> void:
 		special_ammo = String(sp[0])
 		special_ammo_time = float(sp[1])
 		gun_drawn = true
+	# V4.0 五行元素与新增特殊道具效果
+	if e.has("element"):
+		var el_arr: Array = e["element"]
+		var el_id := String(el_arr[0])
+		if el_id == "random":
+			el_id = ElementDefs.random_element()
+		active_element = el_id
+		element_time = float(el_arr[1])
+		var fx_el := get_node_or_null("/root/Fx")
+		var ed := ElementDefs.get_element(el_id)
+		if fx_el and not ed.is_empty():
+			fx_el.shockwave(global_position + Vector2(0, 8), 85.0, ed["color"])
+			fx_el.text(global_position + Vector2(0, -96), String(ed["title"]) + "!", ed["color"])
+	if e.has("super_armor"):
+		super_armor_time = maxf(super_armor_time, float(e["super_armor"]))
+	if e.has("shadow_cloak"):
+		shadow_cloak_time = maxf(shadow_cloak_time, float(e["shadow_cloak"]))
+	if e.has("time_slow"):
+		_trigger_time_watch(float(e["time_slow"]))
+	if e.has("turret"):
+		_trigger_turret_support(int(e["turret"]))
+	if e.has("coins"):
+		var eco := get_node_or_null("/root/Economy")
+		if eco and eco.has_method("add_coins"):
+			eco.add_coins(int(e["coins"]))
 	items_changed.emit()
 
 
 func _tick_items(delta: float) -> void:
 	_update_melee_spr(delta)
+	_update_ground_shadow_and_aura(delta)
 	if gun_locked and gun_drawn:
 		gun_drawn = false
 		weapon_changed.emit("fist")
@@ -2134,6 +2164,21 @@ func _tick_items(delta: float) -> void:
 		if fx:
 			fx.text(global_position + Vector2(0, -80), "吃了" + String(d.get("name", "")) + "!", Color(0.6, 1.0, 0.6))
 		changed = true
+	if element_time > 0.0:
+		element_time -= delta
+		if element_time <= 0.0:
+			active_element = ""
+			changed = true
+	if super_armor_time > 0.0:
+		super_armor_time = maxf(super_armor_time - delta, 0.0)
+	if shadow_cloak_time > 0.0:
+		shadow_cloak_time = maxf(shadow_cloak_time - delta, 0.0)
+		_cloak_fx_t -= delta
+		if _cloak_fx_t <= 0.0 and absf(velocity.x) > 40.0:
+			_cloak_fx_t = 0.09
+			var fx_c := get_node_or_null("/root/Fx")
+			if fx_c and fx_c.has_method("afterimage"):
+				fx_c.afterimage(self, Color(0.72, 0.45, 1.0, 0.55))
 	if changed:
 		items_changed.emit()
 
@@ -2176,3 +2221,236 @@ func has_passive(pid: String) -> bool:
 	if is_bot:
 		return false
 	return GameProfile.has_passive(character_id, pid)
+
+
+# ---- V4.0 五行元素 & 新增特殊道具状态 ----
+var active_element: String = ""
+var element_time: float = 0.0
+var super_armor_time: float = 0.0
+var shadow_cloak_time: float = 0.0
+var _cloak_fx_t: float = 0.0
+
+
+func _trigger_time_watch(dur: float) -> void:
+	SoundKit.play("powerup", 0.0, 0.05)
+	var fx := get_node_or_null("/root/Fx")
+	if fx:
+		fx.flash_screen(Color(0.45, 0.85, 1.0, 0.30), 0.25)
+		fx.text(global_position + Vector2(0, -96), "子弹时间!", Color(0.55, 0.9, 1.0))
+	for n in get_tree().get_nodes_in_group("zombies"):
+		if is_instance_valid(n) and "_slow_t" in n:
+			n._slow_t = maxf(float(n._slow_t), dur)
+
+
+func _trigger_turret_support(bursts: int) -> void:
+	var fx := get_node_or_null("/root/Fx")
+	if fx:
+		fx.text(global_position + Vector2(0, -96), "机枪炮台部署!", Color(0.85, 0.95, 1.0))
+	for _b in bursts:
+		if not is_instance_valid(self) or dead:
+			return
+		var target: Node2D = null
+		var best_d := 420.0
+		for n in get_tree().get_nodes_in_group("zombies"):
+			var z := n as Node2D
+			if z and not z.is_queued_for_deletion():
+				var d := z.global_position.distance_to(global_position)
+				if d < best_d:
+					best_d = d
+					target = z
+		if target and target.has_method("take_damage"):
+			SoundKit.play("machine_gun", -4.0, 0.1)
+			if fx and fx.has_method("beam"):
+				fx.beam(global_position + Vector2(0, -30), target.global_position + Vector2(0, -24))
+			target.take_damage(8)
+		await get_tree().create_timer(0.65).timeout
+
+
+# ---- V4.0 接地像素阴影 + 旋转元素像素光环（去漂浮感，一眼看清元素/霸体状态）----
+# ---- V4.1 真正 2.5D DNF 纵深走位（Y 轴街道纵深 + Z 轴独立浮空 + 3 大主动功夫技能栏）----
+const DEPTH_MIN := -46.0
+const DEPTH_MAX := 34.0
+const DEPTH_SPEED := 148.0
+const DEPTH_HIT_TOLERANCE := 44.0
+const SKILL_NAMES := ["上挑", "疾风冲", "崩山震"]
+const SKILL_MAX_CD := [3.5, 5.0, 7.0]
+
+var depth_y: float = 0.0
+var touch_depth_axis: float = 0.0
+var skill_cd: Array[float] = [0.0, 0.0, 0.0]
+var _skill_prev_keys: Array[bool] = [false, false, false]
+
+var _ground_fx: Node2D = null
+var _aura_t: float = 0.0
+
+
+func _update_ground_shadow_and_aura(delta: float) -> void:
+	_aura_t += delta
+	if _ground_fx == null:
+		_ground_fx = Node2D.new()
+		_ground_fx.name = "GroundShadowAndAura"
+		_ground_fx.z_index = -1
+		_ground_fx.draw.connect(_draw_ground_shadow_and_aura)
+		add_child(_ground_fx)
+	_ground_fx.queue_redraw()
+
+
+func _draw_ground_shadow_and_aura() -> void:
+	if _ground_fx == null or dead:
+		return
+	# 接触阴影：落地最清晰，起跳时随离地高度柔和缩小
+	var air_h := clampf(490.0 - global_position.y, 0.0, 140.0)
+	var s := clampf(1.0 - air_h / 220.0, 0.35, 1.0)
+	_ground_fx.draw_set_transform(Vector2(0, 26.0 + depth_y + air_h * 0.15), 0.0, Vector2(1.0, 0.34))
+	_ground_fx.draw_circle(Vector2.ZERO, 15.0 * s, Color(0.0, 0.0, 0.0, 0.42 * s))
+	# 激活七大元素或霸体时绘制旋转像素光环
+	if active_element != "":
+		var ed := ElementDefs.get_element(active_element)
+		if not ed.is_empty():
+			var c: Color = ed["color"]
+			var pulse := 1.0 + 0.12 * sin(_aura_t * 7.0)
+			_ground_fx.draw_arc(Vector2.ZERO, 20.0 * pulse, _aura_t * 3.5, _aura_t * 3.5 + PI * 1.45, 20, Color(c.r, c.g, c.b, 0.82), 3.0)
+			_ground_fx.draw_arc(Vector2.ZERO, 16.0 * pulse, -_aura_t * 4.5, -_aura_t * 4.5 + PI * 1.1, 16, Color(1, 1, 1, 0.55), 1.8)
+	elif super_armor_time > 0.0:
+		var pulse2 := 1.0 + 0.14 * sin(_aura_t * 9.0)
+		_ground_fx.draw_arc(Vector2.ZERO, 21.0 * pulse2, 0.0, TAU, 24, Color(1.0, 0.82, 0.22, 0.78), 2.8)
+	_ground_fx.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _get_depth_axis() -> float:
+	if is_bot or dead or standing_up or in_vehicle:
+		return 0.0
+	var v := touch_depth_axis
+	if player_index == 1:
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			v -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			v += 1.0
+	return clampf(v, -1.0, 1.0)
+
+
+func _tick_25d_and_skills(delta: float) -> void:
+	for i in 3:
+		if skill_cd[i] > 0.0:
+			skill_cd[i] = maxf(skill_cd[i] - delta, 0.0)
+	if dead or standing_up or in_vehicle:
+		return
+	var dy := _get_depth_axis()
+	if absf(dy) > 0.05:
+		depth_y = clampf(depth_y + dy * DEPTH_SPEED * delta, DEPTH_MIN, DEPTH_MAX)
+	# 键盘 Q / E / R 快捷释放 DNF 3 大主动技能（非 bot）
+	if not is_bot and player_index == 1:
+		var keys := [KEY_Q, KEY_E, KEY_R]
+		for i in 3:
+			var now := Input.is_key_pressed(keys[i])
+			if now and not _skill_prev_keys[i]:
+				cast_skill(i)
+			_skill_prev_keys[i] = now
+
+
+func _current_weather_and_element() -> Array:
+	var wname := "clear"
+	var el := active_element
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	if sc and "_weather" in sc and sc._weather and sc._weather.has_method("ambient_element"):
+		wname = String(sc._weather.current_name)
+		if el == "":
+			el = String(sc._weather.ambient_element())
+	return [wname, el]
+
+
+# V4.1 DNF 主动功夫技能（0=上挑浮空 1=疾风冲拳聚怪 2=崩山震地元素爆发）
+func cast_skill(slot: int) -> bool:
+	if slot < 0 or slot >= 3 or dead or standing_up or in_vehicle:
+		return false
+	if skill_cd[slot] > 0.0:
+		return false
+	skill_cd[slot] = SKILL_MAX_CD[slot]
+	var fx := get_node_or_null("/root/Fx")
+	var we := _current_weather_and_element()
+	var wname: String = String(we[0])
+	var el: String = String(we[1])
+	var col: Color = ElementDefs.get_element(el).get("color", Color(1.0, 0.85, 0.25)) if el != "" else Color(1.0, 0.85, 0.25)
+	var hit_origin := global_position + Vector2(facing * 42.0, depth_y)
+	var zombies := get_tree().get_nodes_in_group("zombies") if is_inside_tree() else []
+
+	match slot:
+		0:
+			# 技能 1「上挑」：升龙浮空追击
+			SoundKit.play("kick", -1.0, 0.08)
+			SoundKit.play("slash_light", -3.0, 0.1)
+			if fx:
+				if fx.has_method("play_sheet"):
+					fx.play_sheet("uppercut", hit_origin + Vector2(0, 6), facing, Color.WHITE.lerp(col, 0.3), 1.0, 56)
+				if fx.has_method("text"):
+					fx.text(global_position + Vector2(0, -56 + depth_y), "上挑!", Color(0.45, 0.92, 1.0))
+			for n in zombies:
+				var z := n as Node2D
+				if z == null or z.is_queued_for_deletion():
+					continue
+				var dx := (z.global_position.x - global_position.x) * float(facing)
+				var zdy := float(z.get("depth_y")) if "depth_y" in z else 0.0
+				if dx >= -16.0 and dx <= 86.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE:
+					var dmg := ElementDefs.calc_damage(6, el, wname)
+					if z.has_method("take_damage"):
+						z.take_damage(dmg, true)
+					if z is CharacterBody2D and not ("super_armor" in z and z.super_armor):
+						(z as CharacterBody2D).velocity.y = -340.0
+						(z as CharacterBody2D).velocity.x = float(facing) * 90.0
+					if el != "":
+						ElementDefs.apply_hit(el, z, self, wname)
+		1:
+			# 技能 2「疾风冲」：高速突进 + 沿途聚怪
+			SoundKit.play("awakening_slash", -2.0, 0.08)
+			velocity.x = float(facing) * 520.0
+			dash_active = true
+			dash_timer = 0.24
+			if fx:
+				if fx.has_method("afterimage"):
+					fx.afterimage(self, Color(0.35, 0.9, 1.0, 0.72))
+				if fx.has_method("slash"):
+					fx.slash(hit_origin + Vector2(facing * 24.0, -14.0), facing, col, true)
+				if fx.has_method("text"):
+					fx.text(global_position + Vector2(0, -56 + depth_y), "疾风冲!", Color(1.0, 0.82, 0.25))
+			var gather_x := global_position.x + float(facing) * 92.0
+			for n in zombies:
+				var z := n as Node2D
+				if z == null or z.is_queued_for_deletion():
+					continue
+				var dx := (z.global_position.x - global_position.x) * float(facing)
+				var zdy := float(z.get("depth_y")) if "depth_y" in z else 0.0
+				if dx >= -10.0 and dx <= 150.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + 14.0:
+					var dmg := ElementDefs.calc_damage(7, el, wname)
+					if z.has_method("take_damage"):
+						z.take_damage(dmg, true)
+					if not ("super_armor" in z and z.super_armor):
+						z.global_position.x = lerpf(z.global_position.x, gather_x, 0.65)
+						if "depth_y" in z:
+							z.depth_y = lerpf(zdy, depth_y, 0.65)
+					if el != "":
+						ElementDefs.apply_hit(el, z, self, wname)
+		2:
+			# 技能 3「崩山震」：霸体震地 + 当前天气元素大爆发
+			super_armor_time = maxf(super_armor_time, 0.65)
+			SoundKit.play("shockwave", 0.0, 0.06)
+			if fx:
+				if fx.has_method("shockwave"):
+					fx.shockwave(global_position + Vector2(0, 14 + depth_y), 115.0, col)
+				if fx.has_method("shake"):
+					fx.shake(7.5, 0.24)
+				if fx.has_method("text"):
+					fx.text(global_position + Vector2(0, -56 + depth_y), "崩山震!", Color(1.0, 0.45, 0.18))
+			for n in zombies:
+				var z := n as Node2D
+				if z == null or z.is_queued_for_deletion():
+					continue
+				var zdy := float(z.get("depth_y")) if "depth_y" in z else 0.0
+				if absf(z.global_position.x - global_position.x) <= 125.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + 22.0:
+					var dmg := ElementDefs.calc_damage(10, el, wname)
+					if z.has_method("take_damage"):
+						z.take_damage(dmg, true)
+					if z is CharacterBody2D and not ("super_armor" in z and z.super_armor):
+						(z as CharacterBody2D).velocity.y = -280.0
+					if el != "":
+						ElementDefs.apply_hit(el, z, self, wname)
+	return true
