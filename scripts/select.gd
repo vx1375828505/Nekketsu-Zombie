@@ -170,15 +170,14 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 
 	# 角色名
 	var name_lbl := Label.new()
-	name_lbl.text = "%s  Lv%d" % [data.get("name", "?"), GameProfile.get_level(char_id)]  # V3.4 角色等级
-	name_lbl.add_theme_font_size_override("font_size", 24)
+	var lvl := GameProfile.get_level(char_id)
+	name_lbl.text = "%s\nLv%d" % [data.get("name", "?"), lvl] if _compact else "%s  Lv%d" % [data.get("name", "?"), lvl]  # V3.4 角色等级
+	name_lbl.add_theme_font_size_override("font_size", 16 if _compact else 24)
 	name_lbl.add_theme_color_override("font_color", Color.WHITE)
 	name_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
 	name_lbl.add_theme_constant_override("outline_size", 4)
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if _compact:
-		# 6 张卡时名字太长会把卡撑宽、最右边一张出屏：字小一号，放不下就换行
-		name_lbl.add_theme_font_size_override("font_size", 20)
 		name_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		name_lbl.custom_minimum_size = Vector2(card_size.x - 20.0, 0)
 	vbox.add_child(name_lbl)
@@ -235,7 +234,27 @@ func _make_pixel_avatar(char_id: String, data: Dictionary) -> Control:
 	bg.color = Color(0.05, 0.05, 0.07, 1)
 	box.add_child(bg)
 
-	# 立绘贴图分支
+	# 立绘贴图分支：优先加载原创角色目录里的 portrait.png（不叠加染蓝占位色）
+	var sheet_dir := String(data.get("sheet_dir", ""))
+	if sheet_dir != "":
+		var p_path := (sheet_dir if sheet_dir.ends_with("/") else sheet_dir + "/") + "portrait.png"
+		var p_tex: Texture2D = null
+		if ResourceLoader.exists(p_path):
+			p_tex = load(p_path) as Texture2D
+		elif FileAccess.file_exists(p_path):
+			var img := Image.load_from_file(p_path)
+			if img != null:
+				p_tex = ImageTexture.create_from_image(img)
+		if p_tex != null:
+			var tr := TextureRect.new()
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			tr.texture = p_tex
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_child(tr)
+			return box
+
 	var tex_path: String = AVATAR_TEX.get(char_id, "")
 	if tex_path != "" and ResourceLoader.exists(tex_path):
 		var tr := TextureRect.new()
