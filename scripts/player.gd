@@ -251,6 +251,9 @@ func apply_character(char_id: String) -> void:
 			chara.texture = load(tex_path)
 			_pose_dir = tex_path.get_base_dir()
 			_pose_cache.clear()
+		# 借用别人贴图的角色（小侠）用色调区分；不动 visual.modulate，受伤闪红照旧
+		if chara != null:
+			chara.self_modulate = data.get("sprite_tint", Color.WHITE)
 
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----
@@ -593,7 +596,33 @@ func _try_release_personal_special() -> bool:
 				spin.tween_property(visual, "rotation", visual.rotation + TAU * 3.0, 0.5)
 			)
 			_hit_radius(70.0, 8)
+		"fake_beam":
+			# 小侠「假光线」：前方 360px 长条（上下 ±48px）全打到，伤害不高；光线摇摇晃晃
+			_hit_front_band(FAKE_BEAM_LENGTH, FAKE_BEAM_HALF_HEIGHT, dmg)
+			velocity.x -= facing * 90.0  # 后坐力：小孩被自己的光线推得退一步
+			var fx := get_node_or_null("/root/Fx")
+			if fx and fx.has_method("zap"):
+				var from := global_position + Vector2(facing * 14.0, -30.0)
+				for i in 3:
+					fx.zap(from, from + Vector2(facing * FAKE_BEAM_LENGTH, randf_range(-16.0, 16.0)))
 	return true
+
+
+# 小侠「假光线」的范围
+const FAKE_BEAM_LENGTH := 360.0
+const FAKE_BEAM_HALF_HEIGHT := 48.0
+
+
+# 前方长条（按 facing）：x 在 0..length、y 偏差在 ±half_h 之内的 zombies 组敌人造成 dmg
+func _hit_front_band(length: float, half_h: float, dmg: int) -> void:
+	for z in get_tree().get_nodes_in_group("zombies"):
+		if z == null or z.is_queued_for_deletion():
+			continue
+		var to_z: Vector2 = z.global_position - global_position
+		var ahead := to_z.x * float(facing)
+		if ahead < -10.0 or ahead > length or absf(to_z.y) > half_h:
+			continue
+		_damage_zombie(z, dmg)
 
 
 # ---- V2.2 必杀伤害工具：对单个 zombies 组成员安全扣血 ----

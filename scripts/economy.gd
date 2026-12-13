@@ -31,6 +31,7 @@ const SHOP_ITEMS := {
 	"book_earthquake": {"name": "大地震击之书", "price": 4000, "category": "skill", "desc": "解锁雷神专属必杀「大地震击」", "skill_id": "earthquake", "char_id": "tank"},
 	"book_tornado_kick": {"name": "旋风踢之书", "price": 3500, "category": "skill", "desc": "解锁稲妻专属必杀「旋风踢」", "skill_id": "tornado_kick", "char_id": "sprinter"},
 	"book_human_torpedo": {"name": "落雷冲之书", "price": 8000, "category": "skill", "desc": "最贵却最弱？解锁黒雷专属必杀「落雷冲」", "skill_id": "human_torpedo", "char_id": "bosozoku"},
+	"book_fake_beam": {"name": "假光线之书", "price": 2500, "category": "skill", "desc": "解锁小侠专属必杀「假光线」（其实是手电筒）", "skill_id": "fake_beam", "char_id": "kid"},
 }
 
 # ---- 永久技能书状态 ----

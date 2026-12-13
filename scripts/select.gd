@@ -11,8 +11,11 @@ var current_selector: int = 1  # 始终为 P1
 @onready var subtitle: Label = $TitleBar/SubTitleLabel
 
 const CARD_SIZE := Vector2(200, 300)   # V3.0 略缩小、整体上移，给左下 / 右下的虚拟键让位
+const CARD_SIZE_COMPACT := Vector2(184, 300)  # 6 个角色时用窄一点的卡，1280 宽放得下
 const BAR_MAX := 1.5  # 属性条满格对应倍率
 const BAR_FULL_WIDTH := 140.0
+const BAR_WIDTH_COMPACT := 124.0
+var _compact := false
 
 const COL_GOLD := Color(1.0, 0.85, 0.30, 1)
 const COL_GOLD_GLOW := Color(1.0, 0.85, 0.30, 0.25)
@@ -26,6 +29,7 @@ const AVATAR_TEX := {
 	"sprinter": "res://assets/characters/sugata/000.png",
 	"tank": "res://assets/characters/gouda/000.png",
 	"bosozoku": "res://assets/characters/onizuka/000.png",
+	"kid": "res://assets/characters/sugata/000.png",  # 小侠：新图到之前先借用，卡片上染蓝
 }
 
 
@@ -113,6 +117,9 @@ func _build_cards() -> void:
 	for c in cards_container.get_children():
 		c.queue_free()
 	var ids: Array = CharacterData.get_available_ids()
+	_compact = ids.size() >= 6
+	if _compact:
+		cards_container.add_theme_constant_override("separation", 10)
 	for char_id in ids:
 		var data: Dictionary = CharacterData.get_character(char_id)
 		if data.is_empty():
@@ -125,7 +132,8 @@ func _build_cards() -> void:
 func _make_card(char_id: String, data: Dictionary) -> Control:
 	# 外层包裹：负责外发光 + 黄色箭头（自包含，随选中态切换）
 	var outer := Control.new()
-	outer.custom_minimum_size = CARD_SIZE
+	var card_size := CARD_SIZE_COMPACT if _compact else CARD_SIZE
+	outer.custom_minimum_size = card_size
 	outer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	outer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -168,6 +176,11 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 	name_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
 	name_lbl.add_theme_constant_override("outline_size", 4)
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if _compact:
+		# 6 张卡时名字太长会把卡撑宽、最右边一张出屏：字小一号，放不下就换行
+		name_lbl.add_theme_font_size_override("font_size", 20)
+		name_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		name_lbl.custom_minimum_size = Vector2(card_size.x - 20.0, 0)
 	vbox.add_child(name_lbl)
 
 	# 描述
@@ -177,7 +190,7 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 	desc_lbl.add_theme_color_override("font_color", Color(0.72, 0.72, 0.75, 1))
 	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.custom_minimum_size = Vector2(185, 38)
+	desc_lbl.custom_minimum_size = Vector2(card_size.x - 20.0, 38)
 	vbox.add_child(desc_lbl)
 
 	# 属性条
@@ -199,7 +212,7 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 	var arrow := Polygon2D.new()
 	arrow.color = COL_GOLD
 	arrow.polygon = PackedVector2Array([Vector2(0, 0), Vector2(22, 14), Vector2(0, 28)])
-	arrow.position = Vector2(CARD_SIZE.x - 4, CARD_SIZE.y / 2.0 - 14)
+	arrow.position = Vector2(card_size.x - 4, card_size.y / 2.0 - 14)
 	arrow.visible = false
 	outer.add_child(arrow)
 
@@ -231,6 +244,7 @@ func _make_pixel_avatar(char_id: String, data: Dictionary) -> Control:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.self_modulate = data.get("sprite_tint", Color.WHITE)
 		box.add_child(tr)
 		return box
 
@@ -314,11 +328,12 @@ func _make_stat_bar(label_text: String, mult: float, bar_color: Color) -> Contro
 	row.add_child(lbl)
 	var track := ColorRect.new()
 	track.color = Color(0.1, 0.1, 0.12, 1)
-	track.custom_minimum_size = Vector2(BAR_FULL_WIDTH, 12)
+	var bar_w := BAR_WIDTH_COMPACT if _compact else BAR_FULL_WIDTH
+	track.custom_minimum_size = Vector2(bar_w, 12)
 	row.add_child(track)
 	var fill := ColorRect.new()
 	fill.color = bar_color
-	var w := clampf(mult, 0.0, BAR_MAX) / BAR_MAX * BAR_FULL_WIDTH
+	var w := clampf(mult, 0.0, BAR_MAX) / BAR_MAX * bar_w
 	fill.custom_minimum_size = Vector2(w, 12)
 	# 进度条叠加在轨道左侧
 	fill.set_anchors_preset(Control.PRESET_LEFT_WIDE)

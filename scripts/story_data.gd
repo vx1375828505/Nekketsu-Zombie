@@ -18,6 +18,7 @@ const HERO_NAMES := {
 	"sprinter": "稲妻",
 	"tank": "雷神",
 	"bosozoku": "黒雷",
+	"kid": "小侠",
 }
 
 # 角色 id → 头像图
@@ -27,6 +28,7 @@ const PORTRAITS := {
 	"sprinter": "res://assets/characters/sugata/000.png",
 	"tank": "res://assets/characters/gouda/000.png",
 	"bosozoku": "res://assets/characters/onizuka/000.png",
+	"kid": "res://assets/characters/sugata/000.png",  # 小侠：新图到之前先借用
 }
 
 # V3.6 NPC 像素头像（SVG 原生导入）
