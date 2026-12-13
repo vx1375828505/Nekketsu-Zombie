@@ -404,7 +404,7 @@ func _on_start() -> void:
 	if _starting:
 		return
 	_starting = true
-	# P2 = 剧情搭档（选轰烈太时搭档是雷堂迅，否则是轰烈太），由 AI 控制
+	# P2 = 剧情搭档（选铁拳时搭档是急使，否则是铁拳），由 AI 控制
 	CharacterData.select(2, StoryData.buddy_id())  # V2.4：2P 用剧情里的搭档
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:

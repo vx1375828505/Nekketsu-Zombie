@@ -44,7 +44,7 @@ offset_right = 80.0
 offset_bottom = 44.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 32
-text = "雷堂迅"
+text = "急使"
 
 [node name="HPBorder" type="ColorRect" parent="P1Group"]
 layout_mode = 1

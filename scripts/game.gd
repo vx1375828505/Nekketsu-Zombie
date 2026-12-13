@@ -1511,7 +1511,7 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 			_spawn_buff_drop(_b.global_position + Vector2(24, 0), "food_bento"))
 	# V2.0：HUD 血条名称从 Boss 定义读取（不再写死）
 	var boss_def: Dictionary = EnemyDefs.get_boss_def(boss_id)
-	# V2.4：有 display_name（如「夜鸦团总长·雷鸣寺霆」）优先显示
+	# V2.4：有 display_name（如「黒雷夜鸦啼ヨゾラ」）优先显示
 	var boss_name: String = String(boss_def.get("display_name", boss_def.get("name", boss_id)))
 	var boss_max_hp: int = int(boss_def.get("hp", 400))
 	hud.show_boss_bar(boss_name, boss_max_hp)

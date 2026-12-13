@@ -135,7 +135,7 @@ func _ready() -> void:
 	add_to_group("boss")
 	_apply_phase_def(1)
 	emit_signal("hp_changed", hp, max_hp)
-	# V3.0 换皮：总长雷鸣寺霆 = 放大的人物像素图（待换原创）；终章白岳 = 巨大的紫色变异丧尸
+	# V3.0 换皮：总长黒雷 = 放大的人物像素图（待换原创）；终章白岳 = 巨大的紫色变异丧尸
 	if boss_id == "final_boss":
 		SkinKit.apply(visual, "gray", 35.0, 110.0, Color(0.85, 0.6, 1.0))
 	else:

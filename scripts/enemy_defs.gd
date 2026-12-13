@@ -185,7 +185,7 @@ const BOSSES := {
 		"slam_radius": 130.0,
 		"slam_damage": 32,
 		# ---- V2.3 人形化身份 ----
-		"display_name": "夜鸦团总长·雷鸣寺霆",
+		"display_name": "黒雷夜鸦啼ヨゾラ",
 		"title": "被改造的夜鸦团总长",
 		"humanoid": true,
 		"taunt_lines": ["就这点本事？", "太弱了！", "哼，杂碎！", "给我跪下！", "老子可是总长！"],

@@ -50,7 +50,7 @@ func _apply_v3_scene() -> void:
 	shade.color = Color(0.05, 0.02, 0.08, 0.25)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.add_child(shade)
-	# 两位主角（雷堂迅、轰烈太）站在广场上
+	# 两位主角（急使、铁拳）站在广场上
 	for spec in [["res://assets/characters/kunio/000.png", Vector2(250, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(1030, 640), -1.0]]:
 		var sp := Sprite2D.new()
 		sp.texture = load(spec[0])

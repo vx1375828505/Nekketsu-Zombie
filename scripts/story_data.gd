@@ -13,11 +13,11 @@ static var opening_seen: bool = false
 
 # 角色 id → 对话里的称呼
 const HERO_NAMES := {
-	"pompadour": "雷堂迅",
-	"fighter": "轰烈太",
-	"sprinter": "稻妻隼",
-	"tank": "岩雷铁山",
-	"bosozoku": "雷鸣寺霆",
+	"pompadour": "急使",
+	"fighter": "铁拳",
+	"sprinter": "稲妻",
+	"tank": "雷神",
+	"bosozoku": "黒雷",
 }
 
 # 角色 id → 头像图
@@ -35,7 +35,7 @@ const NPC_PORTRAITS := {
 	"路人": "res://assets/portraits/civilian.svg",
 	"暴走族干部": "res://assets/portraits/bosozoku_sub.svg",
 	"白岳社长": "res://assets/portraits/shiradake.svg",
-	"雷鸣寺霆": "res://assets/characters/onizuka/000.png",
+	"黒雷": "res://assets/characters/onizuka/000.png",
 	"食堂大叔": "res://assets/portraits/butcher.svg",
 	"改造兵": "res://assets/portraits/cyborg.svg",
 	"???": "res://assets/portraits/mystery.svg",
@@ -49,7 +49,7 @@ const NPC_COLORS := {
 	"路人": Color(0.5, 0.55, 0.5),
 	"暴走族干部": Color(0.75, 0.25, 0.75),
 	"白岳社长": Color(0.85, 0.85, 0.9),
-	"雷鸣寺霆": Color(0.55, 0.2, 0.6),
+	"黒雷": Color(0.55, 0.2, 0.6),
 	"食堂大叔": Color(0.9, 0.75, 0.55),
 	"改造兵": Color(0.45, 0.75, 0.45),
 	"???": Color(0.3, 0.3, 0.35),
@@ -146,9 +146,9 @@ const BOSS_INTRO := {
 		{"who": "buddy", "text": "这不是食堂大叔吗？！手里的菜刀比我胳膊还长！"},
 	],
 	"street_boss": [
-		{"who": "雷鸣寺霆", "text": "白岳的药真不错……力量一直往上涌啊！"},
+		{"who": "黒雷", "text": "白岳的药真不错……力量一直往上涌啊！"},
 		{"who": "暴走族干部", "text": "总长！醒醒！"},
-		{"who": "雷鸣寺霆", "text": "滚开！谁挡路，谁就是下一个！"},
+		{"who": "黒雷", "text": "滚开！谁挡路，谁就是下一个！"},
 	],
 	"bosozoku_leader": [
 		{"who": "改造兵", "text": "呜……呜啊啊……"},
@@ -161,7 +161,7 @@ const BOSS_DEFEAT := {
 		{"who": "hero", "text": "食堂大叔，对不起了……等解药做出来，我们再来吃你做的饭。"},
 	],
 	"street_boss": [
-		{"who": "雷鸣寺霆", "text": "我……刚才是怎么了……"},
+		{"who": "黒雷", "text": "我……刚才是怎么了……"},
 		{"who": "暴走族干部", "text": "总长！你没事吧！"},
 	],
 	"bosozoku_leader": [
@@ -175,7 +175,7 @@ const ENDING_GOOD := [
 	{"who": "小雪", "text": "哥，解药找到了！"},
 	{"who": "buddy", "text": "把它撒进全城的供水，大家就能变回来了吧？"},
 	{"who": "暴走族干部", "text": "笼子里的兄弟们也都救出来了。这份情，暴走族记下了！"},
-	{"who": "雷鸣寺霆", "text": "……下次比一场，不靠药，堂堂正正。"},
+	{"who": "黒雷", "text": "……下次比一场，不靠药，堂堂正正。"},
 	{"who": "hero", "text": "随时奉陪。……不过今天，拉面我请，大家一起去！"},
 	{"who": "narr", "text": "一个人都没少。黄昏町的黄昏，又回来了。　—— 完（好结局）——"},
 ]
@@ -194,7 +194,7 @@ static func hero_id() -> String:
 	return CharacterData.get_selected(1)
 
 
-# 搭档：玩家选了轰烈太（fighter）就让雷堂迅（pompadour）当搭档，否则搭档是轰烈太
+# 搭档：玩家选了铁拳（fighter）就让急使（pompadour）当搭档，否则搭档是铁拳
 static func buddy_id() -> String:
 	return "pompadour" if hero_id() == "fighter" else "fighter"
 
@@ -202,9 +202,9 @@ static func buddy_id() -> String:
 static func speaker_name(who: String) -> String:
 	match who:
 		"hero":
-			return HERO_NAMES.get(hero_id(), "雷堂迅")
+			return HERO_NAMES.get(hero_id(), "急使")
 		"buddy":
-			return HERO_NAMES.get(buddy_id(), "轰烈太")
+			return HERO_NAMES.get(buddy_id(), "铁拳")
 		"narr":
 			return ""
 	return who
