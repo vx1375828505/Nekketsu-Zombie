@@ -10,6 +10,7 @@
 """
 import base64
 import glob
+import gzip
 import io
 import json
 import os
@@ -241,35 +242,90 @@ def unpack_hd2d_backgrounds(root: str) -> int:
     return count
 
 
-def unpack_kid_sprites(root: str) -> int:
-    pack_dir = os.path.join(root, "tools", "v44_kid_pack")
-    parts = sorted(glob.glob(os.path.join(pack_dir, "kid_*.b64")))
+def _unpack_char_pack(pack_dir: str, prefix: str, out_dir: str) -> bool:
+    parts = sorted(glob.glob(os.path.join(pack_dir, f"{prefix}_*.b64")))
     if not parts:
-        print("[6/6] No v44_kid_pack found, skipping kid character sprite unpack")
-        return 0
-    b64_buf = "".join(open(p, "r", encoding="ascii").read().strip() for p in parts)
-    raw = base64.b64decode(b64_buf)
-    out_dir = os.path.join(root, "assets", "characters", "kid")
+        return False
+    raw = base64.b64decode("".join(open(p, "r", encoding="ascii").read().strip() for p in parts))
     os.makedirs(out_dir, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
         files = {m.name: tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}
     if "atlas.webp" in files and "grid_map.json" in files:
         atlas_im = Image.open(io.BytesIO(files["atlas.webp"])).convert("RGBA")
-        gmeta = json.loads(files["grid_map.json"].decode("utf-8"))
-        gcols = int(gmeta["cols"])
-        out_sheet = Image.new("RGBA", (512, 1280), (0, 0, 0, 0))
-        for r, c, tid in gmeta["grid"]:
-            tx = (tid % gcols) * 64
-            ty = (tid // gcols) * 64
-            out_sheet.paste(atlas_im.crop((tx, ty, tx + 64, ty + 64)), (c * 64, r * 64))
+        gm = json.loads(files["grid_map.json"].decode("utf-8"))
+        if "rows" in gm and "atlas_cols" in gm:
+            rows, cols, acols = int(gm["rows"]), int(gm["cols"]), int(gm["atlas_cols"])
+            out_sheet = Image.new("RGBA", (cols * 64, rows * 64), (0, 0, 0, 0))
+            for r, row_ids in enumerate(gm["grid"]):
+                for c, tid in enumerate(row_ids):
+                    if tid < 0:
+                        continue
+                    tx = (tid % acols) * 64
+                    ty = (tid // acols) * 64
+                    out_sheet.paste(atlas_im.crop((tx, ty, tx + 64, ty + 64)), (c * 64, r * 64))
+        else:
+            gcols = int(gm["cols"])
+            out_sheet = Image.new("RGBA", (512, 1280), (0, 0, 0, 0))
+            for r, c, tid in gm["grid"]:
+                tx = (tid % gcols) * 64
+                ty = (tid // gcols) * 64
+                out_sheet.paste(atlas_im.crop((tx, ty, tx + 64, ty + 64)), (c * 64, r * 64))
         out_sheet.save(os.path.join(out_dir, "sheet.png"), format="PNG", optimize=True)
     for key, out_name in [("portrait.webp", "portrait.png"), ("cutin.webp", "cutin.png")]:
         if key in files:
             Image.open(io.BytesIO(files[key])).convert("RGBA").save(
                 os.path.join(out_dir, out_name), format="PNG", optimize=True
             )
-    print("[6/6] Unpacked original 3D-prerendered kid sprites (sheet.png + portrait.png + cutin.png)")
+    return True
+
+
+def unpack_kid_sprites(root: str) -> int:
+    ok = _unpack_char_pack(
+        os.path.join(root, "tools", "v44_kid_pack"),
+        "kid",
+        os.path.join(root, "assets", "characters", "kid"),
+    )
+    if not ok:
+        print("[6/8] No v44_kid_pack found, skipping kid character sprite unpack")
+        return 0
+    print("[6/8] Unpacked original pixel-art kid sprites (sheet.png + portrait.png + cutin.png)")
     return 3
+
+
+def unpack_kana_font(root: str) -> int:
+    b64_path = os.path.join(root, "tools", "v45_font_pack", "kana_font.b64")
+    if not os.path.isfile(b64_path):
+        print("[7/8] No v45_font_pack found, skipping kana pixel font unpack")
+        return 0
+    raw = gzip.decompress(base64.b64decode(open(b64_path, "r", encoding="ascii").read().strip()))
+    dest = os.path.join(root, "assets", "fonts", "fusion-pixel-12px-proportional-ja-kana.ttf")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "wb") as f:
+        f.write(raw)
+    print(f"[7/8] Unpacked Japanese kana pixel fallback font ({len(raw)} bytes)")
+    return 1
+
+
+def unpack_thunder_roster(root: str) -> int:
+    roster = [
+        "thunder_courier",
+        "thunder_fist",
+        "thunder_dash",
+        "thunder_guard",
+        "thunder_crow",
+        "thunder_boss",
+    ]
+    total = 0
+    for cid in roster:
+        ok = _unpack_char_pack(
+            os.path.join(root, "tools", "v45_roster_pack", cid),
+            cid,
+            os.path.join(root, "assets", "characters", cid),
+        )
+        if ok:
+            total += 1
+    print(f"[8/8] Unpacked {total} original Thunder Squad + Boss sprite packs")
+    return total
 
 
 def main() -> int:
@@ -280,7 +336,9 @@ def main() -> int:
     unpack_bgm_pack(target)
     unpack_hd2d_backgrounds(target)
     unpack_kid_sprites(target)
-    print("All v4.0~v4.4 binary art & audio assets ready!")
+    unpack_kana_font(target)
+    unpack_thunder_roster(target)
+    print("All v4.0~v4.5 binary art, font & audio assets ready!")
     return 0
 
 

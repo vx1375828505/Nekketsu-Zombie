@@ -199,6 +199,11 @@ const SHORT_NAMES := {
 	"tank": "雷神",
 	"bosozoku": "黒雷",
 	"kid": "小侠",
+	"thunder_courier": "急使",
+	"thunder_fist": "铁拳",
+	"thunder_dash": "稲妻",
+	"thunder_guard": "雷神",
+	"thunder_crow": "黒雷",
 }
 
 
@@ -221,6 +226,9 @@ func refresh_character_names() -> void:
 	var p1_id := String(cd.get_selected(1))
 	if p1_name_label:
 		p1_name_label.text = _short_name_for(p1_id)
+	var p2_id := String(cd.get_selected(2))
+	if p2_name_label:
+		p2_name_label.text = _short_name_for(p2_id)
 
 
 func set_player_name(short_name: String, p_index: int = 1) -> void:

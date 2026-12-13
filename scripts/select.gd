@@ -12,10 +12,13 @@ var current_selector: int = 1  # 始终为 P1
 
 const CARD_SIZE := Vector2(200, 300)   # V3.0 略缩小、整体上移，给左下 / 右下的虚拟键让位
 const CARD_SIZE_COMPACT := Vector2(184, 300)  # 6 个角色时用窄一点的卡，1280 宽放得下
+const CARD_SIZE_GRID := Vector2(184, 212)     # 7~12 个角色时两排网格卡，1280x720 不拥挤不裁切
 const BAR_MAX := 1.5  # 属性条满格对应倍率
 const BAR_FULL_WIDTH := 140.0
 const BAR_WIDTH_COMPACT := 124.0
 var _compact := false
+var _grid_mode := false
+var _card_nodes: Array[Control] = []
 
 const COL_GOLD := Color(1.0, 0.85, 0.30, 1)
 const COL_GOLD_GLOW := Color(1.0, 0.85, 0.30, 0.25)
@@ -116,8 +119,37 @@ func _build_cards() -> void:
 	# 清空旧卡片
 	for c in cards_container.get_children():
 		c.queue_free()
+	_card_nodes.clear()
 	var ids: Array = CharacterData.get_available_ids()
+	_grid_mode = ids.size() > 6
 	_compact = ids.size() >= 6
+	if _grid_mode:
+		var center := get_node_or_null("Center") as Control
+		if center:
+			center.offset_top = 74
+			center.offset_bottom = -170
+		var rows_box := VBoxContainer.new()
+		rows_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		rows_box.add_theme_constant_override("separation", 10)
+		cards_container.add_child(rows_box)
+		var per_row := int(ceil(float(ids.size()) / 2.0))
+		for row_idx in range(2):
+			var row := HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", 10)
+			rows_box.add_child(row)
+			var start_i := row_idx * per_row
+			var end_i := mini(ids.size(), start_i + per_row)
+			for i in range(start_i, end_i):
+				var char_id: String = ids[i]
+				var data: Dictionary = CharacterData.get_character(char_id)
+				if data.is_empty():
+					continue
+				var card := _make_card(char_id, data)
+				row.add_child(card)
+				_card_nodes.append(card)
+				_mark_card(card, char_id)
+		return
 	if _compact:
 		cards_container.add_theme_constant_override("separation", 10)
 	for char_id in ids:
@@ -126,13 +158,14 @@ func _build_cards() -> void:
 			continue
 		var card := _make_card(char_id, data)
 		cards_container.add_child(card)
+		_card_nodes.append(card)
 		_mark_card(card, char_id)
 
 
 func _make_card(char_id: String, data: Dictionary) -> Control:
 	# 外层包裹：负责外发光 + 黄色箭头（自包含，随选中态切换）
 	var outer := Control.new()
-	var card_size := CARD_SIZE_COMPACT if _compact else CARD_SIZE
+	var card_size := CARD_SIZE_GRID if _grid_mode else (CARD_SIZE_COMPACT if _compact else CARD_SIZE)
 	outer.custom_minimum_size = card_size
 	outer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	outer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -182,15 +215,16 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 		name_lbl.custom_minimum_size = Vector2(card_size.x - 20.0, 0)
 	vbox.add_child(name_lbl)
 
-	# 描述
-	var desc_lbl := Label.new()
-	desc_lbl.text = data.get("desc", "")
-	desc_lbl.add_theme_font_size_override("font_size", 12)
-	desc_lbl.add_theme_color_override("font_color", Color(0.72, 0.72, 0.75, 1))
-	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.custom_minimum_size = Vector2(card_size.x - 20.0, 38)
-	vbox.add_child(desc_lbl)
+	# 描述（两排 11 卡模式下隐藏长简介以保头像与属性条清晰）
+	if not _grid_mode:
+		var desc_lbl := Label.new()
+		desc_lbl.text = data.get("desc", "")
+		desc_lbl.add_theme_font_size_override("font_size", 12)
+		desc_lbl.add_theme_color_override("font_color", Color(0.72, 0.72, 0.75, 1))
+		desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.custom_minimum_size = Vector2(card_size.x - 20.0, 38)
+		vbox.add_child(desc_lbl)
 
 	# 属性条
 	vbox.add_child(_make_stat_bar("速度", float(data.get("speed_mult", 1.0)), Color(0.3, 0.9, 0.4)))
@@ -200,7 +234,7 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 	# 选择按钮（仅 P1 可用）
 	var btn := Button.new()
 	btn.text = "选择"
-	UiKit.arcade(btn, Color(0.95, 0.3, 0.35), 18, Vector2(120, 40))
+	UiKit.arcade(btn, Color(0.95, 0.3, 0.35), 14 if _grid_mode else 18, Vector2(104, 28) if _grid_mode else Vector2(120, 40))
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	# V3.0：方向键移到哪张卡就选中哪张；已选中的卡再按确认 = 开始
 	btn.focus_entered.connect(_on_card_focus.bind(char_id))
@@ -226,7 +260,7 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 # 角色头像：优先用真实立绘贴图，失败时回退到 ColorRect 拼的像素半身像
 func _make_pixel_avatar(char_id: String, data: Dictionary) -> Control:
 	var box := Control.new()
-	box.custom_minimum_size = Vector2(130, 130)
+	box.custom_minimum_size = Vector2(76, 76) if _grid_mode else Vector2(130, 130)
 
 	# 底色
 	var bg := ColorRect.new()
@@ -405,7 +439,9 @@ func _update_subtitle() -> void:
 
 
 func _mark_all_cards() -> void:
-	for c in cards_container.get_children():
+	for c in _card_nodes:
+		if not is_instance_valid(c):
+			continue
 		var char_id: String = c.get_meta("char_id", "")
 		_mark_card(c, char_id)
 
