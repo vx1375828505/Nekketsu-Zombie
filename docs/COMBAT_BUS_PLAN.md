@@ -19,7 +19,7 @@ signal boss_enter(boss_id: String, boss_name: String)
 signal boss_charge(pos: Vector2, style: String)      # style: "hit" / "dash" / "slam"
 signal weather_changed(weather_id: String)
 
-# 暴击判定统一放这里（现在写在 fx.gd:278），Fx 和总线用同一条规则
+# 暴击判定统一放这里（现在写在 `fx.gd:274`，PR #16 里是 `:278`），Fx 和总线用同一条规则
 static func is_crit(dmg: int, melee: bool, kill: bool) -> bool:
 	return dmg >= 6 or (melee and kill)
 ```
@@ -32,12 +32,12 @@ if bus:
 	bus.hit_landed.emit(pos, dmg, melee, crit, kill)
 ```
 
-## 2. 发射点（行号以 main 0ad5595 为准）
+## 2. 发射点（行号以 main 0ad5595 为准；PR #16 合并后 `fx.gd`、`weather.gd` 行号会变）
 
 | 信号 | 文件:行 | 在哪发 | 备注 |
 |---|---|---|---|
-| `shot_fired` | `scripts/player.gd:1032` 附近（`_try_shoot()` 里 `SoundKit.play(current_weapon…)` 那行） | 每扣一次扳机发**一次**，不是每颗弹片一次（霰弹 5 颗也只发 1 次） | `dir = facing`；`muzzle_pos = get_muzzle_pos()`；手雷走 `throw_grenade()`（`:981`），不算开枪；炮台支援 `_trigger_turret_support()`（`:2245`）要不要算，等前端说 |
-| `weapon_switched` | `scripts/player.gd:868`（`switch_weapon()` 里 `weapon_changed.emit`）和 `:912`（`toggle_gun()`） | 换枪、打空自动切回手枪、掏枪 / 收枪 | 收枪传 `"fist"`；`player.gd` 本身已有 `weapon_changed` 信号，总线只是转发一份 |
+| `shot_fired` | `scripts/player.gd:1031`（`_try_shoot()` 里 `SoundKit.play(current_weapon…)` 那行） | 每扣一次扳机发**一次**，不是每颗弹片一次（霰弹 5 颗也只发 1 次） | `dir = facing`；`muzzle_pos = get_muzzle_pos()`；手雷走 `throw_grenade()`（`:981`），不算开枪；炮台支援 `_trigger_turret_support()`（`:2245`）要不要算，等前端说 |
+| `weapon_switched` | `scripts/player.gd:870`（`switch_weapon()` 里 `weapon_changed.emit`）、`:910`（`toggle_gun()`）、`:1659`（`reset()`）、`:2135`（道具把枪收掉） | 换枪、打空自动切回手枪、掏枪 / 收枪 | 收枪传 `"fist"`；`player.gd` 本身已有 `weapon_changed` 信号，总线只是转发一份 |
 | `hit_landed` | `scripts/zombie.gd:678`、`scripts/elite.gd:313`、`scripts/boss.gd:468`（三处都是现在调 `_fx.hit(...)` 的地方） | 敌人每挨一下 | `kill = hp <= 0`；`crit = is_crit(...)`。**Boss 要挪位置**：`boss.gd` 现在在格挡减伤、弱点 ×2 **之前**就调 `_fx.hit`，显示的伤害数字不对；总线的发射放到伤害算完之后（顺手把 `_fx.hit` 也挪过去） |
 | `counter` | `scripts/zombie.gd:659-665`（`telegraph_timer > 0.0` 分支，现在弹「破招 COUNTER!」那里） | 敌人在红圈预警期间被打中 | `target = self`；`take_damage()` 没有攻击者参数，`attacker` 先用丧尸当前追的 `player`。以后要准确，再给 `take_damage` 加可选的 `source` 参数（调用方有 20 多处，单独做） |
 | `boss_enter` | `scripts/game.gd:1517`（`spawn_boss()` 里 `hud.show_boss_bar(...)` 之后） | Boss 生成时 | `boss_name` 用 `display_name`，没有就用 `name` |
@@ -58,6 +58,6 @@ func _ready() -> void:
 
 1. 加 `scripts/combat_bus.gd` + 注册 Autoload。
 2. 上表 7 种发射点各加 2～3 行。
-3. `fx.gd:278` 的暴击判定改调 `is_crit()`（这一行在前端文件里，先和 Gemini 说一声）。
+3. `fx.gd:274` 的暴击判定改调 `is_crit()`（这一行在前端文件里，先和 Gemini 说一声）。
 4. `tests/smoke.gd` 加 `_test_combat_bus()`：在 `--script` 模式下手动把 `combat_bus.gd` 挂到 `/root/CombatBus`，然后打丧尸 / 开枪 / 换枪 / 换天气 / 生成 Boss，检查每个信号都收到一次、参数对。
 5. 不改任何现有逻辑和数值；`Fx` 现有的直接调用先保留，前端迁移到订阅以后再删。
