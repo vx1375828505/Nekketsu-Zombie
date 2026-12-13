@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_v36_stage5_complete()
 	_test_v40_stage6_polish()
 	_test_v43_hd2d_bgm_and_settings()
+	_test_kid_hero()
 	_test_sprite_sheet()
 	_test_combat_bus()
 	print("== 全部通过 ==")
@@ -595,9 +596,9 @@ func _test_character_select() -> void:
 	var cd = cd_script.new()
 	cd.name = "CharacterData"
 	root.add_child(cd)
-	# 至少 4 个角色（实际 5 个）
+	# 至少 4 个角色（实际 6 个：5 个 + 2026-12-13 加的小侠）
 	assert(cd.CHARACTERS.size() >= 4, "至少 4 个可选角色")
-	assert(cd.CHARACTERS.size() == 5, "实际 5 个角色（含隐藏）")
+	assert(cd.CHARACTERS.size() == 6, "实际 6 个角色（含隐藏）")
 	# 角色属性倍率互异（不全是 1.0）
 	var has_diff_speed = false
 	var has_diff_atk = false
@@ -1430,8 +1431,8 @@ func _test_v22_special_skills() -> void:
 	if FileAccess.file_exists(econ.SPECIALS_SAVE_PATH):
 		DirAccess.remove_absolute(econ.SPECIALS_SAVE_PATH)
 	econ.unlocked_specials.clear()
-	# 5 个角色都有 special_skill / special_damage
-	for cid in ["pompadour", "fighter", "tank", "sprinter", "bosozoku"]:
+	# 6 个角色都有 special_skill / special_damage
+	for cid in ["pompadour", "fighter", "tank", "sprinter", "bosozoku", "kid"]:
 		var c = cd.get_character(cid)
 		assert(c.has("special_skill"), "%s 含 special_skill" % cid)
 		assert(c.has("special_damage"), "%s 含 special_damage" % cid)
@@ -1482,7 +1483,7 @@ func _test_v22_shop_skill_books() -> void:
 	var economy = economy_script.new()
 	root.add_child(economy)
 	var books := ["book_mach_kick", "book_mach_punch", "book_earthquake",
-		"book_tornado_kick", "book_human_torpedo"]
+		"book_tornado_kick", "book_human_torpedo", "book_fake_beam"]
 	for bid in books:
 		assert(economy.SHOP_ITEMS.has(bid), "商店含 %s" % bid)
 		var it = economy.SHOP_ITEMS[bid]
@@ -2133,6 +2134,82 @@ func _test_v43_hd2d_bgm_and_settings() -> void:
 	var sh := load("res://assets/shaders/shockwave.gdshader")
 	assert(sh != null, "V4.2 shockwave.gdshader 加载成功")
 	print("v43 hd2d bgm and settings ok")
+
+
+# ---- 2026-12-13 第 6 个角色：雷电小侠放ビーム（小侠）----
+func _test_kid_hero() -> void:
+	# 前面测试 queue_free 掉的同名节点这一帧还在，先改名让出 /root/CharacterData、/root/Economy
+	for n in ["CharacterData", "Economy"]:
+		var old := root.get_node_or_null(n)
+		if old:
+			old.name = n + "_old_%d" % old.get_instance_id()
+	var cd = load("res://scripts/character_data.gd").new()
+	cd.name = "CharacterData"
+	root.add_child(cd)
+	var econ = load("res://scripts/economy.gd").new()
+	econ.name = "Economy"
+	root.add_child(econ)
+	econ.unlocked_specials.clear()
+	var kid: Dictionary = cd.get_character("kid")
+	assert(kid.get("name") == "雷电小侠放ビーム", "小侠全名")
+	assert(StoryData.HERO_NAMES.get("kid") == "小侠", "对话里叫小侠")
+	assert(not kid.get("hidden", false) and cd.get_available_ids().has("kid"), "小侠和 4 个主角一样一开始就能选")
+	# 体力全员最低、跳跃全员最高、速度只比稲妻低
+	for cid in cd.CHARACTERS:
+		if cid == "kid":
+			continue
+		var c: Dictionary = cd.CHARACTERS[cid]
+		assert(float(kid["hp_mult"]) < float(c["hp_mult"]), "小侠体力低于 %s" % cid)
+		assert(float(kid["jump_mult"]) > float(c["jump_mult"]), "小侠跳得比 %s 高" % cid)
+	assert(float(kid["speed_mult"]) >= 1.3, "小侠速度快")
+	assert(ResourceLoader.exists(String(kid["sprite"])), "占位贴图存在")
+	assert(String(kid.get("sheet_dir", "")) == "res://assets/characters/kid/", "新帧表放 assets/characters/kid/")
+	# 必杀书
+	var book: Dictionary = econ.SHOP_ITEMS["book_fake_beam"]
+	assert(book.get("skill_id") == "fake_beam" and book.get("char_id") == "kid", "假光线之书对应小侠")
+	# 玩家：倍率、色调
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	p.apply_character("kid")
+	assert(p.character_id == "kid" and is_equal_approx(p.char_jump_mult, 1.35), "小侠倍率注入")
+	assert(p.hp == int(100 * p.char_hp_mult), "小侠血量按倍率")
+	var chara := p.visual.get_node("CharaTex") as Sprite2D
+	assert(chara.self_modulate == kid["sprite_tint"], "占位贴图染蓝区分")
+	# 假光线：前方长条全中，身后和太高的不中
+	p.global_position = Vector2(400, 300)
+	p.facing = 1
+	var near = load("res://scenes/zombie.tscn").instantiate()
+	var far = load("res://scenes/zombie.tscn").instantiate()
+	var behind = load("res://scenes/zombie.tscn").instantiate()
+	var high = load("res://scenes/zombie.tscn").instantiate()
+	for z in [near, far, behind, high]:
+		root.add_child(z)
+		z.add_to_group("zombies")  # 正式游戏里由 game.gd 生成丧尸时加组
+		z.begging = false
+	near.global_position = Vector2(460, 300)
+	far.global_position = Vector2(400 + p.FAKE_BEAM_LENGTH - 20.0, 310)
+	behind.global_position = Vector2(300, 300)
+	high.global_position = Vector2(500, 300 - p.FAKE_BEAM_HALF_HEIGHT - 30.0)
+	var hp0 := {}
+	for z in [near, far, behind, high]:
+		hp0[z] = z.hp
+	p.energy = Player.MAX_ENERGY
+	assert(p._try_release_personal_special() == false, "没买书时不放假光线")
+	econ.unlock_special("fake_beam")
+	assert(p._try_release_personal_special() == true, "买书后放假光线")
+	assert(near.hp < hp0[near] and far.hp < hp0[far], "前方一长条都打到（含 %d 像素远）" % int(p.FAKE_BEAM_LENGTH - 20.0))
+	assert(behind.hp == hp0[behind] and high.hp == hp0[high], "身后、太高的不打")
+	for z in [near, far, behind, high]:
+		z.queue_free()
+	# 换回别的角色：色调还原
+	p.apply_character("pompadour")
+	assert(chara.self_modulate == Color.WHITE, "换回别的角色时色调还原")
+	p.queue_free()
+	if FileAccess.file_exists(econ.SPECIALS_SAVE_PATH):
+		DirAccess.remove_absolute(econ.SPECIALS_SAVE_PATH)
+	econ.queue_free()
+	cd.queue_free()
+	print("kid hero ok")
 
 
 # ---- 2026-12-13 原创帧表读取（docs/CHARACTER_SPRITE_SPEC.md）----

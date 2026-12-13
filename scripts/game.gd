@@ -952,6 +952,9 @@ func _run_dnf_awakening(source_player: Player) -> void:
 			fx.slash(p, dir if i % 2 == 0 else -dir, col, true)
 			if style == "tempest":
 				fx.zap(origin + Vector2(0, -30), p)
+			elif style == "beam":
+				# 小侠：一排横着的假光线
+				fx.zap(origin + Vector2(float(dir) * 14.0, -30.0), Vector2(p.x + float(dir) * 120.0, origin.y - 30.0 + randf_range(-10.0, 10.0)))
 		fx.shockwave(origin + Vector2(0, 10), 110.0, col)
 		fx.shake(8.0, 0.2)
 	_damage_all_enemies(22, col)

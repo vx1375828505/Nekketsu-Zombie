@@ -96,6 +96,29 @@ const CHARACTERS := {
 		"awakening_color": Color(0.78, 0.25, 1.0, 1.0),
 		"awakening_style": "phantom",
 	},
+	# ---- 2026-12-13 第 6 个角色：雷电小侠放ビーム（小侠）----
+	# 5 岁左右的小孩，穿纸箱 + 浴巾自己做的英雄服，蓝黄配色。
+	# 新图没画好前：借用稲妻的帧，蓝色调区分（sprite_tint），等 Gemini 的帧表放进 sheet_dir 再换
+	"kid": {
+		"sprite": "res://assets/characters/sugata/000.png",
+		"sprite_tint": Color(0.62, 0.78, 1.0, 1),
+		"sheet_dir": "res://assets/characters/kid/",
+		"name": "雷电小侠放ビーム",
+		"desc": "雷霆组 · 灵巧型：跑跳最快、体力最低，必杀「假光线」横扫一整排",
+		"color": Color(0.25, 0.55, 1.0, 1),
+		"speed_mult": 1.3,
+		"atk_mult": 0.8,
+		"hp_mult": 0.65,
+		"jump_mult": 1.35,
+		"melee_range_mult": 0.85,
+		# 假光线：前方一长条，摇摇晃晃，伤害不高但打得远、打一排
+		"special_skill": "fake_beam",
+		"special_damage": 10,
+		"awakening_name": "真·超级无敌假光线",
+		"awakening_sub": "AWAKENING · CARDBOARD BEAM",
+		"awakening_color": Color(1.0, 0.9, 0.2, 1.0),
+		"awakening_style": "beam",
+	},
 }
 
 var selected_p1: String = "pompadour"
