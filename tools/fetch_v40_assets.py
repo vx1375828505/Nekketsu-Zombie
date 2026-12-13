@@ -185,12 +185,70 @@ def build_pixelfx_sheets(root: str) -> int:
     return count
 
 
+def unpack_bgm_pack(root: str) -> int:
+    pack_dir = os.path.join(root, "tools", "v42_bgm_pack")
+    parts = sorted(glob.glob(os.path.join(pack_dir, "bgm_*.b64")))
+    if not parts:
+        print("[4/4] No v42_bgm_pack found, skipping custom BGM unpack")
+        return 0
+    b64_buf = "".join(open(p, "r", encoding="ascii").read().strip() for p in parts)
+    raw = base64.b64decode(b64_buf)
+    count = 0
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as tf:
+        for m in tf.getmembers():
+            if not m.isfile():
+                continue
+            rel = os.path.normpath(m.name)
+            if rel.startswith("..") or os.path.isabs(rel):
+                raise ValueError(f"Unsafe tar entry: {m.name}")
+            dest = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, "wb") as f:
+                f.write(tf.extractfile(m).read())
+            count += 1
+    print(f"[4/4] Unpacked {count} high-quality 44.1kHz OGG BGM tracks into assets/audio/bgm/")
+    return count
+
+
+def unpack_hd2d_backgrounds(root: str) -> int:
+    pack_dir = os.path.join(root, "tools", "v43_hd2d_pack")
+    parts = sorted(glob.glob(os.path.join(pack_dir, "hd2d_*.b64")))
+    if not parts:
+        print("[5/5] No v43_hd2d_pack found, skipping HD-2D backgrounds unpack")
+        return 0
+    b64_buf = "".join(open(p, "r", encoding="ascii").read().strip() for p in parts)
+    raw = base64.b64decode(b64_buf)
+    count = 0
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+        for m in tf.getmembers():
+            if not m.isfile():
+                continue
+            rel = os.path.normpath(m.name)
+            if rel.startswith("..") or os.path.isabs(rel):
+                raise ValueError(f"Unsafe tar entry: {m.name}")
+            data = tf.extractfile(m).read()
+            if rel.endswith(".webp"):
+                dest = os.path.join(root, rel[:-5] + ".png")
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                Image.open(io.BytesIO(data)).convert("RGB").save(dest, format="PNG", optimize=True)
+            else:
+                dest = os.path.join(root, rel)
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with open(dest, "wb") as f:
+                    f.write(data)
+            count += 1
+    print(f"[5/5] Unpacked {count} 1280x720 HD-2D main campaign backgrounds into assets/backgrounds/*/bg_hd.png")
+    return count
+
+
 def main() -> int:
     target = sys.argv[1] if len(sys.argv) > 1 else ROOT
     unpack_bundled_pngs(target)
     fetch_sfx(target)
     build_pixelfx_sheets(target)
-    print("All 55 v4.0/v4.1 binary assets ready!")
+    unpack_bgm_pack(target)
+    unpack_hd2d_backgrounds(target)
+    print("All v4.0/v4.1/v4.2/v4.3 binary art & audio assets ready!")
     return 0
 
 

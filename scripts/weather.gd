@@ -181,12 +181,14 @@ func set_weather(name: String) -> void:
 
 # V3.5 画质「低」：关掉全屏调色和雾（这两个最吃手机显卡），雨点减半
 func apply_quality() -> void:
-	var low := String(GameProfile.setting("quality", "high")) == "low"
+	var q := String(GameProfile.setting("quality", "high"))
+	var low := q == "low"
+	var med := q == "medium"
 	if _grade:
 		_grade.visible = not low
 	if _fog:
-		_fog.visible = not low and float(cfg.get("fog", 0.0)) > 0.0
-	if low and _drops.size() > 60:
+		_fog.visible = (not low and not med) and float(cfg.get("fog", 0.0)) > 0.0
+	if (low or med) and _drops.size() > 70:
 		_drops.resize(_drops.size() / 2)
 
 

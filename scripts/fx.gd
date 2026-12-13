@@ -189,6 +189,8 @@ func spark(pos: Vector2, big: bool = false, col: Color = Color(1.0, 0.92, 0.35))
 
 # ---------------- 伤害数字 ----------------
 func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0, 0.95, 0.3)) -> void:
+	if not bool(GameProfile.setting("damage_numbers", true)):
+		return
 	var w := _world()
 	if w == null or value <= 0:
 		return
@@ -216,6 +218,8 @@ func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0
 
 # ---------------- 震屏 / 顿帧 ----------------
 func shake(amount: float = 4.0, dur: float = 0.18) -> void:
+	if not bool(GameProfile.setting("screen_shake", true)):
+		return
 	_shake_amt = maxf(_shake_amt, amount)
 	_shake_time = maxf(_shake_time, dur)
 
@@ -233,7 +237,7 @@ func camera_punch(zoom_add: float = 0.22, dur: float = 0.40) -> void:
 
 
 func hitstop(dur: float = 0.05) -> void:
-	if get_tree().paused:
+	if get_tree().paused or not bool(GameProfile.setting("hitstop", true)):
 		return
 	_hitstop_left = maxf(_hitstop_left, dur)
 	Engine.time_scale = 0.05
@@ -287,6 +291,10 @@ func hit(pos: Vector2, dmg: int, melee: bool, kill: bool = false) -> void:
 		slash(pos, 1 if randf() < 0.5 else -1, Color(1.0, 0.38, 0.15) if crit else Color(1.0, 0.9, 0.35), crit)
 	if kill and heavy:
 		shockwave(pos + Vector2(0, 14), 48.0, Color(1.0, 0.72, 0.25))
+		distortion_ring(pos, 0.26, 0.32)
+		ground_decal(pos + Vector2(0, 18), "scorch")
+	if crit and (kill or dmg >= 8):
+		impact_frame(0.05)
 	number(pos + Vector2(0, -16), dmg, crit)
 	if melee:
 		shake(6.5 if crit else (4.5 if heavy else 2.5), 0.16 if crit else (0.12 if heavy else 0.08))
@@ -1060,3 +1068,92 @@ class AwakeningPillar extends Node2D:
 		draw_rect(Rect2(-w * 0.75, -520.0, w * 1.5, 540.0), Color(col.r, col.g, col.b, a * 0.35))
 		draw_rect(Rect2(-w * 0.45, -520.0, w * 0.9, 540.0), Color(col.r, col.g, col.b, a * 0.85))
 		draw_rect(Rect2(-w * 0.20, -520.0, w * 0.4, 540.0), Color(1, 1, 1, a))
+
+
+# ---------------- V4.2 高清打击特效：破招黑白闪帧 / 屏幕冲击波扭曲 / 持久地面残留 ----------------
+const SHOCKWAVE_SHADER := preload("res://assets/shaders/shockwave.gdshader")
+var _impact_rect: ColorRect = null
+
+
+func impact_frame(dur: float = 0.055) -> void:
+	if not bool(GameProfile.setting("impact_frames", true)) or _ui == null:
+		return
+	if _impact_rect == null or not is_instance_valid(_impact_rect):
+		_impact_rect = ColorRect.new()
+		_impact_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_impact_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ui.add_child(_impact_rect)
+	_impact_rect.visible = true
+	_impact_rect.color = Color(1.0, 0.96, 0.82, 0.42)
+	var tw := _impact_rect.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(_impact_rect, "color", Color(0.05, 0.05, 0.08, 0.48), dur * 0.45)
+	tw.tween_property(_impact_rect, "color", Color(1.0, 1.0, 1.0, 0.0), dur * 0.55)
+	tw.tween_callback(func() -> void:
+		if _impact_rect and is_instance_valid(_impact_rect):
+			_impact_rect.visible = false)
+
+
+func distortion_ring(world_pos: Vector2, max_radius: float = 0.28, dur: float = 0.34) -> void:
+	if String(GameProfile.setting("quality", "high")) == "low" or _ui == null or not is_inside_tree():
+		return
+	var vrect := get_viewport().get_visible_rect().size
+	if vrect.x <= 1.0 or vrect.y <= 1.0:
+		return
+	var screen_p := get_viewport().get_canvas_transform() * world_pos
+	var uv := Vector2(clampf(screen_p.x / vrect.x, 0.05, 0.95), clampf(screen_p.y / vrect.y, 0.05, 0.95))
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = SHOCKWAVE_SHADER
+	sm.set_shader_parameter("center", uv)
+	sm.set_shader_parameter("radius", 0.01)
+	sm.set_shader_parameter("force", 0.042)
+	sm.set_shader_parameter("aspect", vrect.x / vrect.y)
+	rect.material = sm
+	_ui.add_child(rect)
+	var tw := rect.create_tween().set_parallel(true)
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_method(func(r: float) -> void: sm.set_shader_parameter("radius", r), 0.01, max_radius, dur).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(f: float) -> void: sm.set_shader_parameter("force", f), 0.045, 0.0, dur)
+	tw.chain().tween_callback(rect.queue_free)
+
+
+func ground_decal(pos: Vector2, kind: String = "crack") -> void:
+	var w := _world()
+	if w == null or _active_fx >= _fx_budget() + 8:
+		return
+	var d := GroundDecal.new()
+	d.kind = kind
+	d.global_position = pos
+	d.z_index = -1
+	w.add_child(d)
+	_track_fx(d)
+
+
+class GroundDecal extends Node2D:
+	var kind := "crack"
+	var _t := 0.0
+	const LIFE := 9.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+			return
+		if _t > LIFE - 2.0:
+			modulate.a = clampf((LIFE - _t) / 2.0, 0.0, 1.0)
+
+	func _draw() -> void:
+		if kind == "scorch":
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2.ZERO, 20.0, Color(0.06, 0.05, 0.05, 0.52))
+			draw_circle(Vector2.ZERO, 11.0, Color(0.18, 0.08, 0.04, 0.45))
+		elif kind == "frost":
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2.ZERO, 22.0, Color(0.55, 0.88, 1.0, 0.45))
+		else:
+			draw_line(Vector2(-16, 0), Vector2(16, 2), Color(0.08, 0.06, 0.06, 0.72), 2.0)
+			draw_line(Vector2(-6, -5), Vector2(8, 5), Color(0.08, 0.06, 0.06, 0.65), 1.5)
+			draw_line(Vector2(2, -4), Vector2(-9, 6), Color(0.08, 0.06, 0.06, 0.65), 1.5)
