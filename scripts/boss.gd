@@ -463,9 +463,6 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 	if dying:
 		return
 	var final_dmg := int(dmg)
-	var _fx := get_node_or_null("/root/Fx")
-	if _fx:
-		_fx.hit(global_position + Vector2(0, -50), final_dmg, _is_melee, false)
 	# 格挡减伤
 	if _block_state == "blocking":
 		final_dmg = int(round(float(dmg) * BLOCK_DAMAGE_MULT))
@@ -473,6 +470,13 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 	elif weak_point_active:
 		final_dmg = int(round(float(dmg) * 2.0))
 	hp -= final_dmg
+	# 伤害数字和 CombatBus 都在减伤 / 弱点算完之后发，显示的才是真正扣的血
+	var _fx := get_node_or_null("/root/Fx")
+	if _fx:
+		_fx.hit(global_position + Vector2(0, -50), final_dmg, _is_melee, false)
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.hit_landed.emit(global_position + Vector2(0, -50), final_dmg, _is_melee, bus.is_crit(final_dmg, _is_melee, hp <= 0), hp <= 0)
 	# super_armor=true：仅扣血，不闪红不后撤（霸体帧）
 	if not super_armor:
 		visual.modulate = Color(1.0, 0.55, 0.55, 1.0)
@@ -836,6 +840,9 @@ func get_current_phase() -> int:
 
 # ---- V3.5 出招预警：冲刺 = 地上一条红带，砸地 = 红圈慢慢变大，拳 / 踢 = 头上「！」----
 func _warn(kind: String) -> void:
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.boss_charge.emit(global_position, kind)
 	var world := get_tree().current_scene
 	if world == null:
 		return
