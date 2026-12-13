@@ -98,7 +98,10 @@ func _set_rect(ctrl: Control, anchor: Vector2, rect: Rect2) -> void:
 # V3.5 设置里的「按键大小」：按钮和摇杆整体放大 / 缩小（以各自中心为准）
 func apply_button_scale() -> void:
 	var s := float(GameProfile.setting("btn_scale", 1.0))
+	var op := clampf(float(GameProfile.setting("btn_opacity", 0.9)), 0.35, 1.0)
 	var nodes: Array = buttons.keys()
+	for cb in custom_buttons.keys():
+		nodes.append(cb)
 	var ja := get_node_or_null("JoyArea") as Control
 	if ja:
 		nodes.append(ja)
@@ -108,6 +111,7 @@ func apply_button_scale() -> void:
 			continue
 		c.pivot_offset = c.size / 2.0
 		c.scale = Vector2(s, s)
+		c.modulate.a = op
 
 
 func _apply_layout() -> void:
@@ -337,10 +341,11 @@ func _touch(ev: InputEventScreenTouch) -> void:
 					info["style"].bg_color = info["pressed"]
 				_on_custom_button_pressed(info["kind"])
 				return
-		# 左半屏：浮动摇杆，以手指位置为中心出现
+		# 左半屏：浮动摇杆（或设置里选「固定摇杆」则留在左下角原位）
 		if joy_index == -1 and _in_joy_zone(ev.position):
 			joy_index = ev.index
-			_place_joy_at(ev.position)
+			if not bool(GameProfile.setting("joy_fixed", false)):
+				_place_joy_at(ev.position)
 			joy_base.modulate.a = JOY_ACTIVE_ALPHA
 			_move_knob(ev.position)
 		return

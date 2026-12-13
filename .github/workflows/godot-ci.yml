@@ -22,13 +22,13 @@ permissions:
 
 jobs:
   prepare-assets:
-    name: 准备 v4.0/v4.1 美术与音频素材
+    name: 准备 v4.0~v4.3 HD-2D 美术、特效与音频素材
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: 安装依赖并拉取/解包 55 个美术与音频素材
+      - name: 安装依赖并拉取/解包全部 HD-2D 美术、PixelFX 特效与音频素材
         shell: bash
         run: |
           set -euo pipefail
@@ -45,11 +45,17 @@ jobs:
           path: |
             assets/vfx/
             assets/props/
+            assets/backgrounds/city1/bg_hd.png
+            assets/backgrounds/city2/bg_hd.png
+            assets/backgrounds/city3/bg_hd.png
+            assets/backgrounds/city4/bg_hd.png
+            assets/backgrounds/factory/bg_hd.png
             assets/backgrounds/subway/
             assets/backgrounds/hospital/
             assets/backgrounds/harbor/
             assets/items/
             assets/audio/sfx/
+            assets/audio/bgm/
           retention-days: 1
 
   test:
@@ -72,13 +78,33 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
-          godot --headless --import 2>&1 | tail -20
+          # 导入两遍：第一遍字体等资源还没导入，会有一条加载字体的 ERROR，属正常
+          godot --headless --import > /tmp/import1.log 2>&1 || true
+          godot --headless --import 2>&1 | tee /tmp/import.log | tail -20
+          if grep -nE "SCRIPT ERROR|Parse Error" /tmp/import.log; then
+            echo "::error::导入时有脚本错误（见上面）"
+            exit 1
+          fi
 
-      - name: 运行冒烟测试（非阻塞，仅输出结果）
+      - name: 运行冒烟测试（有脚本错误或断言失败就算失败）
         shell: bash
         run: |
+          set -uo pipefail
           cd "$GITHUB_WORKSPACE"
-          godot --headless --path . --script res://tests/smoke.gd 2>&1 | tail -30 || echo "::warning::冒烟测试存在未通过项，不阻塞构建"
+          rm -rf "$HOME/.local/share/godot/app_userdata"
+          # GDScript 的 assert 失败只打印 SCRIPT ERROR、不会让进程退出非零，
+          # 而且最后照样打印「全部通过」，所以这里靠扫日志判断。
+          timeout 900 godot --headless --path . --script res://tests/smoke.gd > /tmp/smoke.log 2>&1
+          code=$?
+          tail -60 /tmp/smoke.log
+          if grep -nE "SCRIPT ERROR|Parse Error" -A1 /tmp/smoke.log; then
+            echo "::error::冒烟测试有脚本错误或断言失败（见上面，at: 后面是文件和行号）"
+            exit 1
+          fi
+          if ! grep -q "全部通过" /tmp/smoke.log; then
+            echo "::error::冒烟测试没跑完（退出码 $code）"
+            exit 1
+          fi
 
   export-android:
     name: 导出安卓 APK

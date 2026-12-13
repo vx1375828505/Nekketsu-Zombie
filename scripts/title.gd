@@ -10,6 +10,7 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
+	Engine.max_fps = int(GameProfile.setting("fps_limit", 60))
 	PackLoader.ensure_loaded()
 	SoundKit.music("title")
 	SoundKit.ambient("")
@@ -50,7 +51,7 @@ func _apply_v3_scene() -> void:
 	shade.color = Color(0.05, 0.02, 0.08, 0.25)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.add_child(shade)
-	# 两位主角（国夫、阿力）站在广场上
+	# 两位主角（急使、铁拳）站在广场上
 	for spec in [["res://assets/characters/kunio/000.png", Vector2(250, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(1030, 640), -1.0]]:
 		var sp := Sprite2D.new()
 		sp.texture = load(spec[0])
@@ -183,7 +184,9 @@ func _open_challenges() -> void:
 func _open_settings() -> void:
 	var sp := SettingsPanel.new()
 	add_child(sp)
-	sp.closed.connect(func() -> void: _start_btn.grab_focus())
+	sp.closed.connect(func() -> void:
+		_refresh_diff()
+		_start_btn.grab_focus())
 
 
 func _open_codex() -> void:

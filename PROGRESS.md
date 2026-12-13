@@ -122,7 +122,36 @@
 - **新规则**（写在文件开头）：轻拳 5 伤害当 1 个单位；轻攻击一套约 0.33 秒，每重一档起手和收招 ×1.25；顿帧 ≈ 伤害 ÷ 170 秒；丧尸血量按「几下打死」倒推（普通 90 / 快速 260 / 重装 1200），丧尸伤害按「几下打死玩家」倒推（玩家 250 血：普通 25 下、快速 9 下、重装 4 下）；6 波共 30 只，同屏最多 6 只。
 - **影响**：正式流程（`main.tscn` → `game.gd` / `player.gd` / `zombie.gd`）不读这个文件，所以现在的手感和难度不变。
 - **删掉没在用的早期 6 波原型**：`scripts/main.gd`、`scripts/enemy.gd`、`scripts/enemy_spawner.gd`、`scripts/hitbox.gd`、`scenes/enemy.tscn`。删前查过：场景、project.godot 的 autoload、测试和 CI 都没有引用它们。PROJECT.md / PROJECT_ANDROID.md / 项目完整说明.md 的目录树同步删掉，COMBAT_FRAMEWORK.md 开头加了说明。`combat_config.gd` 现在没人读，先留着。
-- **验证**：import 零脚本错误；冒烟测试没有新失败（只剩 PR #17 修的两个老错误）；`tools/balance_audit.py` 结果不变（它读的是关卡配置）。
+- **验证**：import 零脚本错误；冒烟测试「全部通过」，零脚本错误；`tools/balance_audit.py` 结果不变（它读的是关卡配置）。
+
+### 2026-12-13（后端：主角和 Boss 换成原创名字「雷霆组」）
+- **为什么**：原来的名字国夫 / 阿力 / 鬼冢 / 飞毛腿 / 大壮来自原版游戏。作者 12-13 让 Claude 起名，要求「雷霆」主题、中日混搭。
+- **新名字**（内部 id 不变；按作者给的样式：中文短句里换 1～2 个字成日文汉字或假名）：
+  - `pompadour` 均衡：雷霆急使駆街头（简称 急使）
+  - `fighter` 连击：连雷铁拳砕ヤミ（简称 铁拳）
+  - `sprinter` 速度：稲妻少年翔ソラ（简称 稲妻）
+  - `tank` 重装：铁壁雷神守マチ（简称 雷神）
+  - `bosozoku` 隐藏 / 第 1 章 Boss：黒雷夜鸦啼ヨゾラ（简称 黒雷，夜鸦团总长）
+  - 选人页、README 用全名；对话说话人、HUD、必杀书说明、注释用简称；Boss 血条显示「黒雷夜鸦啼ヨゾラ」。前 4 人合称「雷霆组」。
+  - 中途一版用过 雷堂迅 / 轰烈太 / 稻妻隼 / 岩雷铁山 / 雷鸣寺霆，已被这一版替换。
+- **改了哪里**：`character_data.gd`（name/desc）、`story_data.gd`（`HERO_NAMES`、对话里的「鬼冢」）、`enemy_defs.gd`（Boss display_name/title）、`economy.gd`（必杀书说明）、`scenes/hud.tscn`、`scenes/select.tscn`、`tests/smoke.gd` 断言、README / PROJECT.md / PROJECT_ANDROID.md，及几处注释。
+- **招式也换了**（skill_id 不变，只改显示名）：马赫踢 → 雷鸣踢（雷堂迅）、马赫拳 → 迅雷拳（轰烈太）、人间鱼雷 → 落雷冲（雷鸣寺霆）。改在 `economy.gd` 必杀书、`smoke.gd` 断言、README、路线图。
+- **没改**：贴图路径（等 Gemini 的原创帧表）；`docs/_*.md` 和情报报告里分析原版游戏的旧文档；PROGRESS 历史记录；通用词「大地震击」「旋风踢」「热血」（游戏名本身就叫热血僵尸）。
+- **验证**：本地 import 零脚本错误；合并 PR #16～#18 后冒烟测试「全部通过」，零脚本错误；截图确认选人页和 Boss 血条显示新名字。
+- **字体注意**：项目字体 `fusion-pixel-12px-proportional-zh_hans.ttf` 没有假名（ヤミ / ソラ / マチ / ヨゾラ），日文汉字 駆 砕 稲 黒 有。假名要补字体才能保持像素风。
+
+### 2026-12-13（后端：原创角色帧表规格、角色设定草案、CombatBus 计划，只有文档）
+- **为什么**：仓库里 5 个主角和 Boss 鬼冢的贴图（`assets/characters/{kunio,riki,sugata,gouda,onizuka}`）是从原版游戏里抠出来的，不能继续用。12-13 和 Gemini 商定：换成原创角色，玩法不变；Gemini 画图，后端定格式、改代码。
+- 新增 `docs/CHARACTER_SPRITE_SPEC.md`：64×64 格子、脚底对齐 y=60、主角 20 个动作行（基础 10 行 + 按 `player.gd` 实际用到的补 10 行：上勾拳、飞踢、下蹲、三种持枪变体、举东西、扔、抓摔、起身）、Boss 额外 9 行、`frames.json` 格式（含命中帧、握枪点）、枪单独叠加、代码怎么读、要改的引用位置。
+- 新增 `docs/plans/原创角色设定草案.md`：5 个主角 + 第 1 章 Boss 的原创设定，每人 2 个名字待作者挑；**还没改代码里的名字**。
+- 新增 `docs/COMBAT_BUS_PLAN.md`：战斗事件总线 7 个信号的发射点（文件:行），未实现。
+
+### 2026-12-13（后端：冒烟测试修两个老错误，CI 冒烟测试改成真会拦）
+- **为什么**：作者 12-13 把工作分成「Gemini 前端 / Claude 后端」。本地用 Godot 4.3 跑 PR #16 时发现 main 上本来就有两个错误，而 CI 的冒烟测试是「非阻塞」的，加上 GDScript 的 `assert` 失败不会让进程退出、最后照样打印「全部通过」，所以这两个错一直没人发现。
+- **`scripts/story_data.gd:194`**：`hero_id()` 直接写了 Autoload 全局名 `CharacterData`，`--script` 模式下没有这个全局名 → `story_data.gd` 编译失败，连带 `pack_loader.gd`、`dialog_box.gd`、`tests/smoke.gd` 都报编译错误。改成从 `/root/CharacterData` 取，找不到就回退 `pompadour`。游戏里行为不变。
+- **`tests/smoke.gd` `_test_dlc_registry`**：续章剧情包 `dlc/chapter2` 也会登记到 `DlcRegistry`（3 关），断言「启用后关卡正好 1 条」不再成立。改成「启用前 + 1」。
+- **`.github/workflows/godot-ci.yml`**：导入跑两遍（第一遍字体还没导入，会有一条正常的字体 ERROR），第二遍日志里有 `SCRIPT ERROR` / `Parse Error` 就失败；冒烟测试先删 `app_userdata`，日志里有 `SCRIPT ERROR` / `Parse Error` 或没打印「全部通过」就失败。
+- **本地验证**：main + 本改动，跑 `tools/fetch_v40_assets.py` 后 import + smoke 零脚本错误，「全部通过」。
 
 ### 2026-12-12（4.0：阶段 6 打磨收官——新手教学关、8 关数值平衡、60 帧性能优化、正式签名打包）
 - **6.1 新手教学关（第 0 关）**：新增 `scripts/tutorial_controller.gd`，标题页新增「新手教学」入口并接入 `select.gd`、`game.gd`、`game_profile.gd`；依次引导「左右移动 → 开枪射击 → 近战拳踢 → 收枪/掏枪 → 投掷手雷 → 捡起篮球扔出 → 毕业实战（2 只练习丧尸）」，带 35% 血量保护、跳过按钮与完成结算跳转第 1 关。

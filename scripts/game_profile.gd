@@ -58,7 +58,16 @@ static func _default() -> Dictionary:
 		"stats": {"kills": 0, "best_combo": 0, "clears": 0, "play_time": 0.0, "deaths": 0},
 		"level_rank": {},       # "关卡号" → 最好评价 S/A/B/C/D
 		# V3.5 设置：音乐 / 音效音量（0~1）、震动、按键大小（倍数）、画质 high / low（low 关掉雾和调色）
-		"settings": {"music": 0.7, "sfx": 1.0, "vibrate": true, "btn_scale": 1.0, "quality": "high"},
+		"settings": {
+			"music": 0.75, "music_enabled": true,
+			"sfx": 1.0, "sfx_enabled": true,
+			"ambient": 0.6, "ambient_enabled": true,
+			"bgm_loop_mode": "list", "bgm_track": 0,
+			"vibrate": true, "btn_scale": 1.0, "btn_opacity": 0.9, "joy_fixed": false,
+			"quality": "high", "hd2d_lighting": true, "bloom": true,
+			"screen_shake": true, "hitstop": true, "damage_numbers": true, "impact_frames": true,
+			"fps_limit": 60, "show_fps": false,
+		},
 	}
 
 
@@ -104,6 +113,16 @@ static func setting(key: String, def: Variant = null) -> Variant:
 
 static func set_setting(key: String, v: Variant) -> void:
 	(data()["settings"] as Dictionary)[key] = v
+	save()
+
+
+static func reset_settings() -> void:
+	data()["settings"] = (_default()["settings"] as Dictionary).duplicate(true)
+	save()
+
+
+static func reset_tutorial() -> void:
+	data()["tutorial_done"] = false
 	save()
 
 
