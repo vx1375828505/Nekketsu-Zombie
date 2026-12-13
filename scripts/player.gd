@@ -257,6 +257,9 @@ func apply_character(char_id: String) -> void:
 		if chara != null:
 			chara.self_modulate = data.get("sprite_tint", Color.WHITE)
 		# 原创帧表（docs/CHARACTER_SPRITE_SPEC.md）：有 frames.json 就用新图，没有就继续用上面的旧单帧贴图
+		# 身高：小侠是小孩，整体缩到大人的 78%（贴图和受击框一起缩，脚底不动）
+		char_height_scale = float(data.get("height_scale", 1.0))
+		_apply_height_scale()
 		_setup_sheet(String(data.get("sheet_dir", "")))
 
 
@@ -602,6 +605,7 @@ func _try_release_personal_special() -> bool:
 			_hit_radius(70.0, 8)
 		"fake_beam":
 			# 小侠「假光线」：前方 360px 长条（上下 ±48px）全打到，伤害不高；光线摇摇晃晃
+			_show_pose(POSE_SPECIAL, _special_anim_time())
 			_hit_front_band(FAKE_BEAM_LENGTH, FAKE_BEAM_HALF_HEIGHT, dmg)
 			velocity.x -= facing * 90.0  # 后坐力：小孩被自己的光线推得退一步
 			var fx := get_node_or_null("/root/Fx")
@@ -610,6 +614,14 @@ func _try_release_personal_special() -> bool:
 				for i in 3:
 					fx.zap(from, from + Vector2(facing * FAKE_BEAM_LENGTH, randf_range(-16.0, 16.0)))
 	return true
+
+
+# 必杀动作放完要多久：按帧表 special 的帧数 / fps，没有帧表就 0.4 秒
+func _special_anim_time() -> float:
+	var a: Dictionary = (_sheet_info.get("anims", {}) as Dictionary).get(SpriteSheet.resolve(_sheet_info, "special"), {}) if not _sheet_info.is_empty() else {}
+	if a.is_empty():
+		return 0.4
+	return clampf(float(a.get("frames", 4)) / maxf(float(a.get("fps", 10)), 1.0), 0.2, 1.2)
 
 
 # 小侠「假光线」的范围
@@ -683,6 +695,7 @@ const POSE_JUMP := 24
 const POSE_HURT := 104
 const POSE_DOWN := 27
 const POSE_CARRY := [16, 17]   # V3.2 双手举过头（举东西）
+const POSE_SPECIAL := 800  # 只有新帧表有（special 动作）；旧贴图没有这一帧，保持原样
 var _pose_dir := ""
 var _pose_cache: Dictionary = {}
 var _pose_frame := -1
@@ -693,6 +706,29 @@ var _pose_frame_shown := -1
 var _sheet_spr: AnimatedSprite2D = null
 var _sheet_info: Dictionary = {}
 const SHEET_SCREEN_HEIGHT := 61.2   # 旧贴图 34 px × 1.8：新角色在屏幕上和现在一样高
+# ---- 角色身高（character_data 的 height_scale，默认 1.0）----
+const CHARA_BASE_SCALE := 1.8        # player.tscn 里 CharaTex 的缩放
+const FEET_Y := 22.1                 # 脚底位置：CharaTex y -8.5 + 半帧高 17 × 1.8
+const BODY_SHAPE_SIZE := Vector2(26, 44)  # player.tscn 的碰撞 / 受击框
+var char_height_scale := 1.0
+
+
+# 按身高缩放旧贴图和碰撞框，脚底保持在原地（新帧表在 _setup_sheet 里乘同一个倍率）
+func _apply_height_scale() -> void:
+	var k := char_height_scale
+	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
+	if chara:
+		chara.scale = Vector2(CHARA_BASE_SCALE, CHARA_BASE_SCALE) * k
+		chara.position.y = FEET_Y - 17.0 * CHARA_BASE_SCALE * k
+	var cs := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs and cs.shape is RectangleShape2D:
+		# 场景里的形状是 1P / 2P 共用的资源，先复制一份再改，免得把另一个玩家也缩了
+		if not cs.has_meta("own_shape"):
+			cs.shape = cs.shape.duplicate()
+			cs.set_meta("own_shape", true)
+		var rs := cs.shape as RectangleShape2D
+		rs.size = Vector2(BODY_SHAPE_SIZE.x, BODY_SHAPE_SIZE.y * k)
+		cs.position.y = BODY_SHAPE_SIZE.y / 2.0 * (1.0 - k)
 
 
 func _aim_char_key() -> String:
@@ -732,7 +768,7 @@ func _setup_sheet(dir: String) -> void:
 	_sheet_spr.sprite_frames = frames
 	var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
 	var feet := SpriteSheet._vec(_sheet_info.get("feet", [32, 60]))
-	var s := SHEET_SCREEN_HEIGHT / float(_sheet_info.get("body_height", 52))
+	var s := SHEET_SCREEN_HEIGHT * char_height_scale / float(_sheet_info.get("body_height", 52))
 	_sheet_spr.scale = Vector2(s, s)
 	# 脚底点对到旧贴图的脚底（CharaTex 中心 + 半个帧高 × 缩放）
 	var feet_y := (chara.position.y + 17.0 * chara.scale.y) if chara else 22.1
@@ -751,6 +787,8 @@ func _pose_to_anim(idx: int) -> String:
 			2: return "jump_shoot"
 			3: return "crouch_shoot"
 		return "walk_shoot" if _anim_state == "run" else "shoot"
+	if idx == POSE_SPECIAL:
+		return "special"
 	if idx == POSE_DOWN:
 		return "knockdown"
 	if idx == POSE_HURT:

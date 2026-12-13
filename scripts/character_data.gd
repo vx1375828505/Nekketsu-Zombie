@@ -102,6 +102,7 @@ const CHARACTERS := {
 	"kid": {
 		"sprite": "res://assets/characters/sugata/000.png",
 		"sprite_tint": Color(0.62, 0.78, 1.0, 1),
+		"height_scale": 0.78,  # 小孩：身高、受击框都是大人的 78%
 		"sheet_dir": "res://assets/characters/kid/",
 		"name": "雷电小侠放ビーム",
 		"desc": "雷霆组 · 灵巧型：跑跳最快、体力最低，必杀「假光线」横扫一整排",
