@@ -117,6 +117,12 @@
 
 ## 📝 改动记录（新的写在最上面）
 
+### 2026-12-13（后端：原创角色帧表规格、角色设定草案、CombatBus 计划，只有文档）
+- **为什么**：仓库里 5 个主角和 Boss 鬼冢的贴图（`assets/characters/{kunio,riki,sugata,gouda,onizuka}`）是从原版游戏里抠出来的，不能继续用。12-13 和 Gemini 商定：换成原创角色，玩法不变；Gemini 画图，后端定格式、改代码。
+- 新增 `docs/CHARACTER_SPRITE_SPEC.md`：64×64 格子、脚底对齐 y=60、主角 20 个动作行（基础 10 行 + 按 `player.gd` 实际用到的补 10 行：上勾拳、飞踢、下蹲、三种持枪变体、举东西、扔、抓摔、起身）、Boss 额外 9 行、`frames.json` 格式（含命中帧、握枪点）、枪单独叠加、代码怎么读、要改的引用位置。
+- 新增 `docs/plans/原创角色设定草案.md`：5 个主角 + 第 1 章 Boss 的原创设定，每人 2 个名字待作者挑；**还没改代码里的名字**。
+- 新增 `docs/COMBAT_BUS_PLAN.md`：战斗事件总线 7 个信号的发射点（文件:行），未实现。
+
 ### 2026-12-13（后端：冒烟测试修两个老错误，CI 冒烟测试改成真会拦）
 - **为什么**：作者 12-13 把工作分成「Gemini 前端 / Claude 后端」。本地用 Godot 4.3 跑 PR #16 时发现 main 上本来就有两个错误，而 CI 的冒烟测试是「非阻塞」的，加上 GDScript 的 `assert` 失败不会让进程退出、最后照样打印「全部通过」，所以这两个错一直没人发现。
 - **`scripts/story_data.gd:194`**：`hero_id()` 直接写了 Autoload 全局名 `CharacterData`，`--script` 模式下没有这个全局名 → `story_data.gd` 编译失败，连带 `pack_loader.gd`、`dialog_box.gd`、`tests/smoke.gd` 都报编译错误。改成从 `/root/CharacterData` 取，找不到就回退 `pompadour`。游戏里行为不变。
