@@ -64,6 +64,8 @@ func _run() -> void:
 	_test_v40_stage6_polish()
 	_test_v43_hd2d_bgm_and_settings()
 	_test_kid_hero()
+	_test_sprite_sheet()
+	_test_combat_bus()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -2208,3 +2210,189 @@ func _test_kid_hero() -> void:
 	econ.queue_free()
 	cd.queue_free()
 	print("kid hero ok")
+
+
+# ---- 2026-12-13 原创帧表读取（docs/CHARACTER_SPRITE_SPEC.md）----
+# 用代码现画一张 8 列 × 20 行的测试帧表放到 user://，不依赖美术
+func _make_test_sheet(dir: String, drop_anim: String = "") -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var img := Image.create(512, 1280, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for row in 20:
+		for col in 4:
+			img.fill_rect(Rect2i(col * 64 + 24, row * 64 + 8, 16, 52), Color(0.2 + row * 0.03, 0.4, 0.8, 1.0))
+	img.save_png(dir + "sheet.png")
+	var names := ["idle", "walk", "run", "punch", "kick", "jump", "shoot", "hurt", "knockdown", "special",
+		"uppercut", "jump_kick", "crouch", "walk_shoot", "jump_shoot", "crouch_shoot", "carry", "throw", "grab", "getup"]
+	var counts := [2, 4, 4, 3, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 1, 1, 2, 2, 2, 2]
+	var anims := {}
+	for i in names.size():
+		if names[i] == drop_anim:
+			continue
+		var a := {"row": i, "frames": counts[i], "fps": 8, "loop": names[i] in ["idle", "walk", "run", "walk_shoot", "carry"]}
+		if names[i] in ["punch", "kick"]:
+			a["hit_frame"] = 1
+		if names[i].ends_with("shoot"):
+			var pts := []
+			for f in counts[i]:
+				pts.append([46, 33])
+			a["hand"] = pts
+		anims[names[i]] = a
+	var info := {"id": "test", "sheet": "sheet.png", "cell": [64, 64], "feet": [32, 60], "body_height": 52, "anims": anims}
+	var f := FileAccess.open(dir + "frames.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(info))
+	f.close()
+
+
+func _test_sprite_sheet() -> void:
+	SpriteSheet.clear_cache()
+	# 没有帧表的目录：返回 null，玩家继续用旧贴图
+	assert(not SpriteSheet.has_sheet("res://assets/characters/pompadour/"), "还没画的角色没有帧表")
+	assert(SpriteSheet.load_frames("res://assets/characters/pompadour/") == null, "没有帧表时 load_frames 返回 null")
+	var dir := "user://sheet_test/full/"
+	_make_test_sheet(dir)
+	var info := SpriteSheet.load_info(dir)
+	assert(not info.is_empty(), "测试帧表读取成功")
+	var sf := SpriteSheet.load_frames(dir)
+	assert(sf != null and sf.has_animation("idle") and sf.get_frame_count("walk") == 4, "SpriteFrames：每个动作一条动画，帧数对")
+	assert(sf.get_frame_count("knockdown") == 2 and sf.get_animation_loop("idle") and not sf.get_animation_loop("punch"), "循环 / 不循环按 frames.json")
+	var at := sf.get_frame_texture("kick", 1) as AtlasTexture
+	assert(at != null and at.region == Rect2(64, 4 * 64, 64, 64), "kick 第 2 帧切在第 4 行第 2 格")
+	# 缺可选动作：按退回表找
+	var dir2 := "user://sheet_test/no_run/"
+	_make_test_sheet(dir2, "run")
+	var info2 := SpriteSheet.load_info(dir2)
+	assert(SpriteSheet.resolve(info2, "run") == "walk", "缺 run 退回 walk")
+	assert(SpriteSheet.resolve(info2, "no_such") == "idle", "不认识的动作退回 idle")
+	# 缺必需动作：整张不合格，当作没有帧表
+	var dir3 := "user://sheet_test/no_kick/"
+	_make_test_sheet(dir3, "kick")
+	assert(not SpriteSheet.has_sheet(dir3), "缺必需动作 kick 的帧表不用")
+	assert(SpriteSheet.validate({"cell": [64, 64], "feet": [32, 60], "body_height": 52, "anims": {}}, Vector2(500, 640)).size() > 0, "图片宽度不是 64 的倍数要报错")
+	# 玩家接上帧表：CharaTex 隐藏，换成 CharaSheet，状态对应动作
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	p._setup_sheet(dir)
+	var spr := p.visual.get_node_or_null("CharaSheet") as AnimatedSprite2D
+	assert(spr != null and spr.visible, "有帧表时生成 CharaSheet")
+	assert(not (p.visual.get_node("CharaTex") as Sprite2D).visible, "有帧表时旧贴图隐藏")
+	assert(is_equal_approx(spr.scale.x, 61.2 / 52.0), "按 body_height 缩放到和现在一样高")
+	assert(spr.offset == Vector2(0, -28), "脚底点对齐（feet 32,60）")
+	assert(p._pose_to_anim(p.POSE_IDLE) == "idle" and p._pose_to_anim(p.POSE_DOWN) == "knockdown", "姿势号对应动作名")
+	p.gun_drawn = false
+	p._update_pose_frame(0.016)
+	assert(spr.animation == "idle" or spr.animation == "jump", "没在地上时播 jump，站着播 idle")
+	p._hurt_time = 0.3
+	p._update_pose_frame(0.016)
+	assert(spr.animation == "hurt", "挨打播 hurt")
+	p._hurt_time = 0.0
+	p._show_pose(p.POSE_KICK, 0.25)
+	p._update_pose_frame(0.016)
+	assert(spr.animation == "kick" or spr.animation == "jump_kick", "出脚播 kick")
+	p._pose_timer = 0.0
+	p.gun_drawn = true
+	p._update_pose_frame(0.016)
+	assert(String(spr.animation).ends_with("shoot"), "掏枪播持枪动作")
+	var mz := p.get_muzzle_pos()
+	assert(mz.x > p.global_position.x, "枪口在身前（按 hand 点算）")
+	# 换回没有帧表的角色：旧贴图回来
+	p._setup_sheet("res://assets/characters/pompadour/")
+	assert((p.visual.get_node("CharaTex") as Sprite2D).visible and p._sheet_spr == null, "没有帧表时回到旧贴图")
+	p.queue_free()
+	SpriteSheet.clear_cache()
+	print("sprite sheet ok")
+
+
+# ---- 2026-12-13 CombatBus 战斗事件总线：7 种信号都要在对的时刻发一次、参数对 ----
+func _test_combat_bus() -> void:
+	# --script 模式不会自动加载 Autoload，手动挂到 /root/CombatBus
+	var bus: Node = root.get_node_or_null("CombatBus")
+	var own_bus := bus == null
+	if own_bus:
+		bus = load("res://scripts/combat_bus.gd").new()
+		bus.name = "CombatBus"
+		root.add_child(bus)
+	var got := {}
+	var rec := func(sig: String, args: Array) -> void:
+		if not got.has(sig):
+			got[sig] = []
+		got[sig].append(args)
+	bus.shot_fired.connect(func(w, pos, d): rec.call("shot_fired", [w, pos, d]))
+	bus.weapon_switched.connect(func(w): rec.call("weapon_switched", [w]))
+	bus.hit_landed.connect(func(pos, dmg, melee, crit, kill): rec.call("hit_landed", [pos, dmg, melee, crit, kill]))
+	bus.counter.connect(func(pos, a, t): rec.call("counter", [pos, a, t]))
+	bus.boss_enter.connect(func(id, n): rec.call("boss_enter", [id, n]))
+	bus.boss_charge.connect(func(pos, style): rec.call("boss_charge", [pos, style]))
+	bus.weather_changed.connect(func(w): rec.call("weather_changed", [w]))
+	# 暴击规则
+	assert(bus.is_crit(6, false, false), "伤害 ≥6 算暴击")
+	assert(bus.is_crit(2, true, true), "近战击杀算暴击")
+	assert(not bus.is_crit(2, false, true), "子弹击杀小伤害不算暴击")
+	# 换枪 / 收枪 / 开枪
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	got.clear()
+	assert(p.switch_weapon("machine_gun"), "总线测试：切机枪")
+	assert(got.get("weapon_switched", []).size() == 1 and got["weapon_switched"][0][0] == "machine_gun", "换枪发 weapon_switched 一次，参数是武器名")
+	p.switch_weapon("shotgun")
+	p.weapon_ammo["shotgun"] = 5
+	p.shoot_cooldown = 0.0
+	p._try_shoot()
+	assert(got.get("shot_fired", []).size() == 1, "霰弹开一枪只发一次 shot_fired")
+	assert(got["shot_fired"][0][0] == "shotgun" and got["shot_fired"][0][2] == int(p.facing), "shot_fired 参数：武器名 + 朝向")
+	p.gun_drawn = true
+	p.toggle_gun()
+	assert(got["weapon_switched"].back()[0] == "fist", "收枪发 weapon_switched(\"fist\")")
+	p.queue_free()
+	# 丧尸挨打 + 破招
+	var z := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(z)
+	z.setup(Zombie.Type.WALKER, null)
+	got.clear()
+	z.take_damage(1, true)
+	assert(got.get("hit_landed", []).size() == 1, "丧尸挨一下发一次 hit_landed")
+	var h: Array = got["hit_landed"][0]
+	assert(h[1] == 1 and h[2] == true and h[4] == false, "hit_landed 参数：伤害 1、近战、没死")
+	z.begging = false
+	z.telegraph_timer = 0.5
+	z.take_damage(1, true)
+	assert(got.get("counter", []).size() == 1 and got["counter"][0][2] == z, "红圈预警期间挨打发 counter，target 是丧尸自己")
+	assert(got["hit_landed"].back()[4] == true, "打死时 hit_landed 的 kill = true")
+	z.queue_free()
+	# 精英
+	var e: Node = load("res://scenes/elite.tscn").instantiate()
+	e.elite_id = "bosozoku_leader"
+	root.add_child(e)
+	got.clear()
+	e.take_damage(7, false)
+	assert(got.get("hit_landed", []).size() == 1 and got["hit_landed"][0][3] == true, "精英挨 7 点发 hit_landed，算暴击")
+	e.queue_free()
+	# Boss：伤害数字是减伤 / 弱点算完之后的；出招预警
+	var b: Node = load("res://scenes/boss.tscn").instantiate()
+	root.add_child(b)
+	got.clear()
+	b.weak_point_active = true
+	b.take_damage(10, false)
+	assert(got.get("hit_landed", []).size() == 1 and got["hit_landed"][0][1] == 20, "Boss 弱点挨打：hit_landed 报的是翻倍后的 20")
+	b.weak_point_active = false
+	b._warn("slam")
+	assert(got.get("boss_charge", []).size() == 1 and got["boss_charge"][0][1] == "slam", "Boss 出招预警发 boss_charge(\"slam\")")
+	b.queue_free()
+	# 天气
+	var w := Weather.new()
+	root.add_child(w)
+	got.clear()
+	w.set_weather("storm")
+	w.set_weather("no_such_weather")
+	assert(got.get("weather_changed", []).size() == 2, "换两次天气发两次 weather_changed")
+	assert(got["weather_changed"][0][0] == "storm" and got["weather_changed"][1][0] == "clear", "找不到的天气名传 clear")
+	w.queue_free()
+	# Boss 登场：完整的 main.tscn 在 --script 模式下起不来（Economy 等 Autoload 不在），这里检查 spawn_boss 里有发射行
+	var gsrc := FileAccess.get_file_as_string("res://scripts/game.gd")
+	var sb := gsrc.find("func spawn_boss(")
+	var sb_end := gsrc.find("\nfunc ", sb + 10)
+	var sb_body := gsrc.substr(sb, sb_end - sb)
+	assert(sb >= 0 and sb_body.find("boss_enter.emit(boss_id, boss_name)") > 0, "spawn_boss 里发 boss_enter(boss_id, display_name)")
+	if own_bus:
+		bus.queue_free()
+	print("combat bus ok")

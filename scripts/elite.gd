@@ -311,6 +311,9 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -34), dmg, is_melee, hp <= 0)
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.hit_landed.emit(global_position + Vector2(0, -34), dmg, is_melee, bus.is_crit(dmg, is_melee, hp <= 0), hp <= 0)
 	# 霸体帧：仅扣血，不闪红不后撤；非霸体闪红 0.12s + 轻微后撤
 	if super_armor:
 		_knockback_timer = 0.0

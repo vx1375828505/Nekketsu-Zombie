@@ -177,6 +177,9 @@ func set_weather(name: String) -> void:
 			var cam := get_viewport().get_camera_2d()
 			var pos := cam.global_position + Vector2(0, -90) if cam else Vector2(640, 260)
 			fx_w.text(pos, "天气：" + wlbl, Color(0.85, 0.95, 1.0))
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.weather_changed.emit(preset_name)
 
 
 # V3.5 画质「低」：关掉全屏调色和雾（这两个最吃手机显卡），雨点减半

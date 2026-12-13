@@ -206,6 +206,8 @@ var _bot_p1_stationary_time: float = 0.0   # P1 站定时长累积
 
 func _ready() -> void:
 	add_to_group("players")
+	# CombatBus：换枪 / 掏枪 / 收枪 都转发一份给前端
+	weapon_changed.connect(_bus_weapon_switched)
 	# V1.2：根据 P1/P2 选人结果注入角色属性（Autoload 不存在时用默认均衡型）
 	var cd := get_node_or_null("/root/CharacterData")
 	if cd != null:
@@ -254,6 +256,8 @@ func apply_character(char_id: String) -> void:
 		# 借用别人贴图的角色（小侠）用色调区分；不动 visual.modulate，受伤闪红照旧
 		if chara != null:
 			chara.self_modulate = data.get("sprite_tint", Color.WHITE)
+		# 原创帧表（docs/CHARACTER_SPRITE_SPEC.md）：有 frames.json 就用新图，没有就继续用上面的旧单帧贴图
+		_setup_sheet(String(data.get("sheet_dir", "")))
 
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----
@@ -685,6 +689,10 @@ var _pose_frame := -1
 var _pose_timer := 0.0
 var _punch_alt := 0
 var _pose_frame_shown := -1
+# 原创帧表：有 frames.json 时用 AnimatedSprite2D「CharaSheet」代替 CharaTex
+var _sheet_spr: AnimatedSprite2D = null
+var _sheet_info: Dictionary = {}
+const SHEET_SCREEN_HEIGHT := 61.2   # 旧贴图 34 px × 1.8：新角色在屏幕上和现在一样高
 
 
 func _aim_char_key() -> String:
@@ -700,6 +708,68 @@ func _pose_tex(idx: int) -> Texture2D:
 			path = "%s/aim_%02d.png" % [_pose_dir, idx - 900]
 		_pose_cache[idx] = load(path) if ResourceLoader.exists(path) else null
 	return _pose_cache[idx]
+
+
+func _setup_sheet(dir: String) -> void:
+	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
+	var frames := SpriteSheet.load_frames(dir) if dir != "" else null
+	if frames == null:
+		if _sheet_spr != null:
+			_sheet_spr.queue_free()
+			_sheet_spr = null
+		_sheet_info = {}
+		if chara:
+			chara.visible = true
+		return
+	_sheet_info = SpriteSheet.load_info(dir)
+	if _sheet_spr == null:
+		_sheet_spr = AnimatedSprite2D.new()
+		_sheet_spr.name = "CharaSheet"
+		_sheet_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		visual.add_child(_sheet_spr)
+		if chara:
+			visual.move_child(_sheet_spr, chara.get_index())
+	_sheet_spr.sprite_frames = frames
+	var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
+	var feet := SpriteSheet._vec(_sheet_info.get("feet", [32, 60]))
+	var s := SHEET_SCREEN_HEIGHT / float(_sheet_info.get("body_height", 52))
+	_sheet_spr.scale = Vector2(s, s)
+	# 脚底点对到旧贴图的脚底（CharaTex 中心 + 半个帧高 × 缩放）
+	var feet_y := (chara.position.y + 17.0 * chara.scale.y) if chara else 22.1
+	_sheet_spr.position = Vector2(0.0, feet_y)
+	_sheet_spr.offset = cell / 2.0 - feet
+	_sheet_spr.play(SpriteSheet.resolve(_sheet_info, "idle"))
+	if chara:
+		chara.visible = false
+
+
+# 旧的帧号 → 新帧表的动作名
+func _pose_to_anim(idx: int) -> String:
+	if idx >= 900:
+		match int((idx - 900) / 10):
+			1: return "walk_shoot"
+			2: return "jump_shoot"
+			3: return "crouch_shoot"
+		return "walk_shoot" if _anim_state == "run" else "shoot"
+	if idx == POSE_DOWN:
+		return "knockdown"
+	if idx == POSE_HURT:
+		return "hurt"
+	if idx == POSE_KICK:
+		return "jump_kick" if not is_on_floor() else "kick"
+	if idx == POSE_PUNCH[1]:
+		return "uppercut"
+	if idx == POSE_PUNCH[0]:
+		return "punch"
+	if idx == POSE_JUMP:
+		return "jump"
+	if idx == POSE_CROUCH:
+		return "crouch"
+	if idx in POSE_CARRY:
+		return "carry"
+	if idx == POSE_WALK[1] or (_anim_state == "run" and idx in POSE_WALK):
+		return "walk"
+	return "idle"
 
 
 func _show_pose(idx: int, dur: float) -> void:
@@ -749,6 +819,12 @@ func _update_pose_frame(delta: float) -> void:
 			"rocket": gi = 4
 			"laser": gi = 5
 		idx = 900 + base * 10 + gi
+	if _sheet_spr != null:
+		_pose_frame_shown = -1
+		var anim := SpriteSheet.resolve(_sheet_info, _pose_to_anim(idx))
+		if _sheet_spr.animation != anim:
+			_sheet_spr.play(anim)
+		return
 	var tex := _pose_tex(idx)
 	_pose_frame_shown = idx if tex else -1
 	if tex and chara.texture != tex:
@@ -1026,7 +1102,20 @@ func throw_grenade() -> void:
 
 
 # 当前帧的枪口世界坐标（持枪姿势帧里记录了枪口像素位置）
+func _bus_weapon_switched(weapon_id: String) -> void:
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.weapon_switched.emit(weapon_id)
+
+
 func get_muzzle_pos() -> Vector2:
+	if _sheet_spr != null:
+		var hp_pt = SpriteSheet.hand_point(_sheet_info, String(_sheet_spr.animation), _sheet_spr.frame)
+		if hp_pt != null:
+			# 握枪点往前 12 px 当枪口（枪的 weapons.json 到了再按 grip / muzzle 算）
+			var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
+			var local: Vector2 = hp_pt + Vector2(12.0, 0.0) - cell / 2.0 + _sheet_spr.offset
+			return _sheet_spr.to_global(local)
 	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
 	var ch := _aim_char_key()
 	if chara and chara.texture and _pose_frame_shown >= 900 and AimFrames.DATA.has(ch) and AimFrames.DATA[ch].has(_pose_frame_shown):
@@ -1058,6 +1147,9 @@ func _try_shoot() -> void:
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
 	SoundKit.play(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.shot_fired.emit(String(current_weapon), muzzle, int(facing))
 	match current_weapon:
 		"pistol", "machine_gun", "rocket":
 			shoot_requested.emit(muzzle, d)

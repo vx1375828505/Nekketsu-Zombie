@@ -120,11 +120,25 @@
 ### 2026-12-13（后端：第 6 个可玩角色 雷电小侠放ビーム「小侠」）
 - **角色**（`character_data.gd` id `kid`）：5 岁左右的小孩，纸箱 + 浴巾做的英雄服，蓝黄配色（形象由 Gemini 画，原创，不像蜡笔小新 / 奥特曼）。灵巧型：速度 1.3、跳跃 1.35（全员最高）、攻击 0.8、体力 0.65（全员最低）、近战范围 0.85。和 4 个主角一样一开始就能选（不是隐藏角色）。
 - **必杀「假光线」**（`fake_beam`，伤害 10）：前方 360 像素长、上下 ±48 像素的一条全打到；放完被自己的光线推退一步。书店卖「假光线之书」2500 金币（最便宜），买了才能放，和其他角色一样。觉醒演出 `beam`：第一段加一排横向电光。
-- **占位贴图**：新图没画好前借用稲妻的帧，用 `sprite_tint` 染蓝区分（只改 `CharaTex.self_modulate`，受伤闪红不受影响；换回别的角色会还原）。新帧表放 `assets/characters/kid/`（`sheet_dir` 已填，帧表读取在另一个 PR）。
+- **占位贴图**：新图没画好前借用稲妻的帧，用 `sprite_tint` 染蓝区分（只改 `CharaTex.self_modulate`，受伤闪红不受影响；换回别的角色会还原）。新帧表放 `assets/characters/kid/`（`sheet_dir` 已填，帧表读取见 #22）。
 - **选人画面**：6 张卡时卡片窄一点、名字小一号可换行，1280 宽能全部放下。
 - **对话**：`story_data.gd` 里称呼「小侠」，头像先借用稲妻。
 - **测试**：`smoke.gd` 角色数 5→6、必杀书列表加假光线之书，新增 `_test_kid_hero()`（数据、解锁、倍率、色调、假光线打中前方长条 / 不打身后和太高的）。
 - **还没做**：HUD 左上角名字现在是 `hud.tscn` 里写死的「急使」，选谁都显示急使（前端）。
+
+### 2026-12-13（后端：读新角色帧表 frames.json，没新图时用旧贴图顶上）
+- **新增** `scripts/sprite_sheet.gd`（`SpriteSheet`）：按 `docs/CHARACTER_SPRITE_SPEC.md` 读 `frames.json` + `sheet.png`，检查尺寸和必需动作，切成 `SpriteFrames`（每个动作一条动画），缺可选动作按规格的退回表找，结果有缓存。
+- **`player.gd`**：换角色时看 `sheet_dir` 下有没有合格帧表。有就在 `Visual` 下加 `CharaSheet`（`AnimatedSprite2D`），按 `body_height` 缩放到和现在一样高、按 `feet` 对齐脚底，隐藏旧的 `CharaTex`；原来的姿势判断不变，只是最后换成播对应动作名。枪口按当前帧的 `hand` 点算。没有帧表就完全走老路。
+- **`character_data.gd`**：5 个角色加 `sheet_dir`（`assets/characters/<id>/`），目录现在是空的，所以游戏画面不变。
+- **`export_presets.cfg`**：`include_filter` 加 `assets/characters/*/frames.json`，不然 APK 里没有这个文件。
+- **测试**：`smoke.gd` 加 `_test_sprite_sheet()`，现画一张测试帧表放 `user://`，测读取、切帧、退回表、缺必需动作时不用、玩家接上 / 换回旧贴图、枪口位置。
+
+### 2026-12-13（后端：CombatBus 战斗事件总线）
+- **为什么**：前端（特效、音效、HUD、震屏）以后订阅战斗事件，不用再改 `player.gd` / `zombie.gd` / `boss.gd`。按 `docs/COMBAT_BUS_PLAN.md` 做。
+- **新增** `scripts/combat_bus.gd`，在 `project.godot` 注册 Autoload `CombatBus`。7 个信号：`shot_fired`、`weapon_switched`、`hit_landed`、`counter`、`boss_enter`、`boss_charge`、`weather_changed`，外加 `is_crit()` 暴击规则（和 `fx.gd` 一样）。
+- **发射点**：`player.gd`（开枪；`weapon_changed` 转发）、`zombie.gd`（挨打、破招）、`elite.gd`（挨打）、`boss.gd`（挨打、出招预警）、`game.gd`（`spawn_boss`）、`weather.gd`（`set_weather`）。
+- **顺手修**：`boss.gd` 的伤害数字原来在格挡减伤、弱点 ×2 之前就弹出来，显示的不是真正扣的血；现在挪到算完之后。除此之外不改任何逻辑和数值。`fx.gd`、`sound.gd` 没动（前端的文件）。
+- **测试**：`tests/smoke.gd` 加 `_test_combat_bus()`，检查每个信号发的次数和参数（Boss 登场因为 `main.tscn` 在 `--script` 模式起不来，改成检查 `spawn_boss` 里有发射行）。本地 import 零错误、冒烟「全部通过」；实机跑第 1 关 + 生成 Boss 无脚本错误。
 
 ### 2026-12-13（后端：combat_config.gd 换成自己定的战斗数值）
 - **为什么**：`scripts/combat_config.gd` 原来的数值和注释写明是从别的游戏逆向来的。现在换成本项目按自己的规则算出来的数值，注释里不再引用别的游戏。

@@ -1518,6 +1518,9 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	var boss_name: String = String(boss_def.get("display_name", boss_def.get("name", boss_id)))
 	var boss_max_hp: int = int(boss_def.get("hp", 400))
 	hud.show_boss_bar(boss_name, boss_max_hp)
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.boss_enter.emit(boss_id, boss_name)
 	return boss
 
 
