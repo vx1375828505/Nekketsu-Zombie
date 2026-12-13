@@ -154,6 +154,9 @@ assets/weapons/weapons.json
 
 ## 5. 代码怎么读（后端负责，美术不用管）
 
+> **进度（2026-12-13，PR ai/backend-sprite-loader）**：已做 `sprite_sheet.gd`、`character_data.gd` 的 `sheet_dir`、`player.gd` 读帧表（动作选择、脚底对齐、按 `body_height` 缩放、枪口按 `hand`）、`export_presets.cfg` 打包 `frames.json`。**新图没到之前**：目录里没有合格的 `frames.json` + `sheet.png` 就继续用现在的旧贴图（不是纯色剪影），游戏照常能玩；某个角色的帧表交进来，那个角色就自动换上。缺可选动作按第 3 节的退回表找；缺必需动作或尺寸不对，整张不用并在日志里报错。
+> **还没做**：近战在 `hit_frame` 结算、`sheet_p2.png`、`portrait.png`、Boss / 精英 / 标题画面改读帧表、枪的 `grip`/`muzzle`（现在枪口先按手的位置往前 12 像素）。这些等新图到了再接。
+
 - 新增 `scripts/sprite_sheet.gd`（`class_name SpriteSheet`）：读 `frames.json`，用 `AtlasTexture` 切 `sheet.png`，生成一个 `SpriteFrames`（每个动作一条动画，名字就是上表动作名），结果按 id 缓存。
 - `scripts/character_data.gd` 每个角色加 `"sheet_dir": "res://assets/characters/<id>/"`，`"sprite"` 改成指向 `portrait.png`（选人卡、HUD 小头像都读它）。
 - `scripts/player.gd`：`Visual/CharaTex`（`Sprite2D`）换成 `AnimatedSprite2D`；`_update_pose_frame()` 里现在的 `POSE_*` 帧号判断改成选动作名（判断顺序不变：倒地 → 定格动作 → 受伤 → 空中 → 下蹲 → 跑/走 → 举东西 → 持枪）；`offset` 用 `feet` 对齐脚底；`scale = 61.0 / body_height`。
