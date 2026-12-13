@@ -73,7 +73,7 @@ const LEVELS = {
 			{"walkers": 6, "runners": 4, "fat": 2, "interval": 0.8, "mutants": {"armored": 2}},
 			{"walkers": 7, "runners": 4, "fat": 2, "interval": 0.7, "mutants": {"giant": 1}},
 			{"walkers": 8, "runners": 5, "fat": 3, "interval": 0.6, "mutants": {"leaper": 2, "bomber": 1}},
-			# V2.4 第二段：暴走族总部，末尾 Boss「暴走族总长·鬼冢」（被白岳改造）
+			# V2.4 第二段：暴走族总部，末尾 Boss「夜鸦团总长·雷鸣寺霆」（被白岳改造）
 			{"walkers": 6, "runners": 5, "fat": 2, "interval": 0.7, "segment": "暴走族总部", "mutants": {"vampire": 2, "screamer": 1}},
 			{"walkers": 3, "runners": 2, "fat": 1, "interval": 1.0, "boss_id": "street_boss", "mutants": {"armored": 1, "spitter": 2}},
 		],

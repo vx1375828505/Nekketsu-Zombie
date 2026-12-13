@@ -620,7 +620,7 @@ func _test_character_select() -> void:
 	assert(cd.get_available_ids().size() >= 4, "可选角色至少 4 个")
 	# get_character 返回正确数据
 	var fighter = cd.get_character("fighter")
-	assert(fighter.get("name") == "格斗专家", "fighter 名称正确")
+	assert(fighter.get("name") == "轰烈太", "fighter 名称正确")
 	assert(fighter.get("atk_mult") == 1.3, "fighter 攻击倍率 1.3")
 	# 玩家属性注入（player._ready 会自动从 /root/CharacterData 读取）
 	var p := load("res://scenes/player.tscn").instantiate() as Player
@@ -1570,8 +1570,8 @@ func _test_v22_vending_machine() -> void:
 func _test_v23_boss_humanoid_data() -> void:
 	# street_boss 人形身份
 	var sdef = EnemyDefs.get_boss_def("street_boss")
-	assert(sdef.get("display_name") == "暴走族总长·鬼冢", "street_boss display_name 正确")
-	assert(sdef.get("title") == "被改造的暴走族总长", "street_boss title 正确")
+	assert(sdef.get("display_name") == "夜鸦团总长·雷鸣寺霆", "street_boss display_name 正确")
+	assert(sdef.get("title") == "被改造的夜鸦团总长", "street_boss title 正确")
 	assert(sdef.get("humanoid") == true, "street_boss humanoid=true")
 	var s_lines: Array = sdef.get("taunt_lines", [])
 	assert(s_lines.size() == 5, "street_boss 嘲讽台词 5 条")
@@ -1588,8 +1588,8 @@ func _test_v23_boss_humanoid_data() -> void:
 	var bs := load("res://scenes/boss.tscn")
 	var b := bs.instantiate() as Boss
 	root.add_child(b)
-	assert(b.display_name == "暴走族总长·鬼冢", "Boss 实例 display_name 落地")
-	assert(b.title == "被改造的暴走族总长", "Boss 实例 title 落地")
+	assert(b.display_name == "夜鸦团总长·雷鸣寺霆", "Boss 实例 display_name 落地")
+	assert(b.title == "被改造的夜鸦团总长", "Boss 实例 title 落地")
 	assert(b.humanoid == true, "Boss 实例 humanoid=true")
 	assert(b.taunt_lines.size() == 5, "Boss 实例 taunt_lines 5 条")
 	b.queue_free()

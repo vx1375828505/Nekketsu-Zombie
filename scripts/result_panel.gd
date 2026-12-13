@@ -4,7 +4,7 @@ extends CanvasLayer
 # 用法：
 #   var rp := ResultPanel.new(); add_child(rp)
 #   rp.open({"title": "第1关 通过！", "rows": [["用时", "2:31"], ...], "rank": "A",
-#            "lines": ["国夫 升到 6 级！"], "buttons": [["继续", "next"]]})
+#            "lines": ["雷堂迅 升到 6 级！"], "buttons": [["继续", "next"]]})
 #   var choice: String = await rp.closed
 # 打开时暂停游戏（菜单虚拟键会自动出现），选完自动关掉并恢复。
 
