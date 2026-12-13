@@ -22,13 +22,13 @@ permissions:
 
 jobs:
   prepare-assets:
-    name: 准备 v4.0/v4.1 美术与音频素材
+    name: 准备 v4.0~v4.3 HD-2D 美术、特效与音频素材
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: 安装依赖并拉取/解包 55 个美术与音频素材
+      - name: 安装依赖并拉取/解包全部 HD-2D 美术、PixelFX 特效与音频素材
         shell: bash
         run: |
           set -euo pipefail
@@ -45,11 +45,17 @@ jobs:
           path: |
             assets/vfx/
             assets/props/
+            assets/backgrounds/city1/bg_hd.png
+            assets/backgrounds/city2/bg_hd.png
+            assets/backgrounds/city3/bg_hd.png
+            assets/backgrounds/city4/bg_hd.png
+            assets/backgrounds/factory/bg_hd.png
             assets/backgrounds/subway/
             assets/backgrounds/hospital/
             assets/backgrounds/harbor/
             assets/items/
             assets/audio/sfx/
+            assets/audio/bgm/
           retention-days: 1
 
   test:
