@@ -191,7 +191,13 @@ const ENDING_NORMAL := [
 
 
 static func hero_id() -> String:
-	return CharacterData.get_selected(1)
+	# 不直接写 Autoload 全局名 CharacterData：冒烟测试用 --script 模式跑时没有 Autoload 全局名，
+	# 直接引用会让本文件（以及引用它的 pack_loader / dialog_box / smoke.gd）编译失败。
+	var tree := Engine.get_main_loop() as SceneTree
+	var cd: Node = tree.root.get_node_or_null("CharacterData") if tree != null else null
+	if cd == null:
+		return "pompadour"
+	return String(cd.call("get_selected", 1))
 
 
 # 搭档：玩家选了阿力就让国夫当搭档，否则搭档是阿力
