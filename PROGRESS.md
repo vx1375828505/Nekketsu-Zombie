@@ -121,7 +121,8 @@
 - **为什么**：原来的名字国夫 / 阿力 / 鬼冢 / 飞毛腿 / 大壮来自原版游戏。作者 12-13 让 Claude 起名，要求「雷霆」主题、中日混搭。
 - **新名字**（内部 id 不变）：`pompadour` 雷堂迅、`fighter` 轰烈太、`sprinter` 稻妻隼、`tank` 岩雷铁山、`bosozoku` 雷鸣寺霆（夜鸦团总长，也是第 1 章 Boss）。前 4 人合称「雷霆组」。Boss 血条显示「夜鸦团总长·雷鸣寺霆」。
 - **改了哪里**：`character_data.gd`（name/desc）、`story_data.gd`（`HERO_NAMES`、对话里的「鬼冢」）、`enemy_defs.gd`（Boss display_name/title）、`economy.gd`（必杀书说明）、`scenes/hud.tscn`、`scenes/select.tscn`、`tests/smoke.gd` 断言、README / PROJECT.md / PROJECT_ANDROID.md，及几处注释。
-- **没改**：贴图路径（等 Gemini 的原创帧表）；`docs/_*.md` 里分析原版游戏的旧文档；PROGRESS 历史记录；必杀招式名（马赫踢、马赫拳、人间鱼雷也出自原作，待定）。
+- **招式也换了**（skill_id 不变，只改显示名）：马赫踢 → 雷鸣踢（雷堂迅）、马赫拳 → 迅雷拳（轰烈太）、人间鱼雷 → 落雷冲（雷鸣寺霆）。改在 `economy.gd` 必杀书、`smoke.gd` 断言、README、路线图。
+- **没改**：贴图路径（等 Gemini 的原创帧表）；`docs/_*.md` 和情报报告里分析原版游戏的旧文档；PROGRESS 历史记录；通用词「大地震击」「旋风踢」「热血」（游戏名本身就叫热血僵尸）。
 - **验证**：本地 import 零脚本错误；冒烟测试除了 PR #17 修的两个老错误外没有新错误，和 PR #17 合起来跑「全部通过」；截图确认选人页和 Boss 血条显示新名字。
 
 ### 2026-12-12（4.0：阶段 6 打磨收官——新手教学关、8 关数值平衡、60 帧性能优化、正式签名打包）

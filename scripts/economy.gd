@@ -26,11 +26,11 @@ const SHOP_ITEMS := {
 	"skill_special_fire": {"name": "技能书：火焰必杀", "price": 600, "category": "skill", "desc": "放必杀时全场丧尸着火"},
 	"skill_special_thunder": {"name": "技能书：雷电必杀", "price": 600, "category": "skill", "desc": "放必杀时闪电劈遍全场丧尸"},
 	# ---- V2.2 角色专属必杀书（书店）：购买即解锁该角色个人武技 ----
-	"book_mach_kick": {"name": "马赫踢之书", "price": 3000, "category": "skill", "desc": "解锁雷堂迅专属必杀「马赫踢」", "skill_id": "mach_kick", "char_id": "pompadour"},
-	"book_mach_punch": {"name": "马赫拳之书", "price": 3000, "category": "skill", "desc": "解锁轰烈太专属必杀「马赫拳」", "skill_id": "mach_punch", "char_id": "fighter"},
+	"book_mach_kick": {"name": "雷鸣踢之书", "price": 3000, "category": "skill", "desc": "解锁雷堂迅专属必杀「雷鸣踢」", "skill_id": "mach_kick", "char_id": "pompadour"},
+	"book_mach_punch": {"name": "迅雷拳之书", "price": 3000, "category": "skill", "desc": "解锁轰烈太专属必杀「迅雷拳」", "skill_id": "mach_punch", "char_id": "fighter"},
 	"book_earthquake": {"name": "大地震击之书", "price": 4000, "category": "skill", "desc": "解锁岩雷铁山专属必杀「大地震击」", "skill_id": "earthquake", "char_id": "tank"},
 	"book_tornado_kick": {"name": "旋风踢之书", "price": 3500, "category": "skill", "desc": "解锁稻妻隼专属必杀「旋风踢」", "skill_id": "tornado_kick", "char_id": "sprinter"},
-	"book_human_torpedo": {"name": "人间鱼雷之书", "price": 8000, "category": "skill", "desc": "最贵却最弱？解锁雷鸣寺霆专属必杀「人间鱼雷」", "skill_id": "human_torpedo", "char_id": "bosozoku"},
+	"book_human_torpedo": {"name": "落雷冲之书", "price": 8000, "category": "skill", "desc": "最贵却最弱？解锁雷鸣寺霆专属必杀「落雷冲」", "skill_id": "human_torpedo", "char_id": "bosozoku"},
 }
 
 # ---- 永久技能书状态 ----
