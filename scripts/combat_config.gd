@@ -1,15 +1,26 @@
 class_name CombatConfig
 extends RefCounted
-## 战斗数值中心配置
-## 数据来源：River City Rival Showdown 逆向（attack_collisions / hit_vectors / base_characters / waves / kunio_animation_timings）
-## 帧→秒换算：60fps 下 1帧 = 1/60 ≈ 0.0167s。hit_stop 档位：0/2/4/5/6/8/10/12/15/20/25 帧。
+## 战斗数值中心配置（本项目自己定的数值）
+##
+## 注意：现在的正式流程（main.tscn → game.gd / player.gd / zombie.gd）不读这个文件，
+## 只有早期原型 main.gd / enemy.gd / enemy_spawner.gd 在用。保留它是为了以后把数值集中到一处。
+##
+## 设计规则（2026-12-13 后端重写，不引用任何其它游戏的数据）：
+## 1. 节奏：以 60fps 为准。轻攻击一整套约 0.33 秒（一秒能出三下），
+##    每重一档，起手和收招各乘 1.25；判定时间固定 4~5 帧，保证手机上好按中。
+## 2. 伤害：轻拳 = 5 作为 1 个单位。踢 ≈ 2.2 单位，武器 ≈ 2.8 单位，空中踢 ≈ 2.6 单位。
+## 3. 击退：轻 110 → 中 230 → 重 380，每档约 ×2 再收一点，避免把丧尸打出屏幕。
+## 4. 顿帧：轻拳 0（连打流畅），其余 ≈ 伤害 ÷ 170 秒，越重越顿。
+## 5. 丧尸：按「几下打死」倒推血量。普通丧尸 ≈ 一套三连拳加两脚；快速丧尸要一个完整连段；
+##    重装丧尸要连段加武器。丧尸打玩家按「几下打死你」倒推：普通 25 下、快速 9 下、重装 4 下。
+## 6. 速度：丧尸都比玩家慢。普通 ≈ 玩家走路的 15%，快速 ≈ 33%，重装最慢。
 
 # ============================================================
-# 玩家基础属性（国夫 Kunio）
+# 玩家基础属性
 # ============================================================
 const PLAYER := {
-	"max_hp": 240.0,		# 逆向: HP=240
-	"max_sp": 100.0,		# 逆向: SP=100（预留，后续接能量系统）
+	"max_hp": 250.0,		# 普通丧尸 25 下、重装丧尸 4 下打死
+	"max_sp": 100.0,		# 预留给能量系统
 	"walk_speed": 220.0,
 	"run_speed": 320.0,
 	"jump_velocity": -520.0,
@@ -19,62 +30,59 @@ const PLAYER := {
 }
 
 # ============================================================
-# 四套攻击的帧数据（单位：秒；原始单位为帧，已按60fps换算）
-# 每套攻击分三段：起手(telegraph) → 判定(active) → 收招(recovery)
+# 四套攻击（单位：秒）
+# 每套分三段：起手(telegraph) → 判定(active) → 收招(recovery)
 # 连击：在 recovery 末尾的 cancel_window 内再次按攻击键可衔接下一击
-# 逆向参考：起手5~8帧，判定4帧，收招10~15帧
 # ============================================================
 const ATTACKS := {
 	"punch": {
-		# 轻拳: damage=6, valid_frames=4, hit_stop=0帧, down_value=10
-		"telegraph": 0.10,		# 6帧起手
-		"active": 0.067,			# 4帧判定
-		"recovery": 0.18,		# 11帧收招
-		"cancel_window": 0.05,	# 收招末尾可取消
-		"damage": 6.0,			# 逆向: 轻拳伤害6
-		"knockback": 120.0,		# 逆向: 轻击退 vecx=2
-		"hitstop": 0.0,			# 逆向: hit_stop=0帧（轻拳无顿帧）
-		"stagger": 0.15,		# 短硬直
+		# 轻档：基准。0.09 + 0.067 + 0.17 ≈ 0.33 秒
+		"telegraph": 0.09,
+		"active": 0.067,		# 4 帧
+		"recovery": 0.17,
+		"cancel_window": 0.05,
+		"damage": 5.0,			# 1 个单位
+		"knockback": 110.0,		# 轻击退
+		"hitstop": 0.0,			# 轻拳不顿，连打更顺
+		"stagger": 0.15,
 		"hitbox_size": Vector2(50, 60),
 		"max_combo": 3,			# 三连拳
 	},
 	"kick": {
-		# 轻踢: damage=9, valid_frames=4, hit_stop=0帧
-		# 重踢/飞踢: damage=12~18, valid_frames=4~10, hit_stop=2~5帧
-		"telegraph": 0.12,		# 7帧起手
-		"active": 0.067,			# 4帧判定
-		"recovery": 0.20,		# 12帧收招
+		# 中档：起手、收招 ×1.25
+		"telegraph": 0.11,
+		"active": 0.067,		# 4 帧
+		"recovery": 0.21,
 		"cancel_window": 0.06,
-		"damage": 12.0,			# 逆向: 轻踢9→重踢取中位12
-		"knockback": 250.0,		# 逆向: 中击退 vecx=5~6
-		"hitstop": 0.033,		# 逆向: hit_stop=2帧
+		"damage": 11.0,			# ≈ 2.2 单位
+		"knockback": 230.0,		# 中击退
+		"hitstop": 0.065,		# 11 ÷ 170
 		"stagger": 0.30,
 		"hitbox_size": Vector2(70, 70),
 		"max_combo": 2,
 	},
 	"weapon": {
-		# 武器攻击: weapon_power=9, throw_power=12
-		# 终结技: damage=12+, hit_stop=5帧, down_value=25（击倒）
-		"telegraph": 0.13,		# 8帧起手
-		"active": 0.083,			# 5帧判定
-		"recovery": 0.25,		# 15帧收招
+		# 重档：起手、收招再 ×1.25
+		"telegraph": 0.14,
+		"active": 0.083,		# 5 帧
+		"recovery": 0.26,
 		"cancel_window": 0.04,
-		"damage": 12.0,			# 逆向: throw_power=12
-		"knockback": 400.0,		# 逆向: 重击浮空 vecx=10
-		"hitstop": 0.083,		# 逆向: hit_stop=5帧
-		"stagger": 0.55,		# down_value=25 击倒
+		"damage": 14.0,			# ≈ 2.8 单位
+		"knockback": 380.0,		# 重击退
+		"hitstop": 0.082,		# 14 ÷ 170
+		"stagger": 0.55,		# 能把普通丧尸打倒
 		"hitbox_size": Vector2(90, 80),
 		"max_combo": 1,
 	},
 	"jump": {
-		# 跳跃攻击 = 空中飞踢，对应重踢高位
+		# 空中踢：起手很短（人在空中），落地就是收招
 		"telegraph": 0.05,
-		"active": 0.083,			# 5帧判定
+		"active": 0.083,		# 5 帧
 		"recovery": 0.0,
 		"cancel_window": 0.0,
-		"damage": 15.0,			# 逆向: 重踢 damage=12~18 取中
-		"knockback": 350.0,		# 逆向: 浮空 vecx=8, vecy=8
-		"hitstop": 0.067,		# 逆向: hit_stop=4帧
+		"damage": 13.0,			# ≈ 2.6 单位
+		"knockback": 320.0,		# 中重之间
+		"hitstop": 0.076,		# 13 ÷ 170
 		"stagger": 0.40,
 		"hitbox_size": Vector2(60, 60),
 		"max_combo": 1,
@@ -82,58 +90,56 @@ const ATTACKS := {
 }
 
 # ============================================================
-# 敌人类型数值（逆向: base_characters + group_overrides）
-# 三档: weak(普通) / speed(快速) / heavy(重装)
-# 丧尸化修改（对齐 Unity PC 丧尸版）：HP ×2.5，walk/chase 速度 ×0.5
+# 丧尸数值（按「几下打死」倒推）
+# 普通：90 血 ≈ 三连拳 15 + 一脚 11 → 约 5~6 次命中
+# 快速：260 血 ≈ 一个完整连段（拳拳拳踢踢）三遍
+# 重装：1200 血 ≈ 要靠武器和必杀
 # ============================================================
 const ENEMIES := {
 	"zombie_normal": {
-		# weak: HP=20~60, punch=8~20, kick=8~20, speed=0~5, toughness=10
 		"display_name": "普通丧尸",
-		"max_hp": 100.0,			# 逆向中位40 ×2.5（丧尸化：HP提升）
-		"walk_speed": 30.0,		# 逆向 60 ×0.5（丧尸化：速度减半）
-		"chase_speed": 45.0,		# 逆向 90 ×0.5
+		"max_hp": 90.0,
+		"walk_speed": 32.0,		# 玩家走路的 15%
+		"chase_speed": 48.0,
 		"attack_range": 55.0,
-		"attack_damage": 12.0,	# 逆向 punch=8~20 取中
-		"attack_telegraph": 0.45,
+		"attack_damage": 10.0,	# 250 ÷ 10 = 25 下
+		"attack_telegraph": 0.45,	# 起手长，给玩家看清
 		"attack_active": 0.15,
 		"attack_recovery": 0.5,
-		"stagger_resist": 0.0,	# toughness=10 → 无硬直抗性
+		"stagger_resist": 0.0,	# 一打就晃
 		"knockback_resist": 0.0,
 		"touch_damage": 0.0,
 		"color": Color(0.35, 0.6, 0.35),
 		"collision_radius": 22.0,
 	},
 	"zombie_fast": {
-		# speed: HP=100~150, punch=26~36, kick=28~44, speed=15~20, toughness=14~19
 		"display_name": "快速丧尸",
-		"max_hp": 300.0,			# 逆向中位120 ×2.5（丧尸化：HP提升）
-		"walk_speed": 75.0,		# 逆向 150 ×0.5（丧尸化：速度减半）
-		"chase_speed": 100.0,		# 逆向 200 ×0.5
+		"max_hp": 260.0,
+		"walk_speed": 72.0,		# 玩家走路的 33%
+		"chase_speed": 105.0,
 		"attack_range": 50.0,
-		"attack_damage": 32.0,	# 逆向 punch=26~36 取中
+		"attack_damage": 28.0,	# 约 9 下打死玩家
 		"attack_telegraph": 0.30,
 		"attack_active": 0.12,
 		"attack_recovery": 0.35,
-		"stagger_resist": 0.15,	# toughness=14~19 → 15%硬直抗性
+		"stagger_resist": 0.15,
 		"knockback_resist": 0.10,
 		"touch_damage": 0.0,
 		"color": Color(0.85, 0.75, 0.2),
 		"collision_radius": 18.0,
 	},
 	"zombie_heavy": {
-		# heavy: HP=500~600, punch=58~80, kick=56~82, speed=6~12, toughness=32~48
 		"display_name": "重装丧尸",
-		"max_hp": 1375.0,			# 逆向中位550 ×2.5（丧尸化：HP提升）
-		"walk_speed": 22.5,		# 逆向 45 ×0.5（丧尸化：速度减半）
-		"chase_speed": 27.5,		# 逆向 55 ×0.5
+		"max_hp": 1200.0,
+		"walk_speed": 24.0,		# 最慢
+		"chase_speed": 30.0,
 		"attack_range": 65.0,
-		"attack_damage": 70.0,	# 逆向 punch=58~80 取中
+		"attack_damage": 65.0,	# 4 下打死玩家，起手最长
 		"attack_telegraph": 0.65,
 		"attack_active": 0.20,
 		"attack_recovery": 0.80,
-		"stagger_resist": 0.50,	# toughness=32~48 → 50%硬直抗性
-		"knockback_resist": 0.60,	# 重怪击退抗性
+		"stagger_resist": 0.50,	# 一半攻击打不晃
+		"knockback_resist": 0.60,
 		"touch_damage": 0.0,
 		"color": Color(0.5, 0.3, 0.6),
 		"collision_radius": 30.0,
@@ -141,29 +147,22 @@ const ENEMIES := {
 }
 
 # ============================================================
-# 波次配置（逆向: waves.json）
-# 同屏 active_amount=5, 总库存 stock=30, 波次间隔 60s→手游缩至4s
+# 波次配置：6 波，先教普通，再加快速，最后上重装
+# 同屏最多 6 只（手机屏幕能看清），波次间隔 4 秒
 # ============================================================
 const WAVES := {
-	"wave_interval": 4.0,			# 逆向 60s → 手游缩至4s
+	"wave_interval": 4.0,
 	"spawn_interval": 0.6,
-	"max_active_enemies": 5,		# 逆向: active_amount=5
+	"max_active_enemies": 6,
 	"spawn_margin": 80.0,
-	"total_stock": 30,			# 逆向: stock=30
-	# 波次表：6波共30只敌人
+	"total_stock": 30,			# 下面 6 波加起来
 	"waves": [
-		# Wave 1: 5 普通（stock 5）
+		[{"type": "zombie_normal", "count": 4}],
 		[{"type": "zombie_normal", "count": 5}],
-		# Wave 2: 5 普通（stock 10）
-		[{"type": "zombie_normal", "count": 5}],
-		# Wave 3: 3 普通 + 2 快速（stock 15）
 		[{"type": "zombie_normal", "count": 3}, {"type": "zombie_fast", "count": 2}],
-		# Wave 4: 3 快速 + 2 重装（stock 20）
+		[{"type": "zombie_normal", "count": 2}, {"type": "zombie_fast", "count": 3}, {"type": "zombie_heavy", "count": 1}],
 		[{"type": "zombie_fast", "count": 3}, {"type": "zombie_heavy", "count": 2}],
-		# Wave 5: 2 普通 + 3 快速 + 2 重装（stock 27）
-		[{"type": "zombie_normal", "count": 2}, {"type": "zombie_fast", "count": 3}, {"type": "zombie_heavy", "count": 2}],
-		# Wave 6: 3 重装（stock 30）
-		[{"type": "zombie_heavy", "count": 3}],
+		[{"type": "zombie_normal", "count": 2}, {"type": "zombie_fast", "count": 2}, {"type": "zombie_heavy", "count": 1}],
 	],
 }
 
