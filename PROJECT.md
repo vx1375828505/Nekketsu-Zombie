@@ -60,12 +60,8 @@
 hot-blood-zombie/
 ├── scenes/              # 场景文件
 │   ├── main.tscn        # 主场景（战斗+波次+商店流程）
-│   ├── enemy.tscn       # 敌人场景
 │   └── player.tscn      # 玩家场景
 ├── scripts/             # 游戏逻辑脚本
-│   ├── main.gd          # 主控制器（波次/金币/商店/胜负判定）
-│   ├── enemy.gd         # 敌人逻辑（类型/动画/掉落）
-│   ├── enemy_spawner.gd # 敌人生成器
 │   └── hud.gd           # HUD（金币/击杀数显示）
 ├── assets/              # 游戏资源
 │   ├── characters/      # 主角帧贴图（3110张）

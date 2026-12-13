@@ -1,5 +1,7 @@
 # 战斗核心框架说明 (COMBAT_FRAMEWORK.md)
 
+> 2026-12-13：这份文档讲的是早期 6 波原型（`main.gd` / `enemy.gd` / `enemy_spawner.gd` / `hitbox.gd` / `enemy.tscn`），这些文件已删除。正式流程看 `game.gd` / `player.gd` / `zombie.gd`。
+
 ## 架构概览
 
 ```
