@@ -2,8 +2,9 @@ class_name CombatConfig
 extends RefCounted
 ## 战斗数值中心配置（本项目自己定的数值）
 ##
-## 注意：现在的正式流程（main.tscn → game.gd / player.gd / zombie.gd）不读这个文件，
-## 只有早期原型 main.gd / enemy.gd / enemy_spawner.gd 在用。保留它是为了以后把数值集中到一处。
+## 注意：现在没有脚本读这个文件。正式流程（main.tscn → game.gd / player.gd / zombie.gd）的数值写在各自脚本里；
+## 早期 6 波原型（main.gd / enemy.gd / enemy_spawner.gd / hitbox.gd / enemy.tscn）已在 2026-12-13 删除。
+## 保留它是为了以后把数值集中到一处。
 ##
 ## 设计规则（2026-12-13 后端重写，不引用任何其它游戏的数据）：
 ## 1. 节奏：以 60fps 为准。轻攻击一整套约 0.33 秒（一秒能出三下），

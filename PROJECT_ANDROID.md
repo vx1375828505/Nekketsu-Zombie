@@ -114,13 +114,13 @@ hot-blood-zombie/
 ├── scenes/                    # 场景文件
 │   ├── main.tscn              # 主场景
 │   ├── player.tscn            # 玩家
-│   ├── enemy.tscn / zombie.tscn / boss.tscn / elite.tscn
+│   ├── zombie.tscn / boss.tscn / elite.tscn
 │   ├── level1~5.tscn           # 5 个关卡
 │   ├── shop.tscn / hud.tscn / select.tscn / title.tscn
 │   ├── vehicle.tscn / bullet.tscn / grenade.tscn
 │   └── touch_controls.tscn     # 虚拟触控
 ├── scripts/                   # GDScript 脚本
-│   ├── player.gd / enemy.gd / boss.gd
+│   ├── player.gd / boss.gd
 │   ├── game.gd / economy.gd / achievements.gd
 │   └── ...
 ├── assets/

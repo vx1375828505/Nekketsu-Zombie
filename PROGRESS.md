@@ -120,7 +120,8 @@
 ### 2026-12-13（后端：combat_config.gd 换成自己定的战斗数值）
 - **为什么**：`scripts/combat_config.gd` 原来的数值和注释写明是从别的游戏逆向来的。现在换成本项目按自己的规则算出来的数值，注释里不再引用别的游戏。
 - **新规则**（写在文件开头）：轻拳 5 伤害当 1 个单位；轻攻击一套约 0.33 秒，每重一档起手和收招 ×1.25；顿帧 ≈ 伤害 ÷ 170 秒；丧尸血量按「几下打死」倒推（普通 90 / 快速 260 / 重装 1200），丧尸伤害按「几下打死玩家」倒推（玩家 250 血：普通 25 下、快速 9 下、重装 4 下）；6 波共 30 只，同屏最多 6 只。
-- **影响**：正式流程（`main.tscn` → `game.gd` / `player.gd` / `zombie.gd`）不读这个文件，只有早期原型 `main.gd` / `enemy.gd` / `enemy_spawner.gd` 在用，所以现在的手感和难度不变。
+- **影响**：正式流程（`main.tscn` → `game.gd` / `player.gd` / `zombie.gd`）不读这个文件，所以现在的手感和难度不变。
+- **删掉没在用的早期 6 波原型**：`scripts/main.gd`、`scripts/enemy.gd`、`scripts/enemy_spawner.gd`、`scripts/hitbox.gd`、`scenes/enemy.tscn`。删前查过：场景、project.godot 的 autoload、测试和 CI 都没有引用它们。PROJECT.md / PROJECT_ANDROID.md / 项目完整说明.md 的目录树同步删掉，COMBAT_FRAMEWORK.md 开头加了说明。`combat_config.gd` 现在没人读，先留着。
 - **验证**：import 零脚本错误；冒烟测试没有新失败（只剩 PR #17 修的两个老错误）；`tools/balance_audit.py` 结果不变（它读的是关卡配置）。
 
 ### 2026-12-12（4.0：阶段 6 打磨收官——新手教学关、8 关数值平衡、60 帧性能优化、正式签名打包）
