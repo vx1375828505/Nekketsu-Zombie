@@ -130,8 +130,21 @@
 - **改了哪里**：`character_data.gd`（name/desc）、`story_data.gd`（`HERO_NAMES`、对话里的「鬼冢」）、`enemy_defs.gd`（Boss display_name/title）、`economy.gd`（必杀书说明）、`scenes/hud.tscn`、`scenes/select.tscn`、`tests/smoke.gd` 断言、README / PROJECT.md / PROJECT_ANDROID.md，及几处注释。
 - **招式也换了**（skill_id 不变，只改显示名）：马赫踢 → 雷鸣踢（雷堂迅）、马赫拳 → 迅雷拳（轰烈太）、人间鱼雷 → 落雷冲（雷鸣寺霆）。改在 `economy.gd` 必杀书、`smoke.gd` 断言、README、路线图。
 - **没改**：贴图路径（等 Gemini 的原创帧表）；`docs/_*.md` 和情报报告里分析原版游戏的旧文档；PROGRESS 历史记录；通用词「大地震击」「旋风踢」「热血」（游戏名本身就叫热血僵尸）。
-- **验证**：本地 import 零脚本错误；冒烟测试除了 PR #17 修的两个老错误外没有新错误，和 PR #17 合起来跑「全部通过」；截图确认选人页和 Boss 血条显示新名字。
+- **验证**：本地 import 零脚本错误；合并 PR #16～#18 后冒烟测试「全部通过」，零脚本错误；截图确认选人页和 Boss 血条显示新名字。
 - **字体注意**：项目字体 `fusion-pixel-12px-proportional-zh_hans.ttf` 没有假名（ヤミ / ソラ / マチ / ヨゾラ），日文汉字 駆 砕 稲 黒 有。假名要补字体才能保持像素风。
+
+### 2026-12-13（后端：原创角色帧表规格、角色设定草案、CombatBus 计划，只有文档）
+- **为什么**：仓库里 5 个主角和 Boss 鬼冢的贴图（`assets/characters/{kunio,riki,sugata,gouda,onizuka}`）是从原版游戏里抠出来的，不能继续用。12-13 和 Gemini 商定：换成原创角色，玩法不变；Gemini 画图，后端定格式、改代码。
+- 新增 `docs/CHARACTER_SPRITE_SPEC.md`：64×64 格子、脚底对齐 y=60、主角 20 个动作行（基础 10 行 + 按 `player.gd` 实际用到的补 10 行：上勾拳、飞踢、下蹲、三种持枪变体、举东西、扔、抓摔、起身）、Boss 额外 9 行、`frames.json` 格式（含命中帧、握枪点）、枪单独叠加、代码怎么读、要改的引用位置。
+- 新增 `docs/plans/原创角色设定草案.md`：5 个主角 + 第 1 章 Boss 的原创设定，每人 2 个名字待作者挑；**还没改代码里的名字**。
+- 新增 `docs/COMBAT_BUS_PLAN.md`：战斗事件总线 7 个信号的发射点（文件:行），未实现。
+
+### 2026-12-13（后端：冒烟测试修两个老错误，CI 冒烟测试改成真会拦）
+- **为什么**：作者 12-13 把工作分成「Gemini 前端 / Claude 后端」。本地用 Godot 4.3 跑 PR #16 时发现 main 上本来就有两个错误，而 CI 的冒烟测试是「非阻塞」的，加上 GDScript 的 `assert` 失败不会让进程退出、最后照样打印「全部通过」，所以这两个错一直没人发现。
+- **`scripts/story_data.gd:194`**：`hero_id()` 直接写了 Autoload 全局名 `CharacterData`，`--script` 模式下没有这个全局名 → `story_data.gd` 编译失败，连带 `pack_loader.gd`、`dialog_box.gd`、`tests/smoke.gd` 都报编译错误。改成从 `/root/CharacterData` 取，找不到就回退 `pompadour`。游戏里行为不变。
+- **`tests/smoke.gd` `_test_dlc_registry`**：续章剧情包 `dlc/chapter2` 也会登记到 `DlcRegistry`（3 关），断言「启用后关卡正好 1 条」不再成立。改成「启用前 + 1」。
+- **`.github/workflows/godot-ci.yml`**：导入跑两遍（第一遍字体还没导入，会有一条正常的字体 ERROR），第二遍日志里有 `SCRIPT ERROR` / `Parse Error` 就失败；冒烟测试先删 `app_userdata`，日志里有 `SCRIPT ERROR` / `Parse Error` 或没打印「全部通过」就失败。
+- **本地验证**：main + 本改动，跑 `tools/fetch_v40_assets.py` 后 import + smoke 零脚本错误，「全部通过」。
 
 ### 2026-12-12（4.0：阶段 6 打磨收官——新手教学关、8 关数值平衡、60 帧性能优化、正式签名打包）
 - **6.1 新手教学关（第 0 关）**：新增 `scripts/tutorial_controller.gd`，标题页新增「新手教学」入口并接入 `select.gd`、`game.gd`、`game_profile.gd`；依次引导「左右移动 → 开枪射击 → 近战拳踢 → 收枪/掏枪 → 投掷手雷 → 捡起篮球扔出 → 毕业实战（2 只练习丧尸）」，带 35% 血量保护、跳过按钮与完成结算跳转第 1 关。

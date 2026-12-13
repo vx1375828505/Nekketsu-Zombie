@@ -153,6 +153,29 @@ func _refresh_items() -> void:
 
 
 var _item_refresh_t := 0.0
+var _fps_label: Label = null
+var _fps_refresh_t := 0.0
+
+
+func apply_hud_settings() -> void:
+	var show_fps := bool(GameProfile.setting("show_fps", false))
+	if show_fps and _fps_label == null:
+		_fps_label = Label.new()
+		_fps_label.name = "FpsLabel"
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -130
+		_fps_label.offset_right = -14
+		_fps_label.offset_top = 66
+		_fps_label.offset_bottom = 92
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fps_label.add_theme_font_size_override("font_size", 18)
+		_fps_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.55))
+		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override("outline_size", 5)
+		add_child(_fps_label)
+	if _fps_label:
+		_fps_label.visible = show_fps
 
 
 func _process(delta: float) -> void:
@@ -160,6 +183,11 @@ func _process(delta: float) -> void:
 	if _item_refresh_t <= 0.0 and _item_player != null:
 		_item_refresh_t = 0.25
 		_refresh_items()
+	if _fps_label and _fps_label.visible:
+		_fps_refresh_t -= delta
+		if _fps_refresh_t <= 0.0:
+			_fps_refresh_t = 0.3
+			_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
 func _ready() -> void:
@@ -168,6 +196,7 @@ func _ready() -> void:
 	_start_coin_blink()
 	_apply_mobile_layout()
 	_apply_safe_area()
+	apply_hud_settings()
 
 
 # V2.4 手机布局重排：屏幕下方只留摇杆和按键，信息全部挪到上方，互不遮挡。

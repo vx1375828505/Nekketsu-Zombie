@@ -1,0 +1,179 @@
+class_name HD2DLighting
+extends Node2D
+# V4.3 HD-2D 动态光影与前景视差层（替代粗糙的 3D 方块建模 Stage3D）
+# 1. 场景专属动态 2D 氛围灯晕（商店街暖红灯笼 / 霓虹青粉招牌 / 铁桥警示红灯 / 工厂生化绿光）
+# 2. 前景高速视差剪影层（z_index = 45, scroll_scale = 1.18），复刻《合金弹头》《怒之铁拳4》2.5D 纵深感
+# 3. 完整接入画质设置（quality: high/medium/low、hd2d_lighting、bloom）
+
+var theme_name := "city1"
+var ground_y := 490.0
+var world_left := 0.0
+var world_right := 1280.0
+
+var _time := 0.0
+var _lights: Array = []          # [{pos: Vector2, radius: float, color: Color, phase: float, speed: float}]
+var _fg_layer: Parallax2D = null
+var _fg_canvas: Node2D = null
+var _bloom_enabled := true
+var _lighting_enabled := true
+
+const THEME_PALETTES := {
+	"city1": {
+		"colors": [Color(1.0, 0.42, 0.18), Color(1.0, 0.78, 0.35), Color(0.25, 0.88, 1.0)],
+		"fg_col": Color(0.08, 0.04, 0.06, 0.82),
+		"fg_style": "poles",
+	},
+	"city2": {
+		"colors": [Color(1.0, 0.62, 0.24), Color(1.0, 0.86, 0.48), Color(1.0, 0.38, 0.25)],
+		"fg_col": Color(0.09, 0.06, 0.08, 0.78),
+		"fg_style": "guardrail",
+	},
+	"city3": {
+		"colors": [Color(1.0, 0.18, 0.62), Color(0.16, 0.92, 1.0), Color(1.0, 0.78, 0.22)],
+		"fg_col": Color(0.04, 0.05, 0.11, 0.85),
+		"fg_style": "neon_poles",
+	},
+	"city4": {
+		"colors": [Color(1.0, 0.22, 0.15), Color(1.0, 0.56, 0.22), Color(1.0, 0.82, 0.40)],
+		"fg_col": Color(0.07, 0.05, 0.05, 0.84),
+		"fg_style": "truss",
+	},
+	"factory": {
+		"colors": [Color(0.32, 1.0, 0.38), Color(1.0, 0.52, 0.14), Color(0.85, 1.0, 0.25)],
+		"fg_col": Color(0.05, 0.07, 0.06, 0.86),
+		"fg_style": "beams",
+	},
+	"subway": {
+		"colors": [Color(0.35, 0.88, 1.0), Color(1.0, 0.85, 0.45), Color(1.0, 0.28, 0.22)],
+		"fg_col": Color(0.04, 0.05, 0.07, 0.85),
+		"fg_style": "beams",
+	},
+	"hospital": {
+		"colors": [Color(0.45, 1.0, 0.75), Color(0.92, 0.98, 1.0), Color(1.0, 0.25, 0.25)],
+		"fg_col": Color(0.04, 0.07, 0.06, 0.82),
+		"fg_style": "poles",
+	},
+	"harbor": {
+		"colors": [Color(1.0, 0.65, 0.25), Color(0.28, 0.78, 1.0), Color(1.0, 0.32, 0.20)],
+		"fg_col": Color(0.05, 0.06, 0.09, 0.84),
+		"fg_style": "truss",
+	},
+}
+
+
+func setup(theme: String, gy: float, wl: float, wr: float) -> void:
+	theme_name = theme if THEME_PALETTES.has(theme) else "city1"
+	ground_y = gy
+	world_left = wl
+	world_right = wr
+	_build_lights()
+	_build_foreground_parallax()
+	apply_graphics_settings()
+
+
+func _build_lights() -> void:
+	_lights.clear()
+	var pal: Dictionary = THEME_PALETTES[theme_name]
+	var cols: Array = pal["colors"]
+	var span := maxf(1200.0, world_right - world_left + 600.0)
+	var step := 220.0
+	var count := int(ceil(span / step))
+	var start_x := world_left - 240.0
+	for i in count:
+		var lx := start_x + float(i) * step + float((i * 53) % 70)
+		var ly := ground_y - 120.0 - float((i * 37) % 85)
+		var c: Color = cols[i % cols.size()]
+		var rad := 62.0 + float((i * 29) % 44)
+		_lights.append({
+			"pos": Vector2(lx, ly),
+			"radius": rad,
+			"color": c,
+			"phase": float(i) * 1.17,
+			"speed": 1.6 + float(i % 3) * 0.55,
+		})
+
+
+func _build_foreground_parallax() -> void:
+	if _fg_layer and is_instance_valid(_fg_layer):
+		_fg_layer.queue_free()
+	var pal: Dictionary = THEME_PALETTES[theme_name]
+	_fg_layer = Parallax2D.new()
+	_fg_layer.name = "ForegroundParallax"
+	_fg_layer.scroll_scale = Vector2(1.18, 1.0)
+	_fg_layer.repeat_size = Vector2(960.0, 0.0)
+	_fg_layer.repeat_times = 4
+	_fg_layer.z_index = 45
+	_fg_canvas = _ForegroundSilhouettes.new()
+	_fg_canvas.setup(String(pal["fg_style"]), pal["fg_col"], ground_y)
+	_fg_layer.add_child(_fg_canvas)
+	add_child(_fg_layer)
+
+
+func apply_graphics_settings() -> void:
+	var q := String(GameProfile.setting("quality", "high"))
+	_lighting_enabled = bool(GameProfile.setting("hd2d_lighting", true)) and q != "low"
+	_bloom_enabled = bool(GameProfile.setting("bloom", true)) and q == "high"
+	visible = _lighting_enabled
+	if _fg_layer and is_instance_valid(_fg_layer):
+		_fg_layer.visible = _lighting_enabled
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not _lighting_enabled:
+		return
+	_time += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not _lighting_enabled:
+		return
+	var alpha_mul := 0.20 if _bloom_enabled else 0.11
+	for item in _lights:
+		var pos: Vector2 = item["pos"]
+		var r: float = float(item["radius"])
+		var c: Color = item["color"]
+		var pulse := 0.78 + 0.22 * sin(_time * float(item["speed"]) + float(item["phase"]))
+		# 3 层同心柔和光晕（无 Shader 开销，手机端 60 FPS 零掉帧）
+		draw_circle(pos, r * pulse, Color(c.r, c.g, c.b, alpha_mul * 0.42))
+		draw_circle(pos, r * 0.56 * pulse, Color(c.r, c.g, c.b, alpha_mul * 0.75))
+		if _bloom_enabled:
+			draw_circle(pos, r * 0.22 * pulse, Color(minf(1.0, c.r + 0.25), minf(1.0, c.g + 0.25), minf(1.0, c.b + 0.25), alpha_mul * 1.15))
+
+
+class _ForegroundSilhouettes extends Node2D:
+	var _style := "poles"
+	var _col := Color(0.06, 0.05, 0.08, 0.82)
+	var _gy := 490.0
+
+	func setup(style: String, col: Color, gy: float) -> void:
+		_style = style
+		_col = col
+		_gy = gy
+		queue_redraw()
+
+	func _draw() -> void:
+		var bottom_y := _gy + 160.0
+		var top_y := _gy - 340.0
+		match _style:
+			"poles", "neon_poles":
+				for x in [120.0, 620.0]:
+					draw_rect(Rect2(x, top_y, 14.0, bottom_y - top_y), _col)
+					draw_rect(Rect2(x - 16.0, top_y + 42.0, 46.0, 6.0), _col)
+				draw_line(Vector2(0.0, top_y + 45.0), Vector2(480.0, top_y + 72.0), _col, 2.0)
+				draw_line(Vector2(480.0, top_y + 72.0), Vector2(960.0, top_y + 45.0), _col, 2.0)
+				draw_rect(Rect2(360.0, _gy + 34.0, 22.0, 75.0), _col)
+			"guardrail":
+				draw_rect(Rect2(0.0, _gy + 46.0, 960.0, 10.0), _col)
+				for x in [80.0, 320.0, 560.0, 800.0]:
+					draw_rect(Rect2(x, _gy + 32.0, 14.0, 90.0), _col)
+			"truss":
+				for x in [140.0, 640.0]:
+					draw_rect(Rect2(x, top_y, 18.0, bottom_y - top_y), _col)
+					draw_line(Vector2(x + 9.0, top_y + 20.0), Vector2(x + 150.0, top_y + 180.0), _col, 8.0)
+			"beams":
+				for x in [100.0, 580.0]:
+					draw_rect(Rect2(x, top_y, 20.0, bottom_y - top_y), _col)
+				draw_rect(Rect2(0.0, top_y, 960.0, 22.0), _col)
+				draw_rect(Rect2(0.0, _gy + 52.0, 960.0, 16.0), _col)

@@ -62,6 +62,7 @@ func _run() -> void:
 	_test_v34_progress()
 	_test_v36_stage5_complete()
 	_test_v40_stage6_polish()
+	_test_v43_hd2d_bgm_and_settings()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1097,6 +1098,8 @@ func _test_dlc_registry() -> void:
 	# 启用前：get_all_weapons 不含 DLC 武器
 	var all_w_before = DlcRegistry.get_all_weapons()
 	assert(not all_w_before.has("dlc_sword"), "启用前 get_all_weapons 不含 dlc_sword")
+	# 剧情包（如 dlc/chapter2）也会登记到 DlcRegistry，所以关卡数按「启用前 + 1」比
+	var levels_before := DlcRegistry.get_all_levels().size()
 	# 启用 DLC
 	DlcRegistry.enable_dlc("test_dlc", true)
 	assert(DlcRegistry.is_dlc_enabled("test_dlc"), "启用后 is_dlc_enabled 为 true")
@@ -1108,7 +1111,7 @@ func _test_dlc_registry() -> void:
 	# get_all_characters/enemies/levels
 	assert(DlcRegistry.get_all_characters().size() == 1, "启用后 get_all_characters 含 1 条")
 	assert(DlcRegistry.get_all_enemies().size() == 1, "启用后 get_all_enemies 含 1 条")
-	assert(DlcRegistry.get_all_levels().size() == 1, "启用后 get_all_levels 含 1 条")
+	assert(DlcRegistry.get_all_levels().size() == levels_before + 1, "启用后 get_all_levels 多 1 条")
 	# 禁用 DLC
 	DlcRegistry.enable_dlc("test_dlc", false)
 	assert(not DlcRegistry.is_dlc_enabled("test_dlc"), "禁用后 is_dlc_enabled 为 false")
@@ -2080,3 +2083,51 @@ func _test_v40_stage6_polish() -> void:
 	zc.queue_free()
 	p25.queue_free()
 	print("v40 stage6 polish ok")
+
+
+# ---- V4.2/V4.3：7 首 44.1kHz 循环 BGM + 5 标签手游设置 + HD-2D 5 关全景背景与动态光影 ----
+func _test_v43_hd2d_bgm_and_settings() -> void:
+	# 1. 7 首玩家自选循环 BGM 歌单与 OGG 文件校验（若包已同步则严格检验全部 7 首）
+	assert(SoundKit.PLAYLIST_TRACKS.size() == 7, "V4.2 BGM 歌单包含全部 7 首音乐")
+	assert(SoundKit.LOOP_MODES.has("list") and SoundKit.LOOP_MODES.has("shuffle") and SoundKit.LOOP_MODES.has("single"), "支持列表/随机/单曲三种循环模式")
+	if DirAccess.dir_exists_absolute("res://tools/v42_bgm_pack"):
+		for i in range(1, 8):
+			assert(FileAccess.file_exists("res://assets/audio/bgm/bgm_0%d.ogg" % i), "44.1kHz 立体声 BGM 文件存在：bgm_0%d.ogg" % i)
+	SoundKit.set_loop_mode("shuffle")
+	assert(SoundKit.get_loop_mode() == "shuffle", "循环模式切换并持久化正常")
+	SoundKit.set_loop_mode("list")
+
+	# 2. 手游级设置模块默认键、重置与 5 大页签切换校验
+	GameProfile.reset_settings()
+	assert(bool(GameProfile.setting("hd2d_lighting", false)) == true, "HD-2D 光影与前景视差默认开启")
+	assert(bool(GameProfile.setting("bloom", false)) == true, "HD-2D 辉光默认开启")
+	assert(int(GameProfile.setting("fps_limit", 0)) == 60, "帧率上限默认 60 FPS")
+	GameProfile.set_setting("show_fps", true)
+	assert(bool(GameProfile.setting("show_fps", false)) == true, "显示实时 FPS 设置保存正常")
+	var sp := SettingsPanel.new()
+	root.add_child(sp)
+	for tid in ["audio", "gameplay", "controls", "graphics", "data"]:
+		sp.switch_tab(tid)
+	sp.close()
+	GameProfile.reset_settings()
+
+	# 3. V4.3 主线 5 关 1280x720 HD-2D 全景背景与 HD2DLighting 动态光影校验
+	if DirAccess.dir_exists_absolute("res://tools/v43_hd2d_pack"):
+		for stg in ["city1", "city2", "city3", "city4", "factory"]:
+			assert(FileAccess.file_exists("res://assets/backgrounds/" + stg + "/bg_hd.png"), "V4.3 HD-2D 背景存在：" + stg)
+	for th in ["city1", "city2", "city3", "city4", "factory", "subway", "harbor"]:
+		var hl := HD2DLighting.new()
+		root.add_child(hl)
+		hl.setup(th, 490.0, 0.0, 1280.0)
+		assert(hl.get_node_or_null("ForegroundParallax") != null, "HD2DLighting 前景视差层已构建：" + th)
+		hl.queue_free()
+	var bd := Backdrop.new()
+	root.add_child(bd)
+	bd.build("city1", 490.0, 0.0, 1280.0)
+	assert(bd.hd2d_lighting != null, "Backdrop 自动挂载 HD2DLighting")
+	bd.queue_free()
+
+	# 4. 屏幕空间冲击波扭曲 Shader 加载校验
+	var sh := load("res://assets/shaders/shockwave.gdshader")
+	assert(sh != null, "V4.2 shockwave.gdshader 加载成功")
+	print("v43 hd2d bgm and settings ok")
