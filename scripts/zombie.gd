@@ -663,6 +663,9 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 		if fx_c and fx_c.has_method("text"):
 			fx_c.text(global_position + Vector2(0, -64 + depth_y), "破招 COUNTER!", Color(1.0, 0.88, 0.22))
 		SoundKit.play("crit_hit", 0.0, 0.06)
+		var bus_c := get_node_or_null("/root/CombatBus")
+		if bus_c:
+			bus_c.counter.emit(global_position, player if is_instance_valid(player) else null, self)
 	_death_kind = last_hit_kind
 	last_hit_kind = "bullet"
 	hp -= dmg
@@ -676,6 +679,9 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -26), dmg, is_melee, hp <= 0)
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.hit_landed.emit(global_position + Vector2(0, -26), dmg, is_melee, bus.is_crit(dmg, is_melee, hp <= 0), hp <= 0)
 	# V2.1 人形敌受击：15% 概率弹出短痛呼气泡
 	if humanoid and hp > 0 and randf() < 0.15:
 		var hurt_lines := ["痛！", "哇！", "该死！"]

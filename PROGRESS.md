@@ -124,6 +124,13 @@
 - **`export_presets.cfg`**：`include_filter` 加 `assets/characters/*/frames.json`，不然 APK 里没有这个文件。
 - **测试**：`smoke.gd` 加 `_test_sprite_sheet()`，现画一张测试帧表放 `user://`，测读取、切帧、退回表、缺必需动作时不用、玩家接上 / 换回旧贴图、枪口位置。
 
+### 2026-12-13（后端：CombatBus 战斗事件总线）
+- **为什么**：前端（特效、音效、HUD、震屏）以后订阅战斗事件，不用再改 `player.gd` / `zombie.gd` / `boss.gd`。按 `docs/COMBAT_BUS_PLAN.md` 做。
+- **新增** `scripts/combat_bus.gd`，在 `project.godot` 注册 Autoload `CombatBus`。7 个信号：`shot_fired`、`weapon_switched`、`hit_landed`、`counter`、`boss_enter`、`boss_charge`、`weather_changed`，外加 `is_crit()` 暴击规则（和 `fx.gd` 一样）。
+- **发射点**：`player.gd`（开枪；`weapon_changed` 转发）、`zombie.gd`（挨打、破招）、`elite.gd`（挨打）、`boss.gd`（挨打、出招预警）、`game.gd`（`spawn_boss`）、`weather.gd`（`set_weather`）。
+- **顺手修**：`boss.gd` 的伤害数字原来在格挡减伤、弱点 ×2 之前就弹出来，显示的不是真正扣的血；现在挪到算完之后。除此之外不改任何逻辑和数值。`fx.gd`、`sound.gd` 没动（前端的文件）。
+- **测试**：`tests/smoke.gd` 加 `_test_combat_bus()`，检查每个信号发的次数和参数（Boss 登场因为 `main.tscn` 在 `--script` 模式起不来，改成检查 `spawn_boss` 里有发射行）。本地 import 零错误、冒烟「全部通过」；实机跑第 1 关 + 生成 Boss 无脚本错误。
+
 ### 2026-12-13（后端：combat_config.gd 换成自己定的战斗数值）
 - **为什么**：`scripts/combat_config.gd` 原来的数值和注释写明是从别的游戏逆向来的。现在换成本项目按自己的规则算出来的数值，注释里不再引用别的游戏。
 - **新规则**（写在文件开头）：轻拳 5 伤害当 1 个单位；轻攻击一套约 0.33 秒，每重一档起手和收招 ×1.25；顿帧 ≈ 伤害 ÷ 170 秒；丧尸血量按「几下打死」倒推（普通 90 / 快速 260 / 重装 1200），丧尸伤害按「几下打死玩家」倒推（玩家 250 血：普通 25 下、快速 9 下、重装 4 下）；6 波共 30 只，同屏最多 6 只。

@@ -64,6 +64,7 @@ func _run() -> void:
 	_test_v40_stage6_polish()
 	_test_v43_hd2d_bgm_and_settings()
 	_test_sprite_sheet()
+	_test_combat_bus()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -2223,3 +2224,98 @@ func _test_sprite_sheet() -> void:
 	p.queue_free()
 	SpriteSheet.clear_cache()
 	print("sprite sheet ok")
+
+
+# ---- 2026-12-13 CombatBus 战斗事件总线：7 种信号都要在对的时刻发一次、参数对 ----
+func _test_combat_bus() -> void:
+	# --script 模式不会自动加载 Autoload，手动挂到 /root/CombatBus
+	var bus: Node = root.get_node_or_null("CombatBus")
+	var own_bus := bus == null
+	if own_bus:
+		bus = load("res://scripts/combat_bus.gd").new()
+		bus.name = "CombatBus"
+		root.add_child(bus)
+	var got := {}
+	var rec := func(sig: String, args: Array) -> void:
+		if not got.has(sig):
+			got[sig] = []
+		got[sig].append(args)
+	bus.shot_fired.connect(func(w, pos, d): rec.call("shot_fired", [w, pos, d]))
+	bus.weapon_switched.connect(func(w): rec.call("weapon_switched", [w]))
+	bus.hit_landed.connect(func(pos, dmg, melee, crit, kill): rec.call("hit_landed", [pos, dmg, melee, crit, kill]))
+	bus.counter.connect(func(pos, a, t): rec.call("counter", [pos, a, t]))
+	bus.boss_enter.connect(func(id, n): rec.call("boss_enter", [id, n]))
+	bus.boss_charge.connect(func(pos, style): rec.call("boss_charge", [pos, style]))
+	bus.weather_changed.connect(func(w): rec.call("weather_changed", [w]))
+	# 暴击规则
+	assert(bus.is_crit(6, false, false), "伤害 ≥6 算暴击")
+	assert(bus.is_crit(2, true, true), "近战击杀算暴击")
+	assert(not bus.is_crit(2, false, true), "子弹击杀小伤害不算暴击")
+	# 换枪 / 收枪 / 开枪
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	got.clear()
+	assert(p.switch_weapon("machine_gun"), "总线测试：切机枪")
+	assert(got.get("weapon_switched", []).size() == 1 and got["weapon_switched"][0][0] == "machine_gun", "换枪发 weapon_switched 一次，参数是武器名")
+	p.switch_weapon("shotgun")
+	p.weapon_ammo["shotgun"] = 5
+	p.shoot_cooldown = 0.0
+	p._try_shoot()
+	assert(got.get("shot_fired", []).size() == 1, "霰弹开一枪只发一次 shot_fired")
+	assert(got["shot_fired"][0][0] == "shotgun" and got["shot_fired"][0][2] == int(p.facing), "shot_fired 参数：武器名 + 朝向")
+	p.gun_drawn = true
+	p.toggle_gun()
+	assert(got["weapon_switched"].back()[0] == "fist", "收枪发 weapon_switched(\"fist\")")
+	p.queue_free()
+	# 丧尸挨打 + 破招
+	var z := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	root.add_child(z)
+	z.setup(Zombie.Type.WALKER, null)
+	got.clear()
+	z.take_damage(1, true)
+	assert(got.get("hit_landed", []).size() == 1, "丧尸挨一下发一次 hit_landed")
+	var h: Array = got["hit_landed"][0]
+	assert(h[1] == 1 and h[2] == true and h[4] == false, "hit_landed 参数：伤害 1、近战、没死")
+	z.begging = false
+	z.telegraph_timer = 0.5
+	z.take_damage(1, true)
+	assert(got.get("counter", []).size() == 1 and got["counter"][0][2] == z, "红圈预警期间挨打发 counter，target 是丧尸自己")
+	assert(got["hit_landed"].back()[4] == true, "打死时 hit_landed 的 kill = true")
+	z.queue_free()
+	# 精英
+	var e: Node = load("res://scenes/elite.tscn").instantiate()
+	e.elite_id = "bosozoku_leader"
+	root.add_child(e)
+	got.clear()
+	e.take_damage(7, false)
+	assert(got.get("hit_landed", []).size() == 1 and got["hit_landed"][0][3] == true, "精英挨 7 点发 hit_landed，算暴击")
+	e.queue_free()
+	# Boss：伤害数字是减伤 / 弱点算完之后的；出招预警
+	var b: Node = load("res://scenes/boss.tscn").instantiate()
+	root.add_child(b)
+	got.clear()
+	b.weak_point_active = true
+	b.take_damage(10, false)
+	assert(got.get("hit_landed", []).size() == 1 and got["hit_landed"][0][1] == 20, "Boss 弱点挨打：hit_landed 报的是翻倍后的 20")
+	b.weak_point_active = false
+	b._warn("slam")
+	assert(got.get("boss_charge", []).size() == 1 and got["boss_charge"][0][1] == "slam", "Boss 出招预警发 boss_charge(\"slam\")")
+	b.queue_free()
+	# 天气
+	var w := Weather.new()
+	root.add_child(w)
+	got.clear()
+	w.set_weather("storm")
+	w.set_weather("no_such_weather")
+	assert(got.get("weather_changed", []).size() == 2, "换两次天气发两次 weather_changed")
+	assert(got["weather_changed"][0][0] == "storm" and got["weather_changed"][1][0] == "clear", "找不到的天气名传 clear")
+	w.queue_free()
+	# Boss 登场：完整的 main.tscn 在 --script 模式下起不来（Economy 等 Autoload 不在），这里检查 spawn_boss 里有发射行
+	var gsrc := FileAccess.get_file_as_string("res://scripts/game.gd")
+	var sb := gsrc.find("func spawn_boss(")
+	var sb_end := gsrc.find("\nfunc ", sb + 10)
+	var sb_body := gsrc.substr(sb, sb_end - sb)
+	assert(sb >= 0 and sb_body.find("boss_enter.emit(boss_id, boss_name)") > 0, "spawn_boss 里发 boss_enter(boss_id, display_name)")
+	if own_bus:
+		bus.queue_free()
+	print("combat bus ok")

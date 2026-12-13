@@ -1,7 +1,7 @@
-# CombatBus 战斗事件总线（计划，未实现）
+# CombatBus 战斗事件总线（已实现）
 
 > 2026-12-13 Claude（后端）起草。目的：前端（特效、音效、HUD、震屏）不再去改 `player.gd` / `zombie.gd` / `boss.gd` 里面的代码，而是**订阅**后端发出的战斗事件。后端负责在对的时刻发事件，前端负责「看起来、听起来怎么样」。
-> 状态：计划。信号名和参数和 Gemini 对过；实现时只加 1 个 Autoload + 下表的发射行，不改现有逻辑。
+> 状态：2026-12-13 已实现（`scripts/combat_bus.gd` + 下表的发射行）。`weapon_switched` 实际做法：`player.gd` 在 `_ready()` 里把自己的 `weapon_changed` 信号转发到总线，所以上表 4 个地方都自动覆盖。`fx.gd` 没动，暴击规则在 `CombatBus.is_crit()` 里抄了一份，前端迁移后再统一。Boss 的伤害数字已挪到减伤 / 弱点算完之后。
 
 ## 1. Autoload
 
