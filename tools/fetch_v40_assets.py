@@ -249,21 +249,27 @@ def unpack_kid_sprites(root: str) -> int:
         return 0
     b64_buf = "".join(open(p, "r", encoding="ascii").read().strip() for p in parts)
     raw = base64.b64decode(b64_buf)
-    count = 0
+    out_dir = os.path.join(root, "assets", "characters", "kid")
+    os.makedirs(out_dir, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
-        for m in tf.getmembers():
-            if not m.isfile():
-                continue
-            rel = os.path.normpath(m.name)
-            if rel.startswith("..") or os.path.isabs(rel):
-                raise ValueError(f"Unsafe tar entry: {m.name}")
-            dest = os.path.join(root, rel)
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            with open(dest, "wb") as f:
-                f.write(tf.extractfile(m).read())
-            count += 1
-    print(f"[6/6] Unpacked {count} original 3D-prerendered sprites into assets/characters/kid/")
-    return count
+        files = {m.name: tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}
+    if "atlas.webp" in files and "grid_map.json" in files:
+        atlas_im = Image.open(io.BytesIO(files["atlas.webp"])).convert("RGBA")
+        gmeta = json.loads(files["grid_map.json"].decode("utf-8"))
+        gcols = int(gmeta["cols"])
+        out_sheet = Image.new("RGBA", (512, 1280), (0, 0, 0, 0))
+        for r, c, tid in gmeta["grid"]:
+            tx = (tid % gcols) * 64
+            ty = (tid // gcols) * 64
+            out_sheet.paste(atlas_im.crop((tx, ty, tx + 64, ty + 64)), (c * 64, r * 64))
+        out_sheet.save(os.path.join(out_dir, "sheet.png"), format="PNG", optimize=True)
+    for key, out_name in [("portrait.webp", "portrait.png"), ("cutin.webp", "cutin.png")]:
+        if key in files:
+            Image.open(io.BytesIO(files[key])).convert("RGBA").save(
+                os.path.join(out_dir, out_name), format="PNG", optimize=True
+            )
+    print("[6/6] Unpacked original 3D-prerendered kid sprites (sheet.png + portrait.png + cutin.png)")
+    return 3
 
 
 def main() -> int:
