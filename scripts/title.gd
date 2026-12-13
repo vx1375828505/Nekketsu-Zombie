@@ -10,6 +10,7 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
+	Engine.max_fps = int(GameProfile.setting("fps_limit", 60))
 	PackLoader.ensure_loaded()
 	SoundKit.music("title")
 	SoundKit.ambient("")
@@ -183,7 +184,9 @@ func _open_challenges() -> void:
 func _open_settings() -> void:
 	var sp := SettingsPanel.new()
 	add_child(sp)
-	sp.closed.connect(func() -> void: _start_btn.grab_focus())
+	sp.closed.connect(func() -> void:
+		_refresh_diff()
+		_start_btn.grab_focus())
 
 
 func _open_codex() -> void:
