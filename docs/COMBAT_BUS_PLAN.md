@@ -37,7 +37,7 @@ if bus:
 | 信号 | 文件:行 | 在哪发 | 备注 |
 |---|---|---|---|
 | `shot_fired` | `scripts/player.gd:1031`（`_try_shoot()` 里 `SoundKit.play(current_weapon…)` 那行） | 每扣一次扳机发**一次**，不是每颗弹片一次（霰弹 5 颗也只发 1 次） | `dir = facing`；`muzzle_pos = get_muzzle_pos()`；手雷走 `throw_grenade()`（`:981`），不算开枪；炮台支援 `_trigger_turret_support()`（`:2245`）要不要算，等前端说 |
-| `weapon_switched` | `scripts/player.gd:870`（`switch_weapon()` 里 `weapon_changed.emit`）、`:910`（`toggle_gun()`）、`:1659`（`reset()`）、`:2135`（道具把枪收掉） | 换枪、打空自动切回手枪、掏枪 / 收枪 | 收枪传 `"fist"`；`player.gd` 本身已有 `weapon_changed` 信号，总线只是转发一份 |
+| `weapon_switched` | `scripts/player.gd:870`（`switch_weapon()` 里 `weapon_changed.emit`）、`:910`（`toggle_gun()`）、`:1659`（`reset()`）、`:2135`（本关禁枪时自动收枪） | 换枪、打空自动切回手枪、掏枪 / 收枪 | 收枪传 `"fist"`；`player.gd` 本身已有 `weapon_changed` 信号，总线只是转发一份 |
 | `hit_landed` | `scripts/zombie.gd:678`、`scripts/elite.gd:313`、`scripts/boss.gd:468`（三处都是现在调 `_fx.hit(...)` 的地方） | 敌人每挨一下 | `kill = hp <= 0`；`crit = is_crit(...)`。**Boss 要挪位置**：`boss.gd` 现在在格挡减伤、弱点 ×2 **之前**就调 `_fx.hit`，显示的伤害数字不对；总线的发射放到伤害算完之后（顺手把 `_fx.hit` 也挪过去） |
 | `counter` | `scripts/zombie.gd:659-665`（`telegraph_timer > 0.0` 分支，现在弹「破招 COUNTER!」那里） | 敌人在红圈预警期间被打中 | `target = self`；`take_damage()` 没有攻击者参数，`attacker` 先用丧尸当前追的 `player`。以后要准确，再给 `take_damage` 加可选的 `source` 参数（调用方有 20 多处，单独做） |
 | `boss_enter` | `scripts/game.gd:1517`（`spawn_boss()` 里 `hud.show_boss_bar(...)` 之后） | Boss 生成时 | `boss_name` 用 `display_name`，没有就用 `name` |
