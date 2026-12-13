@@ -1097,6 +1097,8 @@ func _test_dlc_registry() -> void:
 	# 启用前：get_all_weapons 不含 DLC 武器
 	var all_w_before = DlcRegistry.get_all_weapons()
 	assert(not all_w_before.has("dlc_sword"), "启用前 get_all_weapons 不含 dlc_sword")
+	# 剧情包（如 dlc/chapter2）也会登记到 DlcRegistry，所以关卡数按「启用前 + 1」比
+	var levels_before := DlcRegistry.get_all_levels().size()
 	# 启用 DLC
 	DlcRegistry.enable_dlc("test_dlc", true)
 	assert(DlcRegistry.is_dlc_enabled("test_dlc"), "启用后 is_dlc_enabled 为 true")
@@ -1108,7 +1110,7 @@ func _test_dlc_registry() -> void:
 	# get_all_characters/enemies/levels
 	assert(DlcRegistry.get_all_characters().size() == 1, "启用后 get_all_characters 含 1 条")
 	assert(DlcRegistry.get_all_enemies().size() == 1, "启用后 get_all_enemies 含 1 条")
-	assert(DlcRegistry.get_all_levels().size() == 1, "启用后 get_all_levels 含 1 条")
+	assert(DlcRegistry.get_all_levels().size() == levels_before + 1, "启用后 get_all_levels 多 1 条")
 	# 禁用 DLC
 	DlcRegistry.enable_dlc("test_dlc", false)
 	assert(not DlcRegistry.is_dlc_enabled("test_dlc"), "禁用后 is_dlc_enabled 为 false")

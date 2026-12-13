@@ -117,6 +117,13 @@
 
 ## 📝 改动记录（新的写在最上面）
 
+### 2026-12-13（后端：冒烟测试修两个老错误，CI 冒烟测试改成真会拦）
+- **为什么**：作者 12-13 把工作分成「Gemini 前端 / Claude 后端」。本地用 Godot 4.3 跑 PR #16 时发现 main 上本来就有两个错误，而 CI 的冒烟测试是「非阻塞」的，加上 GDScript 的 `assert` 失败不会让进程退出、最后照样打印「全部通过」，所以这两个错一直没人发现。
+- **`scripts/story_data.gd:194`**：`hero_id()` 直接写了 Autoload 全局名 `CharacterData`，`--script` 模式下没有这个全局名 → `story_data.gd` 编译失败，连带 `pack_loader.gd`、`dialog_box.gd`、`tests/smoke.gd` 都报编译错误。改成从 `/root/CharacterData` 取，找不到就回退 `pompadour`。游戏里行为不变。
+- **`tests/smoke.gd` `_test_dlc_registry`**：续章剧情包 `dlc/chapter2` 也会登记到 `DlcRegistry`（3 关），断言「启用后关卡正好 1 条」不再成立。改成「启用前 + 1」。
+- **`.github/workflows/godot-ci.yml`**：导入跑两遍（第一遍字体还没导入，会有一条正常的字体 ERROR），第二遍日志里有 `SCRIPT ERROR` / `Parse Error` 就失败；冒烟测试先删 `app_userdata`，日志里有 `SCRIPT ERROR` / `Parse Error` 或没打印「全部通过」就失败。
+- **本地验证**：main + 本改动，跑 `tools/fetch_v40_assets.py` 后 import + smoke 零脚本错误，「全部通过」。
+
 ### 2026-12-12（4.0：阶段 6 打磨收官——新手教学关、8 关数值平衡、60 帧性能优化、正式签名打包）
 - **6.1 新手教学关（第 0 关）**：新增 `scripts/tutorial_controller.gd`，标题页新增「新手教学」入口并接入 `select.gd`、`game.gd`、`game_profile.gd`；依次引导「左右移动 → 开枪射击 → 近战拳踢 → 收枪/掏枪 → 投掷手雷 → 捡起篮球扔出 → 毕业实战（2 只练习丧尸）」，带 35% 血量保护、跳过按钮与完成结算跳转第 1 关。
 - **6.2 8 关数值平衡**：新增 `tools/balance_audit.py` 审计全 8 关（主线 5 关 + 续章 DLC 3 关）波次、敌数、变异数、总/峰值 EHP、刷怪间隔与难度指数，完整记录于 `docs/plans/数值平衡表.md`。
