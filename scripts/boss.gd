@@ -1,6 +1,6 @@
 class_name Boss
 extends CharacterBody2D
-# V2.3 人形格斗战 Boss：暴走族总长/学生会会长，会格斗技、会嘲讽、会叫人。
+# V2.3 人形格斗战 Boss：夜鸦团总长/学生会会长，会格斗技、会嘲讽、会叫人。
 # 数据从 EnemyDefs.get_boss_def(boss_id) 读取，兼容 V1.x~V2.2 所有公共接口。
 
 @export var boss_id: String = "street_boss"
@@ -135,7 +135,7 @@ func _ready() -> void:
 	add_to_group("boss")
 	_apply_phase_def(1)
 	emit_signal("hp_changed", hp, max_hp)
-	# V3.0 换皮：总长鬼冢 = 放大的鬼冢像素人物；终章白岳 = 巨大的紫色变异丧尸
+	# V3.0 换皮：总长黒雷 = 放大的人物像素图（待换原创）；终章白岳 = 巨大的紫色变异丧尸
 	if boss_id == "final_boss":
 		SkinKit.apply(visual, "gray", 35.0, 110.0, Color(0.85, 0.6, 1.0))
 	else:

@@ -621,7 +621,7 @@ func _test_character_select() -> void:
 	assert(cd.get_available_ids().size() >= 4, "可选角色至少 4 个")
 	# get_character 返回正确数据
 	var fighter = cd.get_character("fighter")
-	assert(fighter.get("name") == "格斗专家", "fighter 名称正确")
+	assert(fighter.get("name") == "连雷铁拳砕ヤミ", "fighter 名称正确")
 	assert(fighter.get("atk_mult") == 1.3, "fighter 攻击倍率 1.3")
 	# 玩家属性注入（player._ready 会自动从 /root/CharacterData 读取）
 	var p := load("res://scenes/player.tscn").instantiate() as Player
@@ -1433,10 +1433,10 @@ func _test_v22_special_skills() -> void:
 		var c = cd.get_character(cid)
 		assert(c.has("special_skill"), "%s 含 special_skill" % cid)
 		assert(c.has("special_damage"), "%s 含 special_damage" % cid)
-	assert(cd.get_character("pompadour").get("special_skill") == "mach_kick", "飞机头=马赫踢")
-	assert(cd.get_character("bosozoku").get("special_damage") == 8, "人间鱼雷伤害 8（贵≠强）")
+	assert(cd.get_character("pompadour").get("special_skill") == "mach_kick", "飞机头=雷鸣踢")
+	assert(cd.get_character("bosozoku").get("special_damage") == 8, "落雷冲伤害 8（贵≠强）")
 	# Economy 解锁/查询
-	assert(econ.has_special_unlocked("pompadour") == false, "初始未解锁马赫踢")
+	assert(econ.has_special_unlocked("pompadour") == false, "初始未解锁雷鸣踢")
 	econ.unlock_special("mach_kick")
 	assert(econ.has_special_unlocked("pompadour") == true, "解锁后 has_special_unlocked 为 true")
 	# Player 已习得 → 释放个人武技
@@ -1487,13 +1487,13 @@ func _test_v22_shop_skill_books() -> void:
 		assert(it.get("category") == "skill", "%s 属于 skill 分类" % bid)
 		assert(it.has("skill_id"), "%s 含 skill_id" % bid)
 		assert(int(it.get("price", 0)) > 0, "%s 有正价格" % bid)
-	# 人间鱼雷最贵
-	assert(economy.SHOP_ITEMS["book_human_torpedo"]["price"] == 8000, "人间鱼雷之书 8000")
+	# 落雷冲最贵
+	assert(economy.SHOP_ITEMS["book_human_torpedo"]["price"] == 8000, "落雷冲之书 8000")
 	# 购买必杀书后解锁对应技
 	economy.coins = 10000
 	var p := load("res://scenes/player.tscn").instantiate() as Player
 	root.add_child(p)
-	assert(economy.buy_item("book_mach_kick", p), "购买马赫踢之书成功")
+	assert(economy.buy_item("book_mach_kick", p), "购买雷鸣踢之书成功")
 	assert(economy.is_special_learned("mach_kick"), "购买后 mach_kick 已习得")
 	assert(economy.has_special_unlocked("pompadour"), "pompadour 已解锁个人武技")
 	p.queue_free()
@@ -1573,8 +1573,8 @@ func _test_v22_vending_machine() -> void:
 func _test_v23_boss_humanoid_data() -> void:
 	# street_boss 人形身份
 	var sdef = EnemyDefs.get_boss_def("street_boss")
-	assert(sdef.get("display_name") == "暴走族总长·鬼冢", "street_boss display_name 正确")
-	assert(sdef.get("title") == "被改造的暴走族总长", "street_boss title 正确")
+	assert(sdef.get("display_name") == "黒雷夜鸦啼ヨゾラ", "street_boss display_name 正确")
+	assert(sdef.get("title") == "被改造的夜鸦团总长", "street_boss title 正确")
 	assert(sdef.get("humanoid") == true, "street_boss humanoid=true")
 	var s_lines: Array = sdef.get("taunt_lines", [])
 	assert(s_lines.size() == 5, "street_boss 嘲讽台词 5 条")
@@ -1591,8 +1591,8 @@ func _test_v23_boss_humanoid_data() -> void:
 	var bs := load("res://scenes/boss.tscn")
 	var b := bs.instantiate() as Boss
 	root.add_child(b)
-	assert(b.display_name == "暴走族总长·鬼冢", "Boss 实例 display_name 落地")
-	assert(b.title == "被改造的暴走族总长", "Boss 实例 title 落地")
+	assert(b.display_name == "黒雷夜鸦啼ヨゾラ", "Boss 实例 display_name 落地")
+	assert(b.title == "被改造的夜鸦团总长", "Boss 实例 title 落地")
 	assert(b.humanoid == true, "Boss 实例 humanoid=true")
 	assert(b.taunt_lines.size() == 5, "Boss 实例 taunt_lines 5 条")
 	b.queue_free()

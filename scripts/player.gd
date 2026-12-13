@@ -241,7 +241,7 @@ func apply_character(char_id: String) -> void:
 	var actual_max := int(100 * char_hp_mult)
 	hp = actual_max
 	hp_changed.emit(hp, actual_max)
-	# V2.4 角色外观：换成该角色自己的贴图（原来所有角色共用国夫贴图、只整体染色，
+	# V2.4 角色外观：换成该角色自己的贴图（原来所有角色共用主角 1 的贴图、只整体染色，
 	# 挨打后染色还会丢失，看起来忽黄忽白）
 	if visual != null:
 		visual.modulate = Color.WHITE

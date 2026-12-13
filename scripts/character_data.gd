@@ -5,8 +5,8 @@ extends Node
 const CHARACTERS := {
 	"pompadour": {
 		"sprite": "res://assets/characters/kunio/000.png",  # V2.4 游戏内贴图
-		"name": "飞机头主角",
-		"desc": "速度/攻击/体力三项均衡，推荐新手",
+		"name": "雷霆急使駆街头",
+		"desc": "雷霆组 · 均衡型：速度/攻击/体力三项均衡，推荐新手",
 		"color": Color(1, 0.85, 0.3, 1),
 		"speed_mult": 1.0,
 		"atk_mult": 1.0,
@@ -23,8 +23,8 @@ const CHARACTERS := {
 	},
 	"fighter": {
 		"sprite": "res://assets/characters/riki/000.png",  # V2.4 游戏内贴图
-		"name": "格斗专家",
-		"desc": "拳脚伤害高、连击更强，但体力略低",
+		"name": "连雷铁拳砕ヤミ",
+		"desc": "雷霆组 · 连击型：拳脚伤害高、连击更强，但体力略低",
 		"color": Color(0.9, 0.3, 0.2, 1),
 		"speed_mult": 1.0,
 		"atk_mult": 1.3,
@@ -40,8 +40,8 @@ const CHARACTERS := {
 	},
 	"sprinter": {
 		"sprite": "res://assets/characters/sugata/000.png",  # V2.4 游戏内贴图
-		"name": "疾风飞毛腿",
-		"desc": "移动/跳跃速度大幅提升，攻击略低",
+		"name": "稲妻少年翔ソラ",
+		"desc": "雷霆组 · 速度型：移动/跳跃速度大幅提升，攻击略低",
 		"color": Color(0.3, 0.8, 1.0, 1),
 		"speed_mult": 1.4,
 		"atk_mult": 0.85,
@@ -57,8 +57,8 @@ const CHARACTERS := {
 	},
 	"tank": {
 		"sprite": "res://assets/characters/gouda/000.png",  # V2.4 游戏内贴图
-		"name": "铁壁壮汉",
-		"desc": "体力高、抗击打强、近战范围大，但移动慢",
+		"name": "铁壁雷神守マチ",
+		"desc": "雷霆组 · 重装型：体力高、抗击打强、近战范围大，但移动慢",
 		"color": Color(0.5, 0.5, 0.55, 1),
 		"speed_mult": 0.75,
 		"atk_mult": 1.1,
@@ -74,8 +74,8 @@ const CHARACTERS := {
 	},
 	"bosozoku": {
 		"sprite": "res://assets/characters/onizuka/000.png",  # V2.4 游戏内贴图
-		"name": "暴走族总长",
-		"desc": "高攻高速但体力最低（隐藏角色，通关第一章解锁）",
+		"name": "黒雷夜鸦啼ヨゾラ",
+		"desc": "夜鸦团总长：高攻高速但体力最低（隐藏角色，通关第一章解锁）",
 		"color": Color(0.8, 0.2, 0.8, 1),
 		"speed_mult": 1.3,
 		"atk_mult": 1.4,

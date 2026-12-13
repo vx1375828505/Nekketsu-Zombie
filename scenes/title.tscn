@@ -269,7 +269,7 @@ offset_right = 966.0
 offset_bottom = 705.0
 color = Color(0.12, 0.11, 0.10, 1)
 
-; ===== 角色：国夫（白色立领学兰）=====
+; ===== 角色：急使（贴图待换原创）=====
 [node name="HeroK" type="Control" parent="."]
 offset_left = 505.0
 offset_top = 508.0
@@ -372,7 +372,7 @@ offset_right = 46.0
 offset_bottom = 35.0
 color = Color(0.08, 0.06, 0.06, 1)
 
-; ===== 角色：阿力（蓝色学兰）=====
+; ===== 角色：铁拳（贴图待换原创）=====
 [node name="CharaTex" type="TextureRect" parent="HeroK"]
 offset_left = 6.0
 offset_top = 18.0
