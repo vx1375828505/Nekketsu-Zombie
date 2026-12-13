@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_v36_stage5_complete()
 	_test_v40_stage6_polish()
 	_test_v43_hd2d_bgm_and_settings()
+	_test_sprite_sheet()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -2131,3 +2132,94 @@ func _test_v43_hd2d_bgm_and_settings() -> void:
 	var sh := load("res://assets/shaders/shockwave.gdshader")
 	assert(sh != null, "V4.2 shockwave.gdshader 加载成功")
 	print("v43 hd2d bgm and settings ok")
+
+
+# ---- 2026-12-13 原创帧表读取（docs/CHARACTER_SPRITE_SPEC.md）----
+# 用代码现画一张 8 列 × 20 行的测试帧表放到 user://，不依赖美术
+func _make_test_sheet(dir: String, drop_anim: String = "") -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var img := Image.create(512, 1280, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for row in 20:
+		for col in 4:
+			img.fill_rect(Rect2i(col * 64 + 24, row * 64 + 8, 16, 52), Color(0.2 + row * 0.03, 0.4, 0.8, 1.0))
+	img.save_png(dir + "sheet.png")
+	var names := ["idle", "walk", "run", "punch", "kick", "jump", "shoot", "hurt", "knockdown", "special",
+		"uppercut", "jump_kick", "crouch", "walk_shoot", "jump_shoot", "crouch_shoot", "carry", "throw", "grab", "getup"]
+	var counts := [2, 4, 4, 3, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 1, 1, 2, 2, 2, 2]
+	var anims := {}
+	for i in names.size():
+		if names[i] == drop_anim:
+			continue
+		var a := {"row": i, "frames": counts[i], "fps": 8, "loop": names[i] in ["idle", "walk", "run", "walk_shoot", "carry"]}
+		if names[i] in ["punch", "kick"]:
+			a["hit_frame"] = 1
+		if names[i].ends_with("shoot"):
+			var pts := []
+			for f in counts[i]:
+				pts.append([46, 33])
+			a["hand"] = pts
+		anims[names[i]] = a
+	var info := {"id": "test", "sheet": "sheet.png", "cell": [64, 64], "feet": [32, 60], "body_height": 52, "anims": anims}
+	var f := FileAccess.open(dir + "frames.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(info))
+	f.close()
+
+
+func _test_sprite_sheet() -> void:
+	SpriteSheet.clear_cache()
+	# 没有帧表的目录：返回 null，玩家继续用旧贴图
+	assert(not SpriteSheet.has_sheet("res://assets/characters/pompadour/"), "还没画的角色没有帧表")
+	assert(SpriteSheet.load_frames("res://assets/characters/pompadour/") == null, "没有帧表时 load_frames 返回 null")
+	var dir := "user://sheet_test/full/"
+	_make_test_sheet(dir)
+	var info := SpriteSheet.load_info(dir)
+	assert(not info.is_empty(), "测试帧表读取成功")
+	var sf := SpriteSheet.load_frames(dir)
+	assert(sf != null and sf.has_animation("idle") and sf.get_frame_count("walk") == 4, "SpriteFrames：每个动作一条动画，帧数对")
+	assert(sf.get_frame_count("knockdown") == 2 and sf.get_animation_loop("idle") and not sf.get_animation_loop("punch"), "循环 / 不循环按 frames.json")
+	var at := sf.get_frame_texture("kick", 1) as AtlasTexture
+	assert(at != null and at.region == Rect2(64, 4 * 64, 64, 64), "kick 第 2 帧切在第 4 行第 2 格")
+	# 缺可选动作：按退回表找
+	var dir2 := "user://sheet_test/no_run/"
+	_make_test_sheet(dir2, "run")
+	var info2 := SpriteSheet.load_info(dir2)
+	assert(SpriteSheet.resolve(info2, "run") == "walk", "缺 run 退回 walk")
+	assert(SpriteSheet.resolve(info2, "no_such") == "idle", "不认识的动作退回 idle")
+	# 缺必需动作：整张不合格，当作没有帧表
+	var dir3 := "user://sheet_test/no_kick/"
+	_make_test_sheet(dir3, "kick")
+	assert(not SpriteSheet.has_sheet(dir3), "缺必需动作 kick 的帧表不用")
+	assert(SpriteSheet.validate({"cell": [64, 64], "feet": [32, 60], "body_height": 52, "anims": {}}, Vector2(500, 640)).size() > 0, "图片宽度不是 64 的倍数要报错")
+	# 玩家接上帧表：CharaTex 隐藏，换成 CharaSheet，状态对应动作
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	p._setup_sheet(dir)
+	var spr := p.visual.get_node_or_null("CharaSheet") as AnimatedSprite2D
+	assert(spr != null and spr.visible, "有帧表时生成 CharaSheet")
+	assert(not (p.visual.get_node("CharaTex") as Sprite2D).visible, "有帧表时旧贴图隐藏")
+	assert(is_equal_approx(spr.scale.x, 61.2 / 52.0), "按 body_height 缩放到和现在一样高")
+	assert(spr.offset == Vector2(0, -28), "脚底点对齐（feet 32,60）")
+	assert(p._pose_to_anim(p.POSE_IDLE) == "idle" and p._pose_to_anim(p.POSE_DOWN) == "knockdown", "姿势号对应动作名")
+	p.gun_drawn = false
+	p._update_pose_frame(0.016)
+	assert(spr.animation == "idle" or spr.animation == "jump", "没在地上时播 jump，站着播 idle")
+	p._hurt_time = 0.3
+	p._update_pose_frame(0.016)
+	assert(spr.animation == "hurt", "挨打播 hurt")
+	p._hurt_time = 0.0
+	p._show_pose(p.POSE_KICK, 0.25)
+	p._update_pose_frame(0.016)
+	assert(spr.animation == "kick" or spr.animation == "jump_kick", "出脚播 kick")
+	p._pose_timer = 0.0
+	p.gun_drawn = true
+	p._update_pose_frame(0.016)
+	assert(String(spr.animation).ends_with("shoot"), "掏枪播持枪动作")
+	var mz := p.get_muzzle_pos()
+	assert(mz.x > p.global_position.x, "枪口在身前（按 hand 点算）")
+	# 换回没有帧表的角色：旧贴图回来
+	p._setup_sheet("res://assets/characters/pompadour/")
+	assert((p.visual.get_node("CharaTex") as Sprite2D).visible and p._sheet_spr == null, "没有帧表时回到旧贴图")
+	p.queue_free()
+	SpriteSheet.clear_cache()
+	print("sprite sheet ok")
