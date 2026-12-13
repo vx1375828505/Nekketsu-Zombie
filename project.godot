@@ -25,6 +25,7 @@ CharacterData="*res://scripts/character_data.gd"
 MenuPad="*res://scripts/menu_pad.gd"
 Fx="*res://scripts/fx.gd"
 Sound="*res://scripts/sound.gd"
+CombatBus="*res://scripts/combat_bus.gd"
 
 [display]
 

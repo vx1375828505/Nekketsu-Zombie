@@ -206,6 +206,8 @@ var _bot_p1_stationary_time: float = 0.0   # P1 站定时长累积
 
 func _ready() -> void:
 	add_to_group("players")
+	# CombatBus：换枪 / 掏枪 / 收枪 都转发一份给前端
+	weapon_changed.connect(_bus_weapon_switched)
 	# V1.2：根据 P1/P2 选人结果注入角色属性（Autoload 不存在时用默认均衡型）
 	var cd := get_node_or_null("/root/CharacterData")
 	if cd != null:
@@ -997,6 +999,12 @@ func throw_grenade() -> void:
 
 
 # 当前帧的枪口世界坐标（持枪姿势帧里记录了枪口像素位置）
+func _bus_weapon_switched(weapon_id: String) -> void:
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.weapon_switched.emit(weapon_id)
+
+
 func get_muzzle_pos() -> Vector2:
 	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
 	var ch := _aim_char_key()
@@ -1029,6 +1037,9 @@ func _try_shoot() -> void:
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
 	SoundKit.play(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.shot_fired.emit(String(current_weapon), muzzle, int(facing))
 	match current_weapon:
 		"pistol", "machine_gun", "rocket":
 			shoot_requested.emit(muzzle, d)
