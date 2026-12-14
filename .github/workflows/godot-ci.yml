@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq ffmpeg
           command -v node >/dev/null 2>&1 || sudo apt-get install -y -qq nodejs
           python3 -m pip install --quiet pillow
@@ -56,6 +56,14 @@ jobs:
             assets/items/
             assets/audio/sfx/
             assets/audio/bgm/
+            assets/fonts/fusion-pixel-12px-proportional-ja-kana.ttf
+            assets/characters/kid/
+            assets/characters/thunder_courier/
+            assets/characters/thunder_fist/
+            assets/characters/thunder_dash/
+            assets/characters/thunder_guard/
+            assets/characters/thunder_crow/
+            assets/characters/thunder_boss/
           retention-days: 1
 
   test:

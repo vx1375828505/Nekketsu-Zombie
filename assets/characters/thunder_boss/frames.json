@@ -1,0 +1,30 @@
+{
+  "id": "thunder_boss",
+  "sheet": "sheet.png",
+  "cell": [64, 64],
+  "feet": [32, 60],
+  "body_height": 58,
+  "anims": {
+    "idle":         {"row": 0,  "frames": 2, "fps": 4,  "loop": true},
+    "walk":         {"row": 1,  "frames": 4, "fps": 7,  "loop": true},
+    "run":          {"row": 2,  "frames": 4, "fps": 10, "loop": true},
+    "punch":        {"row": 3,  "frames": 3, "fps": 12, "loop": false, "hit_frame": 1},
+    "kick":         {"row": 4,  "frames": 3, "fps": 10, "loop": false, "hit_frame": 1},
+    "jump":         {"row": 5,  "frames": 2, "fps": 6,  "loop": false},
+    "hurt":         {"row": 7,  "frames": 2, "fps": 10, "loop": false},
+    "knockdown":    {"row": 8,  "frames": 2, "fps": 6,  "loop": false},
+    "special":      {"row": 9,  "frames": 3, "fps": 10, "loop": false, "hit_frame": 1},
+    "uppercut":     {"row": 10, "frames": 2, "fps": 12, "loop": false, "hit_frame": 1},
+    "jump_kick":    {"row": 11, "frames": 2, "fps": 10, "loop": false, "hit_frame": 1},
+    "crouch":       {"row": 12, "frames": 1, "fps": 1,  "loop": false},
+    "punch_combo":  {"row": 20, "frames": 3, "fps": 12, "loop": false, "hit_frame": 1},
+    "dash_charge":  {"row": 21, "frames": 2, "fps": 10, "loop": false, "hit_frame": 1},
+    "body_slam":    {"row": 22, "frames": 3, "fps": 10, "loop": false, "hit_frame": 2},
+    "taunt":        {"row": 23, "frames": 2, "fps": 5,  "loop": false},
+    "phase_change": {"row": 24, "frames": 2, "fps": 6,  "loop": false},
+    "beg":          {"row": 25, "frames": 2, "fps": 5,  "loop": true},
+    "high_kick":    {"row": 26, "frames": 2, "fps": 12, "loop": false, "hit_frame": 1},
+    "boss_throw":   {"row": 27, "frames": 3, "fps": 10, "loop": false, "release_frame": 2},
+    "block":        {"row": 28, "frames": 1, "fps": 1,  "loop": false}
+  }
+}

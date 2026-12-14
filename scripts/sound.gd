@@ -63,6 +63,31 @@ func _ready() -> void:
 	if not LOOP_MODES.has(_loop_mode):
 		_loop_mode = "list"
 	apply_settings()
+	call_deferred("_connect_combat_bus")
+
+
+func _connect_combat_bus() -> void:
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus == null:
+		return
+	if bus.has_signal("weapon_switched") and not bus.weapon_switched.is_connected(_on_bus_weapon_switched):
+		bus.weapon_switched.connect(_on_bus_weapon_switched)
+	if bus.has_signal("counter") and not bus.counter.is_connected(_on_bus_counter):
+		bus.counter.connect(_on_bus_counter)
+	if bus.has_signal("boss_charge") and not bus.boss_charge.is_connected(_on_bus_boss_charge):
+		bus.boss_charge.connect(_on_bus_boss_charge)
+
+
+func _on_bus_weapon_switched(weapon_id: String) -> void:
+	play("ui_move" if weapon_id == "fist" else "reload", -4.0, 0.08)
+
+
+func _on_bus_counter(_pos: Vector2, _attacker: Node, _target: Node) -> void:
+	play("crit_hit", -2.0, 0.05)
+
+
+func _on_bus_boss_charge(_pos: Vector2, _style: String) -> void:
+	play("shockwave", -5.0, 0.1)
 
 
 func _has_playlist_assets() -> bool:
