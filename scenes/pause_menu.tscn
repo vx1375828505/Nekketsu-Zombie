@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_pm"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/ui_pausemenu_bg_yamada.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/pause_menu_bg.png" id="2_bg"]
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 12
 process_mode = 3

@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/select.gd" id="1_select"]
-[ext_resource type="Texture2D" path="res://assets/ui/icon_yellow_01.png" id="2_deco"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/select_star_deco.png" id="2_deco"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start"]
 bg_color = Color(1, 0.82, 0.25, 1)

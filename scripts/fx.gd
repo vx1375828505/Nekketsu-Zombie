@@ -148,6 +148,44 @@ func _ready() -> void:
 	_ui = CanvasLayer.new()
 	_ui.layer = 40
 	add_child(_ui)
+	call_deferred("_connect_combat_bus")
+
+
+func _connect_combat_bus() -> void:
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus == null:
+		return
+	if bus.has_signal("shot_fired") and not bus.shot_fired.is_connected(_on_bus_shot_fired):
+		bus.shot_fired.connect(_on_bus_shot_fired)
+	if bus.has_signal("counter") and not bus.counter.is_connected(_on_bus_counter):
+		bus.counter.connect(_on_bus_counter)
+	if bus.has_signal("boss_enter") and not bus.boss_enter.is_connected(_on_bus_boss_enter):
+		bus.boss_enter.connect(_on_bus_boss_enter)
+	if bus.has_signal("boss_charge") and not bus.boss_charge.is_connected(_on_bus_boss_charge):
+		bus.boss_charge.connect(_on_bus_boss_charge)
+
+
+func _on_bus_shot_fired(weapon_id: String, muzzle_pos: Vector2, dir: int) -> void:
+	if weapon_id == "fist" or _active_fx >= _fx_budget():
+		return
+	play_sheet("hit_spark", muzzle_pos + Vector2(dir * 6, 0), dir, Color(1.0, 0.92, 0.55), 0.55, 53)
+
+
+func _on_bus_counter(pos: Vector2, _attacker: Node, _target: Node) -> void:
+	play_sheet("parry", pos, 1, Color(0.35, 0.95, 1.0), 0.95, 58)
+	hitstop(0.06)
+	shake(5.5, 0.16)
+
+
+func _on_bus_boss_enter(_boss_id: String, _boss_name: String) -> void:
+	camera_punch(0.14, 0.45)
+	shake(5.0, 0.25)
+
+
+func _on_bus_boss_charge(pos: Vector2, style: String) -> void:
+	if _active_fx >= _fx_budget():
+		return
+	play_sheet("ground_slam" if style == "slam" else "crit_hit", pos, 1, Color(1.0, 0.35, 0.25), 0.72, 54)
 
 
 func _world() -> Node:

@@ -596,9 +596,9 @@ func _test_character_select() -> void:
 	var cd = cd_script.new()
 	cd.name = "CharacterData"
 	root.add_child(cd)
-	# 至少 4 个角色（实际 6 个：5 个 + 2026-12-13 加的小侠）
+	# 至少 4 个角色（实际 11 个：原版 5 位 FC + 小侠 + 5 位雷电小队新角）
 	assert(cd.CHARACTERS.size() >= 4, "至少 4 个可选角色")
-	assert(cd.CHARACTERS.size() == 6, "实际 6 个角色（含隐藏）")
+	assert(cd.CHARACTERS.size() == 11, "实际 11 个角色（原版 5 位 FC + 小侠 + 5 位雷电小队新角）")
 	# 角色属性倍率互异（不全是 1.0）
 	var has_diff_speed = false
 	var has_diff_atk = false
