@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq ffmpeg
           command -v node >/dev/null 2>&1 || sudo apt-get install -y -qq nodejs
           python3 -m pip install --quiet pillow
