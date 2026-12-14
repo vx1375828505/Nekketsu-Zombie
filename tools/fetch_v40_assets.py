@@ -328,6 +328,26 @@ def unpack_thunder_roster(root: str) -> int:
     return total
 
 
+def unpack_ui_v46(root: str) -> int:
+    pack_dir = os.path.join(root, "tools", "v46_ui_pack")
+    if not os.path.isdir(pack_dir):
+        print("[9/9] No v46_ui_pack found, skipping original pixel UI unpack")
+        return 0
+    out_dir = os.path.join(root, "assets", "ui_v46")
+    os.makedirs(out_dir, exist_ok=True)
+    count = 0
+    for fname in sorted(os.listdir(pack_dir)):
+        if not fname.endswith(".b64"):
+            continue
+        png_name = fname[:-4]
+        raw = base64.b64decode(open(os.path.join(pack_dir, fname), "r", encoding="ascii").read())
+        with open(os.path.join(out_dir, png_name), "wb") as f:
+            f.write(raw)
+        count += 1
+    print(f"[9/9] Unpacked {count} original v4.6 pixel-art UI textures to assets/ui_v46/")
+    return count
+
+
 def main() -> int:
     target = sys.argv[1] if len(sys.argv) > 1 else ROOT
     unpack_bundled_pngs(target)
@@ -338,7 +358,8 @@ def main() -> int:
     unpack_kid_sprites(target)
     unpack_kana_font(target)
     unpack_thunder_roster(target)
-    print("All v4.0~v4.5 binary art, font & audio assets ready!")
+    unpack_ui_v46(target)
+    print("All v4.0~v4.6 binary art, UI, font & audio assets ready!")
     return 0
 
 

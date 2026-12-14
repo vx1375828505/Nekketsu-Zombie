@@ -64,6 +64,7 @@ jobs:
             assets/characters/thunder_guard/
             assets/characters/thunder_crow/
             assets/characters/thunder_boss/
+            assets/ui_v46/
           retention-days: 1
 
   test:
