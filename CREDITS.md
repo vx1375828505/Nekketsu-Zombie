@@ -14,6 +14,7 @@
 | Dungeon Crawl Stone Soup Tiles (`rltiles` 32×32 像素道具与元素图标) | DCSS 社区画师群 | CC0 1.0 | https://github.com/crawl/crawl/tree/master/crawl-ref/source/rltiles | 15 个元素石、卷轴、丹药、道具与食物图标（`assets/items/`） |
 | 续章 3 套 16-bit 像素街景与 4 套街头可破坏道具（自动贩卖机/木箱/油桶/垃圾桶） | 本项目生成并经最近邻像素化与手工抠图处理 | MIT（本项目同协议） | 本仓库 `assets/backgrounds/{subway,hospital,harbor}/bg_full.png`、`assets/props/` | 续章地铁/医院/码头背景及全关卡可破坏道具 |
 | 原创「雷霆组」5 名独立新主角 + 小侠 + 变异 Boss 像素精灵表、头像与觉醒特写 | 本项目原创生成并经像素量化与 64×64 脚底对齐归一化 | MIT（本项目同协议） | 本仓库 `assets/characters/{kid,thunder_courier,thunder_fist,thunder_dash,thunder_guard,thunder_crow,thunder_boss}/` | 原创新角色战斗动画、像素头像与觉醒特写（与原版 FC 5 人共存） |
+| 9 张原创像素风界面贴图（血条外框、武器底板、暂停菜单背景、选人星徽、4 个触屏功能键、虚拟摇杆底座） | 本项目原创重画（v4.6） | MIT（本项目同协议） | 本仓库 `assets/ui_v46/` | 替换全部 9 张原版 UI 贴图（`hud` / `pause_menu` / `select` / `touch_controls`）；原 `assets/ui/` 已从安卓包隔离 |
 
 处理说明：
 - 街景原图为 1920x1080（4 倍放大的像素画），用最近邻缩小到 480x270 存入仓库（无损），游戏里再放大显示。

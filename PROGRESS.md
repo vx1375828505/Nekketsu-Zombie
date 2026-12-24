@@ -125,6 +125,19 @@
 
 ## 📝 改动记录（新的写在最上面）
 
+### 2026-12-24（第 1 批集成：PR #24/#28/#25 合并验证 + 安卓包旧素材隔离 + 缺口与真机清单）
+- **独立集成草稿分支**：`ai/gemini/zombie-integration`（基于 PR #28 `d73e146`，保留全部二进制精灵/字体/UI 包无损，不直接合并 `main`、不发版）。
+- **已整合 PR #25（小侠打磨）**：
+  - `scripts/character_data.gd`：`kid` 增加 `height_scale: 0.78`。
+  - `scripts/player.gd`：新增 `_apply_height_scale()`（脚底保持 `22.1`，独立复制 `CollisionShape2D.shape` 不影响 2P）、`POSE_SPECIAL := 800`、`_special_anim_time()`，释放 `fake_beam` 时播放 `special` 动作。
+  - `tests/smoke.gd`：接入 `_test_kid_polish()` 覆盖身高缩放、脚底对齐、碰撞框隔离与 `special` 动作。
+- **安卓包旧素材隔离（零删除 Git 历史文件）**：
+  - 在 `export_presets.cfg` 设置 `exclude_filter="assets/characters/_original_backup/*,assets/characters/_extract_log.txt,assets/enemies/*,assets/ui/*"`，将 2763 个零引用旧素材隔离出新 APK（`assets/ui/` 9 张在用贴图已由 PR #28 全部切换为原创 `assets/ui_v46/`）。
+  - 保留原版 5 位主角等历史文件在仓库中不删，后续是否从公开正式版隔离待作者拍板。
+- **文档补齐**：
+  - 更新 `CREDITS.md`（登记 9 张原创 v4.6 UI 贴图）。
+  - 新增/同步 `docs/RIPPED_ASSETS_TO_REPLACE.md`（清查与隔离状态）与 `docs/ART_AND_TEST_CHECKLIST.md`（美术缺口清单、通用安卓真机 8 项测试清单、发布准备与剩余工作）。
+
 ### 2026-12-13（v4.6：11 角色共存完结 + 9 张原创像素 UI 全部重画接入 + 完整进度日志更新）
 - **11 位可玩角色共存版（PR #24，待作者确认后再合并）**：
   - **原版 5 位主角完整保留**：飞机头、格斗家、疾风、铁壁、暴走族旧图与数据原封不动，不删不覆盖。
