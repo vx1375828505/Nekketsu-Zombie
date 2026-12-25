@@ -3,8 +3,8 @@ name: Godot CI 打包
 # 推送/PR 到 main 或 master 时自动执行：
 # 1) 无头导入检查（脚本/场景零错误）
 # 2) 冒烟测试（tests/smoke.gd 全部断言）
-# 3) 安卓 APK 导出（debug 签名，可直接安装验证）
-# 4) 打 tag（v*.*.*）时自动发布 GitHub Release 附带 APK
+# 3) 安卓 APK 导出（分支/PR 未配正式密钥时回退 debug 签名产物供验证；正式版本 tag 禁止回退）
+# 4) 仅显式版本 tag（refs/tags/vX.Y.Z）在正式签名与 --strict-release 门禁通过后才发布 GitHub Release
 #
 # 原理：使用官方 barichello/godot-ci:4.3 镜像，内置 Godot 4.3 headless、
 # Android SDK、JDK17 与导出模板，无需本地任何打包环境。
@@ -181,7 +181,7 @@ jobs:
           echo "--- 覆盖后 settings 内容 ---"
           cat "$HOME/.config/godot/editor_settings-4.3.tres"
 
-      - name: 导出 APK（配置正式密钥则正式签名，否则回退 debug 签名）
+      - name: 导出 APK（正式版本 tag 必须正式签名，分支/PR 可回退 debug 产物）
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -191,6 +191,10 @@ jobs:
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
           mkdir -p build/android
+          IS_RELEASE_TAG=0
+          if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [[ "${GITHUB_REF:-}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            IS_RELEASE_TAG=1
+          fi
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_USER:-}" ] && [ -n "${ANDROID_KEYSTORE_PASS:-}" ]; then
             echo "检测到正式发布密钥，使用 Release 正式签名导出（支持覆盖更新安装）"
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$HOME/.android/release.keystore"
@@ -198,8 +202,11 @@ jobs:
             export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$ANDROID_KEYSTORE_USER"
             export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASS"
             godot --headless --export-release "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          elif [ "$IS_RELEASE_TAG" -eq 1 ]; then
+            echo "::error::正式版本 tag 发布必须配置正式签名 Secrets，禁止回退 debug 签名"
+            exit 1
           else
-            echo "未配置 ANDROID_KEYSTORE_BASE64 等 Secrets，回退为 debug 签名导出（配置方法见 docs/发布签名指南.md）"
+            echo "未配置 ANDROID_KEYSTORE_BASE64 等 Secrets，分支/PR 构建回退为 debug 签名产物供验证（禁止用于正式发布，配置方法见 docs/发布签名指南.md）"
             export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
             export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
             export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
@@ -214,32 +221,72 @@ jobs:
           path: build/android/hot-blood-zombie.apk
           if-no-files-found: error
 
-  release:
-    name: 发布 Release（push 自动发布）
+  release-audit:
+    name: 发布检查脚本单测与产物审计
     needs: export-android
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
       - name: 下载 APK 产物
         uses: actions/download-artifact@v4
         with:
           name: android-apk
           path: build/android/
 
-      - name: 生成版本号
+      - name: 运行发布检查脚本单元测试
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools -p "test_*.py" -v
+
+      - name: 运行草稿期发布资产审查（不阻塞 PR/主线调试产物，仅拦 B/C/D/E 回退与解析错误）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/android_release_check.py --apk build/android/hot-blood-zombie.apk
+
+  release:
+    name: 发布 Release（仅正式版本 tag 门禁发布）
+    needs: [export-android, release-audit]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 下载 APK 产物
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: build/android/
+
+      - name: 校验正式版本号 tag
         id: ver
         shell: bash
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-          else
-            echo "tag=auto-$(date +%Y%m%d-%H%M%S)" >> $GITHUB_OUTPUT
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::非法发布 tag 格式: $TAG（仅允许 vX.Y.Z 或带预发布后缀的语义化版本）"
+            exit 1
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: 正式发布严格门禁检查（--strict-release）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/android_release_check.py \
+            --apk build/android/hot-blood-zombie.apk \
+            --strict-release \
+            --format markdown
 
       - name: 创建 GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: 自动构建 ${{ steps.ver.outputs.tag }}
+          name: 正式发布 ${{ steps.ver.outputs.tag }}
           files: build/android/hot-blood-zombie.apk
           generate_release_notes: true
