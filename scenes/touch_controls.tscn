@@ -1,11 +1,11 @@
 [gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1_tc"]
-[ext_resource type="Texture2D" path="res://assets/ui/nx_button_a_white.png" id="2_btnA"]
-[ext_resource type="Texture2D" path="res://assets/ui/nx_button_b_white.png" id="3_btnB"]
-[ext_resource type="Texture2D" path="res://assets/ui/nx_button_x_white.png" id="4_btnX"]
-[ext_resource type="Texture2D" path="res://assets/ui/nx_button_y_white.png" id="5_btnY"]
-[ext_resource type="Texture2D" path="res://assets/ui/nx_l_stick_white.png" id="6_stick"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/btn_shoot.png" id="2_btnA"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/btn_jump.png" id="3_btnB"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/btn_special.png" id="4_btnX"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/btn_melee.png" id="5_btnY"]
+[ext_resource type="Texture2D" path="res://assets/ui_v46/joystick_base.png" id="6_stick"]
 
 [sub_resource type="StyleBoxFlat" id="sb_pad"]
 bg_color = Color(0.9, 0.9, 0.95, 0.6)
