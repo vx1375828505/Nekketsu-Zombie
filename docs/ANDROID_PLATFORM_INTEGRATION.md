@@ -53,6 +53,7 @@
 - `audit_safe_area()` 现识别 `scripts/safe_area_helper.gd` 内的 `get_display_safe_area` 及各 UI 脚本对 `SafeAreaHelper` 的调用，纳入 `scripts/achievement_panel.gd`，并在 `scripts/touch_controls.gd` 已接入运行时安全区时不再重复报静态 `TOUCH_EDGE_CUTOUT_RISK`。
 - `audit_save_compatibility()` 现检测 `scripts/save_store.gd`（`write_json_atomic` / `.tmp` / `.bak`），在无原始覆写及非字典覆盖风险时输出 `SAVE_HARDENING_OK`。
 - `tools/test_android_release_check.py` 新增 `test_safe_area_helper_and_save_hardening_detection()`，并在 `test_live_repository_audit()` 校验 `SAFE_AREA_UI_OK` / `SAVE_HARDENING_OK` 通过且上述已修复告警不再出现；`LEGACY_SOURCE_REFS_PRESENT` 与 `EXPORT_GROUP_A_NOT_EXCLUDED` 仍保持 `RELEASE_BLOCKER`。
+- `.github/workflows/godot-ci.yml` 的 `on.pull_request.branches` 增加 `'ai/gemini/zombie-integration'`，使基于 `#29`（`0666212`）的堆叠 Draft PR（因 `main` 在 `0e54da5` 修改了 `PROGRESS.md`）可直接无冲突触发全量 CI，且不改动 `push` / `release` 版本 tag 门禁。
 
 ## 三、冲突与零重叠核验
 
