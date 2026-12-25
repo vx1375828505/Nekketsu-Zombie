@@ -4,8 +4,10 @@ extends Node
 
 signal achievement_unlocked(id: String, name: String)
 
+const SaveStore := preload("res://scripts/save_store.gd")
 const SAVE_PATH := "user://achievements.json"
 const SAVE_VERSION := 2  # V2.0 存档 schema 版本号：v1 无 version 字段，v2 增加 version 标记
+var save_path: String = SAVE_PATH
 const POLL_INTERVAL := 0.5
 const ALL_WEAPONS := ["pistol", "machine_gun", "shotgun", "grenade"]
 const DRIVE_SECONDS_FOR_VEHICLE_ACH := 30.0  # 载具撞击无法精确轮询，改用“累计驾驶 30 秒”替代指标
@@ -170,7 +172,8 @@ func _check_v34() -> void:
 		unlock("challenge_one")
 	if cleared >= ModeDefs.challenge_ids().size():
 		unlock("challenge_all")
-	var ranks: Dictionary = GameProfile.data().get("level_rank", {})
+	var raw_ranks: Variant = GameProfile.data().get("level_rank", {})
+	var ranks: Dictionary = raw_ranks if raw_ranks is Dictionary else {}
 	if ranks.values().has("S"):
 		unlock("rank_s")
 	if GameProfile.stat("hell_clears") > 0:
@@ -183,8 +186,12 @@ func _check_v34() -> void:
 				break
 	var got := 0
 	var total := 0
+	var raw_cx: Variant = GameProfile.data().get("codex", {})
+	var cx: Dictionary = raw_cx if raw_cx is Dictionary else {}
 	for kind in ["zombies", "mutants", "bosses", "weapons", "items"]:
-		got += (GameProfile.data()["codex"] as Dictionary).get(kind, {}).size()
+		var book: Variant = cx.get(kind, {})
+		if book is Dictionary:
+			got += (book as Dictionary).size()
 	total = 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size()
 	if got * 2 >= total:
 		unlock("codex_half")
@@ -246,38 +253,55 @@ func _show_toast(name: String) -> void:
 			layer.queue_free())
 
 
-# ---- 本地存档（user:// JSON，V2.0 增加 version 字段）----
+# ---- 本地存档（user:// JSON，V2.0 增加 version 字段，原子写入 + 备份恢复）----
 func save_save() -> void:
 	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stats": stats}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data))
+	SaveStore.write_json_atomic(save_path, data)
 
 
 func load_save() -> void:
 	unlocked = {}
 	stats = {}
 	var need_migrate := false  # 旧档 v1（无 version 字段）需要迁移写回
-	if FileAccess.file_exists(SAVE_PATH):
-		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-		if f:
-			var parsed = JSON.parse_string(f.get_as_text())
-			if parsed is Dictionary:
-				# ---- V2.0 版本检查与迁移 ----
-				if not parsed.has("version"):
-					# v1 旧档：无 version 字段，结构为 {unlocked, stats}，与 v2 字段兼容
-					need_migrate = true
-				else:
-					var ver: int = int(parsed.get("version", 0))
-					if ver > SAVE_VERSION:
-						# 未来版本档：打印警告，仍尽力加载 unlocked/stats
-						push_warning("Achievements: 存档版本 v%d 高于当前 v%d，可能存在兼容性问题" % [ver, SAVE_VERSION])
-					# ver == SAVE_VERSION：直接加载；ver < SAVE_VERSION：当前仅 v1→v2 兼容，同上
-				# 加载数据（任何版本都尽量提取 unlocked/stats）
-				if parsed.get("unlocked") is Dictionary:
-					unlocked = parsed["unlocked"]
-				if parsed.get("stats") is Dictionary:
-					stats = parsed["stats"]
+	var res := SaveStore.read_json_dict(save_path)
+	if bool(res["ok"]):
+		var parsed: Dictionary = res["data"]
+		# ---- V2.0 版本检查与迁移 ----
+		var raw_ver: Variant = parsed.get("version", null)
+		if not SaveStore.is_number(raw_ver) or int(raw_ver) < 1:
+			need_migrate = true
+		else:
+			var ver: int = int(raw_ver)
+			if ver > SAVE_VERSION:
+				push_warning("Achievements: 存档版本 v%d 高于当前 v%d，可能存在兼容性问题" % [ver, SAVE_VERSION])
+
+		# 仅提取合法类型字段（坏字段降级为空/默认值，不崩溃）
+		var raw_ul: Variant = parsed.get("unlocked", null)
+		if raw_ul is Dictionary:
+			for raw_k in (raw_ul as Dictionary).keys():
+				var aid := str(raw_k)
+				if aid != "" and (raw_ul as Dictionary)[raw_k] is bool and bool((raw_ul as Dictionary)[raw_k]):
+					unlocked[aid] = true
+
+		var raw_st: Variant = parsed.get("stats", null)
+		if raw_st is Dictionary:
+			var st_in: Dictionary = raw_st
+			for int_key in ["kills_total", "current_wave", "specials_used", "captures_total"]:
+				var iv: Variant = st_in.get(int_key, 0)
+				stats[int_key] = maxi(int(iv), 0) if SaveStore.is_number(iv) else 0
+			var dv: Variant = st_in.get("vehicle_drive_time", 0.0)
+			stats["vehicle_drive_time"] = maxf(float(dv), 0.0) if SaveStore.is_number(dv) else 0.0
+			var wv: Variant = st_in.get("weapons_used", [])
+			var clean_weapons: Array = []
+			if wv is Array:
+				for item in (wv as Array):
+					if item is String and String(item) != "" and not clean_weapons.has(String(item)):
+						clean_weapons.append(String(item))
+			stats["weapons_used"] = clean_weapons
+
+		if bool(res["recovered"]):
+			push_warning("Achievements: recovered save from %s for %s" % [String(res["source"]), save_path])
+
 	# 填充默认值
 	if not stats.has("kills_total"):
 		stats["kills_total"] = 0
@@ -291,16 +315,16 @@ func load_save() -> void:
 		stats["vehicle_drive_time"] = 0.0
 	if not stats.has("weapons_used"):
 		stats["weapons_used"] = []
-	# v1 旧档迁移：补写 version=2 并持久化写回磁盘（unlocked/stats 完整保留）
-	if need_migrate:
+
+	# v1 旧档迁移或从备份恢复：原子写回 v2 格式
+	if need_migrate or bool(res["recovered"]):
 		save_save()
 
 
 func reset_save() -> void:
 	unlocked = {}
 	stats = {}
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(SAVE_PATH)
+	SaveStore.remove_save_files(save_path)
 	save_save()
 
 

@@ -39,6 +39,7 @@ func _run() -> void:
 	_test_weapons_external()
 	_test_dlc_registry()
 	_test_save_version()
+	load("res://tests/test_save_hardening.gd").run_suite(self)
 	_test_v21_kick_combo()
 	_test_v21_melee_weapon()
 	_test_v21_gun_downgrade()
@@ -64,6 +65,7 @@ func _run() -> void:
 	_test_v40_stage6_polish()
 	_test_v43_hd2d_bgm_and_settings()
 	_test_kid_hero()
+	_test_kid_polish()
 	_test_sprite_sheet()
 	_test_combat_bus()
 	print("== 全部通过 ==")
@@ -596,9 +598,9 @@ func _test_character_select() -> void:
 	var cd = cd_script.new()
 	cd.name = "CharacterData"
 	root.add_child(cd)
-	# 至少 4 个角色（实际 6 个：5 个 + 2026-12-13 加的小侠）
+	# 至少 4 个角色（实际 11 个：原版 5 位 FC + 小侠 + 5 位雷电小队新角）
 	assert(cd.CHARACTERS.size() >= 4, "至少 4 个可选角色")
-	assert(cd.CHARACTERS.size() == 6, "实际 6 个角色（含隐藏）")
+	assert(cd.CHARACTERS.size() == 11, "实际 11 个角色（原版 5 位 FC + 小侠 + 5 位雷电小队新角）")
 	# 角色属性倍率互异（不全是 1.0）
 	var has_diff_speed = false
 	var has_diff_atk = false
@@ -2396,3 +2398,57 @@ func _test_combat_bus() -> void:
 	if own_bus:
 		bus.queue_free()
 	print("combat bus ok")
+
+
+# ---- 2026-12-13 小侠：小孩身高（贴图 + 受击框 78%）、放假光线时播 special 动作 ----
+func _test_kid_polish() -> void:
+	for n in ["CharacterData", "Economy"]:
+		var old := root.get_node_or_null(n)
+		if old:
+			old.name = n + "_old_%d" % old.get_instance_id()
+	var cd = load("res://scripts/character_data.gd").new()
+	cd.name = "CharacterData"
+	root.add_child(cd)
+	var econ = load("res://scripts/economy.gd").new()
+	econ.name = "Economy"
+	root.add_child(econ)
+	econ.unlocked_specials.clear()
+	var k := float(cd.get_character("kid").get("height_scale", 1.0))
+	assert(k > 0.7 and k < 0.85, "小侠身高是大人的 75%~80%")
+	var p := load("res://scenes/player.tscn").instantiate() as Player
+	var p2 := load("res://scenes/player.tscn").instantiate() as Player
+	root.add_child(p)
+	root.add_child(p2)
+	p.apply_character("kid")
+	p2.apply_character("pompadour")
+	var chara := p.visual.get_node("CharaTex") as Sprite2D
+	assert(is_equal_approx(chara.scale.y, 1.8 * k), "旧贴图按身高缩小")
+	assert(absf(chara.position.y + 17.0 * chara.scale.y - 22.1) < 0.01, "缩小后脚底不动")
+	var cs := p.get_node("CollisionShape2D") as CollisionShape2D
+	var rs := cs.shape as RectangleShape2D
+	assert(is_equal_approx(rs.size.y, 44.0 * k), "受击框跟着变矮")
+	assert(absf(cs.position.y + rs.size.y / 2.0 - 22.0) < 0.01, "受击框底边还在脚下")
+	var rs2 := (p2.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+	assert(is_equal_approx(rs2.size.y, 44.0), "另一个玩家的受击框不受影响（形状已复制）")
+	assert(p._pose_to_anim(p.POSE_SPECIAL) == "special", "必杀姿势对应 special 动作")
+	if p._sheet_spr != null:
+		var body_h := float(p._sheet_info.get("body_height", 52))
+		assert(is_equal_approx(p._sheet_spr.scale.y, 61.2 * k / body_h), "新帧表也按身高缩小")
+		econ.unlock_special("fake_beam")
+		p.energy = Player.MAX_ENERGY
+		assert(p._try_release_personal_special(), "放假光线")
+		p._update_pose_frame(0.016)
+		assert(p._sheet_spr.animation == "special", "放假光线时播 special 动作")
+		print("kid polish: sheet special ok")
+	else:
+		print("kid polish: 没有小侠帧表（素材没解包），只测了身高")
+	# 换回大人：身高还原
+	p.apply_character("pompadour")
+	assert(is_equal_approx(chara.scale.y, 1.8) and is_equal_approx(rs.size.y, 44.0), "换回大人身高还原")
+	p.queue_free()
+	p2.queue_free()
+	if FileAccess.file_exists(econ.SPECIALS_SAVE_PATH):
+		DirAccess.remove_absolute(econ.SPECIALS_SAVE_PATH)
+	econ.queue_free()
+	cd.queue_free()
+	print("kid polish ok")
