@@ -1058,4 +1058,518 @@ def inspect_jar_cert(apk_path: Path) -> dict[str, Any]:
     )
     out = proc.stdout + "\n" + proc.stderr
     owner_m = re.search(r"Owner:\s*(.+)", out)
-# __ARC_PART_3__
+    sha256_m = re.search(r"SHA256:\s*([0-9A-F:]+)", out)
+    owner = owner_m.group(1).strip() if owner_m else ""
+    if proc.returncode != 0 or not owner:
+        return {"checked": False, "reason": out.strip()[:200] or "no signer certificate found"}
+    is_debug_cert = "CN=Android Debug" in owner
+    return {
+        "checked": True,
+        "owner": owner,
+        "sha256": sha256_m.group(1).strip() if sha256_m else "",
+        "is_debug_cert": is_debug_cert,
+    }
+
+
+def parse_godot_pck(data: bytes) -> dict[str, Any]:
+    """Parse a Godot 3/4 standalone .pck archive header and file table (v1/v2)."""
+    if len(data) < 4 or data[:4] != GODOT_PCK_MAGIC:
+        raise ValueError("Invalid Godot PCK magic (expected GDPC)")
+    pos = 4
+    fmt_version, ver_major, ver_minor, ver_patch = struct.unpack_from("<IIII", data, pos)
+    pos += 16
+    if fmt_version >= 2:
+        _pack_flags, file_base = struct.unpack_from("<IQ", data, pos)
+        pos += 12
+    else:
+        file_base = 0
+    # 16 reserved uint32s
+    pos += 64
+    file_count = struct.unpack_from("<I", data, pos)[0]
+    pos += 4
+    entries: list[dict[str, Any]] = []
+    for _ in range(file_count):
+        if pos + 4 > len(data):
+            break
+        path_len = struct.unpack_from("<I", data, pos)[0]
+        pos += 4
+        raw_path = data[pos : pos + path_len].rstrip(b"\x00").decode("utf-8", errors="replace")
+        pos += path_len
+        offset, size = struct.unpack_from("<QQ", data, pos)
+        pos += 16
+        pos += 16  # md5
+        if fmt_version >= 2:
+            pos += 4  # flags
+        clean = raw_path.replace("res://", "")
+        entries.append({"path": clean, "offset": file_base + offset, "size": size})
+    return {
+        "format_version": fmt_version,
+        "engine_version": f"{ver_major}.{ver_minor}.{ver_patch}",
+        "file_count": len(entries),
+        "entries": entries,
+    }
+
+
+def _evaluate_res_entries(
+    entries: list[tuple[str, int, int]],
+    import_links: dict[str, list[str]],
+    imported_files: dict[str, int],
+) -> tuple[dict[str, Any], list[Finding]]:
+    findings: list[Finding] = []
+    banned_counts: collections.Counter[str] = collections.Counter()
+    banned_bytes: collections.Counter[str] = collections.Counter()
+    aim_imports = 0
+    bloat_counts: collections.Counter[str] = collections.Counter()
+    bloat_bytes: collections.Counter[str] = collections.Counter()
+    linked_imported_all: set[str] = set()
+    banned_imported_seen: dict[str, set[str]] = collections.defaultdict(set)
+    bloat_imported_seen: dict[str, set[str]] = collections.defaultdict(set)
+
+    for rel, size, _csize in entries:
+        linked = import_links.get(rel, [])
+        for imp in linked:
+            linked_imported_all.add(imp)
+
+        bcat = _classify_banned_path(rel)
+        if bcat:
+            banned_counts[bcat] += 1
+            banned_bytes[bcat] += size
+            if bcat.startswith("group_a:") and "/aim_" in rel:
+                aim_imports += 1
+            for imp in linked:
+                if imp in imported_files and imp not in banned_imported_seen[bcat]:
+                    banned_imported_seen[bcat].add(imp)
+                    banned_bytes[bcat] += imported_files[imp]
+
+        bloat_cat = _classify_bloat_path(rel)
+        if bloat_cat:
+            bloat_counts[bloat_cat] += 1
+            bloat_bytes[bloat_cat] += size
+            for imp in linked:
+                if imp in imported_files and imp not in bloat_imported_seen[bloat_cat]:
+                    bloat_imported_seen[bloat_cat].add(imp)
+                    bloat_bytes[bloat_cat] += imported_files[imp]
+
+    orphans = sorted(set(imported_files.keys()) - linked_imported_all)
+    group_a_entries = sum(v for k, v in banned_counts.items() if k.startswith("group_a:"))
+    group_a_linked_ctex = sum(len(v) for k, v in banned_imported_seen.items() if k.startswith("group_a:"))
+    group_a_total_bytes = sum(v for k, v in banned_bytes.items() if k.startswith("group_a:"))
+    bcde_entries = sum(v for k, v in banned_counts.items() if not k.startswith("group_a:"))
+    bloat_total_bytes = sum(bloat_bytes.values())
+
+    ext_counts: collections.Counter[str] = collections.Counter()
+    ext_bytes: collections.Counter[str] = collections.Counter()
+    for imp_path, sz in imported_files.items():
+        ext = imp_path.rsplit(".", 1)[-1] if "." in imp_path else "(none)"
+        ext_counts[ext] += 1
+        ext_bytes[ext] += sz
+
+    stats = {
+        "imported_total": len(imported_files),
+        "imported_orphans": len(orphans),
+        "imported_by_ext": {k: {"count": ext_counts[k], "bytes": ext_bytes[k]} for k in sorted(ext_counts)},
+        "group_a_import_entries": group_a_entries,
+        "group_a_aim_entries": aim_imports,
+        "group_a_linked_ctex": group_a_linked_ctex,
+        "group_a_total_bytes": group_a_total_bytes,
+        "group_a_breakdown": {
+            k: {"entries": banned_counts[k], "ctex": len(banned_imported_seen[k]), "bytes": banned_bytes[k]}
+            for k in sorted(banned_counts)
+            if k.startswith("group_a:")
+        },
+        "bcde_entries": bcde_entries,
+        "bloat_breakdown": {
+            k: {"entries": bloat_counts[k], "linked_imported": len(bloat_imported_seen[k]), "bytes": bloat_bytes[k]}
+            for k in sorted(bloat_counts)
+        },
+        "bloat_total_bytes": bloat_total_bytes,
+    }
+
+    if bcde_entries > 0:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_BCDE_LEAKED",
+                "FAIL",
+                f"包内发现 {bcde_entries} 个应隔离的 B/C/D/E 旧素材条目",
+                {"bcde_entries": bcde_entries},
+            )
+        )
+    else:
+        findings.append(
+            Finding("artifact", "APK_BCDE_CLEAN", "PASS", "包内 B/C/D/E 旧素材残留为 0")
+        )
+
+    if group_a_entries > 0:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_GROUP_A_PRESENT",
+                "RELEASE_BLOCKER",
+                f"包内仍打包 A 组旧 5 位角色素材：{group_a_entries} 个 .import（含 {aim_imports} 个 aim_）+ {group_a_linked_ctex} 个 .ctex，合计 {group_a_total_bytes} 字节（不可公开分发）",
+                stats["group_a_breakdown"],
+            )
+        )
+    else:
+        findings.append(
+            Finding("artifact", "APK_GROUP_A_CLEAN", "PASS", "包内 A 组旧 5 位角色素材残留为 0")
+        )
+
+    if bloat_total_bytes > 0:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_NON_RUNTIME_BLOAT",
+                "WARN",
+                f"包内含非运行时目录 docs/ 与 tests/，合计 {bloat_total_bytes} 字节（{bloat_total_bytes / (1024 * 1024):.2f} MiB）",
+                stats["bloat_breakdown"],
+            )
+        )
+
+    if orphans:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_ORPHAN_IMPORTED",
+                "WARN",
+                f"发现 {len(orphans)} 个未被 .import 引用的孤立 .godot/imported 文件",
+                {"sample": orphans[:10]},
+            )
+        )
+
+    return stats, findings
+
+
+def audit_apk_or_pck(artifact_path: Path) -> tuple[dict[str, Any], list[Finding]]:
+    findings: list[Finding] = []
+    if not artifact_path.is_file():
+        findings.append(
+            Finding("artifact", "ARTIFACT_MISSING", "FAIL", f"未找到产物文件：{artifact_path}")
+        )
+        return {}, findings
+
+    file_size = artifact_path.stat().st_size
+    sha256 = _sha256_file(artifact_path)
+
+    # Check if standalone Godot .pck
+    with artifact_path.open("rb") as f:
+        magic = f.read(4)
+    if magic == GODOT_PCK_MAGIC:
+        pck = parse_godot_pck(artifact_path.read_bytes())
+        entries: list[tuple[str, int, int]] = []
+        imported_files: dict[str, int] = {}
+        for item in pck["entries"]:
+            rel = item["path"]
+            sz = int(item["size"])
+            if rel.startswith(".godot/imported/"):
+                imported_files[rel] = sz
+            else:
+                entries.append((rel, sz, sz))
+        stats, eval_findings = _evaluate_res_entries(entries, {}, imported_files)
+        findings.extend(eval_findings)
+        meta = {
+            "kind": "pck",
+            "path": str(artifact_path),
+            "size_bytes": file_size,
+            "sha256": sha256,
+            "pck": {
+                "format_version": pck["format_version"],
+                "engine_version": pck["engine_version"],
+                "file_count": pck["file_count"],
+            },
+            "resources": stats,
+        }
+        return meta, findings
+
+    # Otherwise inspect as APK ZIP
+    if not zipfile.is_zipfile(artifact_path):
+        findings.append(
+            Finding("artifact", "ARTIFACT_INVALID_FORMAT", "FAIL", f"产物既非 APK/ZIP 也非 Godot PCK：{artifact_path}")
+        )
+        return {}, findings
+
+    with zipfile.ZipFile(artifact_path, "r") as z:
+        infos = z.infolist()
+        entries = []
+        import_links: dict[str, list[str]] = {}
+        imported_files = {}
+        abis: dict[str, dict[str, int]] = {}
+        has_embedded_pck = False
+        frames_json_files: list[str] = []
+        assets_count = 0
+        assets_uncompressed = 0
+        assets_compressed = 0
+
+        for i in infos:
+            n = i.filename
+            if n.startswith("lib/") and n.endswith(".so"):
+                parts = n.split("/")
+                if len(parts) >= 3:
+                    abis.setdefault(parts[1], {})[parts[2]] = i.file_size
+            if n.startswith("assets/"):
+                assets_count += 1
+                assets_uncompressed += i.file_size
+                assets_compressed += i.compress_size
+                rel = n[len("assets/") :]
+                if rel.endswith(".pck"):
+                    has_embedded_pck = True
+                if rel.startswith(".godot/imported/"):
+                    imported_files[rel] = i.file_size
+                else:
+                    entries.append((rel, i.file_size, i.compress_size))
+                    if rel.endswith("/frames.json"):
+                        frames_json_files.append(rel)
+                    if rel.endswith(".import"):
+                        txt = z.read(n).decode("utf-8", errors="replace")
+                        links = []
+                        for line in txt.splitlines():
+                            if line.startswith("path="):
+                                raw_p = _strip_quotes(line.split("=", 1)[1])
+                                links.append(raw_p.replace("res://", ""))
+                        if links:
+                            import_links[rel] = links
+
+        manifest = parse_axml_manifest(z.read("AndroidManifest.xml")) if "AndroidManifest.xml" in z.namelist() else {}
+
+    res_stats, eval_findings = _evaluate_res_entries(entries, import_links, imported_files)
+    findings.extend(eval_findings)
+
+    sig_block = parse_apk_signing_block(artifact_path)
+    cert = inspect_jar_cert(artifact_path)
+
+    # Manifest checks
+    if manifest.get("debuggable") is True:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_DEBUGGABLE_TRUE",
+                "RELEASE_BLOCKER",
+                "AndroidManifest.xml 中 android:debuggable=true（由 --export-debug 调试模板导出，禁止正式发布）",
+            )
+        )
+    elif manifest.get("debuggable") is False:
+        findings.append(
+            Finding("artifact", "APK_DEBUGGABLE_FALSE", "PASS", "android:debuggable=false（Release 导出模板）")
+        )
+
+    if not sig_block.get("has_v2"):
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_MISSING_V2_SIGNATURE",
+                "RELEASE_BLOCKER",
+                f"APK 缺少 Signature Scheme v2（targetSdk={manifest.get('targetSdkVersion')} 要求 v2+）",
+                sig_block,
+            )
+        )
+    else:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_V2_V3_SIGNATURE_OK",
+                "PASS",
+                f"APK Signature Block 包含方案：{', '.join(sig_block['scheme_ids'])}",
+            )
+        )
+
+    if cert.get("checked") and cert.get("is_debug_cert"):
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_DEBUG_CERT",
+                "RELEASE_BLOCKER",
+                f"APK 使用调试证书签名（{cert.get('owner')}），无法用于正式发布且跨 CI 构建覆盖安装会失败",
+                cert,
+            )
+        )
+    elif cert.get("checked"):
+        findings.append(
+            Finding("artifact", "APK_RELEASE_CERT_OK", "PASS", f"APK 正式签名证书：{cert.get('owner')}", cert)
+        )
+    else:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_CERT_UNVERIFIED",
+                "RELEASE_BLOCKER",
+                f"无法校验 APK 签名证书（未签名或缺少 keytool），正式发布必须通过证书核验：{cert.get('reason', '')}",
+                cert,
+            )
+        )
+
+    target_sdk = manifest.get("targetSdkVersion")
+    if isinstance(target_sdk, int) and target_sdk < 34:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_TARGET_SDK_LOW",
+                "WARN",
+                f"targetSdkVersion={target_sdk} 低于 34（Android 14），发布商店前建议升级导出模板",
+            )
+        )
+
+    if manifest.get("allowBackup") is False:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_ALLOW_BACKUP_FALSE",
+                "INFO",
+                "allowBackup=false：卸载或重签名重装时本地 user:// 存档不会经系统备份恢复，必须确保正式签名密钥永久一致",
+            )
+        )
+
+    meta = {
+        "kind": "apk",
+        "path": str(artifact_path),
+        "size_bytes": file_size,
+        "sha256": sha256,
+        "zip_entries": len(infos),
+        "assets_entries": assets_count,
+        "assets_uncompressed_bytes": assets_uncompressed,
+        "assets_compressed_bytes": assets_compressed,
+        "has_embedded_pck": has_embedded_pck,
+        "frames_json_files": sorted(frames_json_files),
+        "abis": abis,
+        "manifest": manifest,
+        "signing_block": sig_block,
+        "jar_cert": cert,
+        "resources": res_stats,
+    }
+    return meta, findings
+
+
+# ---------------------------------------------------------------------------
+# Aggregator & Formatters
+# ---------------------------------------------------------------------------
+def run_audit(repo_root: Path, apk_path: Path | None = None) -> dict[str, Any]:
+    report: dict[str, Any] = {
+        "repo": str(repo_root),
+        "sections": {},
+        "findings": [],
+    }
+    checks: list[tuple[str, Callable[[Path], tuple[dict[str, Any], list[Finding]]]]] = [
+        ("display", audit_display_and_layout),
+        ("safe_area", audit_safe_area),
+        ("export", audit_export_presets),
+        ("assets_source", audit_source_asset_refs),
+        ("ci", audit_ci_workflow),
+        ("save_compat", audit_save_compatibility),
+    ]
+    all_findings: list[Finding] = []
+    for key, fn in checks:
+        sec_meta, sec_findings = fn(repo_root)
+        report["sections"][key] = sec_meta
+        all_findings.extend(sec_findings)
+
+    if apk_path is not None:
+        art_meta, art_findings = audit_apk_or_pck(apk_path)
+        report["sections"]["artifact"] = art_meta
+        all_findings.extend(art_findings)
+
+    counts = collections.Counter(f.severity for f in all_findings)
+    report["summary"] = {
+        "PASS": counts["PASS"],
+        "INFO": counts["INFO"],
+        "WARN": counts["WARN"],
+        "RELEASE_BLOCKER": counts["RELEASE_BLOCKER"],
+        "FAIL": counts["FAIL"],
+        "release_ready": counts["RELEASE_BLOCKER"] == 0 and counts["FAIL"] == 0,
+    }
+    report["findings"] = [asdict(f) for f in all_findings]
+    return report
+
+
+def format_report(report: dict[str, Any], fmt: str) -> str:
+    if fmt == "json":
+        return json.dumps(report, ensure_ascii=False, indent=2)
+
+    lines: list[str] = []
+    s = report["summary"]
+    status = "RELEASE_READY" if s["release_ready"] else "NOT_RELEASE_READY"
+    if fmt == "markdown":
+        lines.append(f"# Android 发布资产与交付验收报告（{status}）")
+        lines.append("")
+        lines.append(
+            f"- PASS: {s['PASS']} | INFO: {s['INFO']} | WARN: {s['WARN']} | RELEASE_BLOCKER: {s['RELEASE_BLOCKER']} | FAIL: {s['FAIL']}"
+        )
+        art = report["sections"].get("artifact")
+        if art:
+            lines.append(
+                f"- 产物: `{art.get('path')}` ({art.get('size_bytes')} B, SHA-256 `{art.get('sha256')}`)"
+            )
+        lines.append("")
+        lines.append("| 级别 | 模块 | 编号 | 说明 |")
+        lines.append("|---|---|---|---|")
+        for f in report["findings"]:
+            msg = f["message"].replace("|", "\\|")
+            lines.append(f"| {f['severity']} | {f['check']} | `{f['code']}` | {msg} |")
+        return "\n".join(lines)
+
+    lines.append(f"=== Nekketsu-Zombie Android Release Check [{status}] ===")
+    lines.append(f"Repo: {report['repo']}")
+    art = report["sections"].get("artifact")
+    if art:
+        lines.append(f"Artifact: {art.get('path')} ({art.get('size_bytes')} B, sha256={art.get('sha256')})")
+        mf = art.get("manifest")
+        if mf:
+            lines.append(
+                f"Manifest: pkg={mf.get('package')} vCode={mf.get('versionCode')} vName={mf.get('versionName')} "
+                f"minSdk={mf.get('minSdkVersion')} targetSdk={mf.get('targetSdkVersion')} debuggable={mf.get('debuggable')}"
+            )
+    lines.append(
+        f"Summary: PASS={s['PASS']} INFO={s['INFO']} WARN={s['WARN']} "
+        f"RELEASE_BLOCKER={s['RELEASE_BLOCKER']} FAIL={s['FAIL']}"
+    )
+    lines.append("")
+    for f in report["findings"]:
+        lines.append(f"[{f['severity']:15s}] {f['check']}.{f['code']}: {f['message']}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Nekketsu-Zombie Android release audit & CI gate")
+    parser.add_argument(
+        "--repo",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent,
+        help="Path to Nekketsu-Zombie repository root",
+    )
+    parser.add_argument(
+        "--apk",
+        type=Path,
+        default=None,
+        help="Optional path to exported Android .apk or standalone Godot .pck",
+    )
+    parser.add_argument(
+        "--strict-release",
+        action="store_true",
+        help="Exit 1 if any RELEASE_BLOCKER or FAIL finding exists",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("text", "markdown", "json"),
+        default="text",
+        help="Report output format",
+    )
+    parser.add_argument(
+        "--json-out",
+        type=Path,
+        default=None,
+        help="Optional path to also write raw JSON report",
+    )
+    args = parser.parse_args(argv)
+
+    report = run_audit(args.repo.resolve(), args.apk.resolve() if args.apk else None)
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(format_report(report, args.format))
+
+    if args.strict_release:
+        return 0 if report["summary"]["release_ready"] else 1
+    return 0 if report["summary"]["FAIL"] == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
