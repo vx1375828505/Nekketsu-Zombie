@@ -29,6 +29,8 @@
 - 2026-12-25 **第一批 2.5D 实机原型落地（`ai/gemini/zombie-integration`，Draft PR #29）**：
   - `scripts/backdrop.gd` 新增可复用 `SETS_25D` 分层场景配置结构，接入第 1 关 `city4`（黄昏町街道）远景/中景/前景遮挡 3 层视差素材（`assets/backgrounds/city4_25d/`），不写死单关逻辑，便于第二批扩展室内与夜雨等场景。
   - 原创替换主角 1 号（`assets/characters/orig_pompadour/` 20 行 512×1280 精灵表 + `frames.json` + 头像 + 觉醒特写）接入 `character_data.gd` / `select.gd` / `story_data.gd`，保留内部 ID `"pompadour"` 与旧存档兼容，历史旧资源目录完整保留不删。
+- 2026-12-25 **第二批 2.5D 场景扩展里程碑 1（`ai/gemini/zombie-integration`，Draft PR #29）**：
+  - 新增夜雨霓虹后巷（`assets/backgrounds/city1_25d/`）与制药工厂室内（`assets/backgrounds/factory_25d/`）各 3 层 2.5D 视差贴图，并在 `scripts/backdrop.gd` 的 `SETS_25D` 中统一注册 `city4` / `city1` / `factory` 3 套不同风格可运行场景，旧背景资源完整保留。
 
 - 2026-12-10 **3.5 = 路线图阶段 5 做了一半**（作者 12-10 晚收尾，项目交给普通会话继续）：已做 音效 32 个 + 背景音乐 8 首 + 雨声风声（全部代码合成）、设置菜单、Boss 出招预警和换阶段横幅。没做：漫画过场、新关卡、DLC 剧情包入口。
 

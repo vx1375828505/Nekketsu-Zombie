@@ -16,6 +16,7 @@
 | 原创「雷霆组」5 名独立新主角 + 小侠 + 变异 Boss 像素精灵表、头像与觉醒特写 | 本项目原创生成并经像素量化与 64×64 脚底对齐归一化 | MIT（本项目同协议） | 本仓库 `assets/characters/{kid,thunder_courier,thunder_fist,thunder_dash,thunder_guard,thunder_crow,thunder_boss}/` | 原创新角色战斗动画、像素头像与觉醒特写（与原版 FC 5 人共存） |
 | 9 张原创像素风界面贴图（血条外框、武器底板、暂停菜单背景、选人星徽、4 个触屏功能键、虚拟摇杆底座） | 本项目原创重画（v4.6） | MIT（本项目同协议） | 本仓库 `assets/ui_v46/` | 替换全部 9 张原版 UI 贴图（`hud` / `pause_menu` / `select` / `touch_controls`）；原 `assets/ui/` 已从安卓包隔离 |
 | 第一关黄昏町街道 2.5D 分层场景（远景天空/中景街屋/前景遮挡）+ 原创替换主角 1 号精灵表、头像与觉醒特写 | 本项目原创绘制（v4.7，第一批最小原型） | MIT（本项目同协议） | 本仓库 `assets/backgrounds/city4_25d/`、`assets/characters/orig_pompadour/` | 第 1 关 `city4` 多层视差与前景遮挡原型、`pompadour` 槽位原创替换（历史旧目录完整保留） |
+| 夜雨霓虹后巷（`city1_25d`）与制药工厂室内（`factory_25d`）2.5D 三层视差场景（远景/中景/前景遮挡） | 本项目原创绘制（v4.7，第二批场景扩展） | MIT（本项目同协议） | 本仓库 `assets/backgrounds/city1_25d/`、`assets/backgrounds/factory_25d/` | `SETS_25D` 扩展至 3 套不同风格可运行 2.5D 场景（街头/夜雨/室内工厂），历史旧背景完整保留 |
 
 处理说明：
 - 街景原图为 1920x1080（4 倍放大的像素画），用最近邻缩小到 480x270 存入仓库（无损），游戏里再放大显示。

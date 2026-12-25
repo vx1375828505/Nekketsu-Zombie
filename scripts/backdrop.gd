@@ -29,6 +29,22 @@ static var SETS_25D := {
 			{"file": "layer_4_fg.png", "scroll": 1.18, "z": 45, "repeat": 6},
 		],
 	},
+	"city1": {
+		"dir": "res://assets/backgrounds/city1_25d",
+		"layers": [
+			{"file": "layer_0_sky.png", "scroll": 0.08, "z": -25, "repeat": 6},
+			{"file": "layer_2_mid.png", "scroll": 0.58, "z": -18, "repeat": 6},
+			{"file": "layer_4_fg.png", "scroll": 1.18, "z": 45, "repeat": 6},
+		],
+	},
+	"factory": {
+		"dir": "res://assets/backgrounds/factory_25d",
+		"layers": [
+			{"file": "layer_0_sky.png", "scroll": 0.08, "z": -25, "repeat": 6},
+			{"file": "layer_2_mid.png", "scroll": 0.58, "z": -18, "repeat": 6},
+			{"file": "layer_4_fg.png", "scroll": 1.18, "z": 45, "repeat": 6},
+		],
+	},
 }
 
 var set_name := ""
