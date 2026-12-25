@@ -46,12 +46,12 @@ static func compute_margins(safe_area: Rect2, visible_rect: Rect2, final_transfo
 	var top_m := maxf(0.0, min_y - visible_rect.position.y)
 	var right_m := maxf(0.0, visible_rect.end.x - max_x)
 	var bottom_m := maxf(0.0, visible_rect.end.y - max_y)
-	# 防退化保护：避免极端异常系统回报导致左右/上下边距吞没整个视口
-	if left_m + right_m >= visible_rect.size.x:
+	# 防退化保护：避免极端异常系统回报导致左右/上下边距吞没视口（剩余可用宽/高不足 10% 时钳制）
+	if left_m + right_m >= visible_rect.size.x * 0.9:
 		var max_side_x := visible_rect.size.x * 0.45
 		left_m = minf(left_m, max_side_x)
 		right_m = minf(right_m, max_side_x)
-	if top_m + bottom_m >= visible_rect.size.y:
+	if top_m + bottom_m >= visible_rect.size.y * 0.9:
 		var max_side_y := visible_rect.size.y * 0.45
 		top_m = minf(top_m, max_side_y)
 		bottom_m = minf(bottom_m, max_side_y)
