@@ -11,6 +11,7 @@ extends CanvasLayer
 @onready var insert_coin_label: Label = $InsertCoinLabel
 
 # ---- P1 血槽 / 能量格 ----
+@onready var p1_name_label: Label = $P1Group/NameLabel
 @onready var hp_fill: ColorRect = $P1Group/HPFill
 @onready var crack_rect: ColorRect = $P1Group/CrackRect
 @onready var energy_grid: HBoxContainer = $P1Group/EnergyGrid
@@ -28,6 +29,7 @@ extends CanvasLayer
 @onready var final_score: Label = $GameOver/Margin/FinalScore
 
 # ---- P2 镜像 ----
+@onready var p2_name_label: Label = $P2Group/NameLabel2
 @onready var hp_fill2: ColorRect = $P2Group/HPFill2
 @onready var crack_rect2: ColorRect = $P2Group/CrackRect2
 @onready var energy_grid2: HBoxContainer = $P2Group/EnergyGrid2
@@ -190,9 +192,56 @@ func _process(delta: float) -> void:
 			_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
+const SHORT_NAMES := {
+	"pompadour": "急使",
+	"fighter": "铁拳",
+	"sprinter": "稲妻",
+	"tank": "雷神",
+	"bosozoku": "黒雷",
+	"kid": "小侠",
+	"thunder_courier": "急使",
+	"thunder_fist": "铁拳",
+	"thunder_dash": "稲妻",
+	"thunder_guard": "雷神",
+	"thunder_crow": "黒雷",
+}
+
+
+static func _short_name_for(char_id: String) -> String:
+	if SHORT_NAMES.has(char_id):
+		return String(SHORT_NAMES[char_id])
+	var ml := Engine.get_main_loop() as SceneTree
+	var cd := ml.root.get_node_or_null("CharacterData") if (ml and ml.root) else null
+	if cd and cd.has_method("get_character"):
+		var full := String(cd.get_character(char_id).get("name", ""))
+		if full != "":
+			return full.left(2)
+	return "急使"
+
+
+func refresh_character_names() -> void:
+	var cd := get_node_or_null("/root/CharacterData")
+	if cd == null or not cd.has_method("get_selected"):
+		return
+	var p1_id := String(cd.get_selected(1))
+	if p1_name_label:
+		p1_name_label.text = _short_name_for(p1_id)
+	var p2_id := String(cd.get_selected(2))
+	if p2_name_label:
+		p2_name_label.text = _short_name_for(p2_id)
+
+
+func set_player_name(short_name: String, p_index: int = 1) -> void:
+	if p_index == 1 and p1_name_label:
+		p1_name_label.text = short_name
+	elif p_index == 2 and p2_name_label:
+		p2_name_label.text = short_name
+
+
 func _ready() -> void:
 	game_over.visible = false
 	_collect_squares()
+	refresh_character_names()
 	_start_coin_blink()
 	_apply_mobile_layout()
 	_apply_safe_area()
@@ -511,6 +560,8 @@ func set_half_zombie(active: bool, p_index: int = 1) -> void:
 # ==================== Boss 血条 ====================
 func show_boss_bar(boss_name: String, max_hp: int) -> void:
 	boss_name_label.text = boss_name
+	boss_name_label.offset_right = 636.0
+	boss_name_label.add_theme_font_size_override("font_size", 14 if boss_name.length() > 12 else 16)
 	boss_phase_label.text = "阶段 1/3"
 	_set_boss_fill_ratio(1.0)
 	boss_bar.visible = true
