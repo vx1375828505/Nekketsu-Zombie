@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_achievements()
 	_test_character_select()
 	_test_pause_ui()
+	load("res://tests/test_safe_area.gd").run_suite(self)
 	_test_enemy_defs()
 	_test_lifesteal()
 	_test_ability_tiers()
