@@ -308,11 +308,16 @@ def audit_display_and_layout(repo_root: Path) -> tuple[dict[str, Any], list[Find
 # ---------------------------------------------------------------------------
 def audit_safe_area(repo_root: Path) -> tuple[dict[str, Any], list[Finding]]:
     findings: list[Finding] = []
+    helper_gd = repo_root / "scripts" / "safe_area_helper.gd"
+    has_helper = helper_gd.is_file() and (
+        "get_display_safe_area" in helper_gd.read_text(encoding="utf-8", errors="replace")
+    )
     ui_scripts = [
         "scripts/hud.gd",
         "scripts/touch_controls.gd",
         "scripts/menu_pad.gd",
         "scripts/dialog_box.gd",
+        "scripts/achievement_panel.gd",
         "scripts/select.gd",
         "scripts/title.gd",
         "scripts/pause_menu.gd",
@@ -324,7 +329,9 @@ def audit_safe_area(repo_root: Path) -> tuple[dict[str, Any], list[Finding]]:
         p = repo_root / rel
         if p.is_file():
             txt = p.read_text(encoding="utf-8", errors="replace")
-            coverage[rel] = "get_display_safe_area" in txt
+            coverage[rel] = ("get_display_safe_area" in txt) or (
+                has_helper and "SafeAreaHelper" in txt
+            )
 
     missing_critical = [
         rel
@@ -347,8 +354,8 @@ def audit_safe_area(repo_root: Path) -> tuple[dict[str, Any], list[Finding]]:
                 "safe_area",
                 "SAFE_AREA_UI_OK",
                 "PASS",
-                "关键交互 UI 均已接入 get_display_safe_area()",
-                {"coverage": coverage},
+                "关键交互 UI 均已接入 get_display_safe_area() / SafeAreaHelper",
+                {"coverage": coverage, "safe_area_helper_present": has_helper},
             )
         )
 
@@ -376,7 +383,7 @@ def audit_safe_area(repo_root: Path) -> tuple[dict[str, Any], list[Finding]]:
         for n in nodes:
             if n["name"] == "JoyArea":
                 joy_left_offset = float(n["props"].get("offset_left", "0") or 0)
-                if joy_left_offset < 64.0:
+                if joy_left_offset < 64.0 and not coverage.get("scripts/touch_controls.gd", False):
                     findings.append(
                         Finding(
                             "safe_area",
@@ -389,6 +396,7 @@ def audit_safe_area(repo_root: Path) -> tuple[dict[str, Any], list[Finding]]:
 
     meta = {
         "coverage": coverage,
+        "safe_area_helper_present": has_helper,
         "lazy_item_label_gap": lazy_item_label_gap,
         "joy_area_offset_left": joy_left_offset,
     }
@@ -810,6 +818,12 @@ def audit_save_compatibility(repo_root: Path) -> tuple[dict[str, Any], list[Find
     gp_gd = repo_root / "scripts" / "game_profile.gd"
     ach_gd = repo_root / "scripts" / "achievements.gd"
     eco_gd = repo_root / "scripts" / "economy.gd"
+    save_store_gd = repo_root / "scripts" / "save_store.gd"
+
+    save_store_present = False
+    if save_store_gd.is_file():
+        sst = save_store_gd.read_text(encoding="utf-8", errors="replace")
+        save_store_present = all(tok in sst for tok in ("write_json_atomic", ".tmp", ".bak"))
 
     save_paths: list[str] = []
     non_atomic_writers: list[str] = []
@@ -841,6 +855,7 @@ def audit_save_compatibility(repo_root: Path) -> tuple[dict[str, Any], list[Find
 
     meta = {
         "save_paths": sorted(save_paths),
+        "save_store_present": save_store_present,
         "missing_character_ids": missing_char_ids,
         "missing_legacy_specials": missing_specials,
         "game_profile_non_dict_overwrite_risk": has_dict_type_bug,
@@ -864,6 +879,16 @@ def audit_save_compatibility(repo_root: Path) -> tuple[dict[str, Any], list[Find
                 "SAVE_IDS_PRESERVED",
                 "PASS",
                 f"全部 11 个角色 ID 与 5 个旧必杀 ID 完整保留，存档文件：{', '.join(sorted(save_paths))}",
+            )
+        )
+
+    if save_store_present and not non_atomic_writers and not has_dict_type_bug:
+        findings.append(
+            Finding(
+                "save_compat",
+                "SAVE_HARDENING_OK",
+                "PASS",
+                "存档写入已通过 scripts/save_store.gd 实现原子落盘与备份恢复，且已消除非字典覆盖风险",
             )
         )
 

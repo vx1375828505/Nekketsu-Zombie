@@ -463,6 +463,59 @@ class AndroidReleaseCheckTests(unittest.TestCase):
         merged_bad = arc.simulate_game_profile_merge(malformed)
         self.assertIsNone(merged_bad["settings"])
 
+    def test_safe_area_helper_and_save_hardening_detection(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "scripts").mkdir(parents=True)
+            (root / "scenes").mkdir(parents=True)
+
+            # (a) Without SafeAreaHelper and with JoyArea offset_left < 64 -> WARN
+            for name in ("touch_controls.gd", "menu_pad.gd", "dialog_box.gd"):
+                (root / "scripts" / name).write_text("extends CanvasLayer\n", encoding="utf-8")
+            (root / "scenes" / "touch_controls.tscn").write_text(
+                '[node name="JoyArea" type="Control"]\noffset_left = 20.0\n',
+                encoding="utf-8",
+            )
+            sa_meta, sa_findings = arc.audit_safe_area(root)
+            sa_codes = {f.code for f in sa_findings}
+            self.assertFalse(sa_meta["safe_area_helper_present"])
+            self.assertIn("SAFE_AREA_MISSING_UI_SCRIPTS", sa_codes)
+            self.assertIn("TOUCH_EDGE_CUTOUT_RISK", sa_codes)
+
+            # (b) With SafeAreaHelper calling get_display_safe_area -> PASS, no cutout WARN
+            (root / "scripts" / "safe_area_helper.gd").write_text(
+                "extends RefCounted\nfunc f(): return DisplayServer.get_display_safe_area()\n",
+                encoding="utf-8",
+            )
+            for name in ("touch_controls.gd", "menu_pad.gd", "dialog_box.gd"):
+                (root / "scripts" / name).write_text(
+                    "extends CanvasLayer\nvar m = SafeAreaHelper.margins(null)\n",
+                    encoding="utf-8",
+                )
+            sa_meta2, sa_findings2 = arc.audit_safe_area(root)
+            sa_codes2 = {f.code for f in sa_findings2}
+            self.assertTrue(sa_meta2["safe_area_helper_present"])
+            self.assertIn("SAFE_AREA_UI_OK", sa_codes2)
+            self.assertNotIn("SAFE_AREA_MISSING_UI_SCRIPTS", sa_codes2)
+            self.assertNotIn("TOUCH_EDGE_CUTOUT_RISK", sa_codes2)
+
+            # (c) With hardened SaveStore and no raw FileAccess.WRITE / dict overwrite -> PASS
+            (root / "scripts" / "save_store.gd").write_text(
+                'static func write_json_atomic(p, d):\n\tvar t = p + ".tmp"\n\tvar b = p + ".bak"\n',
+                encoding="utf-8",
+            )
+            for name in ("game_profile.gd", "economy.gd", "achievements.gd"):
+                (root / "scripts" / name).write_text(
+                    'const SAVE_PATH := "user://test.json"\nfunc save():\n\tSaveStore.write_json_atomic(SAVE_PATH, {})\n',
+                    encoding="utf-8",
+                )
+            sv_meta, sv_findings = arc.audit_save_compatibility(root)
+            sv_codes = {f.code for f in sv_findings}
+            self.assertTrue(sv_meta["save_store_present"])
+            self.assertIn("SAVE_HARDENING_OK", sv_codes)
+            self.assertNotIn("SAVE_NON_ATOMIC_WRITE", sv_codes)
+            self.assertNotIn("SAVE_NON_DICT_OVERWRITE_RISK", sv_codes)
+
     def test_live_repository_audit(self) -> None:
         repo_root = TOOLS_DIR.parent
         report = arc.run_audit(repo_root, None)
@@ -470,11 +523,19 @@ class AndroidReleaseCheckTests(unittest.TestCase):
         self.assertIn("LANDSCAPE_BASE_OK", codes)
         self.assertIn("EXPORT_BCDE_EXCLUDED", codes)
         self.assertIn("SAVE_IDS_PRESERVED", codes)
+        self.assertIn("SAVE_HARDENING_OK", codes)
+        self.assertIn("SAFE_AREA_UI_OK", codes)
         self.assertIn("LEGACY_SOURCE_REFS_PRESENT", codes)
         self.assertIn("EXPORT_GROUP_A_NOT_EXCLUDED", codes)
         self.assertIn("CI_RELEASE_TAG_GUARDED", codes)
         self.assertIn("CI_RELEASE_DEBUG_FORBIDDEN", codes)
         self.assertIn("CI_APK_RELEASE_GATE_WIRED", codes)
+        self.assertNotIn("SAFE_AREA_MISSING_UI_SCRIPTS", codes)
+        self.assertNotIn("HUD_LAZY_ITEM_LABEL_NO_SAFE_AREA", codes)
+        self.assertNotIn("TOUCH_EDGE_CUTOUT_RISK", codes)
+        self.assertNotIn("SAVE_NON_ATOMIC_WRITE", codes)
+        self.assertNotIn("SAVE_NON_DICT_OVERWRITE_RISK", codes)
+        self.assertNotIn("EXPAND_HARDCODED_OVERLAY", codes)
         self.assertEqual(report["sections"]["export"]["version_code"], 40)
 
 
