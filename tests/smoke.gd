@@ -39,6 +39,7 @@ func _run() -> void:
 	_test_weapons_external()
 	_test_dlc_registry()
 	_test_save_version()
+	load("res://tests/test_save_hardening.gd").run_suite(self)
 	_test_v21_kick_combo()
 	_test_v21_melee_weapon()
 	_test_v21_gun_downgrade()
