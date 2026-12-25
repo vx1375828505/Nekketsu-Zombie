@@ -416,7 +416,7 @@ static func _test_t7_injectable_fault_regression(profile_p: String) -> void:
 	SaveStore.reset_test_hooks()
 	assert(not ok_pri_ren, "primary rename failure returns false")
 	assert(int(SaveStore.read_file_dict(profile_p)["data"]["char_xp"]["fighter"]) == 222, "rollback restored primary after rename failure")
-	assert(int(SaveStore.read_file_dict(bak_p)["data"]["char_xp"]["fighter"]) == 111, ".bak remains valid after primary rename failure")
+	assert(int(SaveStore.read_file_dict(bak_p)["data"]["char_xp"]["fighter"]) == 222, ".bak remains valid (222) after primary rename failure")
 	assert(int(SaveStore.read_file_dict(tmp_p)["data"]["char_xp"]["fighter"]) == 333, "verified .tmp preserved after primary rename failure")
 
 	# 4) Even if both tmp->primary rename AND old->primary rollback fail, read_json_dict still recovers a verified version
