@@ -3,6 +3,7 @@ extends Node
 # 桌面端：A/D 或方向键移动，W/空格 跳跃，S 下蹲，J/鼠标左键 射击，K 近战，L 必杀，U 收枪/掏枪，I 手雷，R 重开
 
 const PIXEL_FONT := "res://assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf"
+const PIXEL_FONT_KANA := "res://assets/fonts/fusion-pixel-12px-proportional-ja-kana.ttf"
 
 
 func _ready() -> void:
@@ -62,4 +63,11 @@ func _setup_pixel_font() -> void:
 	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	f.hinting = TextServer.HINTING_NONE
 	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	if ResourceLoader.exists(PIXEL_FONT_KANA):
+		var jp_f := load(PIXEL_FONT_KANA) as FontFile
+		if jp_f != null:
+			jp_f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+			jp_f.hinting = TextServer.HINTING_NONE
+			jp_f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+			f.fallbacks = [jp_f]
 	ThemeDB.fallback_font = f

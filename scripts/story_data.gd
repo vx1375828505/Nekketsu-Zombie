@@ -23,7 +23,7 @@ const HERO_NAMES := {
 
 # 角色 id → 头像图
 const PORTRAITS := {
-	"pompadour": "res://assets/characters/kunio/000.png",
+	"pompadour": "res://assets/characters/orig_pompadour/portrait.png",
 	"fighter": "res://assets/characters/riki/000.png",
 	"sprinter": "res://assets/characters/sugata/000.png",
 	"tank": "res://assets/characters/gouda/000.png",

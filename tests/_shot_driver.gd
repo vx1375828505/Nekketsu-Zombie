@@ -13,7 +13,7 @@ func _ready() -> void:
 func shot(name: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out + "/" + name + ".png")
-	print("SHOT ", name)
+	print("SHOT ", name, " FPS=", Engine.get_frames_per_second())
 
 func key(k: int) -> void:
 	for pressed in [true, false]:
