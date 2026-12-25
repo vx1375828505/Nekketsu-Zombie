@@ -1,0 +1,29 @@
+{
+  "id": "orig_pompadour",
+  "sheet": "sheet.png",
+  "cell": [64, 64],
+  "feet": [32, 60],
+  "body_height": 52,
+  "anims": {
+    "idle":         {"row": 0,  "frames": 2, "fps": 4,  "loop": true},
+    "walk":         {"row": 1,  "frames": 4, "fps": 8,  "loop": true},
+    "run":          {"row": 2,  "frames": 4, "fps": 12, "loop": true},
+    "punch":        {"row": 3,  "frames": 3, "fps": 14, "loop": false, "hit_frame": 1},
+    "kick":         {"row": 4,  "frames": 3, "fps": 12, "loop": false, "hit_frame": 1},
+    "jump":         {"row": 5,  "frames": 2, "fps": 6,  "loop": false},
+    "shoot":        {"row": 6,  "frames": 2, "fps": 16, "loop": false, "hand": [[46, 30], [44, 30]]},
+    "hurt":         {"row": 7,  "frames": 2, "fps": 10, "loop": false},
+    "knockdown":    {"row": 8,  "frames": 2, "fps": 6,  "loop": false},
+    "special":      {"row": 9,  "frames": 3, "fps": 10, "loop": false, "hit_frame": 1},
+    "uppercut":     {"row": 10, "frames": 2, "fps": 12, "loop": false, "hit_frame": 1},
+    "jump_kick":    {"row": 11, "frames": 2, "fps": 10, "loop": false, "hit_frame": 1},
+    "crouch":       {"row": 12, "frames": 1, "fps": 1,  "loop": false},
+    "walk_shoot":   {"row": 13, "frames": 4, "fps": 8,  "loop": true,  "hand": [[46, 30], [47, 29], [46, 30], [45, 29]]},
+    "jump_shoot":   {"row": 14, "frames": 1, "fps": 1,  "loop": false, "hand": [[46, 26]]},
+    "crouch_shoot": {"row": 15, "frames": 1, "fps": 1,  "loop": false, "hand": [[45, 38]]},
+    "carry":        {"row": 16, "frames": 2, "fps": 6,  "loop": true,  "hold": [[32, 8], [32, 7]]},
+    "throw":        {"row": 17, "frames": 2, "fps": 12, "loop": false, "release_frame": 1},
+    "grab":         {"row": 18, "frames": 2, "fps": 8,  "loop": false, "release_frame": 1},
+    "getup":        {"row": 19, "frames": 2, "fps": 4,  "loop": false}
+  }
+}
