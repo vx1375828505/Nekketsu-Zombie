@@ -450,3 +450,4 @@ static func _test_t7_injectable_fault_regression(profile_p: String) -> void:
 	assert(ok_rm_fail, "remove failure on .old cleanup does not break atomic write")
 	assert(int(SaveStore.read_file_dict(profile_p)["data"]["char_xp"]["tank"]) == 700, "primary updated to 700")
 	assert(int(SaveStore.read_file_dict(bak_p)["data"]["char_xp"]["tank"]) == 600, "backup holds 600")
+
