@@ -84,16 +84,17 @@ func set_mode_text(t: String) -> void:
 		_mode_label = Label.new()
 		_mode_label.anchor_left = 0.5
 		_mode_label.anchor_right = 0.5
-		_mode_label.offset_left = -360
-		_mode_label.offset_right = 360
-		_mode_label.offset_top = 56
-		_mode_label.offset_bottom = 88
+		_mode_label.offset_left = MODE_LABEL_BASE.x
+		_mode_label.offset_right = MODE_LABEL_BASE.z
+		_mode_label.offset_top = MODE_LABEL_BASE.y
+		_mode_label.offset_bottom = MODE_LABEL_BASE.w
 		_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_mode_label.add_theme_font_size_override("font_size", 24)
 		_mode_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 		_mode_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_mode_label.add_theme_constant_override("outline_size", 8)
 		add_child(_mode_label)
+		_apply_safe_area()
 	_mode_label.text = t
 	_mode_label.visible = t != ""
 
@@ -111,14 +112,15 @@ func _refresh_items() -> void:
 	if _item_label == null:
 		_item_label = Label.new()
 		# 放在左上武器框正下方（左下角是摇杆，会挡住）
-		_item_label.offset_left = 16
-		_item_label.offset_top = 132
-		_item_label.offset_right = 640
-		_item_label.offset_bottom = 186
+		_item_label.offset_left = ITEM_LABEL_BASE.x
+		_item_label.offset_top = ITEM_LABEL_BASE.y
+		_item_label.offset_right = ITEM_LABEL_BASE.z
+		_item_label.offset_bottom = ITEM_LABEL_BASE.w
 		_item_label.add_theme_font_size_override("font_size", 16)
 		_item_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_item_label.add_theme_constant_override("outline_size", 6)
 		add_child(_item_label)
+		_apply_safe_area()
 	var p := _item_player
 	if p == null or not is_instance_valid(p):
 		_item_label.text = ""
@@ -166,16 +168,17 @@ func apply_hud_settings() -> void:
 		_fps_label.name = "FpsLabel"
 		_fps_label.anchor_left = 1.0
 		_fps_label.anchor_right = 1.0
-		_fps_label.offset_left = -130
-		_fps_label.offset_right = -14
-		_fps_label.offset_top = 66
-		_fps_label.offset_bottom = 92
+		_fps_label.offset_left = FPS_LABEL_BASE.x
+		_fps_label.offset_right = FPS_LABEL_BASE.z
+		_fps_label.offset_top = FPS_LABEL_BASE.y
+		_fps_label.offset_bottom = FPS_LABEL_BASE.w
 		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_fps_label.add_theme_font_size_override("font_size", 18)
 		_fps_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.55))
 		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_fps_label.add_theme_constant_override("outline_size", 5)
 		add_child(_fps_label)
+		_apply_safe_area()
 	if _fps_label:
 		_fps_label.visible = show_fps
 
@@ -244,6 +247,10 @@ func _ready() -> void:
 	refresh_character_names()
 	_start_coin_blink()
 	_apply_mobile_layout()
+	_capture_safe_area_bases()
+	var vp := get_viewport()
+	if vp and not vp.size_changed.is_connected(_apply_safe_area):
+		vp.size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
 	apply_hud_settings()
 
@@ -289,46 +296,71 @@ func _start_coin_blink() -> void:
 	_coin_tween.tween_property(insert_coin_label, "modulate:a", 0.25, 0.6).set_trans(Tween.TRANS_SINE)
 	_coin_tween.tween_property(insert_coin_label, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
 
-# 安全区适配：把系统安全区换算到画布坐标，叠加到各组 anchors/offsets 上。
+const MODE_LABEL_BASE := Vector4(-360.0, 56.0, 360.0, 88.0)
+const ITEM_LABEL_BASE := Vector4(16.0, 132.0, 640.0, 186.0)
+const FPS_LABEL_BASE := Vector4(-130.0, 66.0, -14.0, 92.0)
+
+var _safe_bases: Dictionary = {}
+var _safe_bases_ready: bool = false
+
+
+func _capture_safe_area_bases() -> void:
+	_safe_bases = {
+		"TopBarBg": SafeAreaHelper.capture_offsets($TopBarBg),
+		"P1Group": SafeAreaHelper.capture_offsets($P1Group),
+		"P2Group": SafeAreaHelper.capture_offsets($P2Group),
+		"insert_coin_label": SafeAreaHelper.capture_offsets(insert_coin_label),
+		"score_label": SafeAreaHelper.capture_offsets(score_label),
+		"weapon_panel": SafeAreaHelper.capture_offsets(weapon_panel),
+		"weapon_panel2": SafeAreaHelper.capture_offsets(weapon_panel2),
+		"InfoBar": SafeAreaHelper.capture_offsets($InfoBar),
+		"buff_bar": SafeAreaHelper.capture_offsets(buff_bar),
+		"boss_bar": SafeAreaHelper.capture_offsets(boss_bar),
+		"game_over": SafeAreaHelper.capture_offsets(game_over),
+	}
+	_safe_bases_ready = true
+
+
+func apply_safe_area() -> void:
+	_apply_safe_area()
+
+
+# 安全区适配：基于首次记录的基准偏移成对幂等平移，避免双横屏反转/分屏变化时累计漂移。
 func _apply_safe_area() -> void:
-	var safe := Rect2(DisplayServer.get_display_safe_area())
-	if safe == Rect2():
-		return
-	var visible := get_viewport().get_visible_rect()
-	# 用最终显示变换（不含镜头），镜头拉近后这里也不会算错
-	var xform := get_viewport().get_final_transform().affine_inverse()
-	var a: Vector2 = xform * safe.position
-	var b: Vector2 = xform * safe.end
-	var left_margin: float = a.x - visible.position.x
-	var top_margin: float = a.y - visible.position.y
-	var right_margin: float = visible.end.x - b.x
-	var bottom_margin: float = visible.end.y - b.y
+	if not _safe_bases_ready:
+		_capture_safe_area_bases()
+	var m := SafeAreaHelper.margins(get_viewport())
+	var left_m := float(m["left"])
+	var top_m := float(m["top"])
+	var right_m := float(m["right"])
+	var bottom_m := float(m["bottom"])
+	# TopBarBg 保持全宽铺满左右挖孔区，底边随 top_m 下延消除黑缝
+	var top_base: Vector4 = _safe_bases["TopBarBg"]
+	$TopBarBg.offset_left = top_base.x
+	$TopBarBg.offset_top = top_base.y
+	$TopBarBg.offset_right = top_base.z
+	$TopBarBg.offset_bottom = top_base.w + top_m
 	# P1 组（左上）
-	$TopBarBg.offset_left += left_margin
-	$TopBarBg.offset_top += top_margin
-	$TopBarBg.offset_bottom += top_margin
-	$P1Group.offset_left += left_margin
-	$P1Group.offset_top += top_margin
+	SafeAreaHelper.apply_shifted_offsets($P1Group, _safe_bases["P1Group"], left_m, top_m)
 	# P2 组（右上）
-	$P2Group.offset_right -= right_margin
-	$P2Group.offset_top += top_margin
-	insert_coin_label.offset_right -= right_margin
-	insert_coin_label.offset_top += top_margin
-	score_label.offset_top += top_margin
-	# 左上武器面板（V2.4 已挪到顶部）
-	weapon_panel.offset_left += left_margin
-	weapon_panel.offset_top += top_margin
-	weapon_panel.offset_bottom += top_margin
-	$InfoBar.offset_top += top_margin
-	$InfoBar.offset_bottom += top_margin
-	weapon_panel2.offset_right -= right_margin
-	weapon_panel2.offset_bottom -= bottom_margin
-	# buff 区
-	buff_bar.offset_left -= right_margin
-	buff_bar.offset_top += top_margin
-	buff_bar.offset_right -= right_margin
-	# Boss 血条
-	boss_bar.offset_top += top_margin
+	SafeAreaHelper.apply_shifted_offsets($P2Group, _safe_bases["P2Group"], -right_m, top_m)
+	SafeAreaHelper.apply_shifted_offsets(insert_coin_label, _safe_bases["insert_coin_label"], -right_m, top_m)
+	SafeAreaHelper.apply_shifted_offsets(score_label, _safe_bases["score_label"], 0.0, top_m)
+	# 左上武器面板（V2.4 已挪到顶部）与右下 2P 武器面板
+	SafeAreaHelper.apply_shifted_offsets(weapon_panel, _safe_bases["weapon_panel"], left_m, top_m)
+	SafeAreaHelper.apply_shifted_offsets(weapon_panel2, _safe_bases["weapon_panel2"], -right_m, -bottom_m)
+	var info_dy := -bottom_m if $InfoBar.anchor_top > 0.5 else top_m
+	SafeAreaHelper.apply_shifted_offsets($InfoBar, _safe_bases["InfoBar"], 0.0, info_dy)
+	# buff 区与 Boss 血条
+	SafeAreaHelper.apply_shifted_offsets(buff_bar, _safe_bases["buff_bar"], -right_m, top_m)
+	SafeAreaHelper.apply_shifted_offsets(boss_bar, _safe_bases["boss_bar"], 0.0, top_m)
+	# 懒创建标签同样遵守当前安全区
+	if _mode_label != null and is_instance_valid(_mode_label):
+		SafeAreaHelper.apply_shifted_offsets(_mode_label, MODE_LABEL_BASE, 0.0, top_m)
+	if _item_label != null and is_instance_valid(_item_label):
+		SafeAreaHelper.apply_shifted_offsets(_item_label, ITEM_LABEL_BASE, left_m, top_m)
+	if _fps_label != null and is_instance_valid(_fps_label):
+		SafeAreaHelper.apply_shifted_offsets(_fps_label, FPS_LABEL_BASE, -right_m, top_m)
 
 # ==================== P1 ====================
 func set_hp(v: int, m: int) -> void:
