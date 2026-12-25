@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -214,8 +216,23 @@ on:
     branches: [main]
     tags: ['v*']
 jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          IS_RELEASE_TAG=0
+          if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [[ "${GITHUB_REF:-}" =~ ^refs/tags/v ]]; then
+            IS_RELEASE_TAG=1
+          fi
+          if [ -n "${KEYSTORE:-}" ]; then
+            echo release
+          elif [ "$IS_RELEASE_TAG" -eq 1 ]; then
+            exit 1
+          else
+            echo --export-debug
+          fi
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - run: python3 tools/android_release_check.py --strict-release --apk build/android/hot-blood-zombie.apk
@@ -241,13 +258,62 @@ jobs:
     (root / "CREDITS.md").write_text("assets/portraits documented\n", encoding="utf-8")
 
 
+def _sign_apk_with_release_test_cert(apk_path: Path, tmp_dir: Path) -> None:
+    """Sign a synthetic APK with an ephemeral non-debug test certificate (unit tests only)."""
+    keytool = shutil.which("keytool")
+    jarsigner = shutil.which("jarsigner")
+    if not keytool or not jarsigner:
+        raise unittest.SkipTest("keytool/jarsigner unavailable for signed APK test")
+    ks = tmp_dir / "ephemeral_release_test.keystore"
+    subprocess.run(
+        [
+            keytool,
+            "-genkeypair",
+            "-keystore",
+            str(ks),
+            "-alias",
+            "testrelease",
+            "-keyalg",
+            "RSA",
+            "-keysize",
+            "2048",
+            "-validity",
+            "30",
+            "-storepass",
+            "testpass123",
+            "-keypass",
+            "testpass123",
+            "-dname",
+            "CN=Nekketsu Test Release,O=HotBlood,C=JP",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [
+            jarsigner,
+            "-keystore",
+            str(ks),
+            "-storepass",
+            "testpass123",
+            "-keypass",
+            "testpass123",
+            str(apk_path),
+            "testrelease",
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
 class AndroidReleaseCheckTests(unittest.TestCase):
     def test_clean_release_apk_passes_strict(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            root = Path(td) / "repo"
+            tmp_dir = Path(td)
+            root = tmp_dir / "repo"
             root.mkdir()
             _create_clean_repo(root)
-            apk = Path(td) / "clean.apk"
+            apk = tmp_dir / "clean.apk"
             with zipfile.ZipFile(apk, "w") as z:
                 z.writestr("AndroidManifest.xml", _build_minimal_axml(debuggable=False))
                 z.writestr("lib/arm64-v8a/libgodot_android.so", b"\x7fELF" + b"\x00" * 16)
@@ -257,6 +323,7 @@ class AndroidReleaseCheckTests(unittest.TestCase):
                 )
                 z.writestr("assets/.godot/imported/orig_pompadour.ctex", b"CTEX")
                 z.writestr("assets/assets/characters/thunder_courier/frames.json", "{}")
+            _sign_apk_with_release_test_cert(apk, tmp_dir)
             _append_apk_sig_block(apk, [arc.APK_SIG_SCHEME_V2_ID, arc.APK_SIG_SCHEME_V3_ID])
 
             report = arc.run_audit(root, apk)
@@ -269,6 +336,8 @@ class AndroidReleaseCheckTests(unittest.TestCase):
             self.assertFalse(mf["debuggable"])
             self.assertTrue(report["sections"]["artifact"]["signing_block"]["has_v2"])
             self.assertTrue(report["sections"]["artifact"]["signing_block"]["has_v3"])
+            self.assertTrue(report["sections"]["artifact"]["jar_cert"]["checked"])
+            self.assertFalse(report["sections"]["artifact"]["jar_cert"]["is_debug_cert"])
 
     def test_dirty_debug_apk_fails_strict(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -299,6 +368,7 @@ class AndroidReleaseCheckTests(unittest.TestCase):
             self.assertIn("APK_BCDE_LEAKED", codes)
             self.assertIn("APK_DEBUGGABLE_TRUE", codes)
             self.assertIn("APK_MISSING_V2_SIGNATURE", codes)
+            self.assertIn("APK_CERT_UNVERIFIED", codes)
             self.assertIn("APK_NON_RUNTIME_BLOAT", codes)
             res = report["sections"]["artifact"]["resources"]
             self.assertEqual(res["group_a_import_entries"], 1)
@@ -332,19 +402,48 @@ class AndroidReleaseCheckTests(unittest.TestCase):
             root = Path(td)
             (root / ".github" / "workflows").mkdir(parents=True)
             wf = root / ".github" / "workflows" / "godot-ci.yml"
+
+            # (a) Unguarded push trigger + auto-* tag generation
             wf.write_text(
-                "on:\n  push:\n    branches: [main, master]\njobs:\n  release:\n    if: github.event_name == 'push'\n    runs-on: ubuntu-latest\n",
+                "on:\n  push:\n    branches: [main, master]\njobs:\n  release:\n"
+                "    if: github.event_name == 'push'\n    runs-on: ubuntu-latest\n"
+                "    steps:\n      - run: echo tag=auto-$(date +%Y%m%d)\n",
                 encoding="utf-8",
             )
             _meta, findings = arc.audit_ci_workflow(root)
-            self.assertIn("CI_PUSH_AUTO_RELEASE_BUG", {f.code for f in findings})
+            codes = {f.code for f in findings}
+            self.assertIn("CI_PUSH_AUTO_RELEASE_BUG", codes)
+            self.assertIn("CI_AUTO_TAG_RELEASE_PRESENT", codes)
 
+            # (b) Tag-guarded release but export-android still allows debug fallback on tags
             wf.write_text(
-                "on:\n  push:\n    branches: [main, master]\n    tags: ['v*']\njobs:\n  release:\n    if: startsWith(github.ref, 'refs/tags/v')\n    runs-on: ubuntu-latest\n",
+                "on:\n  push:\n    branches: [main, master]\n    tags: ['v*']\njobs:\n"
+                "  export-android:\n    steps:\n      - run: godot --export-debug\n"
+                "  release:\n    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n"
+                "    runs-on: ubuntu-latest\n",
                 encoding="utf-8",
             )
             _meta2, findings2 = arc.audit_ci_workflow(root)
-            self.assertIn("CI_RELEASE_TAG_GUARDED", {f.code for f in findings2})
+            codes2 = {f.code for f in findings2}
+            self.assertIn("CI_RELEASE_TAG_GUARDED", codes2)
+            self.assertIn("CI_RELEASE_ALLOWS_DEBUG_FALLBACK", codes2)
+
+            # (c) Fully guarded workflow
+            wf.write_text(
+                "on:\n  push:\n    branches: [main, master]\n    tags: ['v*']\njobs:\n"
+                "  export-android:\n    steps:\n      - run: |\n          IS_RELEASE_TAG=1\n"
+                "          elif [ \"$IS_RELEASE_TAG\" -eq 1 ]; then\n            exit 1\n"
+                "          godot --export-debug\n"
+                "  release:\n    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n"
+                "    runs-on: ubuntu-latest\n    steps:\n"
+                "      - run: python3 tools/android_release_check.py --apk out.apk --strict-release\n",
+                encoding="utf-8",
+            )
+            _meta3, findings3 = arc.audit_ci_workflow(root)
+            codes3 = {f.code for f in findings3}
+            self.assertIn("CI_RELEASE_TAG_GUARDED", codes3)
+            self.assertIn("CI_RELEASE_DEBUG_FORBIDDEN", codes3)
+            self.assertIn("CI_APK_RELEASE_GATE_WIRED", codes3)
 
     def test_save_compatibility_simulation(self) -> None:
         legacy_v34 = {
@@ -364,7 +463,7 @@ class AndroidReleaseCheckTests(unittest.TestCase):
         merged_bad = arc.simulate_game_profile_merge(malformed)
         self.assertIsNone(merged_bad["settings"])
 
-    def test_live_repository_audit_051501a(self) -> None:
+    def test_live_repository_audit(self) -> None:
         repo_root = TOOLS_DIR.parent
         report = arc.run_audit(repo_root, None)
         codes = {f["code"] for f in report["findings"]}
@@ -372,7 +471,10 @@ class AndroidReleaseCheckTests(unittest.TestCase):
         self.assertIn("EXPORT_BCDE_EXCLUDED", codes)
         self.assertIn("SAVE_IDS_PRESERVED", codes)
         self.assertIn("LEGACY_SOURCE_REFS_PRESENT", codes)
-        self.assertIn("CI_PUSH_AUTO_RELEASE_BUG", codes)
+        self.assertIn("EXPORT_GROUP_A_NOT_EXCLUDED", codes)
+        self.assertIn("CI_RELEASE_TAG_GUARDED", codes)
+        self.assertIn("CI_RELEASE_DEBUG_FORBIDDEN", codes)
+        self.assertIn("CI_APK_RELEASE_GATE_WIRED", codes)
         self.assertEqual(report["sections"]["export"]["version_code"], 40)
 
 

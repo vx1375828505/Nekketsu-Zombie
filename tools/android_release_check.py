@@ -662,73 +662,106 @@ def audit_ci_workflow(repo_root: Path) -> tuple[dict[str, Any], list[Finding]]:
 
     text = wf_path.read_text(encoding="utf-8", errors="replace")
     has_push_branches = bool(re.search(r"^\s*branches:\s*\[.*(?:main|master)", text, re.M))
+    export_block_m = re.search(
+        r"^  export-android:\s*\n(.*?)(?=^  [A-Za-z0-9_-]+:|\Z)", text, re.M | re.S
+    )
     release_block_m = re.search(r"^  release:\s*\n(.*?)(?=^  [A-Za-z0-9_-]+:|\Z)", text, re.M | re.S)
-    release_if = ""
-    release_guard_debug = False
-    if release_block_m:
-        rb = release_block_m.group(1)
-        if_m = re.search(r"^\s*if:\s*(.+)$", rb, re.M)
-        if if_m:
-            release_if = if_m.group(1).strip()
-        release_guard_debug = "androiddebugkey" in rb or "debuggable" in rb or "strict-release" in rb
+    eb = export_block_m.group(1) if export_block_m else ""
+    rb = release_block_m.group(1) if release_block_m else ""
 
-    has_debug_fallback = "回退为 debug 签名导出" in text or "--export-debug" in text
-    has_strict_apk_gate = "android_release_check.py" in text
+    release_if = ""
+    if_m = re.search(r"^\s*if:\s*(.+)$", rb, re.M)
+    if if_m:
+        release_if = if_m.group(1).strip()
+
+    has_auto_tag = "auto-$(date" in rb
+    has_debug_fallback = "回退为 debug" in text or "--export-debug" in text
+    release_forbids_debug_fallback = bool(
+        "IS_RELEASE_TAG" in eb and re.search(r"elif\s+\[\s*\"\$IS_RELEASE_TAG\"", eb)
+    )
+    has_strict_apk_gate = "android_release_check.py" in rb and "--strict-release" in rb
 
     meta = {
         "has_push_branches": has_push_branches,
         "release_if": release_if,
+        "has_auto_tag": has_auto_tag,
         "has_debug_fallback": has_debug_fallback,
-        "release_guard_debug": release_guard_debug,
+        "release_forbids_debug_fallback": release_forbids_debug_fallback,
         "has_strict_apk_gate": has_strict_apk_gate,
     }
 
-    if has_push_branches and release_if == "github.event_name == 'push'":
-        findings.append(
-            Finding(
-                "ci",
-                "CI_PUSH_AUTO_RELEASE_BUG",
-                "RELEASE_BLOCKER",
-                "godot-ci.yml 的 release job 条件为 `if: github.event_name == 'push'` 且 on.push 包含 main/master，会导致每次合并 PR 立即自动发布公开 GitHub Release（auto-*），应改为 `startsWith(github.ref, 'refs/tags/v')`",
-                meta,
-            )
-        )
-    elif release_if and "refs/tags/" in release_if:
+    tag_guarded = (
+        "github.event_name == 'push'" in release_if
+        and "startsWith(github.ref, 'refs/tags/v')" in release_if
+    )
+    if tag_guarded:
         findings.append(
             Finding(
                 "ci",
                 "CI_RELEASE_TAG_GUARDED",
                 "PASS",
-                f"release job 已限制为仅 tag 触发：{release_if}",
+                f"release job 已限制为仅版本 tag 触发：{release_if}",
             )
         )
     elif release_block_m:
         findings.append(
             Finding(
                 "ci",
-                "CI_RELEASE_CONDITION_REVIEW",
-                "WARN",
-                f"请人工复核 release job 触发条件：{release_if or '(未设置)'}",
+                "CI_PUSH_AUTO_RELEASE_BUG",
+                "RELEASE_BLOCKER",
+                f"godot-ci.yml 的 release job 条件不严格（当前：{release_if or '(未设置)'}），应改为 `github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')`",
+                meta,
             )
         )
 
-    if has_debug_fallback and not release_guard_debug:
+    if has_auto_tag:
         findings.append(
             Finding(
                 "ci",
-                "CI_NO_DEBUG_SIGNING_GUARD_ON_RELEASE",
-                "WARN",
-                "CI 未配置正式密钥时会回退 --export-debug（临时证书每次不同会导致覆盖安装失败丢存档），建议在 release job 增加拒绝 debug 签名与 debuggable 包的门禁",
+                "CI_AUTO_TAG_RELEASE_PRESENT",
+                "RELEASE_BLOCKER",
+                "release job 仍包含 auto-$(date...) 自动打标发版逻辑，应移除并仅接受语义化版本 tag",
+                meta,
             )
         )
 
-    if not has_strict_apk_gate:
+    if has_debug_fallback:
+        if release_forbids_debug_fallback:
+            findings.append(
+                Finding(
+                    "ci",
+                    "CI_RELEASE_DEBUG_FORBIDDEN",
+                    "PASS",
+                    "export-android 已限制仅非 tag 分支/PR 可回退 debug 产物，正式版本 tag 缺密钥直接失败",
+                )
+            )
+        else:
+            findings.append(
+                Finding(
+                    "ci",
+                    "CI_RELEASE_ALLOWS_DEBUG_FALLBACK",
+                    "RELEASE_BLOCKER",
+                    "export-android 未在正式版本 tag 下禁止 debug 签名回退，存在调试包误发布风险",
+                    meta,
+                )
+            )
+
+    if has_strict_apk_gate:
+        findings.append(
+            Finding(
+                "ci",
+                "CI_APK_RELEASE_GATE_WIRED",
+                "PASS",
+                "release job 已接入 tools/android_release_check.py --strict-release 正式门禁",
+            )
+        )
+    else:
         findings.append(
             Finding(
                 "ci",
                 "CI_NO_APK_RELEASE_GATE",
                 "WARN",
-                "CI 导出 APK 后尚未接入 tools/android_release_check.py --apk ... --strict-release 自动校验步骤",
+                "CI release job 尚未接入 tools/android_release_check.py --apk ... --strict-release 自动校验步骤",
             )
         )
 
@@ -1352,6 +1385,16 @@ def audit_apk_or_pck(artifact_path: Path) -> tuple[dict[str, Any], list[Finding]
     elif cert.get("checked"):
         findings.append(
             Finding("artifact", "APK_RELEASE_CERT_OK", "PASS", f"APK 正式签名证书：{cert.get('owner')}", cert)
+        )
+    else:
+        findings.append(
+            Finding(
+                "artifact",
+                "APK_CERT_UNVERIFIED",
+                "RELEASE_BLOCKER",
+                f"无法校验 APK 签名证书（未签名或缺少 keytool），正式发布必须通过证书核验：{cert.get('reason', '')}",
+                cert,
+            )
         )
 
     target_sdk = manifest.get("targetSdkVersion")

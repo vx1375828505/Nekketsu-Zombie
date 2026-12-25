@@ -197,3 +197,14 @@ python3 tools/android_release_check.py --apk build/android/hot-blood-zombie.apk 
 # 4. 运行脚本自身单元测试
 python3 -m unittest discover -s tools -p "test_*.py" -v
 ```
+
+---
+
+## 六、`#686` 最小发布防护补丁状态
+
+本分支已对 `.github/workflows/godot-ci.yml` 实施最小发布防护（待复审后合入，不改密钥、不建标签、不触发发布）：
+
+1. **主线/PR Push 仅测试与产出 Artifact**：`release` job 条件改为 `github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')`，并移除旧 `auto-$(date ...)` 自动发版逻辑，合并后不再误发公开 Release（**关闭 B2**）。
+2. **正式版本 tag 禁 debug 回退**：`export-android` 检测到 `refs/tags/vX.Y.Z`（含预发布后缀）时强制要求 3 个正式签名 Secrets 齐全，缺失直接失败，禁止回退 `--export-debug`。
+3. **新增 `release-audit` 与严格门禁**：所有构建新增单元测试 + 草稿期审查 job；`release` job 强制校验语义化版本 tag 并执行 `tools/android_release_check.py --apk build/android/hot-blood-zombie.apk --strict-release`，同时把「证书无法校验（`APK_CERT_UNVERIFIED`）」列为阻断项。
+4. **未授权素材与正式签名仍照实拦截**：在 A 组旧 5 位角色替换完成（**B1**）及正式签名 Secrets 配置完毕（**B3**）前，正式 tag 门禁会稳定拦截发布。
