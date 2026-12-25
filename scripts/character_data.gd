@@ -4,7 +4,8 @@ extends Node
 
 const CHARACTERS := {
 	"pompadour": {
-		"sprite": "res://assets/characters/kunio/000.png",  # V2.4 原版 FC 角色贴图（保留原图不覆盖）
+		"sprite": "res://assets/characters/orig_pompadour/portrait.png",  # V4.7 原创替换主角 1 号（保留旧目录不删）
+		"sheet_dir": "res://assets/characters/orig_pompadour/",
 		"name": "雷霆急使駆街头",
 		"desc": "雷霆组 · 均衡型：速度/攻击/体力三项均衡，推荐新手",
 		"color": Color(1, 0.85, 0.3, 1),

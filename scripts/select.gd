@@ -27,7 +27,7 @@ const COL_PANEL := Color(0.08, 0.08, 0.10, 1)
 
 # 角色立绘贴图（取自已提取的角色 PNG，000.png 为正面站立帧）
 const AVATAR_TEX := {
-	"pompadour": "res://assets/characters/kunio/000.png",
+	"pompadour": "res://assets/characters/orig_pompadour/portrait.png",
 	"fighter": "res://assets/characters/riki/000.png",
 	"sprinter": "res://assets/characters/sugata/000.png",
 	"tank": "res://assets/characters/gouda/000.png",

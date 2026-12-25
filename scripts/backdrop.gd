@@ -19,6 +19,18 @@ static var SETS := {
 	"harbor": {"feet": 222, "scroll": [0.85], "ground": Color(0.22, 0.20, 0.19)},
 }
 
+# V4.7 可复用 2.5D 分层场景配置（远景/中景/前景遮挡与滚动倍率按场景注册，支持后续无缝扩展到全 8 关）
+static var SETS_25D := {
+	"city4": {
+		"dir": "res://assets/backgrounds/city4_25d",
+		"layers": [
+			{"file": "layer_0_sky.png", "scroll": 0.08, "z": -25, "repeat": 6},
+			{"file": "layer_2_mid.png", "scroll": 0.58, "z": -18, "repeat": 6},
+			{"file": "layer_4_fg.png", "scroll": 1.18, "z": 45, "repeat": 6},
+		],
+	},
+}
+
 var set_name := ""
 var _layers: Array = []
 var hd2d_lighting: HD2DLighting = null
@@ -26,6 +38,10 @@ var hd2d_lighting: HD2DLighting = null
 
 static func register_set(name: String, cfg: Dictionary) -> void:
 	SETS[name] = cfg
+
+
+static func register_25d_set(name: String, cfg_25d: Dictionary) -> void:
+	SETS_25D[name] = cfg_25d
 
 
 static func base_name(n: String) -> String:
@@ -43,11 +59,45 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	var tile_w := IMG_W * ART_PX
 	var tile_h := IMG_H * ART_PX
 
+	var used_hd := false
+	if SETS_25D.has(bname):
+		var cfg25: Dictionary = SETS_25D[bname]
+		var dir25: String = String(cfg25.get("dir", ""))
+		var layer_defs: Array = cfg25.get("layers", [])
+		var loaded_25d := 0
+		for ld in layer_defs:
+			var lpath := dir25 + "/" + String(ld.get("file", ""))
+			if not ResourceLoader.exists(lpath):
+				continue
+			var ltex := load(lpath) as Texture2D
+			if ltex == null:
+				continue
+			var lp := Parallax2D.new()
+			lp.scroll_scale = Vector2(float(ld.get("scroll", 1.0)), 1.0)
+			lp.repeat_size = Vector2(tile_w, 0.0)
+			lp.repeat_times = int(ld.get("repeat", 6))
+			lp.z_index = int(ld.get("z", -20))
+			var lspr := Sprite2D.new()
+			lspr.texture = ltex
+			lspr.centered = false
+			var ltw := maxf(1.0, float(ltex.get_width()))
+			var lth := maxf(1.0, float(ltex.get_height()))
+			lspr.scale = Vector2(tile_w / ltw, tile_h / lth)
+			lspr.position = Vector2(0.0, top)
+			lspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			if is_pale:
+				lspr.modulate = Color(0.80, 0.84, 0.92, 1.0)
+			lp.add_child(lspr)
+			add_child(lp)
+			_layers.append(lp)
+			loaded_25d += 1
+		if loaded_25d > 0:
+			used_hd = true
+
 	var hd_path := dir + "/bg_hd.png"
 	if not ResourceLoader.exists(hd_path) and base_dir != dir:
 		hd_path = base_dir + "/bg_hd.png"
-	var used_hd := false
-	if ResourceLoader.exists(hd_path):
+	if not used_hd and ResourceLoader.exists(hd_path):
 		var hd_tex := load(hd_path) as Texture2D
 		if hd_tex != null:
 			used_hd = true
