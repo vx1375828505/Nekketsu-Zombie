@@ -155,12 +155,12 @@ static func _t1_helper_math() -> void:
 
 static func _t2_five_rotations_idempotent(root: Window) -> void:
 	_apply_preset(PRESET_16_9)
-	var hud := load("res://scenes/hud.tscn").instantiate()
-	var tc := load("res://scenes/touch_controls.tscn").instantiate()
-	var mp := load("res://scripts/menu_pad.gd").new()
-	var ap := load("res://scenes/achievement_panel.tscn").instantiate()
-	var pm := load("res://scenes/pause_menu.tscn").instantiate()
-	var dlg := load("res://scripts/dialog_box.gd").new()
+	var hud: CanvasLayer = (load("res://scenes/hud.tscn") as PackedScene).instantiate() as CanvasLayer
+	var tc: CanvasLayer = (load("res://scenes/touch_controls.tscn") as PackedScene).instantiate() as CanvasLayer
+	var mp: CanvasLayer = load("res://scripts/menu_pad.gd").new()
+	var ap: CanvasLayer = (load("res://scenes/achievement_panel.tscn") as PackedScene).instantiate() as CanvasLayer
+	var pm: CanvasLayer = (load("res://scenes/pause_menu.tscn") as PackedScene).instantiate() as CanvasLayer
+	var dlg: CanvasLayer = load("res://scripts/dialog_box.gd").new()
 	root.add_child(hud)
 	root.add_child(tc)
 	root.add_child(mp)
@@ -180,7 +180,9 @@ static func _t2_five_rotations_idempotent(root: Window) -> void:
 	var hud_p2_ref := SafeAreaHelper.capture_offsets(hud.get_node("P2Group"))
 	var tc_joy_ref := SafeAreaHelper.capture_offsets(tc.get_node("JoyArea"))
 	var tc_pause_ref := SafeAreaHelper.capture_offsets(tc.get_node("BtnPause"))
-	var mp_key0_ref := SafeAreaHelper.capture_offsets(mp._keys[0]["ctrl"])
+	var mp_entry0: Dictionary = mp._keys[0]
+	var mp_key0: Control = mp_entry0["ctrl"]
+	var mp_key0_ref := SafeAreaHelper.capture_offsets(mp_key0)
 	var dlg_skip_ref := SafeAreaHelper.capture_offsets(dlg._skip)
 	var ap_panel_ref := SafeAreaHelper.capture_offsets(ap.get_node("Panel"))
 	var pm_box_ref := SafeAreaHelper.capture_offsets(pm.get_node("ButtonContainer"))
@@ -197,7 +199,7 @@ static func _t2_five_rotations_idempotent(root: Window) -> void:
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(hud.get_node("P2Group")), hud_p2_ref), "HUD P2Group idempotent")
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(tc.get_node("JoyArea")), tc_joy_ref), "TC JoyArea idempotent")
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(tc.get_node("BtnPause")), tc_pause_ref), "TC BtnPause idempotent")
-	assert(_offset_approx(SafeAreaHelper.capture_offsets(mp._keys[0]["ctrl"]), mp_key0_ref), "MenuPad key idempotent")
+	assert(_offset_approx(SafeAreaHelper.capture_offsets(mp_key0), mp_key0_ref), "MenuPad key idempotent")
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(dlg._skip), dlg_skip_ref), "Dialog skip idempotent")
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(ap.get_node("Panel")), ap_panel_ref), "Achievement panel idempotent")
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(pm.get_node("ButtonContainer")), pm_box_ref), "PauseMenu box idempotent")
@@ -213,7 +215,7 @@ static func _t2_five_rotations_idempotent(root: Window) -> void:
 
 static func _t3_hud_paired_and_lazy(root: Window, settings: Dictionary) -> void:
 	_apply_preset(PRESET_16_9)
-	var hud := load("res://scenes/hud.tscn").instantiate()
+	var hud: CanvasLayer = (load("res://scenes/hud.tscn") as PackedScene).instantiate() as CanvasLayer
 	root.add_child(hud)
 	var base_p1_sz := _offset_size(hud.get_node("P1Group"))
 	var base_p2_sz := _offset_size(hud.get_node("P2Group"))
@@ -252,7 +254,7 @@ static func _t3_hud_paired_and_lazy(root: Window, settings: Dictionary) -> void:
 static func _t4_touch_controls_scale_and_joy(root: Window, settings: Dictionary) -> void:
 	settings["btn_scale"] = 1.3
 	_apply_preset(PRESET_16_9)
-	var tc := load("res://scenes/touch_controls.tscn").instantiate()
+	var tc: CanvasLayer = (load("res://scenes/touch_controls.tscn") as PackedScene).instantiate() as CanvasLayer
 	root.add_child(tc)
 	tc.apply_button_scale()
 
@@ -290,7 +292,8 @@ static func _t4_touch_controls_scale_and_joy(root: Window, settings: Dictionary)
 		# 检查 _place_joy_at 钳制和 _release_joy 复位到 _joy_home
 		tc._place_joy_at(Vector2(0.0, vp.y))
 		var base_sz: Vector2 = tc.joy_base.size if tc.joy_base.size != Vector2.ZERO else Vector2(170.0, 170.0)
-		var half := base_sz * 0.5 * tc.joy_area.scale
+		var joy_scale: Vector2 = tc.joy_area.scale
+		var half: Vector2 = base_sz * 0.5 * joy_scale
 		var center: Vector2 = tc.joy_base.global_position + half
 		assert(center.x - half.x >= float(m["left"]) - 0.5, "joy clamp left @ %s" % pr["name"])
 		assert(center.y + half.y <= vp.y - float(m["bottom"]) + 0.5, "joy clamp bottom @ %s" % pr["name"])
@@ -302,8 +305,8 @@ static func _t4_touch_controls_scale_and_joy(root: Window, settings: Dictionary)
 
 
 static func _t5_menu_pad_and_dialog(root: Window, tree: SceneTree) -> void:
-	var mp := load("res://scripts/menu_pad.gd").new()
-	var dlg := load("res://scripts/dialog_box.gd").new()
+	var mp: CanvasLayer = load("res://scripts/menu_pad.gd").new()
+	var dlg: CanvasLayer = load("res://scripts/dialog_box.gd").new()
 	root.add_child(mp)
 	root.add_child(dlg)
 	dlg.play([{"who": "narr", "text": "对话安全区测试"}])
@@ -315,7 +318,8 @@ static func _t5_menu_pad_and_dialog(root: Window, tree: SceneTree) -> void:
 		var vp: Vector2 = pr["vp"]
 		var m := SafeAreaHelper.margins(root)
 		for entry in mp._keys:
-			var r := _resolve_rect(entry["ctrl"], vp)
+			var key_ctrl: Control = entry["ctrl"]
+			var r := _resolve_rect(key_ctrl, vp)
 			_assert_in_safe_rect(r, vp, m, "MenuPad:%s@%s" % [entry["action"], pr["name"]])
 		assert(dlg._dim.anchor_left == 0.0 and dlg._dim.anchor_top == 0.0 and dlg._dim.anchor_right == 1.0 and dlg._dim.anchor_bottom == 1.0, "Dialog _dim full rect")
 		_assert_in_safe_rect(_resolve_rect(dlg._skip, vp), vp, m, "DialogSkip@%s" % pr["name"])
@@ -332,8 +336,8 @@ static func _t5_menu_pad_and_dialog(root: Window, tree: SceneTree) -> void:
 
 
 static func _t6_achievement_and_pause_masks(root: Window, tree: SceneTree) -> void:
-	var ap := load("res://scenes/achievement_panel.tscn").instantiate()
-	var pm := load("res://scenes/pause_menu.tscn").instantiate()
+	var ap: CanvasLayer = (load("res://scenes/achievement_panel.tscn") as PackedScene).instantiate() as CanvasLayer
+	var pm: CanvasLayer = (load("res://scenes/pause_menu.tscn") as PackedScene).instantiate() as CanvasLayer
 	root.add_child(ap)
 	root.add_child(pm)
 	ap.open()
@@ -346,9 +350,11 @@ static func _t6_achievement_and_pause_masks(root: Window, tree: SceneTree) -> vo
 		var vp: Vector2 = pr["vp"]
 		var m := SafeAreaHelper.margins(root)
 		for pair in [["AchievementPanel", ap], ["PauseMenu", pm]]:
-			var bg := pair[1].get_node("Background") as ColorRect
-			assert(bg.anchor_left == 0.0 and bg.anchor_top == 0.0 and bg.anchor_right == 1.0 and bg.anchor_bottom == 1.0, "%s bg full anchors" % pair[0])
-			assert(bg.offset_left == 0.0 and bg.offset_top == 0.0 and bg.offset_right == 0.0 and bg.offset_bottom == 0.0, "%s bg zero offsets" % pair[0])
+			var label_name: String = pair[0]
+			var panel_node: Node = pair[1]
+			var bg := panel_node.get_node("Background") as ColorRect
+			assert(bg.anchor_left == 0.0 and bg.anchor_top == 0.0 and bg.anchor_right == 1.0 and bg.anchor_bottom == 1.0, "%s bg full anchors" % label_name)
+			assert(bg.offset_left == 0.0 and bg.offset_top == 0.0 and bg.offset_right == 0.0 and bg.offset_bottom == 0.0, "%s bg zero offsets" % label_name)
 		var ap_r := _resolve_rect(ap.get_node("Panel"), vp)
 		_assert_in_safe_rect(ap_r, vp, m, "AchievementPanel@%s" % pr["name"])
 		var close_r := _resolve_rect(ap.get_node("CloseButton"), vp)

@@ -115,9 +115,9 @@ func apply_button_scale() -> void:
 		var c := n as Control
 		if c == null or not is_instance_valid(c):
 			continue
-		var sz := c.size
-		if sz == Vector2.ZERO:
-			sz = Vector2(c.offset_right - c.offset_left, c.offset_bottom - c.offset_top)
+		var sz := Vector2(c.offset_right - c.offset_left, c.offset_bottom - c.offset_top)
+		if sz.x <= 0.0 or sz.y <= 0.0:
+			sz = c.size
 		c.pivot_offset = sz * 0.5
 		c.scale = Vector2(s, s)
 		c.modulate.a = op
