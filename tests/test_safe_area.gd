@@ -149,7 +149,7 @@ static func _t1_helper_math() -> void:
 	SafeAreaHelper.apply_shifted_offsets(ctrl, base, 50.0, 30.0)
 	assert(_offset_approx(SafeAreaHelper.capture_offsets(ctrl), Vector4(66.0, 50.0, 266.0, 110.0)), "shifted offsets exact")
 	SafeAreaHelper.apply_shifted_offsets(ctrl, base, -25.0, -10.0)
-	assert(_offset_size(ctrl) == Vector2(200.0, 60.0), "shifted offsets preserve size")
+	assert(_offset_size(ctrl).is_equal_approx(Vector2(200.0, 60.0)), "shifted offsets preserve size")
 	ctrl.free()
 
 
@@ -227,10 +227,10 @@ static func _t3_hud_paired_and_lazy(root: Window, settings: Dictionary) -> void:
 	var m := SafeAreaHelper.margins(root)
 	assert(absf(float(hud.get_node("TopBarBg").offset_bottom) - (base_top_bottom + float(m["top"]))) <= EPS, "TopBarBg stretches into top safe area")
 	assert(absf(float(hud.get_node("TopBarBg").offset_left)) <= EPS and absf(float(hud.get_node("TopBarBg").offset_right)) <= EPS, "TopBarBg stays full width")
-	assert(_offset_size(hud.get_node("P1Group")) == base_p1_sz, "P1Group size preserved")
-	assert(_offset_size(hud.get_node("P2Group")) == base_p2_sz, "P2Group size preserved")
-	assert(_offset_size(hud.get_node("WeaponPanel")) == base_wp_sz, "WeaponPanel size preserved")
-	assert(_offset_size(hud.get_node("InfoBar")) == base_ib_sz, "InfoBar size preserved")
+	assert(_offset_size(hud.get_node("P1Group")).is_equal_approx(base_p1_sz), "P1Group size preserved")
+	assert(_offset_size(hud.get_node("P2Group")).is_equal_approx(base_p2_sz), "P2Group size preserved")
+	assert(_offset_size(hud.get_node("WeaponPanel")).is_equal_approx(base_wp_sz), "WeaponPanel size preserved")
+	assert(_offset_size(hud.get_node("InfoBar")).is_equal_approx(base_ib_sz), "InfoBar size preserved")
 
 	hud.set_mode_text("挑战模式")
 	hud.set_bounty_text("击倒 10 只")
@@ -295,7 +295,7 @@ static func _t4_touch_controls_scale_and_joy(root: Window, settings: Dictionary)
 		assert(center.x - half.x >= float(m["left"]) - 0.5, "joy clamp left @ %s" % pr["name"])
 		assert(center.y + half.y <= vp.y - float(m["bottom"]) + 0.5, "joy clamp bottom @ %s" % pr["name"])
 		tc._release_joy()
-		assert(tc.joy_base.position == tc._joy_home, "joy returns to _joy_home")
+		assert(tc.joy_base.position.is_equal_approx(tc._joy_home), "joy returns to _joy_home")
 
 	settings["btn_scale"] = 1.0
 	tc.free()
