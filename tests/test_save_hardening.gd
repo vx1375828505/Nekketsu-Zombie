@@ -111,6 +111,8 @@ static func run_suite(tree: SceneTree) -> void:
 	_test_t4_achievements_migration_and_sanitization(ach_p, ach)
 	_test_t5_specials_corrupt_and_legacy_formats(specials_p, econ)
 	_test_t6_atomic_write_and_fault_recovery(profile_p, specials_p, ach_p, econ, ach)
+	_test_t7_injectable_fault_regression(profile_p)
+	SaveStore.reset_test_hooks()
 
 	econ.queue_free()
 	ach.queue_free()
@@ -359,3 +361,93 @@ static func _test_t6_atomic_write_and_fault_recovery(
 	ach.load_save()
 	assert(int(ach.stats["kills_total"]) == 10, "achievements recovered from .bak")
 	assert(bool(SaveStore.read_file_dict(ach_p)["ok"]), "achievements primary repaired")
+
+
+static func _test_t7_injectable_fault_regression(profile_p: String) -> void:
+	var bak_p := SaveStore.bak_path_for(profile_p)
+	var tmp_p := SaveStore.tmp_path_for(profile_p)
+	var bak_tmp_p := SaveStore.tmp_path_for(bak_p)
+
+	# 1) Backup write failure must abort primary overwrite, keep valid primary, and preserve verified .tmp
+	SaveStore.reset_test_hooks()
+	SaveStore.remove_save_files(profile_p)
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"pompadour": 100}}), "seed primary v1")
+	SaveStore._test_write_hook = func(target: String, text: String) -> bool:
+		if target == bak_tmp_p:
+			return false
+		var f := FileAccess.open(target, FileAccess.WRITE)
+		if f == null:
+			return false
+		f.store_string(text)
+		f.flush()
+		f.close()
+		return true
+	var ok_bak_write := SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"pompadour": 250}})
+	SaveStore.reset_test_hooks()
+	assert(not ok_bak_write, "backup write failure aborts write_json_atomic")
+	assert(int(SaveStore.read_file_dict(profile_p)["data"]["char_xp"]["pompadour"]) == 100, "primary kept intact on backup write fail")
+	assert(int(SaveStore.read_file_dict(tmp_p)["data"]["char_xp"]["pompadour"]) == 250, "verified .tmp preserved on backup write fail")
+
+	# 2) Backup rename failure must NOT delete existing .bak and must abort primary overwrite
+	SaveStore.remove_save_files(profile_p)
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"pompadour": 100}}), "seed primary 100")
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"pompadour": 200}}), "seed primary 200 + bak 100")
+	SaveStore._test_rename_hook = func(src: String, dst: String) -> Error:
+		if dst == bak_p or src == bak_p:
+			return ERR_FILE_NO_PERMISSION
+		return DirAccess.rename_absolute(src, dst)
+	var ok_bak_ren := SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"pompadour": 300}})
+	SaveStore.reset_test_hooks()
+	assert(not ok_bak_ren, "backup rename failure aborts write_json_atomic")
+	assert(int(SaveStore.read_file_dict(profile_p)["data"]["char_xp"]["pompadour"]) == 200, "primary not overwritten when backup rename fails")
+	assert(int(SaveStore.read_file_dict(bak_p)["data"]["char_xp"]["pompadour"]) == 100, "existing .bak NOT deleted when backup rename fails")
+	assert(int(SaveStore.read_file_dict(tmp_p)["data"]["char_xp"]["pompadour"]) == 300, "verified .tmp preserved when backup rename fails")
+
+	# 3) Primary rename failure after parking primary -> .old must roll back primary and keep .bak + .tmp
+	SaveStore.remove_save_files(profile_p)
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"fighter": 111}}), "seed fighter 111")
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"fighter": 222}}), "seed fighter 222 + bak 111")
+	SaveStore._test_rename_hook = func(src: String, dst: String) -> Error:
+		# Simulate platform refusing rename over existing, parking succeeds, then final tmp->primary fails.
+		if src == tmp_p and dst == profile_p:
+			return ERR_FILE_NO_PERMISSION
+		return DirAccess.rename_absolute(src, dst)
+	var ok_pri_ren := SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"fighter": 333}})
+	SaveStore.reset_test_hooks()
+	assert(not ok_pri_ren, "primary rename failure returns false")
+	assert(int(SaveStore.read_file_dict(profile_p)["data"]["char_xp"]["fighter"]) == 222, "rollback restored primary after rename failure")
+	assert(int(SaveStore.read_file_dict(bak_p)["data"]["char_xp"]["fighter"]) == 111, ".bak remains valid after primary rename failure")
+	assert(int(SaveStore.read_file_dict(tmp_p)["data"]["char_xp"]["fighter"]) == 333, "verified .tmp preserved after primary rename failure")
+
+	# 4) Even if both tmp->primary rename AND old->primary rollback fail, read_json_dict still recovers a verified version
+	SaveStore.remove_save_files(profile_p)
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"sprinter": 400}}), "seed sprinter 400")
+	SaveStore._test_rename_hook = func(src: String, dst: String) -> Error:
+		if dst == profile_p:
+			return ERR_FILE_NO_PERMISSION
+		return DirAccess.rename_absolute(src, dst)
+	var ok_both_fail := SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"sprinter": 500}})
+	SaveStore.reset_test_hooks()
+	assert(not ok_both_fail, "both rename+rollback fail returns false")
+	var rec := SaveStore.read_json_dict(profile_p)
+	assert(bool(rec["ok"]), "at least one verified old/new version remains recoverable")
+	var xp_rec := int(rec["data"]["char_xp"]["sprinter"])
+	assert(xp_rec == 400 or xp_rec == 500, "recovered version is valid old(400) or new(500)")
+
+	# 5) Remove failure on .old cleanup after successful primary replace must still succeed cleanly
+	SaveStore.remove_save_files(profile_p)
+	assert(SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"tank": 600}}), "seed tank 600")
+	var first_pri_attempt := [true]
+	SaveStore._test_rename_hook = func(src: String, dst: String) -> Error:
+		if src == tmp_p and dst == profile_p and first_pri_attempt[0]:
+			first_pri_attempt[0] = false
+			return ERR_ALREADY_EXISTS
+		return DirAccess.rename_absolute(src, dst)
+	SaveStore._test_remove_hook = func(_p: String) -> Error:
+		return ERR_FILE_NO_PERMISSION
+	var ok_rm_fail := SaveStore.write_json_atomic(profile_p, {"version": 1, "char_xp": {"tank": 700}})
+	SaveStore.reset_test_hooks()
+	assert(ok_rm_fail, "remove failure on .old cleanup does not break atomic write")
+	assert(int(SaveStore.read_file_dict(profile_p)["data"]["char_xp"]["tank"]) == 700, "primary updated to 700")
+	assert(int(SaveStore.read_file_dict(bak_p)["data"]["char_xp"]["tank"]) == 600, "backup holds 600")
+
