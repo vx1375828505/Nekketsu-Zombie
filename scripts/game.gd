@@ -954,8 +954,10 @@ func apply_special_element(source_player: Player) -> void:
 	var fx := get_node_or_null("/root/Fx")
 	var from := source_player.global_position + Vector2(0, -40)
 	for n in get_tree().get_nodes_in_group("zombies"):
+		if not _is_alive_hostile(n):
+			continue
 		var z := n as Node2D
-		if z == null or z.is_queued_for_deletion():
+		if z == null:
 			continue
 		if el == "fire" and z.has_method("apply_status"):
 			z.apply_status("fire")
@@ -1053,7 +1055,7 @@ func _run_dnf_awakening(source_player: Player) -> void:
 func _damage_all_enemies(dmg: int, col: Color) -> void:
 	var fx := get_node_or_null("/root/Fx")
 	for n in get_tree().get_nodes_in_group("zombies"):
-		if is_instance_valid(n) and not n.is_queued_for_deletion() and n.has_method("take_damage"):
+		if _is_alive_hostile(n) and n.has_method("take_damage"):
 			n.take_damage(dmg)
 			if fx and is_instance_valid(n) and n is Node2D:
 				fx.spark((n as Node2D).global_position + Vector2(0, -20), true, col)
@@ -1304,9 +1306,10 @@ func _on_item_picked(item_type: String) -> void:
 		"weapon_flamer", "weapon_rocket", "weapon_laser":
 			var wn := item_type.substr(7)
 			var pw: Player = _get_nearest_alive_player(player.global_position)
-			pw.weapon_ammo[wn] = pw.get_weapon_max_ammo(wn)
+			pw.weapon_ammo[wn] = maxi(int(pw.weapon_ammo.get(wn, 0)), pw.get_weapon_max_ammo(wn))
+			if not pw.gun_locked:
+				pw.gun_drawn = true
 			pw.switch_weapon(wn)
-			pw.gun_drawn = true
 			pw._refresh_ammo_hud()
 		"chainsaw":
 			_get_nearest_alive_player(player.global_position).equip_melee_weapon("chainsaw")

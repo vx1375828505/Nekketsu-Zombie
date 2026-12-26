@@ -487,13 +487,41 @@ static func _test_p1_torpedo_bag_reset_and_events(tree: SceneTree, bus: Node, _c
 	zd.setup(Zombie.Type.WALKER, null)
 	zd.take_damage(99, true)
 	var bd: Node = load("res://scenes/boss.tscn").instantiate()
-	tree.root.add_child(bd)
 	bd.boss_id = "street_boss"
+	tree.root.add_child(bd)
+	bd.last_hit_kind = "explosion"
 	bd.take_damage(9999, false)
+	assert(bd.last_hit_kind == "bullet", "Boss take_damage 后应重置 last_hit_kind 为 bullet")
+	var ed: Node = load("res://scenes/elite.tscn").instantiate()
+	ed.elite_id = "cadre"
+	tree.root.add_child(ed)
+	ed.last_hit_kind = "electric"
+	ed.take_damage(9999, false)
+	assert(ed.last_hit_kind == "bullet", "Elite take_damage 后应重置 last_hit_kind 为 bullet")
+	var ed_melee: Node = load("res://scenes/elite.tscn").instantiate()
+	ed_melee.elite_id = "butcher"
+	tree.root.add_child(ed_melee)
+	ed_melee.take_damage(9999, true)
 	var enemy_deaths: Array = events.get("enemy_died", [])
-	assert(enemy_deaths.size() >= 2, "丧尸与 Boss 阵亡均应发射 enemy_died")
+	assert(enemy_deaths.size() >= 4, "丧尸/Boss/精英阵亡均应发射 enemy_died")
+	var boss_hit_kind: String = ""
+	var elite_electric_kind: String = ""
+	var elite_melee_kind: String = ""
+	for row_var in enemy_deaths:
+		var row: Array = row_var
+		if row[0] == "boss" and row[1] == "street_boss":
+			boss_hit_kind = String(row[3])
+		elif row[0] == "elite" and row[1] == "cadre":
+			elite_electric_kind = String(row[3])
+		elif row[0] == "elite" and row[1] == "butcher":
+			elite_melee_kind = String(row[3])
+	assert(boss_hit_kind == "explosion", "Boss 爆炸击杀应保留 last_hit_kind='explosion'，实际 '%s'" % boss_hit_kind)
+	assert(elite_electric_kind == "electric", "精英电击击杀应保留 last_hit_kind='electric'，实际 '%s'" % elite_electric_kind)
+	assert(elite_melee_kind == "melee", "精英近战击杀应发射 hit_kind='melee'，实际 '%s'" % elite_melee_kind)
 	_drop_node(zd)
 	_drop_node(bd)
+	_drop_node(ed)
+	_drop_node(ed_melee)
 	_drop_node(p)
 
 
@@ -555,6 +583,8 @@ static func _test_p2_and_game_source_contracts() -> void:
 		"Economy.reset()",
 		"boss_enter.emit(boss_id, boss_name)",
 		"GameProfile.pack_id if GameProfile.mode == \"pack\" else \"\"",
+		"if _is_alive_hostile(n) and n.has_method(\"take_damage\"):",
+		"if not pw.gun_locked:",
 	]:
 		assert(gsrc.find(needle) >= 0, "game.gd 应包含修复契约: %s" % needle)
 	var ssrc := FileAccess.get_file_as_string("res://scripts/shop.gd")

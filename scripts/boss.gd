@@ -102,7 +102,8 @@ var player: Node2D = null
 var dying: bool = false
 var depth_y: float = 0.0
 var _weak_point_stun_duration: float = WEAK_POINT_DURATION
-var _last_hit_kind: String = "bullet"
+var last_hit_kind: String = "bullet"
+var _death_kind: String = "bullet"
 var _frenzy_timer: float = 0.0
 
 const ZOMBIE_SCENE := preload("res://scenes/zombie.tscn")
@@ -510,7 +511,10 @@ func _on_phase_change(new_phase: int) -> void:
 func take_damage(dmg: int, _is_melee: bool = false) -> void:
 	if dying:
 		return
-	_last_hit_kind = "melee" if _is_melee else "bullet"
+	if _is_melee and last_hit_kind == "bullet":
+		last_hit_kind = "melee"
+	_death_kind = last_hit_kind
+	last_hit_kind = "bullet"
 	var final_dmg := int(dmg)
 	# 格挡减伤
 	if _block_state == "blocking":
@@ -859,7 +863,7 @@ func _on_death() -> void:
 	weak_point_active = false
 	var bus := get_node_or_null("/root/CombatBus")
 	if bus:
-		bus.enemy_died.emit("boss", boss_id, global_position, _last_hit_kind)
+		bus.enemy_died.emit("boss", boss_id, global_position, _death_kind)
 	# 遗言气泡
 	var last_words := "不可能...我可是总长..." if boss_id == "street_boss" else "秩序...不会崩塌..."
 	_show_bubble(last_words, 2.5)
