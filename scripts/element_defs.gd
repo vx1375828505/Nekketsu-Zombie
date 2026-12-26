@@ -135,9 +135,15 @@ static func apply_hit(el: String, target: Node2D, attacker: Node, weather_name: 
 				var chained := 0
 				for n in tree.get_nodes_in_group("zombies"):
 					var o := n as Node2D
-					if o and o != target and not o.is_queued_for_deletion() and o.global_position.distance_to(target.global_position) < 150.0:
+					if o == null or o == target or o.is_queued_for_deletion():
+						continue
+					if ("dying" in o and bool(o.get("dying"))) or ("begging" in o and bool(o.get("begging"))):
+						continue
+					if o.global_position.distance_to(target.global_position) < 150.0:
 						if fx and fx.has_method("zap"):
 							fx.zap(target.global_position + Vector2(0, -24), o.global_position + Vector2(0, -24))
+						if "last_hit_kind" in o:
+							o.set("last_hit_kind", "electric")
 						if o.has_method("take_damage"):
 							o.take_damage(4)
 						chained += 1

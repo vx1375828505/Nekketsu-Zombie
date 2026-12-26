@@ -73,6 +73,8 @@ func _check_hits() -> void:
 		var z := n as Node2D
 		if z == null or _hit.has(z) or z.is_queued_for_deletion():
 			continue
+		if ("dying" in z and bool(z.get("dying"))) or ("begging" in z and bool(z.get("begging"))):
+			continue
 		if absf(z.global_position.x - global_position.x) < 22.0 and global_position.y > z.global_position.y - 70.0 and global_position.y < z.global_position.y + 10.0:
 			_hit[z] = true
 			_pierce -= 1

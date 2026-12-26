@@ -121,6 +121,7 @@ static func run_suite(tree: SceneTree) -> void:
 	_test_p1_enemy_and_elite_fixes(tree)
 	_test_p1_torpedo_bag_reset_and_events(tree, bus, cd, econ)
 	_test_p1_dlc_rank_tutorial_vehicle_hazard(tree, tmp_dir)
+	_test_game_runtime_behavior(tree, bus, econ)
 	_test_p2_and_game_source_contracts()
 
 	for c in created:
@@ -564,6 +565,128 @@ static func _test_p1_dlc_rank_tutorial_vehicle_hazard(tree: SceneTree, tmp_dir: 
 	hz.take_damage(2)
 	assert(hz._triggered, "油桶受 2 点伤害应立即引爆")
 	_drop_node(hz)
+
+
+static func _test_game_runtime_behavior(tree: SceneTree, bus: Node, econ: Node) -> void:
+	# 1. 运行时实例化 game.gd 轻量子类（跳过 _ready/_process），实测濒死过滤与禁枪拾取行为
+	var harness_gd := GDScript.new()
+	harness_gd.source_code = "extends \"res://scripts/game.gd\"\nfunc _ready() -> void:\n\tpass\nfunc _process(_delta: float) -> void:\n\tpass\nfunc _physics_process(_delta: float) -> void:\n\tpass\nfunc _unhandled_input(_event: InputEvent) -> void:\n\tpass\n"
+	assert(harness_gd.reload() == OK, "game.gd 测试子类应能编译加载")
+	var g: Node2D = harness_gd.new()
+	var hud_gd := GDScript.new()
+	hud_gd.source_code = "extends CanvasLayer\nvar last_score: int = -1\nfunc set_score(s: int) -> void:\n\tlast_score = s\n"
+	assert(hud_gd.reload() == OK, "MockHud 应能编译加载")
+	var mock_hud: CanvasLayer = hud_gd.new()
+	mock_hud.name = "HUD"
+	g.add_child(mock_hud)
+	var p1 := load("res://scenes/player.tscn").instantiate() as Player
+	p1.name = "Player"
+	g.add_child(p1)
+	var p2 := load("res://scenes/player.tscn").instantiate() as Player
+	p2.name = "Player2"
+	p2.is_bot = true
+	p2.dead = true
+	g.add_child(p2)
+	tree.root.add_child(g)
+	g.set("player", p1)
+	g.set("player2", p2)
+	g.set("hud", mock_hud)
+
+	# 1a. _damage_all_enemies 跳过 dying Boss，仅伤害存活敌人并只计一次分
+	var z_alive := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	tree.root.add_child(z_alive)
+	z_alive.setup(Zombie.Type.WALKER, p1)
+	z_alive.hp = 50
+	z_alive.max_hp = 50
+	z_alive.global_position = Vector2(260, 490)
+	var b_dying: Node = load("res://scenes/boss.tscn").instantiate()
+	b_dying.boss_id = "street_boss"
+	tree.root.add_child(b_dying)
+	b_dying.dying = true
+	b_dying.hp = 0
+	b_dying.global_position = Vector2(280, 490)
+	g.set("score", 0)
+	g.call("_damage_all_enemies", 10, Color.WHITE)
+	assert(z_alive.hp == 40, "_damage_all_enemies 应对存活敌人扣 10 血，实际 %d" % z_alive.hp)
+	assert(int(g.get("score")) == 5, "_damage_all_enemies 不应对 dying Boss 计分，实际 score=%d" % int(g.get("score")))
+	assert(int(mock_hud.get("last_score")) == 5, "HUD 分数应同步为 5")
+
+	# 1b. apply_special_element("electric") 跳过 dying 目标，对存活敌人透传 hit_kind='electric'
+	var death_events: Array = []
+	var on_dead := func(ekind: String, eid: String, _pos: Vector2, hkind: String) -> void:
+		death_events.append([ekind, eid, hkind])
+	bus.enemy_died.connect(on_dead)
+	var prev_special_el: String = String(econ.get("special_element"))
+	econ.set("special_element", "electric")
+	z_alive.hp = 2
+	g.call("apply_special_element", p1)
+	econ.set("special_element", prev_special_el)
+	assert(z_alive.dying, "apply_special_element('electric') 应击杀 2 血存活敌人")
+	assert(death_events.size() == 1 and String(death_events[0][2]) == "electric", "必杀电击应仅触发一次且 hit_kind='electric'")
+
+	# 1c. 禁枪模式拾取重武器不拔枪且不覆盖更高弹药；非禁枪模式正常拔枪补弹
+	p1.gun_locked = true
+	p1.gun_drawn = false
+	p1.weapon_ammo["flamer"] = 999
+	g.call("_on_item_picked", "weapon_flamer")
+	assert(not p1.gun_drawn, "gun_locked=true 时拾取重武器不得拔枪")
+	assert(int(p1.weapon_ammo.get("flamer", 0)) == 999, "重武器拾取应通过 maxi 保留更高弹药")
+	p1.gun_locked = false
+	p1.gun_drawn = false
+	p1.weapon_ammo["rocket"] = 0
+	g.call("_on_item_picked", "weapon_rocket")
+	assert(p1.gun_drawn, "gun_locked=false 时拾取重武器应拔枪")
+	assert(int(p1.weapon_ammo.get("rocket", 0)) == p1.get_weapon_max_ammo("rocket"), "重武器拾取应补满弹药")
+
+	_drop_node(z_alive)
+	_drop_node(b_dying)
+
+	# 2. ElementDefs.apply_hit("thunder") 跳过 dying/begging 邻居，连锁真实目标并透传 electric
+	death_events.clear()
+	var z_src := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	var z_skip_dying := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	var z_skip_beg := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	var z_chain_real := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	for zn in [z_src, z_skip_dying, z_skip_beg, z_chain_real]:
+		tree.root.add_child(zn)
+		zn.setup(Zombie.Type.WALKER, p1)
+	z_src.global_position = Vector2(300, 490)
+	z_skip_dying.global_position = Vector2(310, 490)
+	z_skip_dying.dying = true
+	z_skip_beg.global_position = Vector2(320, 490)
+	z_skip_beg.begging = true
+	z_chain_real.global_position = Vector2(340, 490)
+	z_chain_real.hp = 3
+	ElementDefs.apply_hit("thunder", z_src, p1, "storm")
+	assert(z_chain_real.dying, "天雷连锁应跳过 dying/begging 命中真实存活丧尸")
+	assert(death_events.size() == 1 and String(death_events[0][2]) == "electric", "天雷连锁击杀应发射 hit_kind='electric'")
+	for zn in [z_src, z_skip_dying, z_skip_beg, z_chain_real]:
+		_drop_node(zn)
+
+	# 3. Thrown._check_hits() 跳过 dying 丧尸，不浪费穿透次数
+	var z_corpse := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	var z_behind := load("res://scenes/zombie.tscn").instantiate() as Zombie
+	tree.root.add_child(z_corpse)
+	tree.root.add_child(z_behind)
+	z_corpse.setup(Zombie.Type.WALKER, p1)
+	z_behind.setup(Zombie.Type.WALKER, p1)
+	z_corpse.global_position = Vector2(400, 490)
+	z_corpse.dying = true
+	z_behind.global_position = Vector2(405, 490)
+	z_behind.hp = 10
+	var th := Thrown.new()
+	tree.root.add_child(th)
+	th.setup("basketball", Vector2(400, 470), 1.0, 490.0)
+	th._pierce = 1
+	th._check_hits()
+	assert(z_behind.hp == 7, "投掷物应跳过 dying 尸体不浪费穿透次数，实际剩余血量 %d" % z_behind.hp)
+	_drop_node(th)
+	_drop_node(z_corpse)
+	_drop_node(z_behind)
+
+	if bus.enemy_died.is_connected(on_dead):
+		bus.enemy_died.disconnect(on_dead)
+	_drop_node(g)
 
 
 static func _test_p2_and_game_source_contracts() -> void:
