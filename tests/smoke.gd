@@ -70,7 +70,9 @@ func _run() -> void:
 	_test_sprite_sheet()
 	_test_combat_bus()
 	load("res://tests/test_system_audit.gd").run_suite(self)
-	load("res://tests/test_combat_fixes.gd").run_suite(self)
+	var combat_fixes: GDScript = load("res://tests/test_combat_fixes.gd") as GDScript
+	assert(combat_fixes != null, "tests/test_combat_fixes.gd 必须能加载")
+	combat_fixes.run_suite(self)
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1142,6 +1144,7 @@ func _test_save_version() -> void:
 	var f := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	assert(f != null, "存档文件可读")
 	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
 	assert(parsed is Dictionary, "存档 JSON 解析为字典")
 	assert(parsed.has("version"), "存档含 version 字段")
 	assert(int(parsed.get("version")) == 2, "存档 version = 2")
@@ -1151,7 +1154,7 @@ func _test_save_version() -> void:
 	var v1_data := {"unlocked": {"hundred_kills": true}, "stats": {"kills_total": 100}}
 	var f2 := FileAccess.open(ach.SAVE_PATH, FileAccess.WRITE)
 	f2.store_string(JSON.stringify(v1_data))
-	f2 = null  # 释放写文件句柄，确保数据落盘后再读取
+	f2.close()  # 必须显式关闭，否则原子写回无法替换仍被占用的存档文件
 	# 重新加载（应触发 v1→v2 迁移）
 	ach.unlocked.clear()
 	ach.stats.clear()
@@ -1162,12 +1165,14 @@ func _test_save_version() -> void:
 	# 迁移后存档已写回 v2 格式
 	var f3 := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	var migrated = JSON.parse_string(f3.get_as_text())
+	f3.close()
 	assert(migrated.has("version"), "迁移后存档含 version 字段")
 	assert(int(migrated.get("version")) == 2, "迁移后存档 version=2")
 	# reset_save 后存档也含 version
 	ach.reset_save()
 	var f4 := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	var reset_data = JSON.parse_string(f4.get_as_text())
+	f4.close()
 	assert(reset_data.has("version"), "reset_save 后存档含 version 字段")
 	assert(int(reset_data.get("version")) == 2, "reset_save 后存档 version=2")
 	ach.queue_free()

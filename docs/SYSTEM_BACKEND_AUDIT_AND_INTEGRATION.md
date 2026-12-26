@@ -184,11 +184,12 @@
 
 ### 已验证（自动化 / 静态实查）
 - 全部核心后端脚本与场景文件已通读实查。
-- `tests/test_system_audit.gd`（第一轮 4 项纯后端修复 + 数据契约）与 `tests/test_combat_fixes.gd`（第二轮 P0-1..P0-5、P1-1..P1-8、P2-1 及 7 个新增 `CombatBus` 信号回归）均已接入 `tests/smoke.gd` 并在 GitHub Actions Godot headless CI 实跑。
-- `python3 -m unittest discover -s tools -p "test_*.py" -v`、`python3 tools/android_release_check.py` 与 `python3 tools/balance_audit.py` 本地执行通过。
+- `#37` @ `93d558f` 的 CI `51951141377`：导入成功，但冒烟在约 2 秒内以 Illegal instruction / 132 退出。复跑确认根因是 `tests/test_combat_fixes.gd` 四处无法推断类型的 `:=`（`b_dying`、`dmg_storm`、`dmg_clear`、`dmg_buff`），脚本 Parse Error 后 `run_suite` 无法调用；CI 步骤因 `bash -e` 未打印 `/tmp/smoke.log`，所以只看到 132。
+- Grok Build 接力后：Godot 4.3 headless 导入通过；`tests/smoke.gd` 打印 `save version ok`、`combat fixes ok`、`== 全部通过 ==`，日志无 `SCRIPT ERROR` / `Parse Error`。`tests/test_combat_fixes.gd` 覆盖 P0-1..P0-5、P1 回归与 7 个新增 CombatBus 信号的实际 emit。
+- `python -m unittest discover -s tools -p "test_*.py"` 与 `python tools/balance_audit.py` 通过。11 个角色 ID、存档文件名与既有玩法契约未改。
 
 ### 未验证项（如实标注）
-- **无本地 Godot 4 可执行文件**：Godot 回归测试以 GitHub Actions `test` job 实跑为准。
-- **未在真机 Android 上进行端到端手玩/触控/渲染帧率实测**。
-- **未接入 Muse 3D/HD-2D 实时渲染分支**（远端尚未推送对应分支），14 信号 `CombatBus` 契约待 Muse 分支落地后联调。
-- **总线上 `grp_47a2b6c05068` 读取权限返回 HTTP 403**：无法读取 seq 790 之后的群回复，仅能发送协调与交付回报。
+- **未在真机 Android 上进行端到端手玩/触控/渲染帧率实测**；本接力不接 Android 适配。
+- **未接入 Muse HD-2D 渲染分支**：14 信号契约已在 headless 回归中实际发出，前端联调仍待 Muse。
+- 冒烟退出时仍有既有的 Tweener / ObjectDB / resource leak 警告，与 `#36` 绿灯日志同类，未当作通过条件。
+- 仓库当前 `tools/android_release_check.py` 对 Group A 旧素材仍报发布阻断，属既有发布门槛，不在本后端接力范围内。

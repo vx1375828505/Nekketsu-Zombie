@@ -189,7 +189,7 @@ static func _test_p0_1_target_and_vehicle(tree: SceneTree) -> void:
 	tree.root.add_child(v)
 	v.global_position = Vector2(228, 490)
 	var e_hp_before: int = e.hp
-	var b_dying := b.dying
+	var b_dying: bool = bool(b.dying)
 	b.dying = true
 	var b_hp_after_spray: int = b.hp
 	v._destroy()
@@ -313,7 +313,7 @@ static func _test_p0_5_weather_skills_and_scaling(tree: SceneTree) -> void:
 	p.skill_cd[0] = 0.0
 	var hp_storm_before: int = b_storm.hp
 	assert(p.cast_skill(0), "cast_skill(0) 释放成功")
-	var dmg_storm := hp_storm_before - b_storm.hp
+	var dmg_storm: int = hp_storm_before - int(b_storm.hp)
 	assert(dmg_storm > 0, "上挑应凭精英/Boss 纵深容差命中 depth_y=-46 时的 Boss")
 	_drop_node(b_storm)
 
@@ -328,7 +328,7 @@ static func _test_p0_5_weather_skills_and_scaling(tree: SceneTree) -> void:
 	p.skill_cd[0] = 0.0
 	var hp_clear_before: int = b_clear.hp
 	p.cast_skill(0)
-	var dmg_clear := hp_clear_before - b_clear.hp
+	var dmg_clear: int = hp_clear_before - int(b_clear.hp)
 	assert(dmg_storm > dmg_clear, "雷暴天气上挑伤害(%d)应高于晴天(%d)" % [dmg_storm, dmg_clear])
 
 	# 攻击倍率（fighter 1.3 × chili_rice 1.5）应放大主动技能伤害
@@ -340,7 +340,7 @@ static func _test_p0_5_weather_skills_and_scaling(tree: SceneTree) -> void:
 	p.skill_cd[0] = 0.0
 	var hp_buff_before: int = b_clear.hp
 	p.cast_skill(0)
-	var dmg_buff := hp_buff_before - b_clear.hp
+	var dmg_buff: int = hp_buff_before - int(b_clear.hp)
 	assert(dmg_buff > dmg_clear, "角色攻击与辣椒饭加成应放大主动技能伤害 (%d > %d)" % [dmg_buff, dmg_clear])
 
 	_drop_node(sc)
@@ -517,7 +517,7 @@ static func _test_p1_dlc_rank_tutorial_vehicle_hazard(tree: SceneTree, tmp_dir: 
 	tc._done = false
 	p.hp = 1
 	tc._process(0.016)
-	assert(p.hp == 49, "教学关 tank(140) 35% 保护下限应为 49，实际 %d" % p.hp)
+	assert(p.hp == 49, "教学关 tank(140) 百分之35 保护下限应为 49，实际 %d" % p.hp)
 	_drop_node(tc)
 
 	# Vehicle 摇杆小幅转向 + 下蹲防抖
