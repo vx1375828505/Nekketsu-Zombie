@@ -587,6 +587,13 @@ static func _test_game_runtime_behavior(tree: SceneTree, bus: Node, econ: Node) 
 	p2.is_bot = true
 	p2.dead = true
 	g.add_child(p2)
+	for child_name in ["Zombies", "Bullets"]:
+		var holder := Node2D.new()
+		holder.name = child_name
+		g.add_child(holder)
+	var dummy_vehicle := CharacterBody2D.new()
+	dummy_vehicle.name = "Vehicle"
+	g.add_child(dummy_vehicle)
 	tree.root.add_child(g)
 	g.set("player", p1)
 	g.set("player2", p2)
@@ -596,12 +603,14 @@ static func _test_game_runtime_behavior(tree: SceneTree, bus: Node, econ: Node) 
 	var z_alive := load("res://scenes/zombie.tscn").instantiate() as Zombie
 	tree.root.add_child(z_alive)
 	z_alive.setup(Zombie.Type.WALKER, p1)
+	z_alive.add_to_group("zombies")
 	z_alive.hp = 50
 	z_alive.max_hp = 50
 	z_alive.global_position = Vector2(260, 490)
 	var b_dying: Node = load("res://scenes/boss.tscn").instantiate()
 	b_dying.boss_id = "street_boss"
 	tree.root.add_child(b_dying)
+	b_dying.add_to_group("zombies")
 	b_dying.dying = true
 	b_dying.hp = 0
 	b_dying.global_position = Vector2(280, 490)
@@ -650,6 +659,7 @@ static func _test_game_runtime_behavior(tree: SceneTree, bus: Node, econ: Node) 
 	for zn in [z_src, z_skip_dying, z_skip_beg, z_chain_real]:
 		tree.root.add_child(zn)
 		zn.setup(Zombie.Type.WALKER, p1)
+		zn.add_to_group("zombies")
 	z_src.global_position = Vector2(300, 490)
 	z_skip_dying.global_position = Vector2(310, 490)
 	z_skip_dying.dying = true
@@ -670,6 +680,8 @@ static func _test_game_runtime_behavior(tree: SceneTree, bus: Node, econ: Node) 
 	tree.root.add_child(z_behind)
 	z_corpse.setup(Zombie.Type.WALKER, p1)
 	z_behind.setup(Zombie.Type.WALKER, p1)
+	z_corpse.add_to_group("zombies")
+	z_behind.add_to_group("zombies")
 	z_corpse.global_position = Vector2(400, 490)
 	z_corpse.dying = true
 	z_behind.global_position = Vector2(405, 490)
