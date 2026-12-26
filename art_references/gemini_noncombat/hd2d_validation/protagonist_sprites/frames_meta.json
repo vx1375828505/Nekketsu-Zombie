@@ -1,0 +1,32 @@
+{
+  "character_id": "protagonist_yellow_shoulder",
+  "frame_size": [256, 256],
+  "foot_baseline_y": 240,
+  "pivot_x": 128,
+  "format": "PNG RGBA (transparent background)",
+  "actions": {
+    "idle": ["idle_01.png", "idle_02.png"],
+    "run": ["run_01.png", "run_02.png"],
+    "punch": ["punch_01.png", "punch_02.png"],
+    "kick": ["kick_01.png", "kick_02.png"],
+    "jump": ["jump_01.png", "jump_02.png"],
+    "hurt": ["hurt_01.png", "hurt_02.png"],
+    "knockdown": ["knockdown_01.png", "knockdown_02.png"]
+  },
+  "frames": [
+    {"name": "idle_01", "action": "idle", "file": "idle_01.png", "canvas": [256, 256], "content_bbox": [66, 44, 124, 196], "foot_baseline_y": 240},
+    {"name": "idle_02", "action": "idle", "file": "idle_02.png", "canvas": [256, 256], "content_bbox": [71, 50, 114, 190], "foot_baseline_y": 240},
+    {"name": "run_01", "action": "run", "file": "run_01.png", "canvas": [256, 256], "content_bbox": [50, 59, 156, 181], "foot_baseline_y": 240},
+    {"name": "run_02", "action": "run", "file": "run_02.png", "canvas": [256, 256], "content_bbox": [54, 59, 148, 181], "foot_baseline_y": 240},
+    {"name": "punch_01", "action": "punch", "file": "punch_01.png", "canvas": [256, 256], "content_bbox": [54, 50, 148, 190], "foot_baseline_y": 240},
+    {"name": "punch_02", "action": "punch", "file": "punch_02.png", "canvas": [256, 256], "content_bbox": [41, 47, 173, 193], "foot_baseline_y": 240},
+    {"name": "kick_01", "action": "kick", "file": "kick_01.png", "canvas": [256, 256], "content_bbox": [71, 37, 113, 203], "foot_baseline_y": 240},
+    {"name": "kick_02", "action": "kick", "file": "kick_02.png", "canvas": [256, 256], "content_bbox": [41, 46, 174, 194], "foot_baseline_y": 240},
+    {"name": "jump_01", "action": "jump", "file": "jump_01.png", "canvas": [256, 256], "content_bbox": [54, 17, 147, 205], "foot_baseline_y": 240},
+    {"name": "jump_02", "action": "jump", "file": "jump_02.png", "canvas": [256, 256], "content_bbox": [53, 30, 149, 192], "foot_baseline_y": 240},
+    {"name": "hurt_01", "action": "hurt", "file": "hurt_01.png", "canvas": [256, 256], "content_bbox": [46, 42, 163, 198], "foot_baseline_y": 240},
+    {"name": "hurt_02", "action": "hurt", "file": "hurt_02.png", "canvas": [256, 256], "content_bbox": [43, 40, 169, 200], "foot_baseline_y": 240},
+    {"name": "knockdown_01", "action": "knockdown", "file": "knockdown_01.png", "canvas": [256, 256], "content_bbox": [23, 91, 209, 141], "foot_baseline_y": 240},
+    {"name": "knockdown_02", "action": "knockdown", "file": "knockdown_02.png", "canvas": [256, 256], "content_bbox": [21, 162, 214, 78], "foot_baseline_y": 240}
+  ]
+}
