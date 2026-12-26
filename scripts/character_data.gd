@@ -223,7 +223,7 @@ func _ready() -> void:
 
 
 func get_character(id: String) -> Dictionary:
-	return CHARACTERS.get(id, {})
+	return CHARACTERS.get(GameProfile.canonical_char_id(id), {})
 
 
 func get_available_ids() -> Array:
@@ -237,10 +237,11 @@ func get_available_ids() -> Array:
 
 
 func select(player_index: int, char_id: String) -> void:
+	var canon := GameProfile.canonical_char_id(char_id)
 	if player_index == 1:
-		selected_p1 = char_id
+		selected_p1 = canon
 	elif player_index == 2:
-		selected_p2 = char_id
+		selected_p2 = canon
 
 
 func get_selected(player_index: int) -> String:

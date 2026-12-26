@@ -55,6 +55,9 @@ var swing_cooldown: float = 2.5
 
 var player: Node2D = null
 var dying: bool = false
+var depth_y: float = 0.0
+var last_hit_kind: String = "bullet"
+var _death_kind: String = "bullet"
 var attack_cooldown: float = 0.0
 
 # ---- 躲避状态 ----
@@ -139,6 +142,9 @@ func _setup_from_defs() -> void:
 	face.color = Color(0.6, 0.5, 0.42)
 	eye_l.color = Color(1.0, 0.15, 0.15)   # 精英红眼
 	eye_r.color = Color(1.0, 0.15, 0.15)
+	if collision_shape and collision_shape.shape is RectangleShape2D and not collision_shape.has_meta("own_shape"):
+		collision_shape.shape = collision_shape.shape.duplicate()
+		collision_shape.set_meta("own_shape", true)
 	match elite_id:
 		"bosozoku_leader":
 			body_rect.color = Color(0.25, 0.12, 0.45)   # 深紫
@@ -178,6 +184,8 @@ func _physics_process(delta: float) -> void:
 	var want_track: bool = player and is_instance_valid(player) and not player.dead
 	var dir := 0.0
 	if want_track:
+		if "depth_y" in player:
+			depth_y = move_toward(depth_y, float(player.get("depth_y")), 90.0 * delta)
 		dir = signf(player.global_position.x - global_position.x)
 		if dir != 0.0:
 			visual.scale.x = dir * absf(visual.scale.x)
@@ -307,7 +315,11 @@ func _process_butcher(delta: float, want_track: bool, dir: float) -> void:
 func take_damage(dmg: int, is_melee: bool = false) -> void:
 	if dying:
 		return
-	hp -= dmg
+	if is_melee and last_hit_kind == "bullet":
+		last_hit_kind = "melee"
+	_death_kind = last_hit_kind
+	last_hit_kind = "bullet"
+	hp = maxi(hp - dmg, 0)
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -34), dmg, is_melee, hp <= 0)
@@ -339,6 +351,8 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 			start_dodge()
 	if hp <= 0:
 		dying = true
+		if bus:
+			bus.enemy_died.emit("elite", elite_id, global_position, _death_kind)
 		died.emit(self)
 		_start_death_anim()
 

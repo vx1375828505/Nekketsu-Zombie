@@ -326,6 +326,7 @@ func setup(t: Type, target: Node2D) -> void:
 		Type.BOSOZOKU:
 			_type_name = "bosozoku"
 	var def: Dictionary = EnemyDefs.get_normal_def(_type_name)
+	contact_damage = int(def.get("damage", 10))
 	lifesteal_rate = float(def.get("lifesteal_rate", 0.05))
 	dodge_chance = float(def.get("dodge_chance", 0.40))
 	dodge_cooldown = float(def.get("dodge_cooldown", 1.5))
@@ -728,6 +729,10 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	elif ztype == Type.BOSOZOKU:
 		beg_threshold = 4
 	if hp <= 0:
+		if bus:
+			var ekind := "mutant" if mutant_id != "" else "zombie"
+			var eid := mutant_id if mutant_id != "" else _type_name
+			bus.enemy_died.emit(ekind, eid, global_position, _death_kind)
 		died.emit(self)
 		if mutation:
 			mutation.on_death()

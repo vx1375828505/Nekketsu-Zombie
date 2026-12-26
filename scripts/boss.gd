@@ -100,6 +100,11 @@ var _summon_pre_timer: float = 0.0
 
 var player: Node2D = null
 var dying: bool = false
+var depth_y: float = 0.0
+var _weak_point_stun_duration: float = WEAK_POINT_DURATION
+var last_hit_kind: String = "bullet"
+var _death_kind: String = "bullet"
+var _frenzy_timer: float = 0.0
 
 const ZOMBIE_SCENE := preload("res://scenes/zombie.tscn")
 
@@ -126,6 +131,9 @@ func _ready() -> void:
 	dash_range = float(def.get("dash_range", 220.0))
 	slam_radius = float(def.get("slam_radius", 130.0))
 	slam_damage = int(def.get("slam_damage", 32))
+	var wp_def: Variant = def.get("weak_point", {})
+	if wp_def is Dictionary:
+		_weak_point_stun_duration = float((wp_def as Dictionary).get("stun_duration", WEAK_POINT_DURATION))
 	# V2.3 人形身份
 	display_name = str(def.get("display_name", ""))
 	title = str(def.get("title", ""))
@@ -162,6 +170,10 @@ func _physics_process(delta: float) -> void:
 		_taunt_cooldown -= delta
 	if _block_cooldown > 0.0:
 		_block_cooldown -= delta
+	if _frenzy_timer > 0.0:
+		_frenzy_timer = maxf(_frenzy_timer - delta, 0.0)
+	if player != null and is_instance_valid(player) and "depth_y" in player:
+		depth_y = move_toward(depth_y, float(player.get("depth_y")), 80.0 * delta)
 	if _laugh_timer > 0.0:
 		_laugh_timer -= delta
 		if _laugh_timer <= 0.0:
@@ -173,14 +185,17 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		move_and_slide()
 		return
-	# 摆姿势期间不移动
+	# 摆姿势期间不移动（姿势 1.5s 结束后，若弱点窗口 3.0s 未结束则继续保持弱点）
 	if _posing:
 		_pose_timer -= delta
+		if weak_point_active:
+			weak_point_timer -= delta
 		velocity.x = 0.0
 		if _pose_timer <= 0.0:
 			_posing = false
-			weak_point_active = false
-			visual.modulate = Color.WHITE
+			if weak_point_timer <= 0.0:
+				weak_point_active = false
+				visual.modulate = Color.WHITE
 		move_and_slide()
 		return
 	# 嘲讽期间不移动
@@ -304,6 +319,7 @@ func _decide_attack() -> void:
 	var dist: float = absf(player.global_position.x - global_position.x)
 	var avail: Array = _phase_def.get("attacks", [])
 	var roll := randf()
+	var started := false
 	if dist < 80.0:
 		# 近距
 		if roll < 0.30 and avail.has("punch_combo"):
@@ -311,34 +327,55 @@ func _decide_attack() -> void:
 			_punch_timer = 0.3
 			_punch_step = 0
 			_warn("hit")
+			started = true
 		elif roll < 0.45 and avail.has("throw"):
 			_throw_state = "grabbing"
 			_throw_timer = 0.4
 			_throw_succeeded = false
+			started = true
 		elif roll < 0.55 and avail.has("dash_charge"):
 			dash_state = "telegraph"
 			_dash_timer = 0.6
 			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
 			_warn("dash")
-		elif roll < 0.60 and avail.has("body_slam"):
+			started = true
+		elif roll < 0.65 and avail.has("body_slam"):
 			slam_state = "telegraph"
 			_slam_timer = 0.7
 			_warn("slam")
+			started = true
+		elif roll < 0.80 and avail.has("lifesteal_frenzy"):
+			_frenzy_timer = 3.0
+			_punch_state = "telegraph"
+			_punch_timer = 0.25
+			_punch_step = 0
+			_warn("hit")
+			started = true
 	elif dist <= 150.0:
 		# 中距
 		if roll < 0.25 and avail.has("high_kick"):
 			_kick_state = "telegraph"
 			_kick_timer = 0.4
 			_warn("hit")
+			started = true
 		elif roll < 0.55 and avail.has("dash_charge"):
 			dash_state = "telegraph"
 			_dash_timer = 0.6
 			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
 			_warn("dash")
+			started = true
 		elif roll < 0.70 and avail.has("body_slam"):
 			slam_state = "telegraph"
 			_slam_timer = 0.7
 			_warn("slam")
+			started = true
+		elif roll < 0.85 and avail.has("lifesteal_frenzy"):
+			_frenzy_timer = 3.0
+			dash_state = "telegraph"
+			_dash_timer = 0.45
+			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
+			_warn("dash")
+			started = true
 	else:
 		# 远距
 		if roll < 0.40 and avail.has("dash_charge"):
@@ -346,11 +383,23 @@ func _decide_attack() -> void:
 			_dash_timer = 0.6
 			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
 			_warn("dash")
+			started = true
 		elif roll < 0.60 and avail.has("body_slam"):
 			slam_state = "telegraph"
 			_slam_timer = 0.7
 			_warn("slam")
+			started = true
+		elif roll < 0.75 and avail.has("lifesteal_frenzy"):
+			_frenzy_timer = 3.0
+			dash_state = "telegraph"
+			_dash_timer = 0.45
+			_dash_dir = 1.0 if player.global_position.x > global_position.x else -1.0
+			_warn("dash")
+			started = true
 		# else: 接近玩家（由 _move_toward_player 处理）
+	if not started:
+		# 避免未命中概率时每帧 60Hz 重骰
+		attack_cooldown = 0.35
 
 
 # ---- 攻击冷却重置（按阶段缩短）----
@@ -380,15 +429,15 @@ func _move_toward_player(_delta: float) -> void:
 	velocity.x = dir * speed
 
 
-# ---- 阶段判定：按 hp 比例切换 ----
+# ---- 阶段判定：按 hp 比例切换（单向递增，吸血不回退阶段）----
 func _check_phase() -> void:
-	var ratio := float(hp) / float(max_hp)
+	var ratio := float(hp) / maxf(float(max_hp), 1.0)
 	var new_phase := 1
 	if ratio < 0.33:
 		new_phase = 3
 	elif ratio < 0.66:
 		new_phase = 2
-	if new_phase != current_phase:
+	if new_phase > current_phase:
 		_on_phase_change(new_phase)
 
 
@@ -410,7 +459,7 @@ func _apply_phase_def(phase: int) -> void:
 		lifesteal_rate = _base_lifesteal_rate
 
 
-# ---- 阶段切换演出（V2.3：POSE 摆姿势 1.5s + 弱点合并）----
+# ---- 阶段切换演出（V2.3：POSE 摆姿势 1.5s + 弱点窗口按配置 3.0s）----
 func _on_phase_change(new_phase: int) -> void:
 	current_phase = new_phase
 	_apply_phase_def(new_phase)
@@ -439,7 +488,7 @@ func _on_phase_change(new_phase: int) -> void:
 		fxp.banner("第 %d 阶段" % new_phase, String(_phase_def.get("name", "")) + "——招式变了，小心！", Color(1.0, 0.25, 0.2))
 		fxp.shake(8.0, 0.4)
 	SoundKit.play("thunder", 0.0, 0.0)
-	# 0.5s 过渡后进入 POSE 1.5s（期间弱点激活）
+	# 0.5s 过渡后进入 POSE 1.5s，弱点窗口按配置维持 3.0s
 	var cb := func() -> void:
 		if not is_instance_valid(self):
 			return
@@ -447,7 +496,7 @@ func _on_phase_change(new_phase: int) -> void:
 		_posing = true
 		_pose_timer = POSE_DURATION
 		weak_point_active = true
-		weak_point_timer = POSE_DURATION
+		weak_point_timer = _weak_point_stun_duration
 		visual.modulate = Color(1.0, 0.85, 0.3)
 		# 双手交叉姿势：微微旋转
 		visual.rotation = -0.15
@@ -462,6 +511,10 @@ func _on_phase_change(new_phase: int) -> void:
 func take_damage(dmg: int, _is_melee: bool = false) -> void:
 	if dying:
 		return
+	if _is_melee and last_hit_kind == "bullet":
+		last_hit_kind = "melee"
+	_death_kind = last_hit_kind
+	last_hit_kind = "bullet"
 	var final_dmg := int(dmg)
 	# 格挡减伤
 	if _block_state == "blocking":
@@ -469,7 +522,7 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 	# 弱点窗口伤害×2
 	elif weak_point_active:
 		final_dmg = int(round(float(dmg) * 2.0))
-	hp -= final_dmg
+	hp = maxi(hp - final_dmg, 0)
 	# 伤害数字和 CombatBus 都在减伤 / 弱点算完之后发，显示的才是真正扣的血
 	var _fx := get_node_or_null("/root/Fx")
 	if _fx:
@@ -490,13 +543,12 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 			visual.modulate = Color(0.7, 0.85, 1.0)
 			_show_bubble("挡下了！", 1.0)
 	if hp <= 0:
-		hp = 0
 		_on_death()
 
 
 # ---- 吸血 ----
 func apply_lifesteal(damage_dealt: int) -> void:
-	if dying:
+	if dying or damage_dealt <= 0:
 		return
 	var heal := int(floor(float(damage_dealt) * lifesteal_rate))
 	heal = maxi(heal, 1)
@@ -511,6 +563,20 @@ func apply_lifesteal(damage_dealt: int) -> void:
 	emit_signal("hp_changed", hp, max_hp)
 
 
+# ---- 仅在玩家实际掉血时触发吸血（不对死亡/无敌目标白嫖回血）----
+func _deal_damage_to_player(raw_dmg: int) -> bool:
+	if player == null or not is_instance_valid(player) or not player.has_method("take_damage"):
+		return false
+	if "dead" in player and bool(player.get("dead")):
+		return false
+	var hp_before: int = int(player.get("hp")) if "hp" in player else -1
+	player.take_damage(raw_dmg)
+	var dealt := hp_before < 0 or int(player.get("hp")) < hp_before
+	if dealt:
+		apply_lifesteal(raw_dmg * (2 if _frenzy_timer > 0.0 else 1))
+	return dealt
+
+
 # ---- 接触伤害 ----
 func _contact_damage() -> void:
 	if player == null or not is_instance_valid(player):
@@ -521,10 +587,8 @@ func _contact_damage() -> void:
 	if d < CONTACT_DAMAGE_RADIUS:
 		var mult: float = float(_phase_def.get("damage_mult", 1.0))
 		var dmg := int(round(float(damage) * mult))
-		if player.has_method("take_damage"):
-			player.take_damage(dmg)
+		_deal_damage_to_player(dmg)
 		_contact_cooldown = CONTACT_COOLDOWN
-		apply_lifesteal(dmg)
 
 
 # ---- 拳击连击 punch_combo ----
@@ -572,9 +636,7 @@ func _apply_punch_damage(mult: float) -> void:
 	if absf(dx) < PUNCH_RANGE and dx * _get_facing() > -10.0:
 		var phase_mult: float = float(_phase_def.get("damage_mult", 1.0))
 		var dmg := int(round(float(damage) * mult * phase_mult))
-		if player.has_method("take_damage"):
-			player.take_damage(dmg)
-		apply_lifesteal(dmg)
+		_deal_damage_to_player(dmg)
 
 
 # ---- 飞踢 high_kick ----
@@ -595,11 +657,7 @@ func _update_kick(delta: float) -> void:
 					if absf(dx) < KICK_RANGE:
 						var phase_mult: float = float(_phase_def.get("damage_mult", 1.0))
 						var dmg := int(round(float(damage) * 0.5 * phase_mult))
-						if player.has_method("take_damage"):
-							player.take_damage(dmg)
-						apply_lifesteal(dmg)
-						# 击退 + 浮空
-						if "velocity" in player:
+						if _deal_damage_to_player(dmg) and "velocity" in player:
 							player.velocity.x += _get_facing() * 250.0
 							player.velocity.y = -200.0
 		"kicking":
@@ -634,12 +692,8 @@ func _update_throw(delta: float) -> void:
 					# 抓取成功：伤害 + 抛出
 					var phase_mult: float = float(_phase_def.get("damage_mult", 1.0))
 					var dmg := int(round(float(damage) * 0.7 * phase_mult))
-					if player != null and is_instance_valid(player):
-						if player.has_method("take_damage"):
-							player.take_damage(dmg)
-						apply_lifesteal(dmg)
-						if "velocity" in player:
-							player.velocity = Vector2(-_get_facing() * 300.0, -250.0)
+					if _deal_damage_to_player(dmg) and player != null and is_instance_valid(player) and "velocity" in player:
+						player.velocity = Vector2(-_get_facing() * 300.0, -250.0)
 					_do_laugh()
 				else:
 					# 抓取失败，恢复
@@ -720,12 +774,13 @@ func _update_slam(delta: float) -> void:
 			if _slam_timer <= 0.0:
 				slam_state = "slamming"
 				_slam_timer = 0.25
-				# AoE 砸地
+				# AoE 砸地（按阶段 damage_mult 缩放）
 				if player != null and is_instance_valid(player):
 					var dist: float = global_position.distance_to(player.global_position)
-					if dist < slam_radius and player.has_method("take_damage"):
-						player.take_damage(slam_damage)
-						apply_lifesteal(slam_damage)
+					if dist < slam_radius:
+						var phase_mult: float = float(_phase_def.get("damage_mult", 1.0))
+						var dmg := int(round(float(slam_damage) * phase_mult))
+						_deal_damage_to_player(dmg)
 		"slamming":
 			_slam_timer -= delta
 			if _slam_timer <= 0.0:
@@ -768,16 +823,14 @@ func _do_summon() -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
-	# 数量：阶段3 为 3~4 只，否则 2~3 只
-	var count: int
-	if current_phase >= 3:
-		count = randi_range(3, 4)
-	else:
-		count = randi_range(2, 3)
+	var count: int = maxi(1, int(_phase_def.get("summon_count", 4 if current_phase >= 3 else 3)))
+	var scene_root := get_tree().current_scene if is_inside_tree() else null
 	for i in count:
 		var z := ZOMBIE_SCENE.instantiate()
-		var side := -80.0 if i % 2 == 0 else 80.0
-		z.global_position = global_position + Vector2(side, 0.0)
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var rank := int(i / 2) + 1
+		var offset := side * (64.0 + float(rank - 1) * 44.0)
+		z.global_position = Vector2(clampf(global_position.x + offset, 60.0, 1220.0), global_position.y)
 		parent.add_child(z)
 		# 小怪类型：street_boss 召唤 WALKER/DELINQUENT，final_boss 召唤 RUNNER/BOSOZOKU
 		var t: int
@@ -787,6 +840,9 @@ func _do_summon() -> void:
 			t = Zombie.Type.WALKER if i % 2 == 0 else Zombie.Type.DELINQUENT
 		if z.has_method("setup"):
 			z.setup(t, player)
+		z.add_to_group("zombies")
+		if scene_root != null and scene_root.has_method("_on_zombie_died") and z.has_signal("died"):
+			z.died.connect(scene_root._on_zombie_died)
 
 
 # ---- 死亡（V2.3：人化跪姿遗言）----
@@ -805,6 +861,9 @@ func _on_death() -> void:
 	_taunting = false
 	_posing = false
 	weak_point_active = false
+	var bus := get_node_or_null("/root/CombatBus")
+	if bus:
+		bus.enemy_died.emit("boss", boss_id, global_position, _death_kind)
 	# 遗言气泡
 	var last_words := "不可能...我可是总长..." if boss_id == "street_boss" else "秩序...不会崩塌..."
 	_show_bubble(last_words, 2.5)
