@@ -6,8 +6,33 @@ extends RefCounted
 #   角色经验 / 等级、武器升级等级、难度、无尽最高波数、挑战通关记录、图鉴、累计统计、每关最好评价。
 # 本局用的「模式」（剧情 / 无尽 / 挑战）也放在这里，但不存盘。
 
+const SaveStore := preload("res://scripts/save_store.gd")
 const SAVE_PATH := "user://profile.json"
+const SAVE_VERSION := 1
 const MAX_LEVEL := 20
+
+# Canonical slot IDs remain unchanged for all 11 playable characters.
+# Historical sprite-dir or orig_* names safely map back to their canonical slot IDs.
+const CHAR_ID_ALIASES := {
+	"kunio": "pompadour",
+	"orig_pompadour": "pompadour",
+	"riki": "fighter",
+	"orig_fighter": "fighter",
+	"sugata": "sprinter",
+	"orig_sprinter": "sprinter",
+	"gouda": "tank",
+	"orig_tank": "tank",
+	"onizuka": "bosozoku",
+	"orig_bosozoku": "bosozoku",
+}
+
+const _SETTING_BOOL_KEYS := [
+	"music_enabled", "sfx_enabled", "ambient_enabled", "vibrate", "joy_fixed",
+	"hd2d_lighting", "bloom", "screen_shake", "hitstop", "damage_numbers",
+	"impact_frames", "show_fps",
+]
+const _SETTING_VOL_KEYS := ["music", "sfx", "ambient"]
+const _VALID_QUALITIES := ["high", "medium", "low"]
 
 # ---- 难度（DLC 可 register_difficulty 加）----
 # count 每波丧尸数量倍率 / hp 丧尸血量 / speed 丧尸速度 / drop 掉落概率 / hurt 玩家受伤 / coin 结算金币
@@ -39,13 +64,27 @@ static var mode := "story"           # story 剧情 / pack 剧情包 / tutorial 
 static var challenge_id := ""
 static var pack_id := ""
 
+static var _save_path: String = SAVE_PATH
 static var _data: Dictionary = {}
 static var _loaded := false
 
 
+static func canonical_char_id(char_id: String) -> String:
+	return String(CHAR_ID_ALIASES.get(char_id, char_id))
+
+
+static func set_save_path_for_test(path: String) -> void:
+	_save_path = path if path != "" else SAVE_PATH
+	_loaded = false
+
+
+static func get_save_path() -> String:
+	return _save_path
+
+
 static func _default() -> Dictionary:
 	return {
-		"version": 1,
+		"version": SAVE_VERSION,
 		"difficulty": "normal",
 		"char_xp": {},          # 角色 id → 累计经验
 		"weapon_lv": {},        # 武器 → 0~3
@@ -71,6 +110,119 @@ static func _default() -> Dictionary:
 	}
 
 
+static func sanitize_payload(parsed: Dictionary) -> Dictionary:
+	var out := _default()
+
+	var raw_ver: Variant = parsed.get("version", null)
+	if SaveStore.is_number(raw_ver) and int(raw_ver) >= 1:
+		var ver := int(raw_ver)
+		if ver > SAVE_VERSION:
+			push_warning("GameProfile: save version v%d > current v%d, loading compatible fields" % [ver, SAVE_VERSION])
+		out["version"] = ver
+	else:
+		out["version"] = SAVE_VERSION
+
+	var raw_diff: Variant = parsed.get("difficulty", "normal")
+	if raw_diff is String and DIFFICULTIES.has(raw_diff):
+		out["difficulty"] = raw_diff
+
+	if parsed.get("char_xp") is Dictionary:
+		var src_xp: Dictionary = parsed["char_xp"]
+		var dst_xp: Dictionary = out["char_xp"]
+		for raw_k in src_xp.keys():
+			var cid := canonical_char_id(str(raw_k))
+			var v: Variant = src_xp[raw_k]
+			if cid != "" and SaveStore.is_number(v):
+				var clamped := maxi(int(v), 0)
+				dst_xp[cid] = maxi(int(dst_xp.get(cid, 0)), clamped)
+
+	if parsed.get("weapon_lv") is Dictionary:
+		var src_wl: Dictionary = parsed["weapon_lv"]
+		var dst_wl: Dictionary = out["weapon_lv"]
+		for raw_k in src_wl.keys():
+			var w := str(raw_k)
+			var v: Variant = src_wl[raw_k]
+			if w != "" and SaveStore.is_number(v):
+				dst_wl[w] = clampi(int(v), 0, MAX_WEAPON_LEVEL)
+
+	if SaveStore.is_number(parsed.get("best_wave", null)):
+		out["best_wave"] = maxi(int(parsed["best_wave"]), 0)
+
+	if SaveStore.is_number(parsed.get("ng_plus", null)):
+		out["ng_plus"] = maxi(int(parsed["ng_plus"]), 0)
+
+	if parsed.get("tutorial_done") is bool:
+		out["tutorial_done"] = bool(parsed["tutorial_done"])
+
+	for dkey in ["challenges", "pack_clears"]:
+		if parsed.get(dkey) is Dictionary:
+			var src_d: Dictionary = parsed[dkey]
+			var dst_d: Dictionary = out[dkey]
+			for raw_k in src_d.keys():
+				var sk := str(raw_k)
+				if sk != "":
+					dst_d[sk] = src_d[raw_k]
+
+	if parsed.get("codex") is Dictionary:
+		var src_cx: Dictionary = parsed["codex"]
+		var dst_cx: Dictionary = out["codex"]
+		for raw_cat in src_cx.keys():
+			var cat := str(raw_cat)
+			if cat == "" or not (src_cx[raw_cat] is Dictionary):
+				continue
+			if not dst_cx.has(cat) or not (dst_cx[cat] is Dictionary):
+				dst_cx[cat] = {}
+			var src_book: Dictionary = src_cx[raw_cat]
+			var dst_book: Dictionary = dst_cx[cat]
+			for raw_id in src_book.keys():
+				var bid := str(raw_id)
+				var cnt: Variant = src_book[raw_id]
+				if bid != "" and SaveStore.is_number(cnt):
+					dst_book[bid] = maxi(int(cnt), 0)
+
+	if parsed.get("stats") is Dictionary:
+		var src_st: Dictionary = parsed["stats"]
+		var dst_st: Dictionary = out["stats"]
+		for raw_k in src_st.keys():
+			var sk := str(raw_k)
+			var sv: Variant = src_st[raw_k]
+			if sk != "" and SaveStore.is_number(sv):
+				dst_st[sk] = maxf(float(sv), 0.0) if dst_st.get(sk, 0) is float else maxi(int(sv), 0)
+
+	if parsed.get("level_rank") is Dictionary:
+		var src_lr: Dictionary = parsed["level_rank"]
+		var dst_lr: Dictionary = out["level_rank"]
+		for raw_k in src_lr.keys():
+			var lk := str(raw_k)
+			var rv: Variant = src_lr[raw_k]
+			if lk != "" and rv is String and RANK_ORDER.has(rv):
+				dst_lr[lk] = rv
+
+	if parsed.get("settings") is Dictionary:
+		var src_set: Dictionary = parsed["settings"]
+		var dst_set: Dictionary = out["settings"]
+		for bk in _SETTING_BOOL_KEYS:
+			if src_set.has(bk) and src_set[bk] is bool:
+				dst_set[bk] = bool(src_set[bk])
+		for vk in _SETTING_VOL_KEYS:
+			if src_set.has(vk) and SaveStore.is_number(src_set[vk]):
+				dst_set[vk] = clampf(float(src_set[vk]), 0.0, 1.0)
+		if src_set.has("btn_scale") and SaveStore.is_number(src_set["btn_scale"]):
+			dst_set["btn_scale"] = clampf(float(src_set["btn_scale"]), 0.5, 2.0)
+		if src_set.has("btn_opacity") and SaveStore.is_number(src_set["btn_opacity"]):
+			dst_set["btn_opacity"] = clampf(float(src_set["btn_opacity"]), 0.35, 1.0)
+		if src_set.has("fps_limit") and SaveStore.is_number(src_set["fps_limit"]):
+			dst_set["fps_limit"] = clampi(int(src_set["fps_limit"]), 30, 120)
+		if src_set.has("bgm_track") and SaveStore.is_number(src_set["bgm_track"]):
+			dst_set["bgm_track"] = maxi(int(src_set["bgm_track"]), 0)
+		if src_set.has("quality") and src_set["quality"] is String and _VALID_QUALITIES.has(src_set["quality"]):
+			dst_set["quality"] = src_set["quality"]
+		if src_set.has("bgm_loop_mode") and src_set["bgm_loop_mode"] is String and String(src_set["bgm_loop_mode"]) != "":
+			dst_set["bgm_loop_mode"] = src_set["bgm_loop_mode"]
+
+	return out
+
+
 static func data() -> Dictionary:
 	if not _loaded:
 		load_save()
@@ -80,24 +232,18 @@ static func data() -> Dictionary:
 static func load_save() -> void:
 	_loaded = true
 	_data = _default()
-	if not FileAccess.file_exists(SAVE_PATH):
+	var res := SaveStore.read_json_dict(_save_path)
+	if not bool(res["ok"]):
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	if parsed is Dictionary:
-		for k in (parsed as Dictionary):
-			if _data.has(k) and _data[k] is Dictionary and parsed[k] is Dictionary:
-				(_data[k] as Dictionary).merge(parsed[k], true)
-			else:
-				_data[k] = parsed[k]
+	var parsed: Dictionary = res["data"]
+	_data = sanitize_payload(parsed)
+	if bool(res["recovered"]):
+		push_warning("GameProfile: recovered save from %s for %s" % [String(res["source"]), _save_path])
+		save()
 
 
 static func save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data()))
+	SaveStore.write_json_atomic(_save_path, data())
 
 
 static func reset_all() -> void:
@@ -160,7 +306,9 @@ static func xp_for_next(level: int) -> int:
 
 
 static func get_xp(char_id: String) -> int:
-	return int((data()["char_xp"] as Dictionary).get(char_id, 0))
+	var cid := canonical_char_id(char_id)
+	var cx: Variant = data().get("char_xp", {})
+	return int((cx as Dictionary).get(cid, 0)) if cx is Dictionary else 0
 
 
 static func get_level(char_id: String) -> int:
@@ -186,10 +334,13 @@ static func level_progress(char_id: String) -> Vector2i:
 
 # 加经验，返回 {from, to, passives:[新解锁的被动]}
 static func add_xp(char_id: String, amount: int) -> Dictionary:
-	var before := get_level(char_id)
+	var cid := canonical_char_id(char_id)
+	var before := get_level(cid)
+	if not (data().get("char_xp") is Dictionary):
+		data()["char_xp"] = {}
 	var cx: Dictionary = data()["char_xp"]
-	cx[char_id] = get_xp(char_id) + maxi(amount, 0)
-	var after := get_level(char_id)
+	cx[cid] = get_xp(cid) + maxi(amount, 0)
+	var after := get_level(cid)
 	var got: Array = []
 	for p in PASSIVES:
 		if int(p["level"]) > before and int(p["level"]) <= after:
@@ -221,8 +372,10 @@ static func weapon_level(w: String) -> int:
 
 
 static func upgrade_cost(w: String) -> int:
+	if not UPGRADE_WEAPONS.has(w):
+		return -1
 	var lv := weapon_level(w)
-	if lv >= MAX_WEAPON_LEVEL:
+	if lv < 0 or lv >= MAX_WEAPON_LEVEL:
 		return -1
 	return UPGRADE_COST[lv]
 
@@ -254,8 +407,10 @@ static func weapon_maxed(w: String) -> bool:
 
 # ================= 图鉴 =================
 static func codex_add(kind: String, id: String) -> bool:
+	if not (data().get("codex") is Dictionary):
+		data()["codex"] = {}
 	var cx: Dictionary = data()["codex"]
-	if not cx.has(kind):
+	if not cx.has(kind) or not (cx[kind] is Dictionary):
 		cx[kind] = {}
 	var book: Dictionary = cx[kind]
 	var first := not book.has(id)
@@ -264,11 +419,19 @@ static func codex_add(kind: String, id: String) -> bool:
 
 
 static func codex_has(kind: String, id: String) -> bool:
-	return (data()["codex"] as Dictionary).get(kind, {}).has(id)
+	var cx: Variant = data().get("codex", {})
+	if not (cx is Dictionary):
+		return false
+	var book: Variant = (cx as Dictionary).get(kind, {})
+	return (book is Dictionary) and (book as Dictionary).has(id)
 
 
 static func codex_count(kind: String, id: String) -> int:
-	return int((data()["codex"] as Dictionary).get(kind, {}).get(id, 0))
+	var cx: Variant = data().get("codex", {})
+	if not (cx is Dictionary):
+		return 0
+	var book: Variant = (cx as Dictionary).get(kind, {})
+	return int((book as Dictionary).get(id, 0)) if book is Dictionary else 0
 
 
 # ================= 统计 / 记录 =================
@@ -312,8 +475,8 @@ static func clear_challenge(id: String) -> bool:
 static func pack_cleared(id: String) -> bool:
 	if id == "":
 		return false
-	var pc: Dictionary = data().get("pack_clears", {})
-	return pc.has(id)
+	var pc: Variant = data().get("pack_clears", {})
+	return (pc is Dictionary) and (pc as Dictionary).has(id)
 
 
 static func clear_pack(id: String) -> bool:
@@ -355,7 +518,8 @@ static func best_rank(level: int) -> String:
 # 用时（秒）、击倒、最高连击、受伤次数 → S～D 和 0～100 分
 static func calc_rank(time_s: float, kills: int, best_combo: int, hits: int, par_time: float) -> Dictionary:
 	var pts := 40.0
-	pts += clampf((par_time - time_s) / par_time * 30.0, -15.0, 20.0)   # 越快越好
+	var safe_par := maxf(par_time, 1.0)
+	pts += clampf((safe_par - time_s) / safe_par * 30.0, -15.0, 20.0)   # 越快越好
 	pts += clampf(float(best_combo) * 0.8, 0.0, 25.0)                  # 连击
 	pts -= float(hits) * 4.0                                           # 挨打扣分
 	pts += clampf(float(kills) * 0.15, 0.0, 15.0)

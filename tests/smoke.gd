@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_achievements()
 	_test_character_select()
 	_test_pause_ui()
+	load("res://tests/test_safe_area.gd").run_suite(self)
 	_test_enemy_defs()
 	_test_lifesteal()
 	_test_ability_tiers()
@@ -39,6 +40,7 @@ func _run() -> void:
 	_test_weapons_external()
 	_test_dlc_registry()
 	_test_save_version()
+	load("res://tests/test_save_hardening.gd").run_suite(self)
 	_test_v21_kick_combo()
 	_test_v21_melee_weapon()
 	_test_v21_gun_downgrade()
@@ -67,6 +69,7 @@ func _run() -> void:
 	_test_kid_polish()
 	_test_sprite_sheet()
 	_test_combat_bus()
+	load("res://tests/test_system_audit.gd").run_suite(self)
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1480,9 +1483,12 @@ func _test_v22_combo_attack() -> void:
 
 # ---- V2.2 书店必杀书 ----
 func _test_v22_shop_skill_books() -> void:
+	var save_store := preload("res://scripts/save_store.gd")
 	var economy_script := load("res://scripts/economy.gd")
 	var economy = economy_script.new()
 	root.add_child(economy)
+	save_store.remove_save_files(economy.SPECIALS_SAVE_PATH)
+	economy.unlocked_specials.clear()
 	var books := ["book_mach_kick", "book_mach_punch", "book_earthquake",
 		"book_tornado_kick", "book_human_torpedo", "book_fake_beam"]
 	for bid in books:
@@ -1500,6 +1506,7 @@ func _test_v22_shop_skill_books() -> void:
 	assert(economy.buy_item("book_mach_kick", p), "购买雷鸣踢之书成功")
 	assert(economy.is_special_learned("mach_kick"), "购买后 mach_kick 已习得")
 	assert(economy.has_special_unlocked("pompadour"), "pompadour 已解锁个人武技")
+	save_store.remove_save_files(economy.SPECIALS_SAVE_PATH)
 	p.queue_free()
 	economy.queue_free()
 	print("v22 shop skill books ok")
