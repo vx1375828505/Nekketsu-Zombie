@@ -173,6 +173,12 @@ static func _test_economy_guards_and_books(tree: SceneTree, tmp_dir: String) -> 
 
 
 static func _test_achievements_fixes(tree: SceneTree, tmp_dir: String) -> void:
+	# 隔离前序冒烟测试可能遗留未释放的 Player 节点（例如 _test_player 留下 dead=true 实例）
+	var pre_players: Array[Node] = []
+	for existing in tree.get_nodes_in_group("players"):
+		pre_players.append(existing)
+		existing.remove_from_group("players")
+
 	# 构造只含 kills / wave 属性的轻量 mock game 节点
 	var mock_script := GDScript.new()
 	mock_script.source_code = "extends Node\nvar kills: int = 0\nvar wave: int = 1\n"
@@ -240,6 +246,9 @@ static func _test_achievements_fixes(tree: SceneTree, tmp_dir: String) -> void:
 	p.queue_free()
 	ach.queue_free()
 	mock_game.queue_free()
+	for existing in pre_players:
+		if is_instance_valid(existing):
+			existing.add_to_group("players")
 
 
 static func _test_character_and_level_contracts() -> void:
