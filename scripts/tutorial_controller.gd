@@ -192,12 +192,17 @@ func _process(delta: float) -> void:
 	if _done or _player == null or not is_instance_valid(_player):
 		return
 	# 教学关保护：血量不低于 35%，避免新手练习时意外阵亡
-	if "hp" in _player and "max_hp" in _player:
-		var floor_hp := maxi(int(_player.max_hp * 0.35), 10)
+	if "hp" in _player:
+		var max_hp_val := 100
+		if _player.has_method("get_max_hp"):
+			max_hp_val = int(_player.get_max_hp())
+		elif "max_hp" in _player:
+			max_hp_val = int(_player.max_hp)
+		var floor_hp := maxi(int(max_hp_val * 0.35), 10)
 		if int(_player.hp) < floor_hp:
 			_player.hp = floor_hp
 			if _player.has_signal("hp_changed"):
-				_player.hp_changed.emit(_player.hp, _player.max_hp)
+				_player.hp_changed.emit(_player.hp, max_hp_val)
 	if _step_delay > 0.0:
 		_step_delay -= delta
 		return

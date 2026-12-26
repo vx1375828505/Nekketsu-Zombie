@@ -18,6 +18,20 @@ signal boss_enter(boss_id: String, boss_name: String)
 signal boss_charge(pos: Vector2, style: String)
 ## 天气切换后（找不到的名字会被改成 "clear"，这里传改过之后的）
 signal weather_changed(weather_id: String)
+## 角色属性应用完成（char_id 已归一化为 11 个标准槽位 ID 之一）
+signal character_applied(player_index: int, char_id: String, max_hp: int, height_scale: float)
+## 近战/拳脚/近战武器出招（action_kind: punch_1..3 / charge / dash_punch / kick_1..2 / jump_kick / weapon_swing / chainsaw / melee）
+signal melee_triggered(player_index: int, action_kind: String, pos: Vector2, dir: int, dmg: int)
+## 主动技能/专属必杀/觉醒释放（skill_id: dnf_uppercut / dnf_gale_dash / dnf_quake / mach_kick 等 / awakening）
+signal skill_cast(player_index: int, char_id: String, skill_id: String, pos: Vector2, dir: int)
+## 玩家实际受击扣血（dmg > 0）
+signal player_hurt(player_index: int, char_id: String, dmg: int, hp_left: int, max_hp: int)
+## 玩家触发根性起身或不死身被动（kind: "guts" / "second_wind"）
+signal player_stood_up(player_index: int, char_id: String, kind: String)
+## 玩家阵亡
+signal player_died(player_index: int, char_id: String, pos: Vector2)
+## 敌人阵亡（enemy_kind: zombie / mutant / elite / boss；enemy_id: walker / bomber / zombie_butcher / street_boss 等）
+signal enemy_died(enemy_kind: String, enemy_id: String, pos: Vector2, hit_kind: String)
 
 
 ## 暴击规则：和 fx.gd 里的一样，前后端共用这一条

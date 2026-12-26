@@ -238,15 +238,18 @@ func _add_hit_area(sz: Vector2) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if _triggered:
 		return
-	take_damage(1)
+	var dmg := 1
+	if is_instance_valid(area) and "weapon" in area and String(area.get("weapon")) == "rocket":
+		dmg = 2
+	take_damage(dmg)
 	if is_instance_valid(area) and area.get_script() != null:
 		area.queue_free()
 
 
-func take_damage(_dmg: int = 1) -> void:
+func take_damage(dmg: int = 1) -> void:
 	if _triggered or hazard_type == "puddle":
 		return
-	_hits += 1
+	_hits += maxi(dmg, 1)
 	var max_h := BARREL_MAX_HITS if hazard_type == "barrel" else BILLBOARD_MAX_HITS
 	if _visual:
 		var tw := create_tween()

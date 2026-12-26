@@ -11,6 +11,10 @@ extends CanvasLayer
 @onready var main_menu_button: Button = $ButtonContainer/MainMenuButton
 @onready var close_button: Button = $CloseButton
 
+var _panel_bg: Panel = null
+var _safe_bases: Dictionary = {}
+var _safe_bases_ready: bool = false
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -25,12 +29,14 @@ func _ready() -> void:
 	var bg := get_node_or_null("Background") as ColorRect
 	if bg:
 		UiKit.frost(bg)
+		bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	for n in ["Panel", "PanelBgTex"]:
 		var c := get_node_or_null(n) as CanvasItem
 		if c:
 			c.visible = false
 	var pnl := UiKit.add_panel(self, Rect2(-210, -250, 420, 480))
 	move_child(pnl, 1)
+	_panel_bg = pnl
 	var title := get_node_or_null("TitleLabel") as Label
 	if title:
 		UiKit.title_label(title, Color(1.0, 0.85, 0.2), 40, 10)
@@ -66,9 +72,49 @@ func _ready() -> void:
 		box.offset_top = -170
 		box.offset_left = -150
 		box.offset_right = 150
+	_capture_safe_area_bases()
+	var vp := get_viewport()
+	if vp and not vp.size_changed.is_connected(_apply_safe_area):
+		vp.size_changed.connect(_apply_safe_area)
+	_apply_safe_area()
+
+
+func _capture_safe_area_bases() -> void:
+	_safe_bases = {
+		"panel": SafeAreaHelper.capture_offsets(_panel_bg),
+		"title": SafeAreaHelper.capture_offsets(get_node_or_null("TitleLabel") as Control),
+		"box": SafeAreaHelper.capture_offsets(get_node_or_null("ButtonContainer") as Control),
+	}
+	_safe_bases_ready = true
+
+
+func apply_safe_area() -> void:
+	_apply_safe_area()
+
+
+func _apply_safe_area() -> void:
+	var bg := get_node_or_null("Background") as ColorRect
+	if bg:
+		bg.anchor_left = 0.0
+		bg.anchor_top = 0.0
+		bg.anchor_right = 1.0
+		bg.anchor_bottom = 1.0
+		bg.offset_left = 0.0
+		bg.offset_top = 0.0
+		bg.offset_right = 0.0
+		bg.offset_bottom = 0.0
+	if not _safe_bases_ready:
+		_capture_safe_area_bases()
+	var m := SafeAreaHelper.margins(get_viewport())
+	var cx := (float(m["left"]) - float(m["right"])) * 0.5
+	var cy := (float(m["top"]) - float(m["bottom"])) * 0.5
+	SafeAreaHelper.apply_shifted_offsets(_panel_bg, _safe_bases["panel"], cx, cy)
+	SafeAreaHelper.apply_shifted_offsets(get_node_or_null("TitleLabel") as Control, _safe_bases["title"], cx, cy)
+	SafeAreaHelper.apply_shifted_offsets(get_node_or_null("ButtonContainer") as Control, _safe_bases["box"], cx, cy)
 
 
 func open() -> void:
+	_apply_safe_area()
 	visible = true
 	resume_button.grab_focus.call_deferred()
 
