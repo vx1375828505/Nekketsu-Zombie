@@ -109,15 +109,23 @@ func _on_hit(body: Node2D) -> void:
 	_hit[body] = true
 	var fx := get_node_or_null("/root/Fx")
 	if weapon == "rocket":
-		# 火箭：命中就炸，范围伤害
+		# 火箭：命中就炸，范围伤害（含直击目标、元素触发与机关引爆）
 		if fx:
 			fx.explosion(global_position, 60.0)
 		for n in get_tree().get_nodes_in_group("zombies"):
 			var z := n as Node2D
-			if z and z.has_method("take_damage") and not z.is_queued_for_deletion() and z.global_position.distance_to(global_position) < 64.0:
-				if "last_hit_kind" in z:
-					z.last_hit_kind = "explosion"
-				z.take_damage(damage)
+			if z and z.has_method("take_damage") and not z.is_queued_for_deletion():
+				if "dying" in z and bool(z.get("dying")):
+					continue
+				if z == body or z.global_position.distance_to(global_position) < 72.0:
+					if "last_hit_kind" in z:
+						z.last_hit_kind = "explosion"
+					z.take_damage(damage)
+					if is_instance_valid(z) and element != "":
+						ElementDefs.apply_hit(element, z, owner_player, weather_name)
+		for h in get_tree().get_nodes_in_group("stage_hazards"):
+			if is_instance_valid(h) and not h.is_queued_for_deletion() and h.has_method("take_damage") and h.global_position.distance_to(global_position) < 80.0:
+				h.take_damage(2)
 		queue_free()
 		return
 	if body.has_method("take_damage"):
