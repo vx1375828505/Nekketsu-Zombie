@@ -948,7 +948,8 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 
 # V3.3 必杀附加属性（商店技能书）：火焰 = 全场丧尸着火，雷电 = 闪电从主角劈向每只丧尸
 func apply_special_element(source_player: Player) -> void:
-	var el := String(Economy.special_element)
+	var econ := get_node_or_null("/root/Economy")
+	var el := String(econ.special_element) if econ != null else ""
 	if el == "":
 		return
 	var fx := get_node_or_null("/root/Fx")
