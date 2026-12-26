@@ -70,6 +70,7 @@ func _run() -> void:
 	_test_sprite_sheet()
 	_test_combat_bus()
 	load("res://tests/test_system_audit.gd").run_suite(self)
+	load("res://tests/test_combat_fixes.gd").run_suite(self)
 	print("== 全部通过 ==")
 	quit(0)
 

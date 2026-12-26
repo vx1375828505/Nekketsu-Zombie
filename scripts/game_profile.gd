@@ -502,16 +502,23 @@ static func set_tutorial_done() -> void:
 const RANK_ORDER := ["D", "C", "B", "A", "S"]
 
 
-static func record_rank(level: int, rank: String) -> void:
+static func _rank_key(level: int, pack: String = "") -> String:
+	return ("%s:%d" % [pack, level]) if pack != "" else str(level)
+
+
+static func record_rank(level: int, rank: String, pack: String = "") -> void:
+	if not RANK_ORDER.has(rank):
+		return
 	var lr: Dictionary = data()["level_rank"]
-	var old := String(lr.get(str(level), ""))
+	var k := _rank_key(level, pack)
+	var old := String(lr.get(k, ""))
 	if old == "" or RANK_ORDER.find(rank) > RANK_ORDER.find(old):
-		lr[str(level)] = rank
+		lr[k] = rank
 	save()
 
 
-static func best_rank(level: int) -> String:
-	return String((data()["level_rank"] as Dictionary).get(str(level), ""))
+static func best_rank(level: int, pack: String = "") -> String:
+	return String((data()["level_rank"] as Dictionary).get(_rank_key(level, pack), ""))
 
 
 # ================= 关卡评价 =================

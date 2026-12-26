@@ -165,7 +165,7 @@ func _check_all_achievements() -> void:
 			all_have = false
 	if all_have:
 		unlock("all_weapons")
-	if int(stats.get("current_wave", 0)) >= 5:
+	if GameProfile.mode == "story" and (GameProfile.best_rank(1) != "" or int(stats.get("current_wave", 0)) >= LevelConfig.get_total_waves(1)):
 		unlock("clear_ch1")
 	if int(stats.get("specials_used", 0)) >= 10:
 		unlock("special_x10")

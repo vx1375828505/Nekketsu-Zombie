@@ -114,7 +114,7 @@ func _refresh_items() -> void:
 		price_lbl.add_theme_font_size_override("font_size", 18)
 		price_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25, 1))
 		# 已拥有的技能书标记
-		var owned: bool = (current_category == "skill" and Economy.purchased_skills.has(item_id)) or bool(item.get("maxed", false))
+		var owned: bool = (current_category == "skill" and Economy.is_skill_owned(item_id)) or bool(item.get("maxed", false))
 		# 购买按钮
 		var buy_btn := Button.new()
 		buy_btn.text = ("满级" if item.has("maxed") else "已拥有") if owned else ("升级" if current_category == "upgrade" else "购买")
