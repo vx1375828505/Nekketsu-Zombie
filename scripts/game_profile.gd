@@ -372,8 +372,10 @@ static func weapon_level(w: String) -> int:
 
 
 static func upgrade_cost(w: String) -> int:
+	if not UPGRADE_WEAPONS.has(w):
+		return -1
 	var lv := weapon_level(w)
-	if lv >= MAX_WEAPON_LEVEL:
+	if lv < 0 or lv >= MAX_WEAPON_LEVEL:
 		return -1
 	return UPGRADE_COST[lv]
 
@@ -516,7 +518,8 @@ static func best_rank(level: int) -> String:
 # 用时（秒）、击倒、最高连击、受伤次数 → S～D 和 0～100 分
 static func calc_rank(time_s: float, kills: int, best_combo: int, hits: int, par_time: float) -> Dictionary:
 	var pts := 40.0
-	pts += clampf((par_time - time_s) / par_time * 30.0, -15.0, 20.0)   # 越快越好
+	var safe_par := maxf(par_time, 1.0)
+	pts += clampf((safe_par - time_s) / safe_par * 30.0, -15.0, 20.0)   # 越快越好
 	pts += clampf(float(best_combo) * 0.8, 0.0, 25.0)                  # 连击
 	pts -= float(hits) * 4.0                                           # 挨打扣分
 	pts += clampf(float(kills) * 0.15, 0.0, 15.0)

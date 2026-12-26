@@ -61,6 +61,16 @@ func is_special_learned(skill_id: String) -> bool:
 	return bool(unlocked_specials.get(skill_id, false))
 
 
+# 统一查询技能书/必杀书是否已拥有（包含跨重启持久化的专属必杀）
+func is_skill_owned(item_id: String) -> bool:
+	if purchased_skills.has(item_id):
+		return true
+	var item: Dictionary = SHOP_ITEMS.get(item_id, {})
+	if item.has("skill_id"):
+		return is_special_learned(str(item["skill_id"]))
+	return false
+
+
 # 由角色 id 查询其专属必杀是否已习得
 func has_special_unlocked(char_id: String) -> bool:
 	var cd := get_node_or_null("/root/CharacterData")
@@ -125,15 +135,16 @@ func _load_specials() -> void:
 
 # ---- 金币增删 ----
 func add_coins(amount: int) -> void:
-	if amount > 0:
-		SoundKit.play("coin", -8.0, 0.02)
+	if amount <= 0:
+		return
+	SoundKit.play("coin", -8.0, 0.02)
 	coins += amount
 	total_earned += amount
 	coins_changed.emit(coins)
 
 
 func spend_coins(amount: int) -> bool:
-	if coins < amount:
+	if amount < 0 or coins < amount:
 		return false
 	coins -= amount
 	coins_changed.emit(coins)
@@ -156,8 +167,9 @@ func buy_item(item_id: String, player: Player) -> bool:
 		var cost := GameProfile.upgrade_cost(w)
 		if cost < 0 or coins < cost:
 			return false
+		if not GameProfile.upgrade_weapon(w):
+			return false
 		spend_coins(cost)
-		GameProfile.upgrade_weapon(w)
 		if player:
 			player._refresh_ammo_hud()
 		return true
@@ -166,8 +178,10 @@ func buy_item(item_id: String, player: Player) -> bool:
 	var item: Dictionary = SHOP_ITEMS[item_id]
 	var price: int = int(item["price"])
 	var category: String = str(item["category"])
-	# 技能书不可重复购买（前置拦截，避免先扣钱再失败）
-	if category == "skill" and purchased_skills.has(item_id):
+	# 技能书/必杀书不可重复购买（含跨重启持久化的 user://specials.json）
+	if category == "skill" and is_skill_owned(item_id):
+		return false
+	if player == null and category in ["ammo", "gear", "food"]:
 		return false
 	if coins < price:
 		return false
@@ -237,6 +251,8 @@ func get_categories() -> Array:
 func get_item(item_id: String) -> Dictionary:
 	if item_id.begins_with("up_"):
 		var w := item_id.substr(3)
+		if not GameProfile.UPGRADE_WEAPONS.has(w):
+			return {}
 		var lv := GameProfile.weapon_level(w)
 		var nm := String(GameProfile.UPGRADE_NAMES.get(w, w))
 		if lv >= GameProfile.MAX_WEAPON_LEVEL:

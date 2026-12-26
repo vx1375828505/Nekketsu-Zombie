@@ -42,6 +42,8 @@ var _prev_assist_counts := 0
 var _prev_wave := 0
 var _wave_had_damage := false
 var _prev_player_hp: Dictionary = {}
+var _prev_session_kills := 0
+var _prev_player_grenades: Dictionary = {}
 
 
 func _ready() -> void:
@@ -75,18 +77,33 @@ func _poll_stats() -> void:
 	if g:
 		var kills_val = g.get("kills")
 		var wave_val = g.get("wave")
-		stats["kills_total"] = int(kills_val) if kills_val != null else 0
+		if kills_val != null:
+			var session_kills := maxi(int(kills_val), 0)
+			if session_kills < _prev_session_kills:
+				_prev_session_kills = 0
+			var delta_kills := session_kills - _prev_session_kills
+			_prev_session_kills = session_kills
+			if delta_kills > 0:
+				stats["kills_total"] = int(stats.get("kills_total", 0)) + delta_kills
+			else:
+				stats["kills_total"] = maxi(int(stats.get("kills_total", 0)), session_kills)
 		stats["current_wave"] = int(wave_val) if wave_val != null else 0
 
 	var players := get_tree().get_nodes_in_group("players")
 	var total_assist := 0
 	var weapons: Array = stats.get("weapons_used", [])
 	for p in players:
-		if p is Player:
+		if p is Player and not p.is_queued_for_deletion():
 			total_assist += p.assist_units.size()
 			var w: String = p.current_weapon
 			if w not in weapons:
 				weapons.append(w)
+			var key := str(p.get_instance_id())
+			var g_now: int = int(p.weapon_ammo.get("grenade", 0))
+			if _prev_player_grenades.has(key) and g_now < int(_prev_player_grenades[key]):
+				if "grenade" not in weapons:
+					weapons.append("grenade")
+			_prev_player_grenades[key] = g_now
 			# 尽力连接现有 signal（已连则跳过），不修改 player.gd
 			if not p.special_used.is_connected(_on_special_used):
 				p.special_used.connect(_on_special_used)
@@ -98,23 +115,24 @@ func _poll_stats() -> void:
 		stats["captures_total"] = int(stats.get("captures_total", 0)) + delta_caps
 	_prev_assist_counts = total_assist
 
-	# 波次推进：上一波零伤害则解锁“无伤过关”
+	# 先检测本波是否受到伤害或死亡（防止切波前最后 0.5s 受伤/死亡漏判）
+	for p in players:
+		if p is Player and not p.is_queued_for_deletion():
+			var key := str(p.get_instance_id())
+			var hp_now: int = p.hp
+			if p.dead:
+				_wave_had_damage = true
+			elif _prev_player_hp.has(key) and hp_now < int(_prev_player_hp[key]):
+				_wave_had_damage = true
+			_prev_player_hp[key] = hp_now
+
+	# 波次推进：仅当波次严格递增且上一波零伤害时解锁“无伤过关”
 	var cur_wave := int(stats.get("current_wave", 0))
 	if cur_wave != _prev_wave:
-		if _prev_wave >= 1 and not _wave_had_damage:
+		if _prev_wave >= 1 and cur_wave > _prev_wave and not _wave_had_damage:
 			unlock("flawless")
 		_prev_wave = cur_wave
 		_wave_had_damage = false
-
-	# 检测本波是否受到伤害（任意存活玩家 HP 下降）
-	for p in players:
-		if p is Player and not p.dead:
-			var key := str(p.get_instance_id())
-			var hp_now: int = p.hp
-			if _prev_player_hp.has(key):
-				if hp_now < int(_prev_player_hp[key]):
-					_wave_had_damage = true
-			_prev_player_hp[key] = hp_now
 
 	_check_all_achievements()
 
@@ -323,7 +341,20 @@ func load_save() -> void:
 
 func reset_save() -> void:
 	unlocked = {}
-	stats = {}
+	stats = {
+		"kills_total": 0,
+		"current_wave": 0,
+		"specials_used": 0,
+		"captures_total": 0,
+		"vehicle_drive_time": 0.0,
+		"weapons_used": [],
+	}
+	_prev_assist_counts = 0
+	_prev_wave = 0
+	_wave_had_damage = false
+	_prev_player_hp.clear()
+	_prev_player_grenades.clear()
+	_prev_session_kills = 0
 	SaveStore.remove_save_files(save_path)
 	save_save()
 
