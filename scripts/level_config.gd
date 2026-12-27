@@ -10,7 +10,7 @@ const LEVELS = {
 	1: {
 		"bgm": "street",          # V3.5 背景音乐（assets/audio/bgm/）
 		"name": "黄昏町街道",
-		"backdrop": "city4",          # V3.0 分层街景（assets/backgrounds/）
+		"backdrop": "dusk_town",          # 黄昏町 2.5D 分层（city4_25d + 独立路面，见 backdrop.gd SETS_25D）
 		"weather": "dusk_wind",          # V3.1 天气（见 scripts/weather.gd 的 PRESETS）
 		"weather2": "storm",         # 第二段的天气
 		"backdrop2": "city1",         # 第二段换的背景

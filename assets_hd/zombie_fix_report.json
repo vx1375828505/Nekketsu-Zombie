@@ -1,0 +1,752 @@
+{
+ "task": "B zombie idle/turn/jump",
+ "spec": {
+  "cell": [
+   448,
+   384
+  ],
+  "logical_cell": [
+   112,
+   96
+  ],
+  "anchor": [
+   192,
+   320
+  ],
+  "logical_anchor": [
+   48,
+   80
+  ],
+  "ground_bottom_4x": 320,
+  "filter": "nearest",
+  "alpha": "hard 0/255",
+  "max_colors": 64,
+  "facing": "right (turn ends facing left)"
+ },
+ "actions": {
+  "idle": {
+   "frames": 12,
+   "fps": 12,
+   "loop": true,
+   "keyframes": 6,
+   "generated_poses": 12,
+   "generated_sheet": "sprites_gen/taskB/media-generation-sprite-animation-sheet-using-t-0-42d8c0ad-2062-48f6-a7b7-06d5601bc20f.webp",
+   "grid": [
+    6,
+    2
+   ],
+   "scale": 0.7102,
+   "frame_order_source_poses": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
+   "files": [
+    "zombie/idle/idle_00.png",
+    "zombie/idle/idle_01.png",
+    "zombie/idle/idle_02.png",
+    "zombie/idle/idle_03.png",
+    "zombie/idle/idle_04.png",
+    "zombie/idle/idle_05.png",
+    "zombie/idle/idle_06.png",
+    "zombie/idle/idle_07.png",
+    "zombie/idle/idle_08.png",
+    "zombie/idle/idle_09.png",
+    "zombie/idle/idle_10.png",
+    "zombie/idle/idle_11.png"
+   ],
+   "frame_meta": [
+    {
+     "file": "zombie/idle/idle_00.png",
+     "bbox": [
+      103,
+      48,
+      281,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.8,
+     "air_4x": 0,
+     "source_pose": 0
+    },
+    {
+     "file": "zombie/idle/idle_01.png",
+     "bbox": [
+      102,
+      52,
+      283,
+      320
+     ],
+     "height": 268,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.0,
+     "air_4x": 0,
+     "source_pose": 1
+    },
+    {
+     "file": "zombie/idle/idle_02.png",
+     "bbox": [
+      101,
+      49,
+      284,
+      320
+     ],
+     "height": 271,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.9,
+     "air_4x": 0,
+     "source_pose": 2
+    },
+    {
+     "file": "zombie/idle/idle_03.png",
+     "bbox": [
+      102,
+      46,
+      283,
+      320
+     ],
+     "height": 274,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 183.7,
+     "air_4x": 0,
+     "source_pose": 3
+    },
+    {
+     "file": "zombie/idle/idle_04.png",
+     "bbox": [
+      101,
+      53,
+      283,
+      320
+     ],
+     "height": 267,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 182.5,
+     "air_4x": 0,
+     "source_pose": 4
+    },
+    {
+     "file": "zombie/idle/idle_05.png",
+     "bbox": [
+      103,
+      47,
+      282,
+      320
+     ],
+     "height": 273,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.2,
+     "air_4x": 0,
+     "source_pose": 5
+    },
+    {
+     "file": "zombie/idle/idle_06.png",
+     "bbox": [
+      103,
+      47,
+      282,
+      320
+     ],
+     "height": 273,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.2,
+     "air_4x": 0,
+     "source_pose": 5
+    },
+    {
+     "file": "zombie/idle/idle_07.png",
+     "bbox": [
+      101,
+      53,
+      283,
+      320
+     ],
+     "height": 267,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 182.5,
+     "air_4x": 0,
+     "source_pose": 4
+    },
+    {
+     "file": "zombie/idle/idle_08.png",
+     "bbox": [
+      102,
+      46,
+      283,
+      320
+     ],
+     "height": 274,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 183.7,
+     "air_4x": 0,
+     "source_pose": 3
+    },
+    {
+     "file": "zombie/idle/idle_09.png",
+     "bbox": [
+      101,
+      49,
+      284,
+      320
+     ],
+     "height": 271,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.9,
+     "air_4x": 0,
+     "source_pose": 2
+    },
+    {
+     "file": "zombie/idle/idle_10.png",
+     "bbox": [
+      102,
+      52,
+      283,
+      320
+     ],
+     "height": 268,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.0,
+     "air_4x": 0,
+     "source_pose": 1
+    },
+    {
+     "file": "zombie/idle/idle_11.png",
+     "bbox": [
+      103,
+      48,
+      281,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 184.8,
+     "air_4x": 0,
+     "source_pose": 0
+    }
+   ],
+   "adjacent_diff_pct": [
+    9.67,
+    8.69,
+    9.04,
+    9.43,
+    9.95,
+    0.0,
+    9.95,
+    9.43,
+    9.04,
+    8.69,
+    9.67
+   ],
+   "diff_mean": 8.51,
+   "diff_max": 9.95,
+   "loop_closure_diff_pct": 0.0
+  },
+  "turn": {
+   "frames": 8,
+   "fps": 24,
+   "loop": false,
+   "keyframes": 8,
+   "generated_poses": 8,
+   "generated_sheet": "sprites_gen/taskB/media-generation-sprite-animation-sheet-using-t-0-0d2da195-ba1a-4d4e-a874-71cfd9a40691.webp",
+   "grid": [
+    4,
+    2
+   ],
+   "scale": 0.712,
+   "frame_order_source_poses": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "files": [
+    "zombie/turn/turn_00.png",
+    "zombie/turn/turn_01.png",
+    "zombie/turn/turn_02.png",
+    "zombie/turn/turn_03.png",
+    "zombie/turn/turn_04.png",
+    "zombie/turn/turn_05.png",
+    "zombie/turn/turn_06.png",
+    "zombie/turn/turn_07.png"
+   ],
+   "frame_meta": [
+    {
+     "file": "zombie/turn/turn_00.png",
+     "bbox": [
+      117,
+      48,
+      268,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 187.4,
+     "air_4x": 0,
+     "source_pose": 0
+    },
+    {
+     "file": "zombie/turn/turn_01.png",
+     "bbox": [
+      119,
+      48,
+      266,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 185.9,
+     "air_4x": 0,
+     "source_pose": 1
+    },
+    {
+     "file": "zombie/turn/turn_02.png",
+     "bbox": [
+      105,
+      48,
+      279,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 191.5,
+     "air_4x": 0,
+     "source_pose": 2
+    },
+    {
+     "file": "zombie/turn/turn_03.png",
+     "bbox": [
+      105,
+      47,
+      279,
+      320
+     ],
+     "height": 273,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 191.3,
+     "air_4x": 0,
+     "source_pose": 3
+    },
+    {
+     "file": "zombie/turn/turn_04.png",
+     "bbox": [
+      110,
+      48,
+      275,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 191.4,
+     "air_4x": 0,
+     "source_pose": 4
+    },
+    {
+     "file": "zombie/turn/turn_05.png",
+     "bbox": [
+      112,
+      51,
+      272,
+      320
+     ],
+     "height": 269,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 198.0,
+     "air_4x": 0,
+     "source_pose": 5
+    },
+    {
+     "file": "zombie/turn/turn_06.png",
+     "bbox": [
+      97,
+      51,
+      287,
+      320
+     ],
+     "height": 269,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 187.6,
+     "air_4x": 0,
+     "source_pose": 6
+    },
+    {
+     "file": "zombie/turn/turn_07.png",
+     "bbox": [
+      106,
+      49,
+      278,
+      320
+     ],
+     "height": 271,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 196.1,
+     "air_4x": 0,
+     "source_pose": 7
+    }
+   ],
+   "adjacent_diff_pct": [
+    12.46,
+    12.51,
+    14.25,
+    9.59,
+    16.07,
+    13.64,
+    13.1
+   ],
+   "diff_mean": 13.09,
+   "diff_max": 16.07,
+   "loop_closure_diff_pct": null
+  },
+  "jump": {
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "keyframes": 16,
+   "generated_poses": 16,
+   "generated_sheet": "sprites_gen/taskB/media-generation-sprite-animation-sheet-using-t-0-20eb9af9-5790-46b6-8bb1-54611ef08856.webp",
+   "grid": [
+    8,
+    2
+   ],
+   "scale": 0.6851,
+   "frame_order_source_poses": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "files": [
+    "zombie/jump/jump_00.png",
+    "zombie/jump/jump_01.png",
+    "zombie/jump/jump_02.png",
+    "zombie/jump/jump_03.png",
+    "zombie/jump/jump_04.png",
+    "zombie/jump/jump_05.png",
+    "zombie/jump/jump_06.png",
+    "zombie/jump/jump_07.png",
+    "zombie/jump/jump_08.png",
+    "zombie/jump/jump_09.png",
+    "zombie/jump/jump_10.png",
+    "zombie/jump/jump_11.png",
+    "zombie/jump/jump_12.png",
+    "zombie/jump/jump_13.png",
+    "zombie/jump/jump_14.png",
+    "zombie/jump/jump_15.png"
+   ],
+   "frame_meta": [
+    {
+     "file": "zombie/jump/jump_00.png",
+     "bbox": [
+      104,
+      48,
+      281,
+      320
+     ],
+     "height": 272,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 187.7,
+     "air_4x": 0,
+     "source_pose": 0
+    },
+    {
+     "file": "zombie/jump/jump_01.png",
+     "bbox": [
+      84,
+      95,
+      300,
+      320
+     ],
+     "height": 225,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 189.8,
+     "air_4x": 0,
+     "source_pose": 1
+    },
+    {
+     "file": "zombie/jump/jump_02.png",
+     "bbox": [
+      77,
+      135,
+      307,
+      320
+     ],
+     "height": 185,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 189.7,
+     "air_4x": 0,
+     "source_pose": 2
+    },
+    {
+     "file": "zombie/jump/jump_03.png",
+     "bbox": [
+      56,
+      59,
+      328,
+      316
+     ],
+     "height": 257,
+     "bottom": 316,
+     "colors": 64,
+     "centroid_x": 205.1,
+     "air_4x": 4,
+     "source_pose": 3
+    },
+    {
+     "file": "zombie/jump/jump_04.png",
+     "bbox": [
+      84,
+      72,
+      301,
+      306
+     ],
+     "height": 234,
+     "bottom": 306,
+     "colors": 64,
+     "centroid_x": 189.0,
+     "air_4x": 14,
+     "source_pose": 4
+    },
+    {
+     "file": "zombie/jump/jump_05.png",
+     "bbox": [
+      63,
+      28,
+      322,
+      294
+     ],
+     "height": 266,
+     "bottom": 294,
+     "colors": 64,
+     "centroid_x": 193.6,
+     "air_4x": 26,
+     "source_pose": 5
+    },
+    {
+     "file": "zombie/jump/jump_06.png",
+     "bbox": [
+      81,
+      67,
+      303,
+      284
+     ],
+     "height": 217,
+     "bottom": 284,
+     "colors": 64,
+     "centroid_x": 187.6,
+     "air_4x": 36,
+     "source_pose": 6
+    },
+    {
+     "file": "zombie/jump/jump_07.png",
+     "bbox": [
+      54,
+      46,
+      330,
+      276
+     ],
+     "height": 230,
+     "bottom": 276,
+     "colors": 64,
+     "centroid_x": 165.1,
+     "air_4x": 44,
+     "source_pose": 7
+    },
+    {
+     "file": "zombie/jump/jump_08.png",
+     "bbox": [
+      80,
+      10,
+      305,
+      278
+     ],
+     "height": 268,
+     "bottom": 278,
+     "colors": 64,
+     "centroid_x": 183.8,
+     "air_4x": 42,
+     "source_pose": 8
+    },
+    {
+     "file": "zombie/jump/jump_09.png",
+     "bbox": [
+      59,
+      51,
+      326,
+      286
+     ],
+     "height": 235,
+     "bottom": 286,
+     "colors": 64,
+     "centroid_x": 201.5,
+     "air_4x": 34,
+     "source_pose": 9
+    },
+    {
+     "file": "zombie/jump/jump_10.png",
+     "bbox": [
+      62,
+      27,
+      322,
+      296
+     ],
+     "height": 269,
+     "bottom": 296,
+     "colors": 64,
+     "centroid_x": 200.5,
+     "air_4x": 24,
+     "source_pose": 10
+    },
+    {
+     "file": "zombie/jump/jump_11.png",
+     "bbox": [
+      84,
+      47,
+      300,
+      308
+     ],
+     "height": 261,
+     "bottom": 308,
+     "colors": 64,
+     "centroid_x": 184.6,
+     "air_4x": 12,
+     "source_pose": 11
+    },
+    {
+     "file": "zombie/jump/jump_12.png",
+     "bbox": [
+      80,
+      121,
+      305,
+      320
+     ],
+     "height": 199,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 192.0,
+     "air_4x": 0,
+     "source_pose": 12
+    },
+    {
+     "file": "zombie/jump/jump_13.png",
+     "bbox": [
+      76,
+      130,
+      308,
+      320
+     ],
+     "height": 190,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 190.7,
+     "air_4x": 0,
+     "source_pose": 13
+    },
+    {
+     "file": "zombie/jump/jump_14.png",
+     "bbox": [
+      77,
+      75,
+      307,
+      320
+     ],
+     "height": 245,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 186.0,
+     "air_4x": 0,
+     "source_pose": 14
+    },
+    {
+     "file": "zombie/jump/jump_15.png",
+     "bbox": [
+      97,
+      43,
+      287,
+      320
+     ],
+     "height": 277,
+     "bottom": 320,
+     "colors": 64,
+     "centroid_x": 188.5,
+     "air_4x": 0,
+     "source_pose": 15
+    }
+   ],
+   "adjacent_diff_pct": [
+    16.39,
+    12.93,
+    18.93,
+    16.72,
+    18.31,
+    16.35,
+    19.2,
+    18.72,
+    19.11,
+    15.85,
+    19.56,
+    21.54,
+    11.26,
+    17.78,
+    17.96
+   ],
+   "diff_mean": 17.37,
+   "diff_max": 21.54,
+   "loop_closure_diff_pct": null
+  }
+ },
+ "notes": [
+  "True generated key poses: idle 6 distinct (top row, ping-pong to 12 frames), turn 8, jump 16. No offset-copy in-betweens; idle extremes repeat for breathing hold.",
+  "Ground bottom=320 (80 logical) per task; note older zombie walk/run/bite/hurt/dodge sit at 324, newer death/getup/knockdown at 320 - Codex to confirm which line engine uses.",
+  "Jump air curve baked as vertical offset per frame (apex 44px@4x=11 logical, capped by cell headroom so heads never clip; engine can add further height), no shadow drawn in frames; engine shadow stays on ground.",
+  "Idle bottom-row poses (different arm stance) discarded to avoid stance pop; source_pose recorded per frame. Adjacent diff ~9% is redraw boil inherent to generated sheets (existing zombie walk mean 7.18%, run 9.76% by same metric).",
+  "index.json NOT modified (parallel task). Local only, not committed/pushed."
+ ]
+}
