@@ -1,0 +1,252 @@
+{
+  "cell": [
+    224,
+    192
+  ],
+  "anchor": [
+    96,
+    160
+  ],
+  "scale": 2,
+  "logical_cell": [
+    112,
+    96
+  ],
+  "logical_anchor": [
+    48,
+    80
+  ],
+  "source_cell": [
+    448,
+    384
+  ],
+  "columns": 16,
+  "sheet_size": [
+    3584,
+    5184
+  ],
+  "facing": "right",
+  "filter": "nearest",
+  "aliases": {
+    "hero/knockdown_getup": "hero/knockdown",
+    "zombie/knockdown_getup": "zombie/knockdown"
+  },
+  "rows": [
+    {
+      "row": 0,
+      "character": "hero",
+      "action": "idle",
+      "frames": 12,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "row": 1,
+      "character": "hero",
+      "action": "walk",
+      "frames": 12,
+      "fps": 18,
+      "loop": true
+    },
+    {
+      "row": 2,
+      "character": "hero",
+      "action": "run",
+      "frames": 16,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "row": 3,
+      "character": "hero",
+      "action": "turn",
+      "frames": 8,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 4,
+      "character": "hero",
+      "action": "shoot",
+      "frames": 6,
+      "fps": 30,
+      "loop": false
+    },
+    {
+      "row": 5,
+      "character": "hero",
+      "action": "crouchshoot",
+      "frames": 8,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "row": 6,
+      "character": "hero",
+      "action": "walkshoot",
+      "frames": 16,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "row": 7,
+      "character": "hero",
+      "action": "reload",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 8,
+      "character": "hero",
+      "action": "jump",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 9,
+      "character": "hero",
+      "action": "jumpshoot",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 10,
+      "character": "hero",
+      "action": "punch",
+      "frames": 10,
+      "fps": 30,
+      "loop": false
+    },
+    {
+      "row": 11,
+      "character": "hero",
+      "action": "kick",
+      "frames": 14,
+      "fps": 30,
+      "loop": false
+    },
+    {
+      "row": 12,
+      "character": "hero",
+      "action": "hurt",
+      "frames": 10,
+      "fps": 30,
+      "loop": false
+    },
+    {
+      "row": 13,
+      "character": "hero",
+      "action": "knockdown",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 14,
+      "character": "hero",
+      "action": "getup",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 15,
+      "character": "zombie",
+      "action": "idle",
+      "frames": 12,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "row": 16,
+      "character": "zombie",
+      "action": "walk",
+      "frames": 16,
+      "fps": 20,
+      "loop": true
+    },
+    {
+      "row": 17,
+      "character": "zombie",
+      "action": "run",
+      "frames": 16,
+      "fps": 24,
+      "loop": true
+    },
+    {
+      "row": 18,
+      "character": "zombie",
+      "action": "turn",
+      "frames": 8,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 19,
+      "character": "zombie",
+      "action": "jump",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 20,
+      "character": "zombie",
+      "action": "lunge",
+      "frames": 14,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 21,
+      "character": "zombie",
+      "action": "bite",
+      "frames": 10,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 22,
+      "character": "zombie",
+      "action": "dodge",
+      "frames": 10,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 23,
+      "character": "zombie",
+      "action": "hurt",
+      "frames": 10,
+      "fps": 30,
+      "loop": false
+    },
+    {
+      "row": 24,
+      "character": "zombie",
+      "action": "knockdown",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 25,
+      "character": "zombie",
+      "action": "getup",
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    {
+      "row": 26,
+      "character": "zombie",
+      "action": "death",
+      "frames": 14,
+      "fps": 18,
+      "loop": false
+    }
+  ]
+}
