@@ -67,6 +67,7 @@ func _run() -> void:
 	_test_kid_polish()
 	_test_sprite_sheet()
 	_test_combat_bus()
+	_test_25d_backdrop_layers()
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -2273,6 +2274,7 @@ func _test_sprite_sheet() -> void:
 	# 玩家接上帧表：CharaTex 隐藏，换成 CharaSheet，状态对应动作
 	var p := load("res://scenes/player.tscn").instantiate() as Player
 	root.add_child(p)
+	if p._codex_anim: p._codex_anim.queue_free(); p._codex_anim = null  # 路线A pompadour 用 Codex 表，此处测旧帧表系统
 	p._setup_sheet(dir)
 	var spr := p.visual.get_node_or_null("CharaSheet") as AnimatedSprite2D
 	assert(spr != null and spr.visible, "有帧表时生成 CharaSheet")
@@ -2451,3 +2453,74 @@ func _test_kid_polish() -> void:
 	econ.queue_free()
 	cd.queue_free()
 	print("kid polish ok")
+
+
+# ---- 2.5D 分层背景：9 张 PNG 解码 + 缺层整套回退 ----
+func _count_25d_sprites(bd: Backdrop) -> int:
+	var n := 0
+	for lp in bd._layers:
+		for child in lp.get_children():
+			var spr := child as Sprite2D
+			if spr != null and spr.texture != null \
+					and spr.texture.resource_path.contains("_25d/"):
+				n += 1
+	return n
+
+
+func _test_25d_backdrop_layers() -> void:
+	# 1) SETS_25D 全部套（数据驱动，含 dusk_town 4 层）均可加载解码
+	var decoded := 0
+	var expect_total := 0
+	for set_name in Backdrop.SETS_25D:
+		var cfg25: Dictionary = Backdrop.SETS_25D[set_name]
+		expect_total += cfg25["layers"].size()
+		assert(Backdrop.load_25d_textures(cfg25).size() == cfg25["layers"].size(),
+			"2.5D 整套预检通过：" + set_name)
+		for ld in cfg25["layers"]:
+			var lpath: String = String(ld.get("path", String(cfg25["dir"]) + "/" + String(ld["file"])))
+			var tex := load(lpath) as Texture2D
+			assert(tex != null, "2.5D 图层加载非空：" + lpath)
+			assert(tex.get_width() == 480 and tex.get_height() > 0,
+				"2.5D 图层宽 480：" + lpath)
+			var img := tex.get_image()
+			assert(img != null and img.get_width() == tex.get_width(),
+				"2.5D 图层可解码为 Image：" + lpath)
+			decoded += 1
+	assert(decoded == expect_total, "2.5D 全部图层解码")
+
+	# 2) 缺任一层 → 预检返回空（整套放弃，而非部分挂载）
+	var broken := {
+		"dir": "res://assets/backgrounds/city1_25d",
+		"layers": [
+			{"file": "layer_0_sky.png", "scroll": 0.08, "z": -25, "repeat": 6},
+			{"file": "layer_2_mid_missing.png", "scroll": 0.58, "z": -18, "repeat": 6},
+			{"file": "layer_4_fg.png", "scroll": 1.18, "z": 45, "repeat": 6},
+		],
+	}
+	assert(Backdrop.load_25d_textures(broken).is_empty(),
+		"缺中景时整套预检失败（返回空）")
+	assert(Backdrop.load_25d_textures({}).is_empty(), "空配置预检失败")
+	assert(Backdrop.load_25d_textures(
+		{"dir": "res://assets/backgrounds/city1_25d", "layers": []}).is_empty(),
+		"无图层配置预检失败")
+
+	# 3) 完整套正常挂载 3 层；注入缺层套后整套回退到 HD/旧分层（0 张 25D 图）
+	var bd_ok := Backdrop.new()
+	root.add_child(bd_ok)
+	bd_ok.build("city1", 490.0, 0.0, 1280.0)
+	var ok_25d := _count_25d_sprites(bd_ok)
+	bd_ok.free()
+	assert(ok_25d == 3, "完整 2.5D 套挂载 3 层")
+
+	var orig_cfg: Dictionary = Backdrop.SETS_25D["city1"]
+	Backdrop.SETS_25D["city1"] = broken
+	var bd_fb := Backdrop.new()
+	root.add_child(bd_fb)
+	bd_fb.build("city1", 490.0, 0.0, 1280.0)
+	var fb_25d := _count_25d_sprites(bd_fb)
+	var fb_layers := bd_fb._layers.size()
+	Backdrop.SETS_25D["city1"] = orig_cfg
+	bd_fb.free()
+	assert(fb_25d == 0, "缺层时不挂载任何 2.5D 图层（整套回退）")
+	assert(fb_layers > 0, "缺层时回退背景已挂载（HD 或旧分层）")
+	print("25d backdrop layers ok")

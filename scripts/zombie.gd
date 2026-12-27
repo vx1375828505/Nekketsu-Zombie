@@ -158,6 +158,7 @@ const SKIN_FRAME := Vector2(120, 140)
 const SKIN_ANCHOR_X := 44.0
 static var _skin_frames_cache: Dictionary = {}
 var skin: AnimatedSprite2D = null
+var _codex_anim = null  # 路线A：普通丧尸二维精灵帧表
 var _attack_anim_timer := 0.0
 
 
@@ -186,6 +187,27 @@ static func _skin_frames(skin_name: String) -> SpriteFrames:
 # 根据类型选皮肤：普通 = 绿皮 / 灰皮随机，疾跑 = 女高中生，胖子 = 放大的灰皮，
 # 不良少年 = 绿皮染深，暴走族 = 灰皮染红
 func _apply_skin() -> void:
+	# 路线A：普通丧尸用 Codex 帧表（其余类型保留原皮肤待扩量）
+	if ztype == Type.WALKER and mutant_id == "":
+		if skin and is_instance_valid(skin):
+			skin.queue_free(); skin = null
+		for c in visual.get_children():
+			if c is CanvasItem and c != beg_label and c != _codex_anim:
+				(c as CanvasItem).visible = false
+		if _codex_anim == null:
+			_codex_anim = preload("res://scripts/codex_motion_anim.gd").new("zombie")
+			_codex_anim.name = "CodexMotion"
+			visual.add_child(_codex_anim)
+			visual.move_child(_codex_anim, 0)
+		var vs0 := visual.scale.abs()
+		_codex_anim.set_display_height(58.0 / maxf(vs0.y, 0.01))
+		_codex_anim.scale.x /= maxf(vs0.x, 0.01)
+		_codex_anim.position = Vector2(0.0, 20.0 / maxf(vs0.y, 0.01))
+		_codex_anim.self_modulate = Color(0.85, 0.95, 0.85) if randf() < 0.4 else Color.WHITE
+		_codex_anim.play("walk")
+		return
+	if _codex_anim != null:
+		_codex_anim.queue_free(); _codex_anim = null
 	var skin_name := "green"
 	var size_mult := 1.0
 	var tint := Color.WHITE
@@ -237,6 +259,22 @@ func _apply_skin() -> void:
 
 
 func _update_skin(delta: float, moving: bool) -> void:
+	if _codex_anim != null:
+		_attack_anim_timer = maxf(_attack_anim_timer - delta, 0.0)
+		var act := "idle"
+		if dying:
+			act = "death"
+		elif _knockback_timer > 0.0:
+			act = "hurt"
+		elif lunging:
+			act = "lunge"
+		elif _attack_anim_timer > 0.0 or (player and is_instance_valid(player) and not player.dead and absf(player.global_position.x - global_position.x) < 56.0):
+			act = "bite"
+		elif moving:
+			act = "walk"
+		if _codex_anim.action != act:
+			_codex_anim.play(act)
+		return
 	if skin == null:
 		return
 	_attack_anim_timer = maxf(_attack_anim_timer - delta, 0.0)
