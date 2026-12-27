@@ -1,0 +1,354 @@
+{
+ "logical_cell": [
+  112,
+  96
+ ],
+ "logical_anchor": [
+  48,
+  80
+ ],
+ "cell": [
+  448,
+  384
+ ],
+ "anchor": [
+  192,
+  320
+ ],
+ "palette_colors": 64,
+ "alpha": "hard 0/255",
+ "filter": "nearest",
+ "note": "hero hurt/knockdown/getup rebuilt from 8 generated true key poses each; index.json hero entries to update from this file if parallel zombie task conflicts",
+ "hero": {
+  "hurt": {
+   "frames": 10,
+   "fps": 30,
+   "loop": false,
+   "keyframes": 8,
+   "files": [
+    "hero/hurt/hurt_00.png",
+    "hero/hurt/hurt_01.png",
+    "hero/hurt/hurt_02.png",
+    "hero/hurt/hurt_03.png",
+    "hero/hurt/hurt_04.png",
+    "hero/hurt/hurt_05.png",
+    "hero/hurt/hurt_06.png",
+    "hero/hurt/hurt_07.png",
+    "hero/hurt/hurt_08.png",
+    "hero/hurt/hurt_09.png"
+   ],
+   "source_sheet": "media-generation-create-a-2d-pixel-art-game-spr-0-4c164ba4-9325-41b7-9cc2-5d41d02ac801.webp",
+   "before": {
+    "frames": 10,
+    "unique_files": 4,
+    "diff_mean_abs_mean": 0.0222,
+    "diff_mean_abs_max": 0.1227,
+    "changed_frac_mean": 0.0895,
+    "changed_frac_max": 0.3494,
+    "changed_frac_per_pair": [
+     0.075,
+     0.075,
+     0.0,
+     0.075,
+     0.232,
+     0.0,
+     0.0,
+     0.0,
+     0.349
+    ],
+    "max_colors": 64,
+    "bottoms_px": [
+     324,
+     324,
+     324,
+     324,
+     324,
+     324,
+     324,
+     324,
+     324,
+     324
+    ],
+    "sizes": [
+     "(448, 384)"
+    ]
+   },
+   "after": {
+    "frames": 10,
+    "unique_files": 10,
+    "diff_mean_abs_mean": 0.0509,
+    "diff_mean_abs_max": 0.0941,
+    "changed_frac_mean": 0.1918,
+    "changed_frac_max": 0.2617,
+    "changed_frac_per_pair": [
+     0.088,
+     0.223,
+     0.197,
+     0.198,
+     0.208,
+     0.209,
+     0.262,
+     0.158,
+     0.184
+    ],
+    "max_colors": 64,
+    "bottoms_px": [
+     320,
+     320,
+     311,
+     301,
+     298,
+     310,
+     317,
+     320,
+     320,
+     320
+    ],
+    "sizes": [
+     "(448, 384)"
+    ]
+   },
+   "keyframes_before": 3
+  },
+  "knockdown": {
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "keyframes": 8,
+   "files": [
+    "hero/knockdown/knockdown_00.png",
+    "hero/knockdown/knockdown_01.png",
+    "hero/knockdown/knockdown_02.png",
+    "hero/knockdown/knockdown_03.png",
+    "hero/knockdown/knockdown_04.png",
+    "hero/knockdown/knockdown_05.png",
+    "hero/knockdown/knockdown_06.png",
+    "hero/knockdown/knockdown_07.png",
+    "hero/knockdown/knockdown_08.png",
+    "hero/knockdown/knockdown_09.png",
+    "hero/knockdown/knockdown_10.png",
+    "hero/knockdown/knockdown_11.png",
+    "hero/knockdown/knockdown_12.png",
+    "hero/knockdown/knockdown_13.png",
+    "hero/knockdown/knockdown_14.png",
+    "hero/knockdown/knockdown_15.png"
+   ],
+   "source_sheet": "media-generation-create-a-2d-pixel-art-game-spr-0-a470d267-f08d-42d7-a7c0-03781aa33146.webp",
+   "before": {
+    "frames": 16,
+    "unique_files": 7,
+    "diff_mean_abs_mean": 0.0162,
+    "diff_mean_abs_max": 0.1003,
+    "changed_frac_mean": 0.0803,
+    "changed_frac_max": 0.306,
+    "changed_frac_per_pair": [
+     0.091,
+     0.0,
+     0.091,
+     0.0,
+     0.0,
+     0.091,
+     0.091,
+     0.306,
+     0.085,
+     0.085,
+     0.0,
+     0.0,
+     0.085,
+     0.0,
+     0.278
+    ],
+    "max_colors": 64,
+    "bottoms_px": [
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320
+    ],
+    "sizes": [
+     "(448, 384)"
+    ]
+   },
+   "after": {
+    "frames": 16,
+    "unique_files": 16,
+    "diff_mean_abs_mean": 0.044,
+    "diff_mean_abs_max": 0.0947,
+    "changed_frac_mean": 0.1682,
+    "changed_frac_max": 0.2674,
+    "changed_frac_per_pair": [
+     0.129,
+     0.123,
+     0.223,
+     0.198,
+     0.24,
+     0.177,
+     0.267,
+     0.226,
+     0.243,
+     0.098,
+     0.17,
+     0.078,
+     0.146,
+     0.054,
+     0.15
+    ],
+    "max_colors": 64,
+    "bottoms_px": [
+     320,
+     316,
+     313,
+     301,
+     288,
+     277,
+     268,
+     279,
+     305,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320
+    ],
+    "sizes": [
+     "(448, 384)"
+    ]
+   },
+   "keyframes_before": 3
+  },
+  "getup": {
+   "frames": 16,
+   "fps": 24,
+   "loop": false,
+   "keyframes": 8,
+   "files": [
+    "hero/getup/getup_00.png",
+    "hero/getup/getup_01.png",
+    "hero/getup/getup_02.png",
+    "hero/getup/getup_03.png",
+    "hero/getup/getup_04.png",
+    "hero/getup/getup_05.png",
+    "hero/getup/getup_06.png",
+    "hero/getup/getup_07.png",
+    "hero/getup/getup_08.png",
+    "hero/getup/getup_09.png",
+    "hero/getup/getup_10.png",
+    "hero/getup/getup_11.png",
+    "hero/getup/getup_12.png",
+    "hero/getup/getup_13.png",
+    "hero/getup/getup_14.png",
+    "hero/getup/getup_15.png"
+   ],
+   "source_sheet": "media-generation-create-a-2d-pixel-art-game-spr-0-26768c3b-f9ad-4230-bf1b-cac86e43213d.webp",
+   "before": {
+    "frames": 16,
+    "unique_files": 7,
+    "diff_mean_abs_mean": 0.0145,
+    "diff_mean_abs_max": 0.1002,
+    "changed_frac_mean": 0.0648,
+    "changed_frac_max": 0.306,
+    "changed_frac_per_pair": [
+     0.044,
+     0.0,
+     0.044,
+     0.0,
+     0.0,
+     0.044,
+     0.0,
+     0.278,
+     0.085,
+     0.085,
+     0.0,
+     0.0,
+     0.085,
+     0.0,
+     0.306
+    ],
+    "max_colors": 64,
+    "bottoms_px": [
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320
+    ],
+    "sizes": [
+     "(448, 384)"
+    ]
+   },
+   "after": {
+    "frames": 16,
+    "unique_files": 15,
+    "diff_mean_abs_mean": 0.0357,
+    "diff_mean_abs_max": 0.0787,
+    "changed_frac_mean": 0.1303,
+    "changed_frac_max": 0.2206,
+    "changed_frac_per_pair": [
+     0.053,
+     0.039,
+     0.169,
+     0.108,
+     0.201,
+     0.133,
+     0.221,
+     0.113,
+     0.221,
+     0.0,
+     0.21,
+     0.06,
+     0.206,
+     0.068,
+     0.154
+    ],
+    "max_colors": 64,
+    "bottoms_px": [
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320,
+     320
+    ],
+    "sizes": [
+     "(448, 384)"
+    ]
+   },
+   "keyframes_before": 3
+  }
+ }
+}
