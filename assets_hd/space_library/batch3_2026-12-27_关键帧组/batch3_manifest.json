@@ -1,0 +1,245 @@
+[
+ {
+  "id": 77,
+  "category": "hero",
+  "name": "主角转身背肩",
+  "file": "batch3_2026-12-27_关键帧组/hero/077_主角转身背肩.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 243486
+ },
+ {
+  "id": 76,
+  "category": "hero",
+  "name": "主角蹲射",
+  "file": "batch3_2026-12-27_关键帧组/hero/076_主角蹲射.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 229768
+ },
+ {
+  "id": 78,
+  "category": "hero",
+  "name": "主角走射",
+  "file": "batch3_2026-12-27_关键帧组/hero/078_主角走射.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 185360
+ },
+ {
+  "id": 75,
+  "category": "hero",
+  "name": "主角站射预备",
+  "file": "batch3_2026-12-27_关键帧组/hero/075_主角站射预备.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 254918
+ },
+ {
+  "id": 74,
+  "category": "hero",
+  "name": "主角走路过脚",
+  "file": "batch3_2026-12-27_关键帧组/hero/074_主角走路过脚.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 269800
+ },
+ {
+  "id": 81,
+  "category": "hero",
+  "name": "主角跳射最高点",
+  "file": "batch3_2026-12-27_关键帧组/hero/081_主角跳射最高点.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 221114
+ },
+ {
+  "id": 83,
+  "category": "hero",
+  "name": "主角拳预备",
+  "file": "batch3_2026-12-27_关键帧组/hero/083_主角拳预备.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 323894
+ },
+ {
+  "id": 82,
+  "category": "hero",
+  "name": "主角走路接地",
+  "file": "batch3_2026-12-27_关键帧组/hero/082_主角走路接地.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 307432
+ },
+ {
+  "id": 80,
+  "category": "hero",
+  "name": "主角跑步腾空",
+  "file": "batch3_2026-12-27_关键帧组/hero/080_主角跑步腾空.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 205040
+ },
+ {
+  "id": 79,
+  "category": "hero",
+  "name": "主角站射后坐",
+  "file": "batch3_2026-12-27_关键帧组/hero/079_主角站射后坐.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 203762
+ },
+ {
+  "id": 84,
+  "category": "hero",
+  "name": "主角踢爆发",
+  "file": "batch3_2026-12-27_关键帧组/hero/084_主角踢爆发.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 193842
+ },
+ {
+  "id": 88,
+  "category": "hero",
+  "name": "主角换弹",
+  "file": "batch3_2026-12-27_关键帧组/hero/088_主角换弹.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 297430
+ },
+ {
+  "id": 87,
+  "category": "zombie",
+  "name": "丧尸扑咬腾空",
+  "file": "batch3_2026-12-27_关键帧组/zombie/087_丧尸扑咬腾空.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 244928
+ },
+ {
+  "id": 86,
+  "category": "zombie",
+  "name": "丧尸走路接地",
+  "file": "batch3_2026-12-27_关键帧组/zombie/086_丧尸走路接地.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 275362
+ },
+ {
+  "id": 85,
+  "category": "hero",
+  "name": "主角拳爆发",
+  "file": "batch3_2026-12-27_关键帧组/hero/085_主角拳爆发.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 189460
+ },
+ {
+  "id": 90,
+  "category": "zombie",
+  "name": "丧尸扑咬预备",
+  "file": "batch3_2026-12-27_关键帧组/zombie/090_丧尸扑咬预备.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 263808
+ },
+ {
+  "id": 93,
+  "category": "zombie",
+  "name": "丧尸待机摇晃",
+  "file": "batch3_2026-12-27_关键帧组/zombie/093_丧尸待机摇晃.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 259210
+ },
+ {
+  "id": 91,
+  "category": "zombie",
+  "name": "丧尸受击后仰",
+  "file": "batch3_2026-12-27_关键帧组/zombie/091_丧尸受击后仰.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 340928
+ },
+ {
+  "id": 89,
+  "category": "hero",
+  "name": "主角起身",
+  "file": "batch3_2026-12-27_关键帧组/hero/089_主角起身.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 210872
+ },
+ {
+  "id": 92,
+  "category": "zombie",
+  "name": "丧尸躲避",
+  "file": "batch3_2026-12-27_关键帧组/zombie/092_丧尸躲避.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 210798
+ },
+ {
+  "id": 96,
+  "category": "zombie",
+  "name": "丧尸转身",
+  "file": "batch3_2026-12-27_关键帧组/zombie/096_丧尸转身.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 311618
+ },
+ {
+  "id": 95,
+  "category": "zombie",
+  "name": "丧尸跳跃",
+  "file": "batch3_2026-12-27_关键帧组/zombie/095_丧尸跳跃.webp",
+  "width": 1152,
+  "height": 2048,
+  "bytes": 273782
+ },
+ {
+  "id": 94,
+  "category": "zombie",
+  "name": "丧尸倒地拍扁",
+  "file": "batch3_2026-12-27_关键帧组/zombie/094_丧尸倒地拍扁.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 262062
+ },
+ {
+  "id": 97,
+  "category": "zombie",
+  "name": "丧尸撕咬吸血",
+  "file": "batch3_2026-12-27_关键帧组/zombie/097_丧尸撕咬吸血.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 243918
+ },
+ {
+  "id": 98,
+  "category": "zombie",
+  "name": "丧尸起身",
+  "file": "batch3_2026-12-27_关键帧组/zombie/098_丧尸起身.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 328758
+ },
+ {
+  "id": 100,
+  "category": "zombie",
+  "name": "丧尸跑步",
+  "file": "batch3_2026-12-27_关键帧组/zombie/100_丧尸跑步.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 250876
+ },
+ {
+  "id": 99,
+  "category": "zombie",
+  "name": "丧尸死亡X眼",
+  "file": "batch3_2026-12-27_关键帧组/zombie/099_丧尸死亡X眼.webp",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 423666
+ }
+]
