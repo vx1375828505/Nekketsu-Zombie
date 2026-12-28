@@ -1,0 +1,702 @@
+[
+ {
+  "path": "hero/bosozoku_crouchshoot.webp",
+  "name": "bosozoku_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 249564,
+  "sha256": "fdbd64eb1eeb032e0194a5ed81dd33dfc767f2c7dcfa8adc31a708dcf4206ec6"
+ },
+ {
+  "path": "hero/bosozoku_getup.webp",
+  "name": "bosozoku_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 343636,
+  "sha256": "6b9e244c22c837168674f26bfc4e5cc4edd32737ef474a2a0c36450373825017"
+ },
+ {
+  "path": "hero/bosozoku_jump.webp",
+  "name": "bosozoku_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 256570,
+  "sha256": "0694c0a7202f62bfdf43d8140bdddad6ea4169f94675d1bb933f29afadb4b5bd"
+ },
+ {
+  "path": "hero/bosozoku_jumpshoot.webp",
+  "name": "bosozoku_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 304830,
+  "sha256": "b2e3db243d2b8617572f2def6c8af88760512f52c6d8fbbe17aa787276e7d457"
+ },
+ {
+  "path": "hero/bosozoku_reload.webp",
+  "name": "bosozoku_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 301174,
+  "sha256": "61b8831d0ed95ae5505a330e51257dfe1d218b0bd3a6b1ba7534d9ec26aa61c5"
+ },
+ {
+  "path": "hero/bosozoku_turn.webp",
+  "name": "bosozoku_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 356616,
+  "sha256": "91bfa6675b47aeca35a026e9f4a35b9cba214a47043f3d1ec17f5133547238e5"
+ },
+ {
+  "path": "hero/bosozoku_walkshoot.webp",
+  "name": "bosozoku_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 213316,
+  "sha256": "c50c5f819fcd66b5cffa67f2f7083c402b613c94961b504fd5b14d66b39912e4"
+ },
+ {
+  "path": "hero/fighter_crouchshoot.webp",
+  "name": "fighter_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 257506,
+  "sha256": "d4bb8e40d9ef56fa530f2554896a29fa7f8e976dd4841fb7a6ea80ec86d5a4bf"
+ },
+ {
+  "path": "hero/fighter_getup.webp",
+  "name": "fighter_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 266104,
+  "sha256": "9d5640b33ff4a866ed899ff4dcf0fab413a8ad5163f53e3838cc9f7c75dd0307"
+ },
+ {
+  "path": "hero/fighter_jump.webp",
+  "name": "fighter_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 236442,
+  "sha256": "b480e35e2012a9491a5be0c37c95b27017c0d2dcd7168a6a7351e317cb86d6ba"
+ },
+ {
+  "path": "hero/fighter_jumpshoot.webp",
+  "name": "fighter_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 195228,
+  "sha256": "00b38fab06a1aafe5b4b38e4bcf99243068942ee71ebcd92b3b118cafe087a8a"
+ },
+ {
+  "path": "hero/fighter_reload.webp",
+  "name": "fighter_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 221982,
+  "sha256": "02f0885c25b2a5b011960bbf2b7e37885b42ca15b9e0db25526e1aa5f1d5d5b9"
+ },
+ {
+  "path": "hero/fighter_turn.webp",
+  "name": "fighter_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 228028,
+  "sha256": "967af91b92032b7b6802563f96ba822a9af5a0bea1fd8fe46a4dafec8eba21e1"
+ },
+ {
+  "path": "hero/fighter_walkshoot.webp",
+  "name": "fighter_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 245340,
+  "sha256": "b056edfab5f08d7510432b0804254ea85fe2e430a0d56b951cee24e56f9f3699"
+ },
+ {
+  "path": "hero/kid_crouchshoot.webp",
+  "name": "kid_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 359702,
+  "sha256": "fd65125af938f9059a8ce65562814f46f6d0f295cbd56548440f1c8155db0b2c"
+ },
+ {
+  "path": "hero/kid_getup.webp",
+  "name": "kid_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 275304,
+  "sha256": "0d5eee36b854044a6b4570215f5a6680b33421f1ee5c0f8cca6263565f011381"
+ },
+ {
+  "path": "hero/kid_jump.webp",
+  "name": "kid_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 278002,
+  "sha256": "6514e3a0e23a8b744eb218cf9a390fbc33a497d5c19b1ff6cacc75b0956efb73"
+ },
+ {
+  "path": "hero/kid_jumpshoot.webp",
+  "name": "kid_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 301262,
+  "sha256": "04a497e899e9ceddb9c7e7ef48b022fb919bd131fbefd11238361fc86b3802d5"
+ },
+ {
+  "path": "hero/kid_reload.webp",
+  "name": "kid_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 393084,
+  "sha256": "59ab9c5f110b0776c823940b2cd385c3da7a5b4fa8b42561fc97fbcf984353a4"
+ },
+ {
+  "path": "hero/kid_turn.webp",
+  "name": "kid_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 324428,
+  "sha256": "9126ee9f62ee292499c1068551a473f77da3e7506e349887e0baa8947c38925c"
+ },
+ {
+  "path": "hero/kid_walkshoot.webp",
+  "name": "kid_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 295838,
+  "sha256": "6829478674b58aa9adba7b900f3552749cb795b4fd09d5f5273a610978949842"
+ },
+ {
+  "path": "hero/sprinter_crouchshoot.webp",
+  "name": "sprinter_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 313578,
+  "sha256": "c1ae2df469aefa9526abff5f0896352087e96531662d0f708edd821d92dfea14"
+ },
+ {
+  "path": "hero/sprinter_getup.webp",
+  "name": "sprinter_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 343800,
+  "sha256": "ec164933046464a1df3700bbeb8e1f8c662efe2f2826eca6121ba56b3935a545"
+ },
+ {
+  "path": "hero/sprinter_jump.webp",
+  "name": "sprinter_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 290510,
+  "sha256": "def4d2e1ce481ea49b676df5a7b57084236170a4dae3b55cee7333c03a329c46"
+ },
+ {
+  "path": "hero/sprinter_jumpshoot.webp",
+  "name": "sprinter_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 274568,
+  "sha256": "1f5263fbfc1a7cbef6b1160fda2e2fcb01657de0506148ecfe889261ced71989"
+ },
+ {
+  "path": "hero/sprinter_reload.webp",
+  "name": "sprinter_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 295206,
+  "sha256": "b62dd227a6ebe7a2a3018d1dfa044b0aca741c479b96b5579add9d2462d04fcf"
+ },
+ {
+  "path": "hero/sprinter_turn.webp",
+  "name": "sprinter_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 237440,
+  "sha256": "a52ef9736dd99f87aa60d1de66431db30cd520a578ce13403a3c154947f76cc1"
+ },
+ {
+  "path": "hero/sprinter_walkshoot.webp",
+  "name": "sprinter_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 227062,
+  "sha256": "76bff14e25709f4d214e4bbdd569f4d31d9574f7b8784c3276803c76279f034c"
+ },
+ {
+  "path": "hero/tank_crouchshoot.webp",
+  "name": "tank_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 238918,
+  "sha256": "1c9651411d310a4b1a23a1a5c84d738333d276615b46c3d79c5a05d5e140aded"
+ },
+ {
+  "path": "hero/tank_getup.webp",
+  "name": "tank_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 377284,
+  "sha256": "390cd410fc0cbde82d26b357c1c07918f7e68c5d21db5568e0f50608e2237f96"
+ },
+ {
+  "path": "hero/tank_jump.webp",
+  "name": "tank_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 295526,
+  "sha256": "38fdff475f7e07104c99c5a258dc3290127caa995368ffe4f9fd87f34bdb272c"
+ },
+ {
+  "path": "hero/tank_jumpshoot.webp",
+  "name": "tank_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 319092,
+  "sha256": "928b29936d3623250957878ef257a6ba14e81613e42e2dc37767991353452254"
+ },
+ {
+  "path": "hero/tank_reload.webp",
+  "name": "tank_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 300640,
+  "sha256": "ffe346ac8fc7776c68e63e1c278896e0238073da7ccc5fd50f061a45d1c930d9"
+ },
+ {
+  "path": "hero/tank_turn.webp",
+  "name": "tank_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 342070,
+  "sha256": "187fbf342cd1408b064edd6a96dfcbd0c22caf5728d0dc6de5335b7f748abf77"
+ },
+ {
+  "path": "hero/tank_walkshoot.webp",
+  "name": "tank_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 221310,
+  "sha256": "1393b300e20bc847d3295142a89d74b753b0e87d8d63208ff3133d39774afc61"
+ },
+ {
+  "path": "hero/thunder_courier_crouchshoot.webp",
+  "name": "thunder_courier_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 321882,
+  "sha256": "94e717f5d3e5e50f1e4998e7553528411e891441a6ea2197bf3ecadf4c99e24e"
+ },
+ {
+  "path": "hero/thunder_courier_getup.webp",
+  "name": "thunder_courier_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 343600,
+  "sha256": "97ef8b74adfabb91b19c7d6390e6b63e4b4aac4c178613dc42e92b12031f48f5"
+ },
+ {
+  "path": "hero/thunder_courier_jump.webp",
+  "name": "thunder_courier_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 228924,
+  "sha256": "5cfd088322ac25ff6d3f97b6d9d28c8b0848e0d0a3a05288926b28c6d1b228f6"
+ },
+ {
+  "path": "hero/thunder_courier_jumpshoot.webp",
+  "name": "thunder_courier_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 235438,
+  "sha256": "013e514fda2e7299f5b7d648a32c7cb2466835698383f6f25fedd285424f2168"
+ },
+ {
+  "path": "hero/thunder_courier_reload.webp",
+  "name": "thunder_courier_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 256494,
+  "sha256": "327c15fbfe78e84d7f322845b8020a5b56c70647f5f5d8cf7a70b8f039a57993"
+ },
+ {
+  "path": "hero/thunder_courier_turn.webp",
+  "name": "thunder_courier_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 272396,
+  "sha256": "250208187841668bd9680481f893f23eb72eaa36eced8ff77114c2b43c71298d"
+ },
+ {
+  "path": "hero/thunder_courier_walkshoot.webp",
+  "name": "thunder_courier_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 208976,
+  "sha256": "bf54e51bd3bf36c16c7db1899f13ebd99cc8ded783cbd8340226d775fea351ee"
+ },
+ {
+  "path": "hero/thunder_crow_crouchshoot.webp",
+  "name": "thunder_crow_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 257284,
+  "sha256": "b60f6aee78ebc7d898e4198c45bdcf2ef3a0f6050cc02707d833f170ec898db4"
+ },
+ {
+  "path": "hero/thunder_crow_getup.webp",
+  "name": "thunder_crow_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 245024,
+  "sha256": "30492f8a073491b12bdd8a419c125a0bfe99a563009101ebbf9e0bc50142b552"
+ },
+ {
+  "path": "hero/thunder_crow_jump.webp",
+  "name": "thunder_crow_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 257524,
+  "sha256": "6aa508e12410939f4e0101914f96d664512549c6b1750ac655895044b81c68bb"
+ },
+ {
+  "path": "hero/thunder_crow_jumpshoot.webp",
+  "name": "thunder_crow_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 247644,
+  "sha256": "44071cf5fbb792a4d76cb0ddafd151053c602825d38b3a4f9e2bbec62c5c877f"
+ },
+ {
+  "path": "hero/thunder_crow_reload.webp",
+  "name": "thunder_crow_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 232306,
+  "sha256": "616a950e39355d77a9b5648bca81e57db90a56498da8cd5109f643f4bdea4aba"
+ },
+ {
+  "path": "hero/thunder_crow_turn.webp",
+  "name": "thunder_crow_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 260916,
+  "sha256": "be5ccd38c61f902047eca97aec24b997e11e5b00e4b3f8c8d5a195ed9135de2e"
+ },
+ {
+  "path": "hero/thunder_crow_walkshoot.webp",
+  "name": "thunder_crow_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 241286,
+  "sha256": "1418e81734d106985a32a023635701e47c729b52c4b98d45a50cd2d4dbc1c8c6"
+ },
+ {
+  "path": "hero/thunder_dash_crouchshoot.webp",
+  "name": "thunder_dash_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 240722,
+  "sha256": "0e56c25df913fb9e2d357f3272b8d6aeacea03ea64ed402ddebf75c4027dad58"
+ },
+ {
+  "path": "hero/thunder_dash_getup.webp",
+  "name": "thunder_dash_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 279820,
+  "sha256": "01a3fc2667c9d2b2f6e12720efb76bb1f507aa33001dc687b95448cea43b91f7"
+ },
+ {
+  "path": "hero/thunder_dash_jump.webp",
+  "name": "thunder_dash_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 196098,
+  "sha256": "c6b71d8a8f43b674049cefa618099ef39ecb72c639f84230b996435d5697b75c"
+ },
+ {
+  "path": "hero/thunder_dash_jumpshoot.webp",
+  "name": "thunder_dash_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 220662,
+  "sha256": "699d28502911793165d39948ae4e350e8069056ba59f2b36dbccaf7ff70058b5"
+ },
+ {
+  "path": "hero/thunder_dash_reload.webp",
+  "name": "thunder_dash_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 258140,
+  "sha256": "791df053a5bb9900f7d5dc3d713d57381bcf38b97a78c718d41551b8a142fbc6"
+ },
+ {
+  "path": "hero/thunder_dash_turn.webp",
+  "name": "thunder_dash_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 218804,
+  "sha256": "db952377bcb5ac62ecfc8f2d2ab15c7b75180cd85848ad1a2cdde99bd56fcf03"
+ },
+ {
+  "path": "hero/thunder_dash_walkshoot.webp",
+  "name": "thunder_dash_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 205330,
+  "sha256": "ee70dba8d69d78c1af076210b04598e167c0349308741f0106ee35199d7e2e10"
+ },
+ {
+  "path": "hero/thunder_fist_crouchshoot.webp",
+  "name": "thunder_fist_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 234784,
+  "sha256": "e6a03d57c9d89a2225cd7dbe93142dd7ac8539f2719d2a0c515fc910ba1e173c"
+ },
+ {
+  "path": "hero/thunder_fist_getup.webp",
+  "name": "thunder_fist_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 311262,
+  "sha256": "263e1e5e2a20ea7e1fec83e749f5b42a102ff503c5fd19c9278c917471d4af39"
+ },
+ {
+  "path": "hero/thunder_fist_jump.webp",
+  "name": "thunder_fist_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 254422,
+  "sha256": "c7c25dab54c017700141a64f18cf54e18c94567bf2d18a61013d234d0d64f8e6"
+ },
+ {
+  "path": "hero/thunder_fist_jumpshoot.webp",
+  "name": "thunder_fist_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 249304,
+  "sha256": "950c748ef14e2bd5c02922e87a54cc5071cfe8a08d041a6138a980982b0f643e"
+ },
+ {
+  "path": "hero/thunder_fist_reload.webp",
+  "name": "thunder_fist_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 206736,
+  "sha256": "c17bf5877da1a65261dbc622beaa0033da7fed2c938b1b0b6831528f3f0f395c"
+ },
+ {
+  "path": "hero/thunder_fist_turn.webp",
+  "name": "thunder_fist_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 233378,
+  "sha256": "73108c364b9dbe2fb295551949874e12544b17349934267b8514c188922951da"
+ },
+ {
+  "path": "hero/thunder_fist_walkshoot.webp",
+  "name": "thunder_fist_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 239974,
+  "sha256": "1b492ced94c3c177bed7a0cbaf0d539ae289afc378f5b7cba7077c1965f2eda3"
+ },
+ {
+  "path": "hero/thunder_guard_crouchshoot.webp",
+  "name": "thunder_guard_crouchshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 370548,
+  "sha256": "89b2e7e9feb49ca9c2d4cfb16b45a933becb4afbfcbbc54f7d58db6710fc702e"
+ },
+ {
+  "path": "hero/thunder_guard_getup.webp",
+  "name": "thunder_guard_getup",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 369100,
+  "sha256": "fe2fee1a42680e5f565ef49a6422ac23fcd86b243ea1f3429255b97bd2cfcb73"
+ },
+ {
+  "path": "hero/thunder_guard_jump.webp",
+  "name": "thunder_guard_jump",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 298596,
+  "sha256": "37ed83486f977eac8c3f05b4cddafa95358595b70dd820e807ed84df3ea8ac9b"
+ },
+ {
+  "path": "hero/thunder_guard_jumpshoot.webp",
+  "name": "thunder_guard_jumpshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 237762,
+  "sha256": "37e6fa9fcb122d51db7df4015509b482246f245aa173d87374b64f04a8bfca78"
+ },
+ {
+  "path": "hero/thunder_guard_reload.webp",
+  "name": "thunder_guard_reload",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 268910,
+  "sha256": "da7be88e44b572a7529da7d88ac5fa5e07cf9873e5e04fb3e55991baae5f05ad"
+ },
+ {
+  "path": "hero/thunder_guard_turn.webp",
+  "name": "thunder_guard_turn",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 291738,
+  "sha256": "807101075523035662d0ec8d737ce4b3e9ca67afe87b829557391c914920748b"
+ },
+ {
+  "path": "hero/thunder_guard_walkshoot.webp",
+  "name": "thunder_guard_walkshoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 320672,
+  "sha256": "f9cab9e3363eddfa1fdf99939807ac4d417ecac386071a4c57b29215ff556347"
+ }
+]
