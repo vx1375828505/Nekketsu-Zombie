@@ -1,0 +1,2070 @@
+[
+ {
+  "id": 331,
+  "name": "pompadour walk_mid 加密",
+  "character": "pompadour",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/pompadour_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 258550,
+  "sha256": "b4646077caa1bb94982b0e94abf20b263222b8fe27cccccd37bc3f0ef17a4ac4",
+  "transparent_path": "transparent/pompadour_walk_mid.png",
+  "transparent_bytes": 1156924,
+  "transparent_sha256": "20e48ae230855af52f4d3ac426892e702b3551cbca2a9bd4962d548cf1c4bb9d",
+  "alpha_coverage_pct": 33.66,
+  "alpha_bbox": [
+   136,
+   147,
+   1061,
+   1888
+  ],
+  "bg_tone_median": 50.0,
+  "corners_rgb": [
+   [
+    55,
+    55,
+    55
+   ],
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    48,
+    47,
+    50
+   ],
+   [
+    51,
+    51,
+    51
+   ]
+  ]
+ },
+ {
+  "id": 332,
+  "name": "pompadour run_mid 加密",
+  "character": "pompadour",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/pompadour_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 294486,
+  "sha256": "7951d63c4cd12568288809fea43a1d6cc970d62009ecf44a3fb4bca08dbda76a",
+  "transparent_path": "transparent/pompadour_run_mid.png",
+  "transparent_bytes": 1393372,
+  "transparent_sha256": "5b95571a0446ab1de5bfce0fc389ea870eb63415142f0545562bfc828400f495",
+  "alpha_coverage_pct": 34.64,
+  "alpha_bbox": [
+   55,
+   251,
+   1102,
+   1870
+  ],
+  "bg_tone_median": 51.0,
+  "corners_rgb": [
+   [
+    55,
+    54,
+    57
+   ],
+   [
+    52,
+    52,
+    52
+   ],
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    50,
+    50,
+    50
+   ]
+  ]
+ },
+ {
+  "id": 341,
+  "name": "pompadour punch_mid 加密",
+  "character": "pompadour",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/pompadour_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 306492,
+  "sha256": "cdd007b5c2e2765396eab14da44c6e902dbf87f88b02e7d7fae9b6261f3d83e5",
+  "transparent_path": "transparent/pompadour_punch_mid.png",
+  "transparent_bytes": 1384105,
+  "transparent_sha256": "3223ab2ad85ee54b467ab699e24e954270e6ffa3262090fe3c87193c93092976",
+  "alpha_coverage_pct": 36.41,
+  "alpha_bbox": [
+   33,
+   183,
+   1125,
+   1921
+  ],
+  "bg_tone_median": 41.0,
+  "corners_rgb": [
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    44,
+    44,
+    44
+   ],
+   [
+    40,
+    40,
+    40
+   ],
+   [
+    40,
+    40,
+    40
+   ]
+  ]
+ },
+ {
+  "id": 336,
+  "name": "pompadour hurt_rebound 加密",
+  "character": "pompadour",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/pompadour_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 241046,
+  "sha256": "10064c8c63446879bfbac9ee99127e31bdb614ddf4d363132979b6e7870b3289",
+  "transparent_path": "transparent/pompadour_hurt_rebound.png",
+  "transparent_bytes": 1087416,
+  "transparent_sha256": "7b27f62797d25e9ac85da8558458b982764e2d731b20b4f74be22b37d6583529",
+  "alpha_coverage_pct": 30.47,
+  "alpha_bbox": [
+   162,
+   316,
+   1054,
+   1866
+  ],
+  "bg_tone_median": 57.0,
+  "corners_rgb": [
+   [
+    61,
+    61,
+    61
+   ],
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    51,
+    51,
+    51
+   ],
+   [
+    58,
+    58,
+    58
+   ]
+  ]
+ },
+ {
+  "id": 340,
+  "name": "fighter walk_mid 加密",
+  "character": "fighter",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/fighter_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 281698,
+  "sha256": "c01bef5368183cf28ed12d4a01072bf7b1d79c13be0f734ce11fa94a480b3799",
+  "transparent_path": "transparent/fighter_walk_mid.png",
+  "transparent_bytes": 1308699,
+  "transparent_sha256": "2fa4892713ede41d952b0cb9c26df700572c6f1631a63101e86c22b9cb3e33f6",
+  "alpha_coverage_pct": 36.15,
+  "alpha_bbox": [
+   107,
+   159,
+   1049,
+   1916
+  ],
+  "bg_tone_median": 50.7,
+  "corners_rgb": [
+   [
+    55,
+    55,
+    55
+   ],
+   [
+    55,
+    55,
+    55
+   ],
+   [
+    47,
+    46,
+    49
+   ],
+   [
+    47,
+    47,
+    47
+   ]
+  ]
+ },
+ {
+  "id": 333,
+  "name": "fighter run_mid 加密",
+  "character": "fighter",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/fighter_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 259952,
+  "sha256": "927b3edb19d445e971d838cccd228ace78f400230d0cbb60e366201c5322312b",
+  "transparent_path": "transparent/fighter_run_mid.png",
+  "transparent_bytes": 751236,
+  "transparent_sha256": "57bec1f30568984447dc8341a922cd40a2053cb3b35b392a1a88c34544e3b090",
+  "alpha_coverage_pct": 21.99,
+  "alpha_bbox": [
+   0,
+   532,
+   1102,
+   1487
+  ],
+  "bg_tone_median": 44.0,
+  "corners_rgb": [
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    48,
+    48,
+    48
+   ],
+   [
+    40,
+    40,
+    38
+   ],
+   [
+    43,
+    43,
+    43
+   ]
+  ]
+ },
+ {
+  "id": 334,
+  "name": "fighter punch_mid 加密",
+  "character": "fighter",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/fighter_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 252360,
+  "sha256": "de8f87e3fd409b16ab509930951ced64384d0bba4e056b84c095a70b296de041",
+  "transparent_path": "transparent/fighter_punch_mid.png",
+  "transparent_bytes": 1114021,
+  "transparent_sha256": "f8ac4d58ed8717c9f1d9e880738a174390f9be3b8485a0a172706a06028ed819",
+  "alpha_coverage_pct": 33.93,
+  "alpha_bbox": [
+   32,
+   264,
+   1128,
+   1834
+  ],
+  "bg_tone_median": 68.0,
+  "corners_rgb": [
+   [
+    69,
+    69,
+    69
+   ],
+   [
+    71,
+    71,
+    69
+   ],
+   [
+    64,
+    64,
+    64
+   ],
+   [
+    70,
+    70,
+    70
+   ]
+  ]
+ },
+ {
+  "id": 337,
+  "name": "fighter hurt_rebound 加密",
+  "character": "fighter",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/fighter_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 247728,
+  "sha256": "5aa4bc3c3d6d450a1f4260c4bb4829fa603111a9e7e561265aa071498a3d5191",
+  "transparent_path": "transparent/fighter_hurt_rebound.png",
+  "transparent_bytes": 1151750,
+  "transparent_sha256": "f6d2176c0d85561075e7301e1f145bc40afd893e0df7e4c65919c02f1b5f4f9f",
+  "alpha_coverage_pct": 33.12,
+  "alpha_bbox": [
+   49,
+   285,
+   1110,
+   1809
+  ],
+  "bg_tone_median": 65.0,
+  "corners_rgb": [
+   [
+    71,
+    71,
+    71
+   ],
+   [
+    68,
+    68,
+    68
+   ],
+   [
+    61,
+    61,
+    61
+   ],
+   [
+    69,
+    69,
+    69
+   ]
+  ]
+ },
+ {
+  "id": 342,
+  "name": "sprinter walk_mid 加密",
+  "character": "sprinter",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/sprinter_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 276144,
+  "sha256": "29dd2a0614b8e18f1d65cee2f10790a907740062aed6d8a668b37c4eec45eb14",
+  "transparent_path": "transparent/sprinter_walk_mid.png",
+  "transparent_bytes": 1283794,
+  "transparent_sha256": "f7994aab8a962b01454108fff14e46bf29a16bb08fe67230280334b448a0f46f",
+  "alpha_coverage_pct": 35.11,
+  "alpha_bbox": [
+   67,
+   174,
+   1083,
+   1903
+  ],
+  "bg_tone_median": 62.0,
+  "corners_rgb": [
+   [
+    66,
+    66,
+    66
+   ],
+   [
+    61,
+    63,
+    65
+   ],
+   [
+    59,
+    59,
+    59
+   ],
+   [
+    63,
+    63,
+    63
+   ]
+  ]
+ },
+ {
+  "id": 335,
+  "name": "sprinter run_mid 加密",
+  "character": "sprinter",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/sprinter_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 256988,
+  "sha256": "d368e9f9c9fbba911b0f6ae0e590f4454705aca76327eb79dfbd699f62e4c789",
+  "transparent_path": "transparent/sprinter_run_mid.png",
+  "transparent_bytes": 1179383,
+  "transparent_sha256": "aab2203eb4dfad57d21617c5af3bee0c756cf70fca6f97b61dbb70013a808eaa",
+  "alpha_coverage_pct": 27.57,
+  "alpha_bbox": [
+   48,
+   394,
+   1132,
+   1754
+  ],
+  "bg_tone_median": 65.0,
+  "corners_rgb": [
+   [
+    73,
+    70,
+    71
+   ],
+   [
+    69,
+    66,
+    70
+   ],
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    65,
+    65,
+    65
+   ]
+  ]
+ },
+ {
+  "id": 343,
+  "name": "sprinter punch_mid 加密",
+  "character": "sprinter",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/sprinter_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 266506,
+  "sha256": "bf42e225148e0760e2261e922621054838344a63c314004301c793bc07c4bbff",
+  "transparent_path": "transparent/sprinter_punch_mid.png",
+  "transparent_bytes": 1214993,
+  "transparent_sha256": "562aae112972d0d23d207d75b1f54d4420616ac7ad6fb403d47751ccaf73101f",
+  "alpha_coverage_pct": 32.81,
+  "alpha_bbox": [
+   36,
+   244,
+   1129,
+   1844
+  ],
+  "bg_tone_median": 54.0,
+  "corners_rgb": [
+   [
+    56,
+    56,
+    54
+   ],
+   [
+    56,
+    56,
+    56
+   ],
+   [
+    50,
+    50,
+    50
+   ],
+   [
+    54,
+    54,
+    54
+   ]
+  ]
+ },
+ {
+  "id": 339,
+  "name": "sprinter hurt_rebound 加密",
+  "character": "sprinter",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/sprinter_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 296364,
+  "sha256": "d7881f93fcdfc97fb12394db3cbc0ad718e2fc96dc0053cc3f416bfbec018d1c",
+  "transparent_path": "transparent/sprinter_hurt_rebound.png",
+  "transparent_bytes": 1423876,
+  "transparent_sha256": "7b37f0b68eb8617619b187a612e5a35f1589d9514e0f7499a866674f9614f804",
+  "alpha_coverage_pct": 34.02,
+  "alpha_bbox": [
+   27,
+   275,
+   1087,
+   1923
+  ],
+  "bg_tone_median": 54.2,
+  "corners_rgb": [
+   [
+    59,
+    59,
+    59
+   ],
+   [
+    58,
+    58,
+    58
+   ],
+   [
+    50,
+    52,
+    51
+   ],
+   [
+    55,
+    55,
+    55
+   ]
+  ]
+ },
+ {
+  "id": 338,
+  "name": "tank walk_mid 加密",
+  "character": "tank",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/tank_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 309236,
+  "sha256": "9e9ba9017ce3a1dee3f24074bcfb149370db3f3c1a0d700a26857ce1d761b89d",
+  "transparent_path": "transparent/tank_walk_mid.png",
+  "transparent_bytes": 1385921,
+  "transparent_sha256": "fa2d5db2483e41759f174e45d96b622c471fd69669c2fd8dd9ab977aeb9689ed",
+  "alpha_coverage_pct": 35.91,
+  "alpha_bbox": [
+   91,
+   210,
+   1053,
+   1874
+  ],
+  "bg_tone_median": 44.0,
+  "corners_rgb": [
+   [
+    48,
+    48,
+    48
+   ],
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    42,
+    42,
+    42
+   ],
+   [
+    45,
+    45,
+    45
+   ]
+  ]
+ },
+ {
+  "id": 348,
+  "name": "tank run_mid 加密",
+  "character": "tank",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/tank_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 238082,
+  "sha256": "925191e2bdfd293f07a2a5e21f1f408b309d3af27bfd35321f600ac54490185c",
+  "transparent_path": "transparent/tank_run_mid.png",
+  "transparent_bytes": 983642,
+  "transparent_sha256": "194b43cced46cff649306a70476f15c444fb028ebca7597aa3e66a8e362bc600",
+  "alpha_coverage_pct": 26.97,
+  "alpha_bbox": [
+   32,
+   491,
+   1120,
+   1589
+  ],
+  "bg_tone_median": 58.0,
+  "corners_rgb": [
+   [
+    61,
+    61,
+    61
+   ],
+   [
+    61,
+    61,
+    61
+   ],
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    58,
+    60,
+    59
+   ]
+  ]
+ },
+ {
+  "id": 344,
+  "name": "tank punch_mid 加密",
+  "character": "tank",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/tank_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 274898,
+  "sha256": "5d42b9367c43f7dc6859ae135dac5c46dba8c49262ed5512c617668310394766",
+  "transparent_path": "transparent/tank_punch_mid.png",
+  "transparent_bytes": 1227453,
+  "transparent_sha256": "a9fce004f9ea2483ae04eeb75d368632e7817ee4c82be12e440de22553f97fe7",
+  "alpha_coverage_pct": 35.09,
+  "alpha_bbox": [
+   0,
+   349,
+   1151,
+   1773
+  ],
+  "bg_tone_median": 43.0,
+  "corners_rgb": [
+   [
+    44,
+    44,
+    44
+   ],
+   [
+    42,
+    42,
+    42
+   ],
+   [
+    40,
+    40,
+    40
+   ],
+   [
+    43,
+    43,
+    43
+   ]
+  ]
+ },
+ {
+  "id": 351,
+  "name": "tank hurt_rebound 加密",
+  "character": "tank",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/tank_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 294872,
+  "sha256": "1806c1bd699dd2e870492c5ce996519b9a9b382fee41201e8bc0c473a5c8a379",
+  "transparent_path": "transparent/tank_hurt_rebound.png",
+  "transparent_bytes": 1334823,
+  "transparent_sha256": "904289c22198b58b51a48ea92cb9e5b95c0ea0220a6232a261295579740cea54",
+  "alpha_coverage_pct": 32.74,
+  "alpha_bbox": [
+   84,
+   314,
+   1057,
+   1774
+  ],
+  "bg_tone_median": 43.0,
+  "corners_rgb": [
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    44,
+    44,
+    44
+   ],
+   [
+    41,
+    40,
+    43
+   ],
+   [
+    45,
+    45,
+    45
+   ]
+  ]
+ },
+ {
+  "id": 347,
+  "name": "bosozoku walk_mid 加密",
+  "character": "bosozoku",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/bosozoku_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 285022,
+  "sha256": "6435eaa9e72b8703e1b0b35adcd6e7179a03809c8fbb09fa0384a132ee20f6ab",
+  "transparent_path": "transparent/bosozoku_walk_mid.png",
+  "transparent_bytes": 1333799,
+  "transparent_sha256": "33a520f713813f4683b4e044a1e3ab191a13d3b07382fa38210cad547540df71",
+  "alpha_coverage_pct": 38.06,
+  "alpha_bbox": [
+   0,
+   177,
+   1151,
+   1895
+  ],
+  "bg_tone_median": 54.0,
+  "corners_rgb": [
+   [
+    55,
+    58,
+    55
+   ],
+   [
+    57,
+    57,
+    57
+   ],
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    55,
+    55,
+    55
+   ]
+  ]
+ },
+ {
+  "id": 352,
+  "name": "bosozoku run_mid 加密",
+  "character": "bosozoku",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/bosozoku_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 267938,
+  "sha256": "501e809618636ab1349ef22969adea1ae9422424c5a76722fa6a13f1f4679246",
+  "transparent_path": "transparent/bosozoku_run_mid.png",
+  "transparent_bytes": 1241345,
+  "transparent_sha256": "57f436ff3aad7101ab2f3def17467345818650218b83f48224efd16aa84de3a5",
+  "alpha_coverage_pct": 29.19,
+  "alpha_bbox": [
+   0,
+   405,
+   1151,
+   1708
+  ],
+  "bg_tone_median": 52.0,
+  "corners_rgb": [
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    50,
+    50,
+    50
+   ],
+   [
+    54,
+    54,
+    54
+   ]
+  ]
+ },
+ {
+  "id": 358,
+  "name": "bosozoku punch_mid 加密",
+  "character": "bosozoku",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/bosozoku_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 300918,
+  "sha256": "ffd13c1942f772045cc47321ea39646744ba6b51f6a1dc49c00ed89dd6a757d0",
+  "transparent_path": "transparent/bosozoku_punch_mid.png",
+  "transparent_bytes": 1398696,
+  "transparent_sha256": "40b6dd38340dd56ef71724e8553b3838c1b01df839a3898fb16b94c857839f59",
+  "alpha_coverage_pct": 37.07,
+  "alpha_bbox": [
+   41,
+   208,
+   1129,
+   1854
+  ],
+  "bg_tone_median": 58.0,
+  "corners_rgb": [
+   [
+    63,
+    63,
+    63
+   ],
+   [
+    58,
+    58,
+    58
+   ],
+   [
+    54,
+    54,
+    52
+   ],
+   [
+    59,
+    59,
+    59
+   ]
+  ]
+ },
+ {
+  "id": 346,
+  "name": "bosozoku hurt_rebound 加密",
+  "character": "bosozoku",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/bosozoku_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 240230,
+  "sha256": "c8dd902731dc469ecb4911fd867b7bb913863ebcb1880246b60539dd8c1b20a8",
+  "transparent_path": "transparent/bosozoku_hurt_rebound.png",
+  "transparent_bytes": 1086808,
+  "transparent_sha256": "c2ab6d2d7fb09e503e83653ef92dd8d4838903f79fa639b48b7c35873f70248e",
+  "alpha_coverage_pct": 28.55,
+  "alpha_bbox": [
+   23,
+   418,
+   1130,
+   1692
+  ],
+  "bg_tone_median": 65.0,
+  "corners_rgb": [
+   [
+    72,
+    72,
+    72
+   ],
+   [
+    66,
+    66,
+    66
+   ],
+   [
+    61,
+    59,
+    59
+   ],
+   [
+    64,
+    64,
+    64
+   ]
+  ]
+ },
+ {
+  "id": 350,
+  "name": "kid walk_mid 加密",
+  "character": "kid",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/kid_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 281922,
+  "sha256": "ade972b5c6e6ce63179ed00f2da2dd3d364d9e6f5ea29cc700b44e3fbcbfc6db",
+  "transparent_path": "transparent/kid_walk_mid.png",
+  "transparent_bytes": 1240841,
+  "transparent_sha256": "52c47ac62d0b69bf60c570d79bd9f9bbcc55f284020cf864863bc88ad05ae62e",
+  "alpha_coverage_pct": 31.32,
+  "alpha_bbox": [
+   26,
+   299,
+   1120,
+   1793
+  ],
+  "bg_tone_median": 63.0,
+  "corners_rgb": [
+   [
+    68,
+    68,
+    68
+   ],
+   [
+    68,
+    68,
+    68
+   ],
+   [
+    58,
+    58,
+    58
+   ],
+   [
+    63,
+    63,
+    63
+   ]
+  ]
+ },
+ {
+  "id": 349,
+  "name": "kid run_mid 加密",
+  "character": "kid",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/kid_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 276648,
+  "sha256": "0a0feb48c1ac2544d21f10b07b38bc85031bd101a47aca987caf6ec3d9d9795b",
+  "transparent_path": "transparent/kid_run_mid.png",
+  "transparent_bytes": 1180381,
+  "transparent_sha256": "aaee7435140b5651e491abaa29c059b3aafe17f14b32187e6bb751f03a5cd4fc",
+  "alpha_coverage_pct": 26.26,
+  "alpha_bbox": [
+   29,
+   409,
+   1126,
+   1609
+  ],
+  "bg_tone_median": 57.0,
+  "corners_rgb": [
+   [
+    60,
+    62,
+    64
+   ],
+   [
+    63,
+    63,
+    63
+   ],
+   [
+    55,
+    58,
+    57
+   ],
+   [
+    61,
+    61,
+    61
+   ]
+  ]
+ },
+ {
+  "id": 345,
+  "name": "kid punch_mid 加密",
+  "character": "kid",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/kid_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 294264,
+  "sha256": "faed42fdc81aafe32a5f7cc9f9c6e0b6e64921e940f39d80685b5be295e8a975",
+  "transparent_path": "transparent/kid_punch_mid.png",
+  "transparent_bytes": 1413448,
+  "transparent_sha256": "0fa9e11a4ef000481b9b609e537c544a2b470d0d134c0bc7a0b453a939cb3019",
+  "alpha_coverage_pct": 34.19,
+  "alpha_bbox": [
+   40,
+   281,
+   1122,
+   1831
+  ],
+  "bg_tone_median": 51.0,
+  "corners_rgb": [
+   [
+    55,
+    55,
+    55
+   ],
+   [
+    56,
+    56,
+    54
+   ],
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    52,
+    52,
+    52
+   ]
+  ]
+ },
+ {
+  "id": 353,
+  "name": "kid hurt_rebound 加密",
+  "character": "kid",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/kid_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 313870,
+  "sha256": "df76a5f210b7b2ce2132a47328a05e240c1acb091d66857eeaeab1353c37a7a4",
+  "transparent_path": "transparent/kid_hurt_rebound.png",
+  "transparent_bytes": 1466982,
+  "transparent_sha256": "478873dbe8d8d7613d2b0a5538f57a485a3d835297a6b5750e9cd633843a7d89",
+  "alpha_coverage_pct": 35.91,
+  "alpha_bbox": [
+   29,
+   272,
+   1121,
+   1862
+  ],
+  "bg_tone_median": 58.0,
+  "corners_rgb": [
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    59,
+    59,
+    59
+   ],
+   [
+    57,
+    57,
+    57
+   ],
+   [
+    61,
+    61,
+    61
+   ]
+  ]
+ },
+ {
+  "id": 359,
+  "name": "thunder_courier walk_mid 加密",
+  "character": "thunder_courier",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_courier_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 316512,
+  "sha256": "ec7d102ef74a0347cfe0b39e06eb4e89dea4510db8b27ce9ba24be11e421c88c",
+  "transparent_path": "transparent/thunder_courier_walk_mid.png",
+  "transparent_bytes": 1526051,
+  "transparent_sha256": "41899eef20a4721070cc134a488b256059d8c725d574771f3a3634d542d2e2e3",
+  "alpha_coverage_pct": 40.32,
+  "alpha_bbox": [
+   51,
+   237,
+   1100,
+   1845
+  ],
+  "bg_tone_median": 68.0,
+  "corners_rgb": [
+   [
+    69,
+    68,
+    71
+   ],
+   [
+    64,
+    62,
+    65
+   ],
+   [
+    64,
+    64,
+    64
+   ],
+   [
+    66,
+    66,
+    66
+   ]
+  ]
+ },
+ {
+  "id": 357,
+  "name": "thunder_courier run_mid 加密",
+  "character": "thunder_courier",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_courier_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 244790,
+  "sha256": "7f7a78c50eb9420701e95ba27f17c29a126748cc3b2418d4026b40034699a515",
+  "transparent_path": "transparent/thunder_courier_run_mid.png",
+  "transparent_bytes": 1063491,
+  "transparent_sha256": "272d53f170aaa21b9a4ea579490025bac0297fe08b19359a5bcbd992034140fc",
+  "alpha_coverage_pct": 31.43,
+  "alpha_bbox": [
+   39,
+   404,
+   1113,
+   1616
+  ],
+  "bg_tone_median": 44.0,
+  "corners_rgb": [
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    41,
+    41,
+    41
+   ],
+   [
+    45,
+    45,
+    45
+   ]
+  ]
+ },
+ {
+  "id": 356,
+  "name": "thunder_courier punch_mid 加密",
+  "character": "thunder_courier",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_courier_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 306324,
+  "sha256": "e892332d320fb6088f066dc5ebacf3425aa50c4f31172eedfc4ba05b5ef92332",
+  "transparent_path": "transparent/thunder_courier_punch_mid.png",
+  "transparent_bytes": 1407816,
+  "transparent_sha256": "26e43bc386986bab376c11835fd7c1ce0b8f62a3b2c6132e0c34197700c4593a",
+  "alpha_coverage_pct": 37.64,
+  "alpha_bbox": [
+   26,
+   253,
+   1149,
+   1879
+  ],
+  "bg_tone_median": 49.0,
+  "corners_rgb": [
+   [
+    51,
+    52,
+    49
+   ],
+   [
+    48,
+    48,
+    46
+   ],
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    49,
+    49,
+    49
+   ]
+  ]
+ },
+ {
+  "id": 355,
+  "name": "thunder_courier hurt_rebound 加密",
+  "character": "thunder_courier",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_courier_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 331112,
+  "sha256": "edeb55a15ab3790f62cdecd5fb749abd0bc1f8d4befcfab4be77f510007e2b5a",
+  "transparent_path": "transparent/thunder_courier_hurt_rebound.png",
+  "transparent_bytes": 1514922,
+  "transparent_sha256": "fe0d681b516df725b14a37e99b76de3da3851b858423b9aebe9c49d27207d5d6",
+  "alpha_coverage_pct": 34.36,
+  "alpha_bbox": [
+   26,
+   369,
+   1125,
+   1755
+  ],
+  "bg_tone_median": 45.0,
+  "corners_rgb": [
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    48,
+    48,
+    48
+   ],
+   [
+    41,
+    41,
+    41
+   ],
+   [
+    45,
+    45,
+    45
+   ]
+  ]
+ },
+ {
+  "id": 354,
+  "name": "thunder_fist walk_mid 加密",
+  "character": "thunder_fist",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_fist_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 253026,
+  "sha256": "c07cbcd9cd1d98d29a73e20a04900ab67efe096222b4987750a9be428741170f",
+  "transparent_path": "transparent/thunder_fist_walk_mid.png",
+  "transparent_bytes": 1173044,
+  "transparent_sha256": "ee2cf025349846a616defc6df0ffce886f6739c7ac1fb7ebbcd38d546b1d7641",
+  "alpha_coverage_pct": 36.03,
+  "alpha_bbox": [
+   32,
+   272,
+   1151,
+   1823
+  ],
+  "bg_tone_median": 61.0,
+  "corners_rgb": [
+   [
+    63,
+    63,
+    63
+   ],
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    58,
+    58,
+    58
+   ],
+   [
+    64,
+    64,
+    64
+   ]
+  ]
+ },
+ {
+  "id": 366,
+  "name": "thunder_fist run_mid 加密",
+  "character": "thunder_fist",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_fist_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 250216,
+  "sha256": "8d7723d66ab7b6c12dc1820a88bdaa4ba1b42a9f38ffe4e49fd48daacb272f3c",
+  "transparent_path": "transparent/thunder_fist_run_mid.png",
+  "transparent_bytes": 1072658,
+  "transparent_sha256": "dc6315f3143566f2927429b0b508fbeb32db6802b2bd972be64d4b0a9c5285c4",
+  "alpha_coverage_pct": 26.84,
+  "alpha_bbox": [
+   32,
+   456,
+   1151,
+   1556
+  ],
+  "bg_tone_median": 66.0,
+  "corners_rgb": [
+   [
+    71,
+    71,
+    69
+   ],
+   [
+    72,
+    72,
+    72
+   ],
+   [
+    64,
+    64,
+    64
+   ],
+   [
+    66,
+    66,
+    66
+   ]
+  ]
+ },
+ {
+  "id": 367,
+  "name": "thunder_fist punch_mid 加密",
+  "character": "thunder_fist",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_fist_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 246324,
+  "sha256": "2a8a87b4e81e8027c42f0d76b595da209317083b00ce6cd98282cdcef0a50ef2",
+  "transparent_path": "transparent/thunder_fist_punch_mid.png",
+  "transparent_bytes": 1126262,
+  "transparent_sha256": "076753cdca7ae786f2ee13ce4fbf5f097a1b5cdb2e0efcf8d3a9dc9ace364184",
+  "alpha_coverage_pct": 27.88,
+  "alpha_bbox": [
+   29,
+   410,
+   1120,
+   1718
+  ],
+  "bg_tone_median": 48.0,
+  "corners_rgb": [
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    45,
+    45,
+    45
+   ],
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    50,
+    50,
+    50
+   ]
+  ]
+ },
+ {
+  "id": 362,
+  "name": "thunder_fist hurt_rebound 加密",
+  "character": "thunder_fist",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_fist_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 211322,
+  "sha256": "7aed8ed9a7fb3fcff04714f4b3a808c105f0c8004d9a83a5b3376dbff375f4dc",
+  "transparent_path": "transparent/thunder_fist_hurt_rebound.png",
+  "transparent_bytes": 862697,
+  "transparent_sha256": "bfb3ef77fe497c934e658a20c294cdb972d09e7d4a1b31a69f18502e3f7cdd96",
+  "alpha_coverage_pct": 28.07,
+  "alpha_bbox": [
+   17,
+   436,
+   1073,
+   1677
+  ],
+  "bg_tone_median": 58.0,
+  "corners_rgb": [
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    57,
+    57,
+    57
+   ],
+   [
+    61,
+    61,
+    61
+   ]
+  ]
+ },
+ {
+  "id": 360,
+  "name": "thunder_dash walk_mid 加密",
+  "character": "thunder_dash",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_dash_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 277812,
+  "sha256": "d3b91d583683c0c0d0f93cb9e29bf9488347565f805f1953a0961aa40d814915",
+  "transparent_path": "transparent/thunder_dash_walk_mid.png",
+  "transparent_bytes": 1265065,
+  "transparent_sha256": "84ccbb0a51c34831bbc319e0cec95775e3edb576a6c4264c3b32b00adb59b7f6",
+  "alpha_coverage_pct": 35.7,
+  "alpha_bbox": [
+   75,
+   202,
+   1084,
+   1886
+  ],
+  "bg_tone_median": 66.0,
+  "corners_rgb": [
+   [
+    71,
+    71,
+    71
+   ],
+   [
+    70,
+    70,
+    68
+   ],
+   [
+    61,
+    61,
+    61
+   ],
+   [
+    68,
+    68,
+    68
+   ]
+  ]
+ },
+ {
+  "id": 361,
+  "name": "thunder_dash run_mid 加密",
+  "character": "thunder_dash",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_dash_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 299732,
+  "sha256": "d816f35fe915e4d5aa05611cbab0ca6788fab13dfbea647226821330047057b0",
+  "transparent_path": "transparent/thunder_dash_run_mid.png",
+  "transparent_bytes": 1358353,
+  "transparent_sha256": "66b999c1718ba18660f793496dd0299079d035a6dc5e3682d68748adfa94e91a",
+  "alpha_coverage_pct": 29.24,
+  "alpha_bbox": [
+   0,
+   420,
+   1098,
+   1701
+  ],
+  "bg_tone_median": 50.0,
+  "corners_rgb": [
+   [
+    56,
+    54,
+    55
+   ],
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    50,
+    50,
+    50
+   ]
+  ]
+ },
+ {
+  "id": 363,
+  "name": "thunder_dash punch_mid 加密",
+  "character": "thunder_dash",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_dash_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 278380,
+  "sha256": "23fc0730b49ed9a51bd2dbbe26e12321278eeaedd00629bce8d36a8c8fb8e269",
+  "transparent_path": "transparent/thunder_dash_punch_mid.png",
+  "transparent_bytes": 1315900,
+  "transparent_sha256": "52ff95025090c560c2adf158a9b799b0b16ac820058337f5b7a6b0e0b1a05367",
+  "alpha_coverage_pct": 35.21,
+  "alpha_bbox": [
+   21,
+   263,
+   1143,
+   1820
+  ],
+  "bg_tone_median": 66.0,
+  "corners_rgb": [
+   [
+    71,
+    71,
+    71
+   ],
+   [
+    71,
+    71,
+    71
+   ],
+   [
+    63,
+    63,
+    63
+   ],
+   [
+    65,
+    65,
+    65
+   ]
+  ]
+ },
+ {
+  "id": 365,
+  "name": "thunder_dash hurt_rebound 加密",
+  "character": "thunder_dash",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_dash_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 356840,
+  "sha256": "6b1278252dae0aa54a1a55b6a352cd5fe93f5646bd7441357f32f1e929c2e499",
+  "transparent_path": "transparent/thunder_dash_hurt_rebound.png",
+  "transparent_bytes": 1277564,
+  "transparent_sha256": "c992623519cd04359a74d256199619cf4a3aeb9c45a831098422e0396c6dface",
+  "alpha_coverage_pct": 28.5,
+  "alpha_bbox": [
+   29,
+   495,
+   1138,
+   1627
+  ],
+  "bg_tone_median": 42.0,
+  "corners_rgb": [
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    44,
+    44,
+    44
+   ],
+   [
+    40,
+    40,
+    40
+   ],
+   [
+    43,
+    43,
+    43
+   ]
+  ]
+ },
+ {
+  "id": 374,
+  "name": "thunder_guard walk_mid 加密",
+  "character": "thunder_guard",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_guard_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 234130,
+  "sha256": "11bdd54575cbd7426de575af35a41e71643123951df8efeb8afff6005aed902c",
+  "transparent_path": "transparent/thunder_guard_walk_mid.png",
+  "transparent_bytes": 1071880,
+  "transparent_sha256": "48c89b870fc1a7947f01e32c93165316b2dea624b84280d25f40d07e7cdd30b4",
+  "alpha_coverage_pct": 35.82,
+  "alpha_bbox": [
+   80,
+   282,
+   1151,
+   1813
+  ],
+  "bg_tone_median": 44.0,
+  "corners_rgb": [
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    42,
+    42,
+    42
+   ],
+   [
+    43,
+    43,
+    43
+   ],
+   [
+    44,
+    44,
+    44
+   ]
+  ]
+ },
+ {
+  "id": 364,
+  "name": "thunder_guard run_mid 加密",
+  "character": "thunder_guard",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_guard_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 277336,
+  "sha256": "4bbef9876ee54065b52458ccb584399481148797d5bd866d870b3a2b411fa59e",
+  "transparent_path": "transparent/thunder_guard_run_mid.png",
+  "transparent_bytes": 1291348,
+  "transparent_sha256": "7e52c7b7f8701561836fa48ba5981743195f25b3d0da4a49ce836895de7cff80",
+  "alpha_coverage_pct": 34.06,
+  "alpha_bbox": [
+   13,
+   365,
+   1151,
+   1687
+  ],
+  "bg_tone_median": 50.0,
+  "corners_rgb": [
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    56,
+    56,
+    56
+   ],
+   [
+    47,
+    47,
+    47
+   ],
+   [
+    50,
+    50,
+    52
+   ]
+  ]
+ },
+ {
+  "id": 371,
+  "name": "thunder_guard punch_mid 加密",
+  "character": "thunder_guard",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_guard_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 316644,
+  "sha256": "1da23ef089fc38f9a9377e16bb11d25288e301e68de4aa93d78bddd9fec764d5",
+  "transparent_path": "transparent/thunder_guard_punch_mid.png",
+  "transparent_bytes": 1419176,
+  "transparent_sha256": "c643ce54f525ee9babf34d3c9b0c2b6c04d6a49c448c3984a44eb33b6e9c5382",
+  "alpha_coverage_pct": 36.58,
+  "alpha_bbox": [
+   30,
+   317,
+   1151,
+   1801
+  ],
+  "bg_tone_median": 52.0,
+  "corners_rgb": [
+   [
+    57,
+    57,
+    55
+   ],
+   [
+    56,
+    56,
+    54
+   ],
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    54,
+    53,
+    56
+   ]
+  ]
+ },
+ {
+  "id": 368,
+  "name": "thunder_guard hurt_rebound 加密",
+  "character": "thunder_guard",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_guard_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 356554,
+  "sha256": "79e55eb467ec9013fda9330048d4e4e02b19edf2bad0c6658f3f73f39bff820e",
+  "transparent_path": "transparent/thunder_guard_hurt_rebound.png",
+  "transparent_bytes": 1669215,
+  "transparent_sha256": "77b5a1da8d001e2594b323de0d0f702e6a19c74dbf77064cd4d2542cb7b78350",
+  "alpha_coverage_pct": 40.4,
+  "alpha_bbox": [
+   15,
+   296,
+   1046,
+   1783
+  ],
+  "bg_tone_median": 52.0,
+  "corners_rgb": [
+   [
+    54,
+    54,
+    54
+   ],
+   [
+    49,
+    49,
+    49
+   ],
+   [
+    48,
+    48,
+    48
+   ],
+   [
+    52,
+    52,
+    52
+   ]
+  ]
+ },
+ {
+  "id": 373,
+  "name": "thunder_crow walk_mid 加密",
+  "character": "thunder_crow",
+  "action": "walk_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_crow_walk_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 261296,
+  "sha256": "0dd00b4da7de21917629f6d6d5dc92a0b1ad59986e2e3af999b4a87395ad5741",
+  "transparent_path": "transparent/thunder_crow_walk_mid.png",
+  "transparent_bytes": 1185570,
+  "transparent_sha256": "ed02a2df6eda8992e035f1847af0fc1822af26b395f8cd6db324daf2bfd28cd6",
+  "alpha_coverage_pct": 34.94,
+  "alpha_bbox": [
+   61,
+   236,
+   1151,
+   1842
+  ],
+  "bg_tone_median": 45.0,
+  "corners_rgb": [
+   [
+    52,
+    52,
+    52
+   ],
+   [
+    51,
+    51,
+    51
+   ],
+   [
+    43,
+    43,
+    43
+   ],
+   [
+    47,
+    47,
+    47
+   ]
+  ]
+ },
+ {
+  "id": 369,
+  "name": "thunder_crow run_mid 加密",
+  "character": "thunder_crow",
+  "action": "run_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_crow_run_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 198976,
+  "sha256": "8f208408ae6aaceae6400f82d62e96fff497d79c1e4e56f00bcb1546aefa476a",
+  "transparent_path": "transparent/thunder_crow_run_mid.png",
+  "transparent_bytes": 789812,
+  "transparent_sha256": "61b928acf8ba8865a337fa86c3bf391042d8d45902020cc8fe54114616d42ca7",
+  "alpha_coverage_pct": 20.63,
+  "alpha_bbox": [
+   20,
+   484,
+   1132,
+   1585
+  ],
+  "bg_tone_median": 56.0,
+  "corners_rgb": [
+   [
+    62,
+    62,
+    62
+   ],
+   [
+    56,
+    56,
+    56
+   ],
+   [
+    51,
+    53,
+    52
+   ],
+   [
+    57,
+    57,
+    57
+   ]
+  ]
+ },
+ {
+  "id": 372,
+  "name": "thunder_crow punch_mid 加密",
+  "character": "thunder_crow",
+  "action": "punch_mid",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_crow_punch_mid.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 252848,
+  "sha256": "5b715bd23cba6ec0db0f4bcea3079055a24d0fdca6037138e7a9d612baba50b9",
+  "transparent_path": "transparent/thunder_crow_punch_mid.png",
+  "transparent_bytes": 1101057,
+  "transparent_sha256": "2ce4537d5f7a77cd59ff31f149f19b8ef0b0b560bc4d1d6bca910e9c5fc9a17f",
+  "alpha_coverage_pct": 33.11,
+  "alpha_bbox": [
+   49,
+   315,
+   1151,
+   1773
+  ],
+  "bg_tone_median": 66.0,
+  "corners_rgb": [
+   [
+    71,
+    71,
+    71
+   ],
+   [
+    70,
+    68,
+    67
+   ],
+   [
+    64,
+    64,
+    64
+   ],
+   [
+    68,
+    66,
+    66
+   ]
+  ]
+ },
+ {
+  "id": 370,
+  "name": "thunder_crow hurt_rebound 加密",
+  "character": "thunder_crow",
+  "action": "hurt_rebound",
+  "category": "hero",
+  "status": "done",
+  "path": "hero/thunder_crow_hurt_rebound.webp",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 232980,
+  "sha256": "3057744778e2bded0d3d832140d6b518abadbab65bd1ceb01616db37fd68e450",
+  "transparent_path": "transparent/thunder_crow_hurt_rebound.png",
+  "transparent_bytes": 1051153,
+  "transparent_sha256": "85556ab141e77b78a2a894216b2fded7960fd33b61815b5f0fa407edee327f2f",
+  "alpha_coverage_pct": 33.0,
+  "alpha_bbox": [
+   29,
+   404,
+   1137,
+   1747
+  ],
+  "bg_tone_median": 63.0,
+  "corners_rgb": [
+   [
+    64,
+    64,
+    64
+   ],
+   [
+    64,
+    64,
+    64
+   ],
+   [
+    59,
+    59,
+    59
+   ],
+   [
+    64,
+    64,
+    64
+   ]
+  ]
+ }
+]
