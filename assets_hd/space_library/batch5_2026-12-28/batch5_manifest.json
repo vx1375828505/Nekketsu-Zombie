@@ -1,0 +1,1102 @@
+[
+ {
+  "path": "hero/bosozoku_awakening.webp",
+  "name": "bosozoku_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 390488,
+  "sha256": "d33e0b305bacc3aa79d4951a259d709173a14b06a1e848be0afa62e8606abfee"
+ },
+ {
+  "path": "hero/bosozoku_hurt.webp",
+  "name": "bosozoku_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 299438,
+  "sha256": "ea50a070a64e0639b2314ba448f1717c2e1cc1a2133a8653a707f0e3788f45fb"
+ },
+ {
+  "path": "hero/bosozoku_idle.webp",
+  "name": "bosozoku_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 286420,
+  "sha256": "0d72e3c0df5801e9c2bd8fb8ef5afa33ffe63062de11a918d24dcf1a5bfdad8a"
+ },
+ {
+  "path": "hero/bosozoku_kick.webp",
+  "name": "bosozoku_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 243254,
+  "sha256": "0f22bfb1881cc433e799e65d75a4a064bf4f852d4096cd7d395701e993b3b311"
+ },
+ {
+  "path": "hero/bosozoku_knockdown.webp",
+  "name": "bosozoku_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 372820,
+  "sha256": "ee6c27c5573d0754ab4bc400991462140103e2a264950ac78c58db70a82dd0b2"
+ },
+ {
+  "path": "hero/bosozoku_punch.webp",
+  "name": "bosozoku_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 290552,
+  "sha256": "cda3a528b9f30bed072c1d8fc5f6fe7438a4bbf8bc06e9941822e20acfa0d7ce"
+ },
+ {
+  "path": "hero/bosozoku_run.webp",
+  "name": "bosozoku_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 255154,
+  "sha256": "c86251d6742215b007e19377e9c8a0e70654a079fe1673f6c1311d962cded919"
+ },
+ {
+  "path": "hero/bosozoku_shoot.webp",
+  "name": "bosozoku_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 310146,
+  "sha256": "d7868f5bb4de97c885c12d451e82b17f53a41e207368b6e6d5258ac634620611"
+ },
+ {
+  "path": "hero/bosozoku_walk.webp",
+  "name": "bosozoku_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 292634,
+  "sha256": "aeffdf6813f5b2e1246b8bc29ca8474bde1e342461e522927521b604cf3b6e6b"
+ },
+ {
+  "path": "hero/fighter_awakening.webp",
+  "name": "fighter_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 361206,
+  "sha256": "7be9a1dc51716370470596eb60e7fa17233cb7eb727be7ca021827290848329e"
+ },
+ {
+  "path": "hero/fighter_hurt.webp",
+  "name": "fighter_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 278348,
+  "sha256": "b7e705bd3cc8972c9b422486232f6a382c9cfec201c474b528623ae8c5352501"
+ },
+ {
+  "path": "hero/fighter_idle.webp",
+  "name": "fighter_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 267970,
+  "sha256": "f9a171e0648d196f845a02107d25c9b72db8aa0f3f97e76801a2441ee6fcf33d"
+ },
+ {
+  "path": "hero/fighter_kick.webp",
+  "name": "fighter_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 274394,
+  "sha256": "5942b5be51abbb4ae0296275d6eb5538ab75335f2b4156f54afa7f9b7a9ec860"
+ },
+ {
+  "path": "hero/fighter_knockdown.webp",
+  "name": "fighter_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 267824,
+  "sha256": "da80ba83cbbebf934031f4e6a29ec9b3a077907bd7381e4ead390411b04fa7c1"
+ },
+ {
+  "path": "hero/fighter_punch.webp",
+  "name": "fighter_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 287994,
+  "sha256": "b3943dd64c73e9c8d681f83ce94fcef5578cca0643bb6d8f6507b1bb13aa50e5"
+ },
+ {
+  "path": "hero/fighter_run.webp",
+  "name": "fighter_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 262542,
+  "sha256": "e04ad9e0c3aea55cf5fec32ffa3f3397090d70cc4341b408def7a22e87c0b0c6"
+ },
+ {
+  "path": "hero/fighter_shoot.webp",
+  "name": "fighter_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 295376,
+  "sha256": "759190c937fd3e5474e26a98ac15ffbabf06938042cec48b6322e65540b894f9"
+ },
+ {
+  "path": "hero/fighter_walk.webp",
+  "name": "fighter_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 287344,
+  "sha256": "26d054517ad4ca4a12d7f6029c1435b9f66a1a7792cdf6b318ea1ac71b7f38d1"
+ },
+ {
+  "path": "hero/kid_awakening.webp",
+  "name": "kid_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 452734,
+  "sha256": "5d5485e483ec1868f7ca4ad8998687c90d55905781cd63037338125976e4100d"
+ },
+ {
+  "path": "hero/kid_hurt.webp",
+  "name": "kid_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 301088,
+  "sha256": "55d879000175c85a054a7e7761e48c166a12fe8707ae2c2393c84ddb3234f34b"
+ },
+ {
+  "path": "hero/kid_idle.webp",
+  "name": "kid_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 327146,
+  "sha256": "aeb1f5e0bc26dbaf89e3098076027ada38f07dddcd32ef6b8cd036ee83f721f8"
+ },
+ {
+  "path": "hero/kid_kick.webp",
+  "name": "kid_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 214612,
+  "sha256": "abbe2a0580586c8696291db35c64b4d1580484c56ac1dded9a7086b560fdacb9"
+ },
+ {
+  "path": "hero/kid_knockdown.webp",
+  "name": "kid_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 303684,
+  "sha256": "2fc0798e158d79b9c9690a8fb9b69ca0c224aedbc159653eab73fde6dad5163e"
+ },
+ {
+  "path": "hero/kid_punch.webp",
+  "name": "kid_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 304234,
+  "sha256": "48fc778a59bdc927b21e4598d07047633b3001089b7ddef43623de3d4d4a0629"
+ },
+ {
+  "path": "hero/kid_run.webp",
+  "name": "kid_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 258276,
+  "sha256": "686bf764ef4bfee96825b68b0181483c4e5e72203cba8fcadab6c04e8099b22c"
+ },
+ {
+  "path": "hero/kid_shoot.webp",
+  "name": "kid_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 258042,
+  "sha256": "ade434c8bad02044ebead86733a26127c2c670c29e89cfc426d772e68e5f2e4d"
+ },
+ {
+  "path": "hero/kid_walk.webp",
+  "name": "kid_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 302236,
+  "sha256": "3024471d0f93b7605a6d81381e7c59a4117aff9e7f053fc19f40369ba9cbacf7"
+ },
+ {
+  "path": "hero/pompadour_awakening.webp",
+  "name": "pompadour_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 374892,
+  "sha256": "d7ba8745c82a1e7c466fa1d844b130aea60d9192ea12fdbad0753e5a3c5ad57a"
+ },
+ {
+  "path": "hero/sprinter_awakening.webp",
+  "name": "sprinter_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 284442,
+  "sha256": "daf1fae32a8f599880f043fcf75c0fc3aed197d0dd511ec67347d1c2faa2edcc"
+ },
+ {
+  "path": "hero/sprinter_hurt.webp",
+  "name": "sprinter_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 295984,
+  "sha256": "21f0ec64a8482c07ad34057d85d60390aee131c99239abd51e36b6d653f57156"
+ },
+ {
+  "path": "hero/sprinter_idle.webp",
+  "name": "sprinter_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 295650,
+  "sha256": "c83112ff5c5d5a05d1c55c2bce8cb55bf2002963664610cdb14ee096c008873a"
+ },
+ {
+  "path": "hero/sprinter_kick.webp",
+  "name": "sprinter_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 277330,
+  "sha256": "d3c92e1ca034824726b912ea57f6359dfd491146bc0dd096001e55fa64a95707"
+ },
+ {
+  "path": "hero/sprinter_knockdown.webp",
+  "name": "sprinter_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 257272,
+  "sha256": "a77215478bfa00af89e431e6185813fac7d77c88c4d8a4e545f6e854af482fd5"
+ },
+ {
+  "path": "hero/sprinter_punch.webp",
+  "name": "sprinter_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 278316,
+  "sha256": "4f471871823c42f2d619716a49ee97a8e0bfc568d4a401ca74f3597f1339a76b"
+ },
+ {
+  "path": "hero/sprinter_run.webp",
+  "name": "sprinter_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 276542,
+  "sha256": "d63c5bde43aa9ff26e5f3f22bce36d5a490a4dd1e077878b8606ee0fc42b96de"
+ },
+ {
+  "path": "hero/sprinter_shoot.webp",
+  "name": "sprinter_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 303202,
+  "sha256": "46543fe557e538c1d4a013b6eee6d8590508a1566f44c2e127e946530df6a2c3"
+ },
+ {
+  "path": "hero/sprinter_walk.webp",
+  "name": "sprinter_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 287296,
+  "sha256": "36c8ea300bce7ad31a49c681c3f6dc899ffe96915f8f503fa0c88456de9418dc"
+ },
+ {
+  "path": "hero/tank_awakening.webp",
+  "name": "tank_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 338680,
+  "sha256": "aabbc0c61ae3c06f7cfdb750be9de104728bb3983ea63e55a82a9b1ace6fbec9"
+ },
+ {
+  "path": "hero/tank_hurt.webp",
+  "name": "tank_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 289060,
+  "sha256": "fe1d4ab8e167d354075774ab39522f47b7fb213748d36e9b4e7a488b6151086c"
+ },
+ {
+  "path": "hero/tank_idle.webp",
+  "name": "tank_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 326586,
+  "sha256": "cf7843f45666e25960cb3e5f6b621d7933fdfcf4653f42ed7350a1ea7aa0d85e"
+ },
+ {
+  "path": "hero/tank_kick.webp",
+  "name": "tank_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 246008,
+  "sha256": "dc44012f7cab9f90c3cd53f48488449895bf7e26a118acfb3b3fb807d9d1f5c3"
+ },
+ {
+  "path": "hero/tank_knockdown.webp",
+  "name": "tank_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 343146,
+  "sha256": "3d26beaf81fc70ffe1e10509a8111644f0cf82c2621af0bbfac1c84cc2b56c4c"
+ },
+ {
+  "path": "hero/tank_punch.webp",
+  "name": "tank_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 301610,
+  "sha256": "30de78674ce3e6af3d6325e54ee118a38340541146fed3e080e15908fee92739"
+ },
+ {
+  "path": "hero/tank_run.webp",
+  "name": "tank_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 382474,
+  "sha256": "68472d011c83305e31a7f76c248ebcfd8c25ebf1c5927331a4d823c00ee6e2f9"
+ },
+ {
+  "path": "hero/tank_shoot.webp",
+  "name": "tank_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 321170,
+  "sha256": "1d20d91a853a9de53d2539b696640d2f1415a3131d56710e59bc397fe17c40fe"
+ },
+ {
+  "path": "hero/tank_walk.webp",
+  "name": "tank_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 367618,
+  "sha256": "68523149f7706e1a71ca407e6e123ace8b860d2cf8c60e4aec66566b349d9cd9"
+ },
+ {
+  "path": "hero/thunder_courier_awakening.webp",
+  "name": "thunder_courier_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 418442,
+  "sha256": "9f1632126a21d25f2a4a2203cea920cfdeffffeb7006d9a21aee99db3f1ca9f6"
+ },
+ {
+  "path": "hero/thunder_courier_hurt.webp",
+  "name": "thunder_courier_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 315846,
+  "sha256": "880525031aa54ee87e23d8b8694d0bdfc36dd683540146381532e6da3806def7"
+ },
+ {
+  "path": "hero/thunder_courier_idle.webp",
+  "name": "thunder_courier_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 284534,
+  "sha256": "2436703ed4b634f99747858d12e50f972cdc2f32bf1f4417c0a62331352a0a52"
+ },
+ {
+  "path": "hero/thunder_courier_kick.webp",
+  "name": "thunder_courier_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 269610,
+  "sha256": "2ba5edd6c849bb6f97bc0d1d76953d6302735a478f3c1d9444e1396eab649b41"
+ },
+ {
+  "path": "hero/thunder_courier_knockdown.webp",
+  "name": "thunder_courier_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 323016,
+  "sha256": "7dac3ba644a3373b117040029668935a03f42f6b3fedb3867387e9bde177790a"
+ },
+ {
+  "path": "hero/thunder_courier_punch.webp",
+  "name": "thunder_courier_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 248070,
+  "sha256": "446a5fe91bf99cd5675d050a02e54589c272393750a7a02ccf96e7d45b80aac8"
+ },
+ {
+  "path": "hero/thunder_courier_run.webp",
+  "name": "thunder_courier_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 328380,
+  "sha256": "c789666769d0c91a6685c09d449e8843b92300ab4e72f01997992ddd02405f18"
+ },
+ {
+  "path": "hero/thunder_courier_shoot.webp",
+  "name": "thunder_courier_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 340972,
+  "sha256": "fdc60e7df5acb29c9a5ffbcae36d2230db16f1895eb3ed901649f31e1e5c881d"
+ },
+ {
+  "path": "hero/thunder_courier_walk.webp",
+  "name": "thunder_courier_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 293578,
+  "sha256": "f9bd9650a86941bcda2e856baed24c0429734ef7b5786226abd9628edbb6daf3"
+ },
+ {
+  "path": "hero/thunder_crow_awakening.webp",
+  "name": "thunder_crow_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 388306,
+  "sha256": "993ff087d6af4af70d58f603b0db03b85d9189d22a3e17295eae00f921d4950b"
+ },
+ {
+  "path": "hero/thunder_crow_hurt.webp",
+  "name": "thunder_crow_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 261256,
+  "sha256": "edab8170f4efcde6db54e46205beab77c305f61afacd6ba923cad368b71c177b"
+ },
+ {
+  "path": "hero/thunder_crow_idle.webp",
+  "name": "thunder_crow_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 288070,
+  "sha256": "47f0fd910ff0e760e5af599f546c21986eeecdbd9b30435fcff85fb1606ae173"
+ },
+ {
+  "path": "hero/thunder_crow_kick.webp",
+  "name": "thunder_crow_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 201408,
+  "sha256": "0796b5a2aa28511880a66c27e9c87b8015db56d9813fb12565198fad15c1eea6"
+ },
+ {
+  "path": "hero/thunder_crow_knockdown.webp",
+  "name": "thunder_crow_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 260278,
+  "sha256": "fdbce7f8f8a4ff828467416147fac3a51e4895a29815b12678a20723c52102a0"
+ },
+ {
+  "path": "hero/thunder_crow_punch.webp",
+  "name": "thunder_crow_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 255786,
+  "sha256": "ca5c4cb7bbb472c690a78ba1ef491c38616da7540bf99118cfb7b5cc9bf34aae"
+ },
+ {
+  "path": "hero/thunder_crow_run.webp",
+  "name": "thunder_crow_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 201864,
+  "sha256": "7a8ce0c77921150d21fb8732ad389495b1e0db285129e8bcd01b3cadfb7c89ed"
+ },
+ {
+  "path": "hero/thunder_crow_shoot.webp",
+  "name": "thunder_crow_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 245314,
+  "sha256": "44a0e3283c8fd04853bb76d937e2ff15ea437f5fef77efbbbc34ce6342fc749d"
+ },
+ {
+  "path": "hero/thunder_crow_walk.webp",
+  "name": "thunder_crow_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 246430,
+  "sha256": "52df5930e8f1f5ff54525c7631b4c31e31346f4e97ebbbc0daf55bb7ab3cacd7"
+ },
+ {
+  "path": "hero/thunder_dash_awakening.webp",
+  "name": "thunder_dash_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 341210,
+  "sha256": "792f7de0a556fd8bdbb878bf7e9958b9790a88eef6933c90f75fa0e3f3260c88"
+ },
+ {
+  "path": "hero/thunder_dash_hurt.webp",
+  "name": "thunder_dash_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 212904,
+  "sha256": "83c37484e17bf124be6493c2566105bc8d1434b86253b5175766f4bdd930411a"
+ },
+ {
+  "path": "hero/thunder_dash_idle.webp",
+  "name": "thunder_dash_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 277426,
+  "sha256": "0b17ee192b41202532bf894df68444a111b1e9a94e3ad3da3a69e133f298852c"
+ },
+ {
+  "path": "hero/thunder_dash_kick.webp",
+  "name": "thunder_dash_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 271378,
+  "sha256": "5e83f2f7ec5954e2be96ae1160d2b49b478684a6d25a28a210a940196b3de6d7"
+ },
+ {
+  "path": "hero/thunder_dash_knockdown.webp",
+  "name": "thunder_dash_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 196612,
+  "sha256": "baacb2c154be4e410e330be2ecfc0900291597c162a1f18cda5ede7185b153b8"
+ },
+ {
+  "path": "hero/thunder_dash_punch.webp",
+  "name": "thunder_dash_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 258464,
+  "sha256": "c85f39f214eebfc558d63a089d7f5bc0bcfbac54234a699f8c51441213bf69e5"
+ },
+ {
+  "path": "hero/thunder_dash_run.webp",
+  "name": "thunder_dash_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 229064,
+  "sha256": "4f7092646cbd18d16a037b80029efef98ce800eb4c242b808b4e784ab27ad01e"
+ },
+ {
+  "path": "hero/thunder_dash_shoot.webp",
+  "name": "thunder_dash_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 230066,
+  "sha256": "917b79b28975a5c9ba199b82715ecdf3a1e18f4abe1a81b75288cb87ed93faf0"
+ },
+ {
+  "path": "hero/thunder_dash_walk.webp",
+  "name": "thunder_dash_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 258096,
+  "sha256": "f26ff82e5b731bd8c128ef76495293d7741064ca0a069b2a1d9d2211dc362710"
+ },
+ {
+  "path": "hero/thunder_fist_awakening.webp",
+  "name": "thunder_fist_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 372778,
+  "sha256": "d9263a678a1046e72bb1d7c7052c3476698da1f782e2ed815186ba58984e5c5c"
+ },
+ {
+  "path": "hero/thunder_fist_hurt.webp",
+  "name": "thunder_fist_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 350054,
+  "sha256": "2af328c078c7786684a7fec311280321e46d98e2a81066c68900362fbdd223a4"
+ },
+ {
+  "path": "hero/thunder_fist_idle.webp",
+  "name": "thunder_fist_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 264476,
+  "sha256": "2231dacb76c13b7b1ddd580b0e9dcd8ba17c7c53c28f0c9122142050323fed5b"
+ },
+ {
+  "path": "hero/thunder_fist_kick.webp",
+  "name": "thunder_fist_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 259760,
+  "sha256": "242a3e588ee1e136f85185c1ae81deba86be1dbb27c9e2abcce1d69bed51298b"
+ },
+ {
+  "path": "hero/thunder_fist_knockdown.webp",
+  "name": "thunder_fist_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 254218,
+  "sha256": "dc899ce2c7dad489305b8e1da8022648bfbb2adfe7054913261cdc40dbce88a0"
+ },
+ {
+  "path": "hero/thunder_fist_punch.webp",
+  "name": "thunder_fist_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 282608,
+  "sha256": "1736b1b6775e272d61c2bea022d86667663e1cc56a34147d5a1ebf5b4e590fb6"
+ },
+ {
+  "path": "hero/thunder_fist_run.webp",
+  "name": "thunder_fist_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 275108,
+  "sha256": "fda10f86e6f8f1d3274404ee7cc7c30fadf3ebe84b2bc3dc2ffde7d84d725566"
+ },
+ {
+  "path": "hero/thunder_fist_shoot.webp",
+  "name": "thunder_fist_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 243956,
+  "sha256": "8bfb0cdeedef45f8301e94739364bd22ef840617c0e5381d64f762f56dc8c005"
+ },
+ {
+  "path": "hero/thunder_fist_walk.webp",
+  "name": "thunder_fist_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 235930,
+  "sha256": "5618f596d486aff65e86627a0bab92ff0bc5619575d058acb5e6b6e4491ac720"
+ },
+ {
+  "path": "hero/thunder_guard_awakening.webp",
+  "name": "thunder_guard_awakening",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 378046,
+  "sha256": "704920d2894fbec4758020ba0344efe4e19b0b32ea53219f5a9b3bebf53c16ab"
+ },
+ {
+  "path": "hero/thunder_guard_hurt.webp",
+  "name": "thunder_guard_hurt",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 267644,
+  "sha256": "5612afc2d9c14366711381e60de5dd24edd1882eed7a95400a11ba6d8976c907"
+ },
+ {
+  "path": "hero/thunder_guard_idle.webp",
+  "name": "thunder_guard_idle",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 299354,
+  "sha256": "aaf65131e418004dbbc8aa80d405e8c219aacb8ae34801110b3f963d469a56a5"
+ },
+ {
+  "path": "hero/thunder_guard_kick.webp",
+  "name": "thunder_guard_kick",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 219856,
+  "sha256": "5fe7c98493d8af49fa45cb82056992f8111e67a984988e2d4e58bb966ca0c65d"
+ },
+ {
+  "path": "hero/thunder_guard_knockdown.webp",
+  "name": "thunder_guard_knockdown",
+  "category": "hero",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 312236,
+  "sha256": "d153ee41ddf8b47a936ffad8b977756ef3449d004c412dc519d40d8db797b78c"
+ },
+ {
+  "path": "hero/thunder_guard_punch.webp",
+  "name": "thunder_guard_punch",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 360458,
+  "sha256": "22c21ba80b9e22c54a9f21de35946a538617eae0320f8ca71954dde9cfa90a4d"
+ },
+ {
+  "path": "hero/thunder_guard_run.webp",
+  "name": "thunder_guard_run",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 296164,
+  "sha256": "9db813522af9f95f87c0f63caa35716a19cda716a57d694e6d829f4605645790"
+ },
+ {
+  "path": "hero/thunder_guard_shoot.webp",
+  "name": "thunder_guard_shoot",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 282370,
+  "sha256": "aa6941c6be95505f7511e2b5580381f89caeabf9598fbbcee6c19e95b4dd31c8"
+ },
+ {
+  "path": "hero/thunder_guard_walk.webp",
+  "name": "thunder_guard_walk",
+  "category": "hero",
+  "width": 1152,
+  "height": 2048,
+  "mode": "RGB",
+  "bytes": 302866,
+  "sha256": "dcd8ca9862614fe6d4a0b749fa7f3c899fda7b1cd880e040ef7bda0a3ea39370"
+ },
+ {
+  "path": "effect/fx_boom_frame.webp",
+  "name": "fx_boom_frame",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 478446,
+  "sha256": "d7a0e05f6c6efcfa12820a244f43a7f5aff53101f7e7799fd7e414d81cc8a35a"
+ },
+ {
+  "path": "effect/fx_heal_cross.webp",
+  "name": "fx_heal_cross",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 427410,
+  "sha256": "6bf4ed7b0774b398f13d805507907a7e079c17b6bb2d35a76f62d8c73a1474e8"
+ },
+ {
+  "path": "effect/fx_hit_burst.webp",
+  "name": "fx_hit_burst",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 356392,
+  "sha256": "59932d34e8515c2d8183794f29bcf8501e0d7a84d675dc6072de655f47059900"
+ },
+ {
+  "path": "effect/fx_hitstop_ring.webp",
+  "name": "fx_hitstop_ring",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 480082,
+  "sha256": "c64c0cc0ff301acd829fcad401aef625569c841ea7d1f46e9ed9d61b3d8e6d74"
+ },
+ {
+  "path": "effect/fx_launch_trail.webp",
+  "name": "fx_launch_trail",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 409014,
+  "sha256": "9b985f5bce6359707b9b2bccc085d09b623cf5be1b0e028ba9747c10f9afc88b"
+ },
+ {
+  "path": "effect/fx_lifesteal_particles.webp",
+  "name": "fx_lifesteal_particles",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 286272,
+  "sha256": "1c8d9b82ffd11a534b92c0e0aabaeaacf026804503fe63b802c508c82351c819"
+ },
+ {
+  "path": "effect/fx_muzzle_flash_big.webp",
+  "name": "fx_muzzle_flash_big",
+  "category": "effect",
+  "width": 1600,
+  "height": 1600,
+  "mode": "RGB",
+  "bytes": 363880,
+  "sha256": "e39ed63a3942b891f6bddd700a8d854148288fed3feb6df660dc90ea79a6bc98"
+ },
+ {
+  "path": "effect/skill_beam.webp",
+  "name": "skill_beam",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 459384,
+  "sha256": "baadf1af3c5c77eea951fab93336c2b986fd9115da3b6268de0dd21d0ed8e71e"
+ },
+ {
+  "path": "effect/skill_earthquake.webp",
+  "name": "skill_earthquake",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 542326,
+  "sha256": "33dfd82148fa89e75398e812d025f358c71de2c6c003f693c5a489ad3ca4b019"
+ },
+ {
+  "path": "effect/skill_emperor.webp",
+  "name": "skill_emperor",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 418772,
+  "sha256": "4ac3725c346c622ebd3a243c5e1f6fae59bcb42a124b477f7228cabb8be0a398"
+ },
+ {
+  "path": "effect/skill_fake_beam.webp",
+  "name": "skill_fake_beam",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 248474,
+  "sha256": "b26ac96be7f4601f7e8f363cc25b9495ea1e5ac431e7e4e732e214c4b1c5cb0e"
+ },
+ {
+  "path": "effect/skill_human_torpedo.webp",
+  "name": "skill_human_torpedo",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 177824,
+  "sha256": "d21b0e56216469525b3547958c41316acdefc29baa9a482e4d3dc4bcb1c88431"
+ },
+ {
+  "path": "effect/skill_mach_kick.webp",
+  "name": "skill_mach_kick",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 412780,
+  "sha256": "369388340ed5ff14c101c8e61b0f4d55fedbce42a6c2b4fa2c4513407cae2381"
+ },
+ {
+  "path": "effect/skill_mach_punch.webp",
+  "name": "skill_mach_punch",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 264466,
+  "sha256": "a33fa4a379587dbcdef098b17966b87fa6bc0009d835bd7af12f13a980ff2ffe"
+ },
+ {
+  "path": "effect/skill_meteor.webp",
+  "name": "skill_meteor",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 647508,
+  "sha256": "1cec6d13dfeb2bf74433a5b7ba049d4cd71fba2bfa83d1500abeb1448d77af1a"
+ },
+ {
+  "path": "effect/skill_phantom.webp",
+  "name": "skill_phantom",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 240684,
+  "sha256": "91cb5da83f98b65be71f8b54c7ae59b9e2cb38860e2958c6fb9a95598b760f5c"
+ },
+ {
+  "path": "effect/skill_quake.webp",
+  "name": "skill_quake",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 513808,
+  "sha256": "8a9547973c475f412c6d358f4ab1b8a87b10b29344b9a056511bbbc4d92f30f7"
+ },
+ {
+  "path": "effect/skill_tempest.webp",
+  "name": "skill_tempest",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 393984,
+  "sha256": "b841747a9ec49859e053a46271a8e2933d7911a76bd043714ccc7ad16f6118f5"
+ },
+ {
+  "path": "effect/skill_tornado_kick.webp",
+  "name": "skill_tornado_kick",
+  "category": "effect",
+  "width": 2048,
+  "height": 1152,
+  "mode": "RGB",
+  "bytes": 383946,
+  "sha256": "747f6a993de3fadc41ef1194f1150db0cbdbde3e3578dbb55436383d6debace5"
+ }
+]
