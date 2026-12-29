@@ -1,0 +1,495 @@
+{
+ "batch": "batch9_2026-12-29",
+ "space_ids": "419-429",
+ "raw_count": 11,
+ "portrait_count": 7,
+ "avatar_count": 7,
+ "transparent_count": 11,
+ "method": "decode verify 1152x2048; portrait copy original; avatar manual head-shoulder square crop resize 512x512 WebP q92; matte: border-median bg, neutral candidate, edge-connected removal, 2px feather, original size RGBA WebP q90; corner alpha verified",
+ "bad": [],
+ "files": [
+  {
+   "src": "batch9_2026-12-29/raw/419_kid_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/kid_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 287056,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 46.59,
+   "alpha_bbox": [
+    37,
+    171,
+    1115,
+    1897
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 419,
+   "char": "kid",
+   "kind": "portrait",
+   "raw": "raw/419_kid_portrait选人立绘.webp",
+   "transparent": "transparent/kid_portrait.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/420_thunder_fist_shoot漂移重生.webp",
+   "dst": "batch9_2026-12-29/transparent/thunder_fist_shoot.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 171854,
+   "bg_median": [
+    44,
+    44,
+    44
+   ],
+   "alpha_coverage_pct": 31.77,
+   "alpha_bbox": [
+    74,
+    283,
+    1151,
+    1830
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 420,
+   "char": "thunder_fist",
+   "kind": "shoot",
+   "raw": "raw/420_thunder_fist_shoot漂移重生.webp",
+   "transparent": "transparent/thunder_fist_shoot.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/421_thunder_fist_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/thunder_fist_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 185274,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 36.31,
+   "alpha_bbox": [
+    230,
+    55,
+    1015,
+    2007
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 421,
+   "char": "thunder_fist",
+   "kind": "portrait",
+   "raw": "raw/421_thunder_fist_portrait选人立绘.webp",
+   "transparent": "transparent/thunder_fist_portrait.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/422_pompadour_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/pompadour_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 231910,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 40.09,
+   "alpha_bbox": [
+    189,
+    83,
+    978,
+    1990
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 422,
+   "char": "pompadour",
+   "kind": "portrait",
+   "raw": "raw/422_pompadour_portrait选人立绘.webp",
+   "transparent": "transparent/pompadour_portrait.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/423_kid_shoot漂移重生.webp",
+   "dst": "batch9_2026-12-29/transparent/kid_shoot.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 132900,
+   "bg_median": [
+    44,
+    44,
+    44
+   ],
+   "alpha_coverage_pct": 24.44,
+   "alpha_bbox": [
+    43,
+    834,
+    1151,
+    1915
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 423,
+   "char": "kid",
+   "kind": "shoot",
+   "raw": "raw/423_kid_shoot漂移重生.webp",
+   "transparent": "transparent/kid_shoot.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/424_thunder_dash_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/thunder_dash_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 164570,
+   "bg_median": [
+    62,
+    62,
+    62
+   ],
+   "alpha_coverage_pct": 28.78,
+   "alpha_bbox": [
+    46,
+    212,
+    1126,
+    1914
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 424,
+   "char": "thunder_dash",
+   "kind": "portrait",
+   "raw": "raw/424_thunder_dash_portrait选人立绘.webp",
+   "transparent": "transparent/thunder_dash_portrait.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/425_sprinter_shoot漂移重生.webp",
+   "dst": "batch9_2026-12-29/transparent/sprinter_shoot.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 153828,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 26.61,
+   "alpha_bbox": [
+    202,
+    361,
+    1151,
+    1862
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 425,
+   "char": "sprinter",
+   "kind": "shoot",
+   "raw": "raw/425_sprinter_shoot漂移重生.webp",
+   "transparent": "transparent/sprinter_shoot.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/426_thunder_guard_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/thunder_guard_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 206732,
+   "bg_median": [
+    44,
+    44,
+    44
+   ],
+   "alpha_coverage_pct": 49.44,
+   "alpha_bbox": [
+    47,
+    126,
+    1107,
+    1965
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 426,
+   "char": "thunder_guard",
+   "kind": "portrait",
+   "raw": "raw/426_thunder_guard_portrait选人立绘.webp",
+   "transparent": "transparent/thunder_guard_portrait.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/427_thunder_crow_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/thunder_crow_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 207714,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 40.95,
+   "alpha_bbox": [
+    133,
+    71,
+    973,
+    2004
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 427,
+   "char": "thunder_crow",
+   "kind": "portrait",
+   "raw": "raw/427_thunder_crow_portrait选人立绘.webp",
+   "transparent": "transparent/thunder_crow_portrait.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/428_fighter_shoot漂移重生.webp",
+   "dst": "batch9_2026-12-29/transparent/fighter_shoot.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 178794,
+   "bg_median": [
+    68,
+    68,
+    68
+   ],
+   "alpha_coverage_pct": 33.16,
+   "alpha_bbox": [
+    91,
+    332,
+    1151,
+    1890
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 428,
+   "char": "fighter",
+   "kind": "shoot",
+   "raw": "raw/428_fighter_shoot漂移重生.webp",
+   "transparent": "transparent/fighter_shoot.webp"
+  },
+  {
+   "src": "batch9_2026-12-29/raw/429_thunder_courier_portrait选人立绘.webp",
+   "dst": "batch9_2026-12-29/transparent/thunder_courier_portrait.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 248996,
+   "bg_median": [
+    44,
+    44,
+    44
+   ],
+   "alpha_coverage_pct": 41.72,
+   "alpha_bbox": [
+    72,
+    96,
+    1091,
+    1980
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "space_id": 429,
+   "char": "thunder_courier",
+   "kind": "portrait",
+   "raw": "raw/429_thunder_courier_portrait选人立绘.webp",
+   "transparent": "transparent/thunder_courier_portrait.webp"
+  }
+ ],
+ "avatars": [
+  {
+   "char": "kid",
+   "file": "avatar/kid_avatar.webp",
+   "crop_box": [
+    180,
+    120,
+    930,
+    870
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 65530
+  },
+  {
+   "char": "thunder_fist",
+   "file": "avatar/thunder_fist_avatar.webp",
+   "crop_box": [
+    380,
+    130,
+    1030,
+    780
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 51276
+  },
+  {
+   "char": "pompadour",
+   "file": "avatar/pompadour_avatar.webp",
+   "crop_box": [
+    430,
+    20,
+    1080,
+    670
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 50268
+  },
+  {
+   "char": "thunder_dash",
+   "file": "avatar/thunder_dash_avatar.webp",
+   "crop_box": [
+    400,
+    160,
+    1050,
+    810
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 44136
+  },
+  {
+   "char": "thunder_guard",
+   "file": "avatar/thunder_guard_avatar.webp",
+   "crop_box": [
+    400,
+    100,
+    1050,
+    750
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 52176
+  },
+  {
+   "char": "thunder_crow",
+   "file": "avatar/thunder_crow_avatar.webp",
+   "crop_box": [
+    200,
+    110,
+    850,
+    760
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 50682
+  },
+  {
+   "char": "thunder_courier",
+   "file": "avatar/thunder_courier_avatar.webp",
+   "crop_box": [
+    360,
+    110,
+    1010,
+    760
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 65072
+  }
+ ],
+ "visual_qa": {
+  "419_kid_portrait": "纸箱头盔+黄短裤对版;儿童大头比例偏Q(非成人正常比例),白球鞋",
+  "420_thunder_fist_shoot": "黑裤+赤脚对版,红道服红刺猬头,霰弹枪开火",
+  "421_thunder_fist_portrait": "黑裤+赤脚对版,红道服红刺猬头举拳",
+  "422_pompadour_portrait": "飞机头+蓝黄棒球服+背步枪,正常比例",
+  "423_kid_shoot": "纸箱头盔+黄短裤对版;但棕靴(立绘白球鞋)+黄披风(立绘米白披风),体型更矮壮偏Q,与立绘有差",
+  "424_thunder_dash_portrait": "青卫衣白短裤蓝鞋持手枪奔跑姿,正常比例",
+  "425_sprinter_shoot": "蓝长裤(蓝运动服)+深色发对版,白鞋持步枪",
+  "426_thunder_guard_portrait": "黄安全帽橙反光背心扛管,壮汉正常比例",
+  "427_thunder_crow_portrait": "黑长马尾紫长外套持木刀/扫帚状武器,正常比例",
+  "428_fighter_shoot": "赤脚+红道服+短发对版,黑裤,霰弹枪开火",
+  "429_thunder_courier_portrait": "黄外套大背包绿围巾持手枪,正常比例"
+ }
+}
