@@ -61,6 +61,7 @@ static func run_suite(tree: SceneTree) -> void:
 	_test_economy_guards_and_books(tree, tmp_dir)
 	_test_achievements_fixes(tree, tmp_dir)
 	_test_character_and_level_contracts()
+	_test_stage_5_to_8_contracts(tree, tmp_dir)
 	_test_enemy_weapon_element_bus_contracts(tree)
 
 	# 恢复运行态与目录清理
@@ -298,6 +299,154 @@ static func _test_character_and_level_contracts() -> void:
 			assert(not LevelConfig.get_wave_config(lv, w).is_empty(), "续章 %d-%d 波次非空" % [lv, w + 1])
 	PackLoader.clear_active_pack()
 	GameProfile.mode = "story"
+
+
+static func _assert_stage_entry(label: String, cfg: Dictionary, expected_waves: int, expected_scene: String) -> void:
+	assert(not cfg.is_empty(), "%s 配置非空" % label)
+	assert(String(cfg.get("scene", "")) == expected_scene, "%s 场景路径一致" % label)
+	assert(ResourceLoader.exists(expected_scene), "%s 场景存在：%s" % [label, expected_scene])
+	assert(int(cfg.get("waves", 0)) == expected_waves, "%s 总波次匹配" % label)
+	var wc: Array = cfg.get("wave_config", [])
+	assert(wc.size() == expected_waves, "%s wave_config 条数匹配 waves" % label)
+	var bgm_path := "res://assets/audio/bgm/" + String(cfg.get("bgm", "")) + ".ogg"
+	assert(ResourceLoader.exists(bgm_path) or FileAccess.file_exists(bgm_path), "%s BGM 存在：%s" % [label, bgm_path])
+	for wk in ["weather", "weather2"]:
+		var wname := String(cfg.get(wk, ""))
+		assert(Weather.PRESETS.has(wname), "%s 天气已注册：%s" % [label, wname])
+	for bk in ["backdrop", "backdrop2"]:
+		var bname := Backdrop.base_name(String(cfg.get(bk, "")))
+		assert(Backdrop.SETS.has(bname), "%s 背景集已注册：%s" % [label, bname])
+		assert(HD2DLighting.THEME_PALETTES.has(bname), "%s 光影主题已注册：%s" % [label, bname])
+	for hz in (cfg.get("hazards", []) as Array):
+		var htype := String((hz as Dictionary).get("type", ""))
+		assert(htype in ["barrel", "puddle", "billboard"], "%s 机关类型合法：%s" % [label, htype])
+	for w_entry in wc:
+		var wd := w_entry as Dictionary
+		if wd.has("elite_id"):
+			var eid := String(wd["elite_id"])
+			assert(EnemyDefs.ELITES.has(eid), "%s 精英 ID 已定义：%s" % [label, eid])
+		if wd.has("boss_id"):
+			var bid := String(wd["boss_id"])
+			assert(EnemyDefs.BOSSES.has(bid), "%s Boss ID 已定义：%s" % [label, bid])
+		var muts: Dictionary = wd.get("mutants", {})
+		for mid in muts.keys():
+			assert(EnemyDefs.MUTANTS.has(String(mid)), "%s 变异怪 ID 已定义：%s" % [label, String(mid)])
+
+
+static func _assert_story_portraits(label: String, lines: Array) -> void:
+	assert(not lines.is_empty(), "%s 台词非空" % label)
+	for item in lines:
+		var who := String((item as Dictionary).get("who", ""))
+		if who in ["hero", "buddy", "narr"]:
+			continue
+		var ppath := StoryData.portrait_path(who)
+		assert(ppath != "", "%s 说话人 %s 含头像映射" % [label, who])
+		assert(ResourceLoader.exists(ppath) or FileAccess.file_exists(ppath), "%s 头像资源存在：%s" % [label, ppath])
+
+
+static func _test_stage_5_to_8_contracts(tree: SceneTree, tmp_dir: String) -> void:
+	# 1. 主线 1..5 契约与第 6 关空位边界（get_level(6) 为空时 get_total_waves(6) 必须返回 0）
+	GameProfile.mode = "story"
+	PackLoader.clear_active_pack()
+	assert(LevelConfig.get_level(6).is_empty(), "主线第 6 关未直接内联注册")
+	assert(LevelConfig.get_total_waves(6) == 0, "不存在关卡 get_total_waves(6) 返回 0")
+	assert(LevelConfig.get_wave_config(6, 0).is_empty(), "不存在关卡 get_wave_config(6, 0) 为空")
+
+	var main_expected := {
+		1: {"waves": 7, "scene": "res://scenes/level1.tscn"},
+		2: {"waves": 8, "scene": "res://scenes/level2.tscn"},
+		3: {"waves": 8, "scene": "res://scenes/level3.tscn"},
+		4: {"waves": 9, "scene": "res://scenes/level4.tscn"},
+		5: {"waves": 3, "scene": "res://scenes/level5.tscn"},
+	}
+	for lv in main_expected.keys():
+		var me: Dictionary = main_expected[lv]
+		_assert_stage_entry("主线-%d" % lv, LevelConfig.get_level(lv), int(me["waves"]), String(me["scene"]))
+	_assert_story_portraits("主线开场", StoryData.get_story("opening"))
+	for lv_in in [2, 3, 4, 5]:
+		_assert_story_portraits("主线进关-%d" % lv_in, StoryData.get_story("level_intro", lv_in))
+	for lv_out in [1, 2, 3, 4]:
+		_assert_story_portraits("主线过关-%d" % lv_out, StoryData.get_story("level_outro", lv_out))
+	_assert_story_portraits("主线好结局", StoryData.get_story("ending_good"))
+	_assert_story_portraits("主线普通结局", StoryData.get_story("ending_normal"))
+
+	# 2. chapter2 续章注册不得覆盖 V4.0 全景 Backdrop.SETS（scroll=[0.85] / feet=222|224）
+	PackLoader.ensure_loaded()
+	var pack_script := load("res://dlc/chapter2/pack.gd") as Script
+	assert(pack_script != null, "dlc/chapter2/pack.gd 可加载")
+	var pack_obj: Object = pack_script.new()
+	pack_obj.call("register")
+	var expected_feet := {"subway": 222, "hospital": 224, "harbor": 222}
+	for bgk in ["subway", "hospital", "harbor"]:
+		assert(Backdrop.SETS.has(bgk), "续章背景集存在：" + bgk)
+		assert(Weather.GRADES.has(bgk), "续章调色存在：" + bgk)
+		var bg_dir := "res://assets/backgrounds/" + bgk
+		var has_hd := Backdrop.SETS_25D.has(bgk) or ResourceLoader.exists(bg_dir + "/bg_hd.png") or ResourceLoader.exists(bg_dir + "/bg_full.png") or FileAccess.file_exists(bg_dir + "/bg_hd.png") or FileAccess.file_exists(bg_dir + "/bg_full.png")
+		var bcfg: Dictionary = Backdrop.SETS[bgk]
+		var sc: Array = bcfg.get("scroll", [])
+		if has_hd:
+			assert(sc == [0.85], "%s 有全景/高清图时必须保持 scroll=[0.85]" % bgk)
+			assert(int(bcfg.get("feet", 0)) == int(expected_feet[bgk]), "%s 全景脚线保持 %d" % [bgk, int(expected_feet[bgk])])
+		else:
+			assert(sc.size() == 4, "%s 无全景图时保留 4 层 SVG 回退" % bgk)
+
+	# 3. 补全 8 关 HD2DLighting 验证（包含 smoke.gd 遗漏的 hospital）
+	for th in ["city1", "city2", "city3", "city4", "factory", "subway", "hospital", "harbor"]:
+		assert(HD2DLighting.THEME_PALETTES.has(th), "HD2DLighting 主题调色盘存在：" + th)
+	var hosp_hl := HD2DLighting.new()
+	tree.root.add_child(hosp_hl)
+	hosp_hl.setup("hospital", 490.0, 0.0, 1280.0)
+	assert(hosp_hl.get_node_or_null("ForegroundParallax") != null, "HD2DLighting hospital 前景视差构建成功")
+	tree.root.remove_child(hosp_hl)
+	hosp_hl.free()
+
+	# 4. chapter2 续章 3 关（对应目标 6..8 关）数据、剧情、复用场景与 DlcRegistry 登记验证
+	assert(PackLoader.activate_pack("chapter2"), "激活 chapter2 剧情包成功")
+	assert(LevelConfig.active_pack_id == "chapter2" and ProfilePort.mode() == "pack", "chapter2 激活态模式正确")
+	assert(DlcRegistry.has_dlc("chapter2"), "DlcRegistry 已登记 chapter2")
+	assert(DlcRegistry.get_contents("chapter2", "levels") == ["黄昏地铁站", "白岳附属医院", "黄昏货柜码头"], "DlcRegistry 续章关卡名清单一致")
+	assert(LevelConfig.get_level(4).is_empty(), "续章第 4 关为空")
+	assert(LevelConfig.get_total_waves(4) == 0, "续章第 4 关总波次返回 0")
+	var dlc_expected := {
+		1: {"name": "黄昏地铁站", "waves": 6, "scene": "res://scenes/level1.tscn"},
+		2: {"name": "白岳附属医院", "waves": 6, "scene": "res://scenes/level2.tscn"},
+		3: {"name": "黄昏货柜码头", "waves": 5, "scene": "res://scenes/level5.tscn"},
+	}
+	for lv in dlc_expected.keys():
+		var de: Dictionary = dlc_expected[lv]
+		var cfg := LevelConfig.get_level(lv)
+		assert(String(cfg.get("name", "")) == String(de["name"]), "续章-%d 名称一致" % lv)
+		_assert_stage_entry("续章-%d" % lv, cfg, int(de["waves"]), String(de["scene"]))
+		assert((cfg.get("hazards", []) as Array).size() == 5, "续章-%d 配置 5 处场景机关" % lv)
+	_assert_story_portraits("续章开场", StoryData.get_story("opening"))
+	for lv_in in [2, 3]:
+		_assert_story_portraits("续章进关-%d" % lv_in, StoryData.get_story("level_intro", lv_in))
+	for lv_out in [1, 2]:
+		_assert_story_portraits("续章过关-%d" % lv_out, StoryData.get_story("level_outro", lv_out))
+	for segk in ["1:地下隧道", "2:隔离病房", "3:主泊位"]:
+		_assert_story_portraits("续章分段-" + segk, StoryData.get_story("segment", segk))
+	for bid in ["zombie_butcher", "bosozoku_leader", "final_boss"]:
+		_assert_story_portraits("续章Boss登场-" + bid, StoryData.get_story("boss_intro", bid))
+	for bid_def in ["zombie_butcher", "bosozoku_leader"]:
+		_assert_story_portraits("续章Boss退场-" + bid_def, StoryData.get_story("boss_defeat", bid_def))
+	_assert_story_portraits("续章好结局", StoryData.get_story("ending_good"))
+	_assert_story_portraits("续章普通结局", StoryData.get_story("ending_normal"))
+	PackLoader.clear_active_pack()
+	GameProfile.mode = "story"
+
+	# 5. 旧存档兼容与 8 关评级/通关命名空间隔离
+	var leg_path := tmp_dir + "/profile_legacy_stage5to8.json"
+	var lf := FileAccess.open(leg_path, FileAccess.WRITE)
+	lf.store_string(JSON.stringify({"version": 1, "level_rank": {"1": "B", "5": "A"}, "ng_plus": 0}))
+	lf.close()
+	GameProfile.set_save_path_for_test(leg_path)
+	GameProfile.load_save()
+	assert(GameProfile.best_rank(1) == "B" and GameProfile.best_rank(5) == "A", "旧存档主线评级保留")
+	assert(not GameProfile.pack_cleared("chapter2"), "旧存档默认未通关 chapter2")
+	GameProfile.record_rank(1, "S", "chapter2")
+	assert(GameProfile.best_rank(1) == "B" and GameProfile.best_rank(1, "chapter2") == "S", "主线第1关与续章第1关评级隔离")
+	assert(GameProfile.clear_pack("chapter2"), "首次通关 chapter2 返回 true")
+	assert(GameProfile.pack_cleared("chapter2"), "通关后 pack_cleared(chapter2) 为 true")
 
 
 static func _test_enemy_weapon_element_bus_contracts(tree: SceneTree) -> void:

@@ -15,22 +15,34 @@ func info() -> Dictionary:
 
 
 func register() -> void:
-	# 注册新分层背景（480x270 SVG 分层）
-	Backdrop.register_set("subway", {
-		"feet": 212,
-		"scroll": [0.1, 0.4, 0.75, 1.0],
-		"ground": Color(0.12, 0.14, 0.18),
-	})
-	Backdrop.register_set("hospital", {
-		"feet": 216,
-		"scroll": [0.08, 0.35, 0.7, 1.0],
-		"ground": Color(0.22, 0.28, 0.31),
-	})
-	Backdrop.register_set("harbor", {
-		"feet": 214,
-		"scroll": [0.05, 0.25, 0.6, 1.0],
-		"ground": Color(0.15, 0.20, 0.23),
-	})
+	# 仅当无 2.5D / 高清 / V4.0 全景资源时才注册 V3.6 4 层 SVG 回退参数，
+	# 避免在 bg_full.png 存在时把 Backdrop.SETS 的 scroll [0.85] 与 feet 222/224 覆盖回旧参数。
+	var svg_fallbacks := {
+		"subway": {
+			"feet": 212,
+			"scroll": [0.1, 0.4, 0.75, 1.0],
+			"ground": Color(0.12, 0.14, 0.18),
+		},
+		"hospital": {
+			"feet": 216,
+			"scroll": [0.08, 0.35, 0.7, 1.0],
+			"ground": Color(0.22, 0.28, 0.31),
+		},
+		"harbor": {
+			"feet": 214,
+			"scroll": [0.05, 0.25, 0.6, 1.0],
+			"ground": Color(0.15, 0.20, 0.23),
+		},
+	}
+	for bg_key in ["subway", "hospital", "harbor"]:
+		var bg_dir := "res://assets/backgrounds/" + bg_key
+		var has_hd := Backdrop.SETS_25D.has(bg_key) or ResourceLoader.exists(bg_dir + "/bg_hd.png") or ResourceLoader.exists(bg_dir + "/bg_full.png") or FileAccess.file_exists(bg_dir + "/bg_hd.png") or FileAccess.file_exists(bg_dir + "/bg_full.png")
+		if has_hd and Backdrop.SETS.has(bg_key):
+			continue
+		var cfg: Dictionary = svg_fallbacks[bg_key]
+		if has_hd:
+			cfg = {"feet": 222, "scroll": [0.85], "ground": cfg["ground"]}
+		Backdrop.register_set(bg_key, cfg)
 
 	# 注册新色调与新天气
 	Weather.register_grade("subway", {
