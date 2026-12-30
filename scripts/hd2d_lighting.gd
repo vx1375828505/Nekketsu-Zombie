@@ -110,9 +110,9 @@ func _build_foreground_parallax() -> void:
 
 
 func apply_graphics_settings() -> void:
-	var q := String(GameProfile.setting("quality", "high"))
-	_lighting_enabled = bool(GameProfile.setting("hd2d_lighting", true)) and q != "low"
-	_bloom_enabled = bool(GameProfile.setting("bloom", true)) and q == "high"
+	var q := String(ProfilePort.setting("quality", "high"))
+	_lighting_enabled = bool(ProfilePort.setting("hd2d_lighting", true)) and q != "low"
+	_bloom_enabled = bool(ProfilePort.setting("bloom", true)) and q == "high"
 	visible = _lighting_enabled
 	if _fg_layer and is_instance_valid(_fg_layer):
 		_fg_layer.visible = _lighting_enabled

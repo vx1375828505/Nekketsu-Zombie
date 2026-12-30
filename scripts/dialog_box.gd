@@ -111,8 +111,14 @@ func _build_ui() -> void:
 
 	# 分镜格 1（左上前情回放格，倾斜 -2.2°）
 	_prev_panel = Panel.new()
-	_prev_panel.position = Vector2(54, 126)
-	_prev_panel.size = Vector2(520, 128)
+	_prev_panel.anchor_left = 0.0
+	_prev_panel.anchor_top = 0.0
+	_prev_panel.anchor_right = 0.0
+	_prev_panel.anchor_bottom = 0.0
+	_prev_panel.offset_left = PREV_PANEL_BASE.x
+	_prev_panel.offset_top = PREV_PANEL_BASE.y
+	_prev_panel.offset_right = PREV_PANEL_BASE.z
+	_prev_panel.offset_bottom = PREV_PANEL_BASE.w
 	_prev_panel.rotation_degrees = -2.2
 	_prev_panel.modulate = Color(0.85, 0.85, 0.9, 0.72)
 	_prev_panel.add_theme_stylebox_override("panel", _make_comic_box(Color(0.10, 0.11, 0.16, 0.94), Color.WHITE, 4, 2))
@@ -287,6 +293,46 @@ func _build_ui() -> void:
 	_skip.focus_mode = Control.FOCUS_NONE   # 不让虚拟键自动高亮「跳过」，免得按确认整段跳过
 	_skip.pressed.connect(_finish)
 	root.add_child(_skip)
+	var vp := get_viewport()
+	if vp and not vp.size_changed.is_connected(_apply_safe_area):
+		vp.size_changed.connect(_apply_safe_area)
+	_apply_safe_area()
+
+
+const PLACE_BOX_BASE := Vector4(-300.0, 42.0, 300.0, 104.0)
+const SKIP_BASE := Vector4(-196.0, 48.0, -30.0, 104.0)
+const PREV_PANEL_BASE := Vector4(54.0, 126.0, 574.0, 254.0)
+const MAIN_PANEL_BASE := Vector4(48.0, -310.0, -48.0, -34.0)
+
+
+func apply_safe_area() -> void:
+	_apply_safe_area()
+
+
+func _apply_safe_area() -> void:
+	if _main_panel == null:
+		return
+	var vp := SafeAreaHelper.visible_size(get_viewport())
+	var m := SafeAreaHelper.margins(get_viewport())
+	var left_m := float(m["left"])
+	var top_m := float(m["top"])
+	var right_m := float(m["right"])
+	var bottom_m := float(m["bottom"])
+	SafeAreaHelper.apply_shifted_offsets(_skip, SKIP_BASE, -right_m, top_m)
+	SafeAreaHelper.apply_shifted_offsets(_place_box, PLACE_BOX_BASE, 0.0, top_m)
+	if _prev_panel:
+		var prev_w := minf(PREV_PANEL_BASE.z - PREV_PANEL_BASE.x, maxf(260.0, vp.x - left_m - right_m - 108.0))
+		_prev_panel.offset_left = PREV_PANEL_BASE.x + left_m
+		_prev_panel.offset_top = PREV_PANEL_BASE.y + top_m
+		_prev_panel.offset_right = PREV_PANEL_BASE.x + left_m + prev_w
+		_prev_panel.offset_bottom = PREV_PANEL_BASE.w + top_m
+		if _prev_text:
+			_prev_text.size.x = maxf(120.0, prev_w - _prev_text.position.x - 16.0)
+	_main_panel.offset_left = MAIN_PANEL_BASE.x + left_m
+	_main_panel.offset_right = MAIN_PANEL_BASE.z - right_m
+	_main_panel.offset_top = MAIN_PANEL_BASE.y - bottom_m
+	_main_panel.offset_bottom = MAIN_PANEL_BASE.w - bottom_m
+	_main_panel.pivot_offset = Vector2(maxf(120.0, (vp.x - left_m - right_m - 96.0) * 0.5), 138.0)
 
 
 func _update_prev_panel() -> void:

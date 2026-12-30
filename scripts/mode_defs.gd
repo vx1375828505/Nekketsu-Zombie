@@ -11,6 +11,7 @@ const ENDLESS_BOSSES := ["street_boss", "final_boss"]
 
 
 static func endless_wave(n: int) -> Dictionary:
+	n = maxi(n, 1)
 	var wc := {
 		"walkers": 3 + n,
 		"runners": n / 2,
@@ -30,12 +31,13 @@ static func endless_wave(n: int) -> Dictionary:
 	if n % 10 == 0:
 		wc["boss_id"] = ENDLESS_BOSSES[(n / 10 - 1) % ENDLESS_BOSSES.size()]
 	elif n % 5 == 0:
-		wc["elite_id"] = ENDLESS_ELITES[(n / 5) % ENDLESS_ELITES.size()]
+		wc["elite_id"] = ENDLESS_ELITES[((n / 5) / 2) % ENDLESS_ELITES.size()]
 	return wc
 
 
 static func endless_weather(n: int) -> String:
-	return ENDLESS_WEATHER[((n - 1) / 5) % ENDLESS_WEATHER.size()]
+	var idx := maxi(n - 1, 0) / 5
+	return ENDLESS_WEATHER[idx % ENDLESS_WEATHER.size()]
 
 
 # ================= 挑战关 =================

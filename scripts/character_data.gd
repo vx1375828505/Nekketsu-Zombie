@@ -217,13 +217,13 @@ var unlocked_hidden: bool = true
 
 func _ready() -> void:
 	# 预留：从存档 / Achievements 单例读取隐藏角色解锁状态
-	var ach := get_node_or_null("/root/Achievements")
+	var ach := PresentationPort.achievements(self)
 	if ach != null and ach.has_method("is_unlocked"):
 		unlocked_hidden = ach.is_unlocked("clear_ch1") or unlocked_hidden
 
 
 func get_character(id: String) -> Dictionary:
-	return CHARACTERS.get(id, {})
+	return CHARACTERS.get(ProfilePort.canonical_char_id(id), {})
 
 
 func get_available_ids() -> Array:
@@ -237,10 +237,11 @@ func get_available_ids() -> Array:
 
 
 func select(player_index: int, char_id: String) -> void:
+	var canon := ProfilePort.canonical_char_id(char_id)
 	if player_index == 1:
-		selected_p1 = char_id
+		selected_p1 = canon
 	elif player_index == 2:
-		selected_p2 = char_id
+		selected_p2 = canon
 
 
 func get_selected(player_index: int) -> String:

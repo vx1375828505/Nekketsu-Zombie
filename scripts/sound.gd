@@ -58,8 +58,8 @@ func _ready() -> void:
 	add_child(_music)
 	_amb = AudioStreamPlayer.new()
 	add_child(_amb)
-	_playlist_idx = clampi(int(GameProfile.setting("bgm_track", 0)), 0, PLAYLIST_TRACKS.size() - 1)
-	_loop_mode = String(GameProfile.setting("bgm_loop_mode", "list"))
+	_playlist_idx = clampi(int(ProfilePort.setting("bgm_track", 0)), 0, PLAYLIST_TRACKS.size() - 1)
+	_loop_mode = String(ProfilePort.setting("bgm_loop_mode", "list"))
 	if not LOOP_MODES.has(_loop_mode):
 		_loop_mode = "list"
 	apply_settings()
@@ -67,7 +67,7 @@ func _ready() -> void:
 
 
 func _connect_combat_bus() -> void:
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus == null:
 		return
 	if bus.has_signal("weapon_switched") and not bus.weapon_switched.is_connected(_on_bus_weapon_switched):
@@ -95,13 +95,13 @@ func _has_playlist_assets() -> bool:
 
 
 func apply_settings() -> void:
-	music_volume = float(GameProfile.setting("music", 0.75))
-	music_enabled = bool(GameProfile.setting("music_enabled", true))
-	sfx_volume = float(GameProfile.setting("sfx", 1.0))
-	sfx_enabled = bool(GameProfile.setting("sfx_enabled", true))
-	ambient_volume = float(GameProfile.setting("ambient", 0.6))
-	ambient_enabled = bool(GameProfile.setting("ambient_enabled", true))
-	_loop_mode = String(GameProfile.setting("bgm_loop_mode", "list"))
+	music_volume = float(ProfilePort.setting("music", 0.75))
+	music_enabled = bool(ProfilePort.setting("music_enabled", true))
+	sfx_volume = float(ProfilePort.setting("sfx", 1.0))
+	sfx_enabled = bool(ProfilePort.setting("sfx_enabled", true))
+	ambient_volume = float(ProfilePort.setting("ambient", 0.6))
+	ambient_enabled = bool(ProfilePort.setting("ambient_enabled", true))
+	_loop_mode = String(ProfilePort.setting("bgm_loop_mode", "list"))
 	if not LOOP_MODES.has(_loop_mode):
 		_loop_mode = "list"
 	if _music:
@@ -191,7 +191,7 @@ static func select_track(idx: int) -> void:
 	if me:
 		me._play_playlist_track(posmod(idx, PLAYLIST_TRACKS.size()), true)
 	else:
-		GameProfile.set_setting("bgm_track", posmod(idx, PLAYLIST_TRACKS.size()))
+		ProfilePort.set_setting("bgm_track", posmod(idx, PLAYLIST_TRACKS.size()))
 
 
 static func next_track() -> void:
@@ -213,7 +213,7 @@ static func current_track_index() -> int:
 	var me := _inst()
 	if me:
 		return me._playlist_idx
-	return clampi(int(GameProfile.setting("bgm_track", 0)), 0, PLAYLIST_TRACKS.size() - 1)
+	return clampi(int(ProfilePort.setting("bgm_track", 0)), 0, PLAYLIST_TRACKS.size() - 1)
 
 
 static func current_track_title() -> String:
@@ -224,14 +224,14 @@ static func current_track_title() -> String:
 static func set_loop_mode(mode: String) -> void:
 	if not LOOP_MODES.has(mode):
 		return
-	GameProfile.set_setting("bgm_loop_mode", mode)
+	ProfilePort.set_setting("bgm_loop_mode", mode)
 	var me := _inst()
 	if me:
 		me.apply_settings()
 
 
 static func get_loop_mode() -> String:
-	var m := String(GameProfile.setting("bgm_loop_mode", "list"))
+	var m := String(ProfilePort.setting("bgm_loop_mode", "list"))
 	return m if LOOP_MODES.has(m) else "list"
 
 
@@ -257,7 +257,7 @@ func _set_music(name: String) -> void:
 func _play_playlist_track(idx: int, save_choice: bool) -> void:
 	_playlist_idx = clampi(idx, 0, PLAYLIST_TRACKS.size() - 1)
 	if save_choice:
-		GameProfile.set_setting("bgm_track", _playlist_idx)
+		ProfilePort.set_setting("bgm_track", _playlist_idx)
 	var track_id := String(PLAYLIST_TRACKS[_playlist_idx]["id"])
 	_using_playlist = true
 	_music_name = track_id
@@ -315,7 +315,7 @@ static func ambient(name: String) -> void:
 
 
 static func vibrate(ms: int = 40) -> void:
-	if not bool(GameProfile.setting("vibrate", true)):
+	if not bool(ProfilePort.setting("vibrate", true)):
 		return
 	if OS.get_name() == "Android":
 		Input.vibrate_handheld(ms)

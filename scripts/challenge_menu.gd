@@ -39,9 +39,9 @@ func _ready() -> void:
 		var cd := ModeDefs.get_challenge(id)
 		var b := Button.new()
 		b.text = String(cd.get("name", id))
-		if GameProfile.challenge_cleared(id):
+		if ProfilePort.challenge_cleared(id):
 			b.text = "【过】" + String(cd.get("name", id))
-		UiKit.arcade(b, Color(0.9, 0.35, 0.25) if not GameProfile.challenge_cleared(id) else Color(0.3, 0.6, 0.35), 24, Vector2(320, 58))
+		UiKit.arcade(b, Color(0.9, 0.35, 0.25) if not ProfilePort.challenge_cleared(id) else Color(0.3, 0.6, 0.35), 24, Vector2(320, 58))
 		var cid := String(id)
 		b.pressed.connect(func() -> void:
 			picked.emit(cid)
@@ -72,7 +72,7 @@ func _describe(id: String) -> void:
 	var cd := ModeDefs.get_challenge(id)
 	var t := String(cd.get("desc", ""))
 	t += "\n\n奖励：%d 金币" % int(cd.get("reward", 0))
-	if GameProfile.challenge_cleared(id):
+	if ProfilePort.challenge_cleared(id):
 		t += "（已通过，再过一次给 1/5）"
 	_desc.text = t
 
