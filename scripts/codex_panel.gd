@@ -1,6 +1,6 @@
 class_name CodexPanel
 extends CanvasLayer
-# V3.4 图鉴：打过的丧尸、遇到的 Boss、捡过的武器和道具都会记下来（GameProfile.codex）
+# V3.4 图鉴：打过的丧尸、遇到的 Boss、捡过的武器和道具都会记下来（ProfilePort 图鉴）
 # 没遇到过的显示黑影 + 「？？？」。标题页「图鉴」按钮打开；返回键 / 「返回」按钮关闭。
 
 signal closed
@@ -127,7 +127,7 @@ func _show(kind: String) -> void:
 	var got := 0
 	var all := _entries(kind)
 	for e in all:
-		var seen := GameProfile.codex_has(String(e[0]), String(e[1]))
+		var seen := ProfilePort.codex_has(String(e[0]), String(e[1]))
 		if seen:
 			got += 1
 		_grid.add_child(_card(e, seen))
@@ -169,7 +169,7 @@ func _card(e: Array, seen: bool) -> Control:
 	l.size = Vector2(141, 26)
 	card.add_child(l)
 	if seen:
-		var n := GameProfile.codex_count(String(e[0]), String(e[1]))
+		var n := ProfilePort.codex_count(String(e[0]), String(e[1]))
 		var c := Label.new()
 		c.text = "×%d" % n
 		UiKit.title_label(c, Color(1.0, 0.85, 0.3), 14, 3)

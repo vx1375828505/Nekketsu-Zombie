@@ -4,8 +4,12 @@ extends Node
 
 signal achievement_unlocked(id: String, name: String)
 
+const SaveStore := preload("res://scripts/save_store.gd")
+const AchievementRules := preload("res://scripts/achievement_rules.gd")  # 纯规则层：条件评估/增量算术/载荷规范化
+const AchievementToastUI := preload("res://scripts/achievement_toast.gd")  # 展示层：Toast UI 构建
 const SAVE_PATH := "user://achievements.json"
 const SAVE_VERSION := 2  # V2.0 存档 schema 版本号：v1 无 version 字段，v2 增加 version 标记
+var save_path: String = SAVE_PATH
 const POLL_INTERVAL := 0.5
 const ALL_WEAPONS := ["pistol", "machine_gun", "shotgun", "grenade"]
 const DRIVE_SECONDS_FOR_VEHICLE_ACH := 30.0  # 载具撞击无法精确轮询，改用“累计驾驶 30 秒”替代指标
@@ -40,12 +44,16 @@ var _prev_assist_counts := 0
 var _prev_wave := 0
 var _wave_had_damage := false
 var _prev_player_hp: Dictionary = {}
+var _prev_session_kills := 0
+var _prev_player_grenades: Dictionary = {}
+var _bus_poll_queued := false  # CombatBus 事件触发的即时检查合并标记（同帧多事件只查一次）
 
 
 func _ready() -> void:
 	load_save()
 	# Autoload 在主场景加载前初始化，延迟一帧再实例化 UI / 连接信号
 	call_deferred("_setup_ui")
+	call_deferred("_connect_combat_bus")
 
 
 func _setup_ui() -> void:
@@ -68,53 +76,116 @@ func _process(delta: float) -> void:
 
 
 # ---- 轮询游戏状态（零侵入）----
+# 采集（读 game/players 现场）与状态更新（差值规则在 AchievementRules）分开，
+# 执行顺序与拆分前逐条一致；0.5s 轮询兜底 + CombatBus 事件即时触发（见下）。
 func _poll_stats() -> void:
+	_collect_game_stats()
+	var players := get_tree().get_nodes_in_group("players")
+	var total_assist := _collect_player_stats(players)
+	# 累计收服数：assist_units 会被召唤消耗，用差值累计（召唤使数量下降时不计入）
+	var cr := AchievementRules.captures_poll_result(_prev_assist_counts, total_assist, int(stats.get("captures_total", 0)))
+	_prev_assist_counts = int(cr["prev_assist_counts"])
+	stats["captures_total"] = int(cr["captures_total"])
+	_collect_damage_state(players)
+	_apply_wave_transition()
+	_check_all_achievements()
+
+
+func _collect_game_stats() -> void:
 	var g := _get_game_node()
 	if g:
 		var kills_val = g.get("kills")
 		var wave_val = g.get("wave")
-		stats["kills_total"] = int(kills_val) if kills_val != null else 0
+		if kills_val != null:
+			var kr := AchievementRules.kills_poll_result(_prev_session_kills, maxi(int(kills_val), 0), int(stats.get("kills_total", 0)))
+			_prev_session_kills = int(kr["prev_session_kills"])
+			stats["kills_total"] = int(kr["kills_total"])
 		stats["current_wave"] = int(wave_val) if wave_val != null else 0
 
-	var players := get_tree().get_nodes_in_group("players")
+
+func _collect_player_stats(players: Array) -> int:
 	var total_assist := 0
 	var weapons: Array = stats.get("weapons_used", [])
 	for p in players:
-		if p is Player:
+		if p is Player and not p.is_queued_for_deletion():
 			total_assist += p.assist_units.size()
 			var w: String = p.current_weapon
 			if w not in weapons:
 				weapons.append(w)
+			var key := str(p.get_instance_id())
+			var g_now: int = int(p.weapon_ammo.get("grenade", 0))
+			if _prev_player_grenades.has(key) and g_now < int(_prev_player_grenades[key]):
+				if "grenade" not in weapons:
+					weapons.append("grenade")
+			_prev_player_grenades[key] = g_now
 			# 尽力连接现有 signal（已连则跳过），不修改 player.gd
 			if not p.special_used.is_connected(_on_special_used):
 				p.special_used.connect(_on_special_used)
 	stats["weapons_used"] = weapons
+	return total_assist
 
-	# 累计收服数：assist_units 会被召唤消耗，用差值累计（召唤使数量下降时不计入）
-	var delta_caps := maxi(total_assist - _prev_assist_counts, 0)
-	if delta_caps > 0:
-		stats["captures_total"] = int(stats.get("captures_total", 0)) + delta_caps
-	_prev_assist_counts = total_assist
 
-	# 波次推进：上一波零伤害则解锁“无伤过关”
-	var cur_wave := int(stats.get("current_wave", 0))
-	if cur_wave != _prev_wave:
-		if _prev_wave >= 1 and not _wave_had_damage:
-			unlock("flawless")
-		_prev_wave = cur_wave
-		_wave_had_damage = false
-
-	# 检测本波是否受到伤害（任意存活玩家 HP 下降）
+func _collect_damage_state(players: Array) -> void:
+	# 先检测本波是否受到伤害或死亡（防止切波前最后 0.5s 受伤/死亡漏判）
 	for p in players:
-		if p is Player and not p.dead:
+		if p is Player and not p.is_queued_for_deletion():
 			var key := str(p.get_instance_id())
 			var hp_now: int = p.hp
-			if _prev_player_hp.has(key):
-				if hp_now < int(_prev_player_hp[key]):
-					_wave_had_damage = true
+			if p.dead:
+				_wave_had_damage = true
+			elif _prev_player_hp.has(key) and hp_now < int(_prev_player_hp[key]):
+				_wave_had_damage = true
 			_prev_player_hp[key] = hp_now
 
-	_check_all_achievements()
+
+func _apply_wave_transition() -> void:
+	# 波次推进：仅当波次严格递增且上一波零伤害时解锁“无伤过关”
+	var wt := AchievementRules.wave_transition(_prev_wave, int(stats.get("current_wave", 0)), _wave_had_damage)
+	if bool(wt["unlock_flawless"]):
+		unlock("flawless")
+	_prev_wave = int(wt["prev_wave"])
+	_wave_had_damage = bool(wt["wave_had_damage"])
+
+
+# ---- CombatBus 事件即时检查（0.5s 轮询保留兜底）----
+# enemy_died/player_died/skill_cast 只触发一次合并后的延迟 _poll_stats：
+# 计数仍走 kills/captures 差值规则（重复触发不重复计数），unlock 幂等，
+# 解锁时机只会从轮询时刻提前到事件所在帧末，不改阈值/存档/信号。
+# 用 call_deferred 避开物理回调中途改场景树（toast 建节点）。
+func _connect_combat_bus() -> void:
+	var bus := PresentationPort.bus(self)
+	if bus == null:
+		return
+	if bus.has_signal("enemy_died") and not bus.enemy_died.is_connected(_on_bus_enemy_died):
+		bus.enemy_died.connect(_on_bus_enemy_died)
+	if bus.has_signal("player_died") and not bus.player_died.is_connected(_on_bus_player_died):
+		bus.player_died.connect(_on_bus_player_died)
+	if bus.has_signal("skill_cast") and not bus.skill_cast.is_connected(_on_bus_skill_cast):
+		bus.skill_cast.connect(_on_bus_skill_cast)
+
+
+func _on_bus_enemy_died(_enemy_kind: String, _enemy_id: String, _pos: Vector2, _hit_kind: String) -> void:
+	_queue_bus_poll()
+
+
+func _on_bus_player_died(_player_index: int, _char_id: String, _pos: Vector2) -> void:
+	_queue_bus_poll()
+
+
+func _on_bus_skill_cast(_player_index: int, _char_id: String, _skill_id: String, _pos: Vector2, _dir: int) -> void:
+	_queue_bus_poll()
+
+
+func _queue_bus_poll() -> void:
+	if _bus_poll_queued:
+		return
+	_bus_poll_queued = true
+	call_deferred("_run_bus_poll")
+
+
+func _run_bus_poll() -> void:
+	_bus_poll_queued = false
+	_poll_stats()
 
 
 func _get_game_node() -> Node:
@@ -133,61 +204,49 @@ func _on_special_used() -> void:
 
 
 # ---- 成就条件检查 ----
+# 应用层只采集外部事实（ProfilePort/CharacterData/各 Defs）组装 context，
+# 阈值判定与解锁顺序在 AchievementRules.evaluate_unlocks（纯函数）。
 func _check_all_achievements() -> void:
-	if int(stats.get("kills_total", 0)) >= 1:
-		unlock("first_kill")
-	if int(stats.get("kills_total", 0)) >= 100:
-		unlock("hundred_kills")
-	var weapons: Array = stats.get("weapons_used", [])
-	var all_have := true
-	for w in ALL_WEAPONS:
-		if w not in weapons:
-			all_have = false
-	if all_have:
-		unlock("all_weapons")
-	if int(stats.get("current_wave", 0)) >= 5:
-		unlock("clear_ch1")
-	if int(stats.get("specials_used", 0)) >= 10:
-		unlock("special_x10")
-	if int(stats.get("captures_total", 0)) >= 5:
-		unlock("capture_x5")
-	if float(stats.get("vehicle_drive_time", 0.0)) >= DRIVE_SECONDS_FOR_VEHICLE_ACH:
-		unlock("vehicle_squash")
-	_check_v34()
-
-
-# V3.4：读 GameProfile 长期存档判断
-func _check_v34() -> void:
-	if GameProfile.best_wave() >= 10:
-		unlock("endless_10")
-	if GameProfile.best_wave() >= 25:
-		unlock("endless_25")
+	# 先核心成就（与原顺序一致：核心 unlock 先于 V3.4 采集/判定）
+	var core_context := {
+		"all_weapons": ALL_WEAPONS,
+		"drive_seconds_threshold": DRIVE_SECONDS_FOR_VEHICLE_ACH,
+		"clear_ch1": ProfilePort.mode() == "story" and (ProfilePort.best_rank(1) != "" or int(stats.get("current_wave", 0)) >= LevelConfig.get_total_waves(1)),
+	}
+	for aid in AchievementRules.evaluate_core_unlocks(stats, core_context):
+		unlock(String(aid))
 	var cleared := 0
 	for id in ModeDefs.challenge_ids():
-		if GameProfile.challenge_cleared(id):
+		if ProfilePort.challenge_cleared(id):
 			cleared += 1
-	if cleared >= 1:
-		unlock("challenge_one")
-	if cleared >= ModeDefs.challenge_ids().size():
-		unlock("challenge_all")
-	var ranks: Dictionary = GameProfile.data().get("level_rank", {})
-	if ranks.values().has("S"):
-		unlock("rank_s")
-	if GameProfile.stat("hell_clears") > 0:
-		unlock("hell_clear")
-	var cd := get_node_or_null("/root/CharacterData")
+	var raw_ranks: Variant = ProfilePort.data().get("level_rank", {})
+	var ranks: Dictionary = raw_ranks if raw_ranks is Dictionary else {}
+	var any_level_10 := false
+	var cd := PresentationPort.character_data(self)
 	if cd:
 		for cid in cd.CHARACTERS:
-			if GameProfile.get_level(String(cid)) >= 10:
-				unlock("level_10")
+			if ProfilePort.get_level(String(cid)) >= 10:
+				any_level_10 = true
 				break
 	var got := 0
-	var total := 0
+	var raw_cx: Variant = ProfilePort.data().get("codex", {})
+	var cx: Dictionary = raw_cx if raw_cx is Dictionary else {}
 	for kind in ["zombies", "mutants", "bosses", "weapons", "items"]:
-		got += (GameProfile.data()["codex"] as Dictionary).get(kind, {}).size()
-	total = 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size()
-	if got * 2 >= total:
-		unlock("codex_half")
+		var book: Variant = cx.get(kind, {})
+		if book is Dictionary:
+			got += (book as Dictionary).size()
+	var context := {
+		"best_wave": ProfilePort.best_wave(),
+		"challenges_cleared": cleared,
+		"challenges_total": ModeDefs.challenge_ids().size(),
+		"has_rank_s": ranks.values().has("S"),
+		"hell_clears": ProfilePort.stat("hell_clears"),
+		"any_level_10": any_level_10,
+		"codex_got": got,
+		"codex_total": 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size(),
+	}
+	for aid in AchievementRules.evaluate_v34_unlocks(context):
+		unlock(String(aid))
 
 
 # ---- 解锁 ----
@@ -215,92 +274,48 @@ func get_unlocked_count() -> int:
 	return unlocked.size()
 
 
-# ---- Toast 提示（程序化构建，滑入动画，2.5s 后自动消失）----
+# ---- Toast 提示（UI 构建在 achievement_toast.gd 展示层，此处只委托）----
 func _show_toast(name: String) -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 100
-	get_tree().root.add_child(layer)
-	var bg := ColorRect.new()
-	bg.color = Color(0.1, 0.1, 0.12, 0.95)
-	bg.size = Vector2(380, 56)
-	bg.position = Vector2(450, -80)
-	layer.add_child(bg)
-	var border := ColorRect.new()
-	border.color = Color(1, 0.85, 0.2, 1)
-	border.size = Vector2(380, 3)
-	border.position = Vector2(0, 0)
-	bg.add_child(border)
-	var label := Label.new()
-	label.text = "🏆 成就解锁：" + name
-	label.add_theme_font_size_override("font_size", 20)
-	label.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
-	label.position = Vector2(14, 14)
-	label.size = Vector2(352, 30)
-	bg.add_child(label)
-	var tw := layer.create_tween()
-	tw.tween_property(bg, "position:y", 24.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(2.1)
-	tw.tween_property(bg, "position:y", -80.0, 0.4).set_trans(Tween.TRANS_LINEAR)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(layer):
-			layer.queue_free())
+	var toast: CanvasLayer = AchievementToastUI.new()
+	toast.toast_name = name
+	get_tree().root.add_child(toast)
 
 
-# ---- 本地存档（user:// JSON，V2.0 增加 version 字段）----
+# ---- 本地存档（user:// JSON，V2.0 增加 version 字段，原子写入 + 备份恢复）----
 func save_save() -> void:
-	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stats": stats}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data))
+	SaveStore.write_json_atomic(save_path, AchievementRules.save_payload(unlocked, stats, SAVE_VERSION))
 
 
 func load_save() -> void:
 	unlocked = {}
-	stats = {}
+	stats = AchievementRules.default_stats()
 	var need_migrate := false  # 旧档 v1（无 version 字段）需要迁移写回
-	if FileAccess.file_exists(SAVE_PATH):
-		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-		if f:
-			var parsed = JSON.parse_string(f.get_as_text())
-			if parsed is Dictionary:
-				# ---- V2.0 版本检查与迁移 ----
-				if not parsed.has("version"):
-					# v1 旧档：无 version 字段，结构为 {unlocked, stats}，与 v2 字段兼容
-					need_migrate = true
-				else:
-					var ver: int = int(parsed.get("version", 0))
-					if ver > SAVE_VERSION:
-						# 未来版本档：打印警告，仍尽力加载 unlocked/stats
-						push_warning("Achievements: 存档版本 v%d 高于当前 v%d，可能存在兼容性问题" % [ver, SAVE_VERSION])
-					# ver == SAVE_VERSION：直接加载；ver < SAVE_VERSION：当前仅 v1→v2 兼容，同上
-				# 加载数据（任何版本都尽量提取 unlocked/stats）
-				if parsed.get("unlocked") is Dictionary:
-					unlocked = parsed["unlocked"]
-				if parsed.get("stats") is Dictionary:
-					stats = parsed["stats"]
-	# 填充默认值
-	if not stats.has("kills_total"):
-		stats["kills_total"] = 0
-	if not stats.has("current_wave"):
-		stats["current_wave"] = 0
-	if not stats.has("specials_used"):
-		stats["specials_used"] = 0
-	if not stats.has("captures_total"):
-		stats["captures_total"] = 0
-	if not stats.has("vehicle_drive_time"):
-		stats["vehicle_drive_time"] = 0.0
-	if not stats.has("weapons_used"):
-		stats["weapons_used"] = []
-	# v1 旧档迁移：补写 version=2 并持久化写回磁盘（unlocked/stats 完整保留）
-	if need_migrate:
+	var res := SaveStore.read_json_dict(save_path)
+	if bool(res["ok"]):
+		var norm := AchievementRules.normalize_save_payload(res["data"], SAVE_VERSION)
+		unlocked = norm["unlocked"]
+		stats = norm["stats"]
+		need_migrate = bool(norm["need_migrate"])
+		if bool(norm["version_too_new"]):
+			push_warning("Achievements: 存档版本 v%d 高于当前 v%d，可能存在兼容性问题" % [int(norm["raw_version"]), SAVE_VERSION])
+		if bool(res["recovered"]):
+			push_warning("Achievements: recovered save from %s for %s" % [String(res["source"]), save_path])
+
+	# v1 旧档迁移或从备份恢复：原子写回 v2 格式
+	if need_migrate or bool(res["recovered"]):
 		save_save()
 
 
 func reset_save() -> void:
 	unlocked = {}
-	stats = {}
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(SAVE_PATH)
+	stats = AchievementRules.default_stats()
+	_prev_assist_counts = 0
+	_prev_wave = 0
+	_wave_had_damage = false
+	_prev_player_hp.clear()
+	_prev_player_grenades.clear()
+	_prev_session_kills = 0
+	SaveStore.remove_save_files(save_path)
 	save_save()
 
 

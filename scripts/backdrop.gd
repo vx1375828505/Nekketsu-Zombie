@@ -223,7 +223,7 @@ class AmbientMotes extends Node2D:
 			_motes.append([Vector2(randf_range(wl, wr), randf_range(gy - 190.0, gy - 8.0)), randf_range(6.0, 18.0), randf() * TAU, randf_range(1.5, 2.8)])
 
 	func _process(delta: float) -> void:
-		if String(GameProfile.setting("quality", "high")) == "low":
+		if String(ProfilePort.setting("quality", "high")) == "low":
 			visible = false
 			return
 		visible = true

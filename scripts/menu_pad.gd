@@ -32,12 +32,16 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	_build()
+	var vp := get_viewport()
+	if vp and not vp.size_changed.is_connected(_apply_safe_area):
+		vp.size_changed.connect(_apply_safe_area)
+	_apply_safe_area()
 	_set_active(false)
 	_setup_focus_style()
 	# V3.5 菜单里换高亮的按钮时「嘀」一声
 	get_viewport().gui_focus_changed.connect(func(_c: Control) -> void:
 		if _active:
-			SoundKit.play("ui_move", -8.0, 0.0))
+			PresentationPort.play_sound("ui_move", -8.0, 0.0))
 
 
 # 所有菜单按钮统一的「被选中」样式：亮黄粗框 + 外发光，一眼能看出当前选的是哪个
@@ -87,7 +91,26 @@ func _add_key(action: String, kind: String, anchor: Vector2, rect: Rect2) -> voi
 	k.mouse_filter = Control.MOUSE_FILTER_STOP
 	k.gui_input.connect(_on_key_input.bind(k, action))
 	_root.add_child(k)
-	_keys.append({"ctrl": k, "action": action})
+	_keys.append({"ctrl": k, "action": action, "anchor": anchor, "base_rect": rect})
+
+
+func apply_safe_area() -> void:
+	_apply_safe_area()
+
+
+func _apply_safe_area() -> void:
+	var m := SafeAreaHelper.margins(get_viewport())
+	var left_m := float(m["left"])
+	var top_m := float(m["top"])
+	var right_m := float(m["right"])
+	var bottom_m := float(m["bottom"])
+	for entry in _keys:
+		var ctrl: Control = entry["ctrl"]
+		var anchor: Vector2 = entry["anchor"]
+		var base_rect: Rect2 = entry["base_rect"]
+		var dx := left_m if anchor.x < 0.5 else -right_m
+		var dy := top_m if anchor.y < 0.5 else -bottom_m
+		SafeAreaHelper.apply_shifted_rect(ctrl, anchor, base_rect, dx, dy)
 
 
 func _on_key_input(event: InputEvent, k: PadKey, action: String) -> void:
@@ -119,9 +142,9 @@ func _on_key_input(event: InputEvent, k: PadKey, action: String) -> void:
 
 func _press(action: String) -> void:
 	if action == "ui_accept":
-		SoundKit.play("ui_ok", -4.0, 0.0)
+		PresentationPort.play_sound("ui_ok", -4.0, 0.0)
 	elif action == "ui_cancel":
-		SoundKit.play("ui_back", -4.0, 0.0)
+		PresentationPort.play_sound("ui_back", -4.0, 0.0)
 	# 方向键第一次按下时，如果还没有任何按钮被高亮，先高亮默认按钮
 	if action.begins_with("ui_") and action != "ui_cancel" and get_viewport().gui_get_focus_owner() == null:
 		if focus_default() and action != "ui_accept":

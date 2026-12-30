@@ -5,15 +5,76 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-BASE_HP = {"walkers": 4, "runners": 3, "fat": 8}
+BASE_HP = {"walkers": 3, "runners": 2, "fat": 14}
 MUTANT_HP = {
-    "spitter": 5, "leaper": 4, "armored": 12, "bomber": 4,
-    "giant": 24, "screamer": 6, "vampire": 7,
+    "spitter": 4, "leaper": 3, "armored": 10, "bomber": 6,
+    "giant": 40, "screamer": 3, "vampire": 5,
 }
 BOSS_HP = {
-    "zombie_butcher": 48, "bosozoku_leader": 55, "factory_boss": 70,
-    "final_boss": 120,
+    "zombie_butcher": 90, "bosozoku_leader": 60,
+    "street_boss": 400, "final_boss": 800,
 }
+
+
+def _extract_dict_block(text: str, const_name: str) -> str:
+    m = re.search(rf"const\s+{const_name}\s*:=\s*\{{", text)
+    if not m:
+        return ""
+    depth = 0
+    for i in range(m.end() - 1, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[m.end() - 1 : i + 1]
+    return ""
+
+
+def _parse_entry_hps(block: str) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for m in re.finditer(r'"([a-z0-9_]+)":\s*\{', block):
+        key = m.group(1)
+        depth = 0
+        end = -1
+        for i in range(m.end() - 1, len(block)):
+            if block[i] == "{":
+                depth += 1
+            elif block[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        if end < 0:
+            continue
+        sub = block[m.end() - 1 : end + 1]
+        hm = re.search(r'"hp":\s*(\d+)', sub)
+        if hm:
+            out[key] = int(hm.group(1))
+    return out
+
+
+def load_enemy_hp() -> tuple[dict[str, int], dict[str, int], dict[str, int]]:
+    path = os.path.join(ROOT, "scripts/enemy_defs.gd")
+    if not os.path.exists(path):
+        return BASE_HP, MUTANT_HP, BOSS_HP
+    text = open(path, encoding="utf-8").read()
+    normals = _parse_entry_hps(_extract_dict_block(text, "NORMAL_ZOMBIES"))
+    base_hp = {
+        "walkers": normals.get("walker", BASE_HP["walkers"]),
+        "runners": normals.get("runner", BASE_HP["runners"]),
+        "fat": normals.get("fat", BASE_HP["fat"]),
+    }
+    mutants = _parse_entry_hps(_extract_dict_block(text, "MUTANTS")) or dict(MUTANT_HP)
+    elites = _parse_entry_hps(_extract_dict_block(text, "ELITES"))
+    bosses = _parse_entry_hps(_extract_dict_block(text, "BOSSES"))
+    boss_hp = dict(BOSS_HP)
+    boss_hp.update(elites)
+    boss_hp.update(bosses)
+    return base_hp, mutants, boss_hp
+
+
+BASE_HP, MUTANT_HP, BOSS_HP = load_enemy_hp()
 
 
 def parse_levels(rel_path: str, label_prefix: str):
