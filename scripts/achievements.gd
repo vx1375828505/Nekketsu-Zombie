@@ -5,6 +5,7 @@ extends Node
 signal achievement_unlocked(id: String, name: String)
 
 const SaveStore := preload("res://scripts/save_store.gd")
+const AchievementRules := preload("res://scripts/achievement_rules.gd")  # 纯规则层：条件评估/增量算术/载荷规范化
 const SAVE_PATH := "user://achievements.json"
 const SAVE_VERSION := 2  # V2.0 存档 schema 版本号：v1 无 version 字段，v2 增加 version 标记
 var save_path: String = SAVE_PATH
@@ -78,15 +79,9 @@ func _poll_stats() -> void:
 		var kills_val = g.get("kills")
 		var wave_val = g.get("wave")
 		if kills_val != null:
-			var session_kills := maxi(int(kills_val), 0)
-			if session_kills < _prev_session_kills:
-				_prev_session_kills = 0
-			var delta_kills := session_kills - _prev_session_kills
-			_prev_session_kills = session_kills
-			if delta_kills > 0:
-				stats["kills_total"] = int(stats.get("kills_total", 0)) + delta_kills
-			else:
-				stats["kills_total"] = maxi(int(stats.get("kills_total", 0)), session_kills)
+			var kr := AchievementRules.kills_poll_result(_prev_session_kills, maxi(int(kills_val), 0), int(stats.get("kills_total", 0)))
+			_prev_session_kills = int(kr["prev_session_kills"])
+			stats["kills_total"] = int(kr["kills_total"])
 		stats["current_wave"] = int(wave_val) if wave_val != null else 0
 
 	var players := get_tree().get_nodes_in_group("players")
@@ -110,10 +105,9 @@ func _poll_stats() -> void:
 	stats["weapons_used"] = weapons
 
 	# 累计收服数：assist_units 会被召唤消耗，用差值累计（召唤使数量下降时不计入）
-	var delta_caps := maxi(total_assist - _prev_assist_counts, 0)
-	if delta_caps > 0:
-		stats["captures_total"] = int(stats.get("captures_total", 0)) + delta_caps
-	_prev_assist_counts = total_assist
+	var cr := AchievementRules.captures_poll_result(_prev_assist_counts, total_assist, int(stats.get("captures_total", 0)))
+	_prev_assist_counts = int(cr["prev_assist_counts"])
+	stats["captures_total"] = int(cr["captures_total"])
 
 	# 先检测本波是否受到伤害或死亡（防止切波前最后 0.5s 受伤/死亡漏判）
 	for p in players:
@@ -127,12 +121,11 @@ func _poll_stats() -> void:
 			_prev_player_hp[key] = hp_now
 
 	# 波次推进：仅当波次严格递增且上一波零伤害时解锁“无伤过关”
-	var cur_wave := int(stats.get("current_wave", 0))
-	if cur_wave != _prev_wave:
-		if _prev_wave >= 1 and cur_wave > _prev_wave and not _wave_had_damage:
-			unlock("flawless")
-		_prev_wave = cur_wave
-		_wave_had_damage = false
+	var wt := AchievementRules.wave_transition(_prev_wave, int(stats.get("current_wave", 0)), _wave_had_damage)
+	if bool(wt["unlock_flawless"]):
+		unlock("flawless")
+	_prev_wave = int(wt["prev_wave"])
+	_wave_had_damage = bool(wt["wave_had_damage"])
 
 	_check_all_achievements()
 
@@ -153,66 +146,49 @@ func _on_special_used() -> void:
 
 
 # ---- 成就条件检查 ----
+# 应用层只采集外部事实（GameProfile/CharacterData/各 Defs）组装 context，
+# 阈值判定与解锁顺序在 AchievementRules.evaluate_unlocks（纯函数）。
 func _check_all_achievements() -> void:
-	if int(stats.get("kills_total", 0)) >= 1:
-		unlock("first_kill")
-	if int(stats.get("kills_total", 0)) >= 100:
-		unlock("hundred_kills")
-	var weapons: Array = stats.get("weapons_used", [])
-	var all_have := true
-	for w in ALL_WEAPONS:
-		if w not in weapons:
-			all_have = false
-	if all_have:
-		unlock("all_weapons")
-	if GameProfile.mode == "story" and (GameProfile.best_rank(1) != "" or int(stats.get("current_wave", 0)) >= LevelConfig.get_total_waves(1)):
-		unlock("clear_ch1")
-	if int(stats.get("specials_used", 0)) >= 10:
-		unlock("special_x10")
-	if int(stats.get("captures_total", 0)) >= 5:
-		unlock("capture_x5")
-	if float(stats.get("vehicle_drive_time", 0.0)) >= DRIVE_SECONDS_FOR_VEHICLE_ACH:
-		unlock("vehicle_squash")
-	_check_v34()
-
-
-# V3.4：读 GameProfile 长期存档判断
-func _check_v34() -> void:
-	if GameProfile.best_wave() >= 10:
-		unlock("endless_10")
-	if GameProfile.best_wave() >= 25:
-		unlock("endless_25")
+	# 先核心成就（与原顺序一致：核心 unlock 先于 V3.4 采集/判定）
+	var core_context := {
+		"all_weapons": ALL_WEAPONS,
+		"drive_seconds_threshold": DRIVE_SECONDS_FOR_VEHICLE_ACH,
+		"clear_ch1": GameProfile.mode == "story" and (GameProfile.best_rank(1) != "" or int(stats.get("current_wave", 0)) >= LevelConfig.get_total_waves(1)),
+	}
+	for aid in AchievementRules.evaluate_core_unlocks(stats, core_context):
+		unlock(String(aid))
 	var cleared := 0
 	for id in ModeDefs.challenge_ids():
 		if GameProfile.challenge_cleared(id):
 			cleared += 1
-	if cleared >= 1:
-		unlock("challenge_one")
-	if cleared >= ModeDefs.challenge_ids().size():
-		unlock("challenge_all")
 	var raw_ranks: Variant = GameProfile.data().get("level_rank", {})
 	var ranks: Dictionary = raw_ranks if raw_ranks is Dictionary else {}
-	if ranks.values().has("S"):
-		unlock("rank_s")
-	if GameProfile.stat("hell_clears") > 0:
-		unlock("hell_clear")
+	var any_level_10 := false
 	var cd := get_node_or_null("/root/CharacterData")
 	if cd:
 		for cid in cd.CHARACTERS:
 			if GameProfile.get_level(String(cid)) >= 10:
-				unlock("level_10")
+				any_level_10 = true
 				break
 	var got := 0
-	var total := 0
 	var raw_cx: Variant = GameProfile.data().get("codex", {})
 	var cx: Dictionary = raw_cx if raw_cx is Dictionary else {}
 	for kind in ["zombies", "mutants", "bosses", "weapons", "items"]:
 		var book: Variant = cx.get(kind, {})
 		if book is Dictionary:
 			got += (book as Dictionary).size()
-	total = 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size()
-	if got * 2 >= total:
-		unlock("codex_half")
+	var context := {
+		"best_wave": GameProfile.best_wave(),
+		"challenges_cleared": cleared,
+		"challenges_total": ModeDefs.challenge_ids().size(),
+		"has_rank_s": ranks.values().has("S"),
+		"hell_clears": GameProfile.stat("hell_clears"),
+		"any_level_10": any_level_10,
+		"codex_got": got,
+		"codex_total": 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size(),
+	}
+	for aid in AchievementRules.evaluate_v34_unlocks(context):
+		unlock(String(aid))
 
 
 # ---- 解锁 ----
@@ -273,66 +249,23 @@ func _show_toast(name: String) -> void:
 
 # ---- 本地存档（user:// JSON，V2.0 增加 version 字段，原子写入 + 备份恢复）----
 func save_save() -> void:
-	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stats": stats}
-	SaveStore.write_json_atomic(save_path, data)
+	SaveStore.write_json_atomic(save_path, AchievementRules.save_payload(unlocked, stats, SAVE_VERSION))
 
 
 func load_save() -> void:
 	unlocked = {}
-	stats = {}
+	stats = AchievementRules.default_stats()
 	var need_migrate := false  # 旧档 v1（无 version 字段）需要迁移写回
 	var res := SaveStore.read_json_dict(save_path)
 	if bool(res["ok"]):
-		var parsed: Dictionary = res["data"]
-		# ---- V2.0 版本检查与迁移 ----
-		var raw_ver: Variant = parsed.get("version", null)
-		if not SaveStore.is_number(raw_ver) or int(raw_ver) < 1:
-			need_migrate = true
-		else:
-			var ver: int = int(raw_ver)
-			if ver > SAVE_VERSION:
-				push_warning("Achievements: 存档版本 v%d 高于当前 v%d，可能存在兼容性问题" % [ver, SAVE_VERSION])
-
-		# 仅提取合法类型字段（坏字段降级为空/默认值，不崩溃）
-		var raw_ul: Variant = parsed.get("unlocked", null)
-		if raw_ul is Dictionary:
-			for raw_k in (raw_ul as Dictionary).keys():
-				var aid := str(raw_k)
-				if aid != "" and (raw_ul as Dictionary)[raw_k] is bool and bool((raw_ul as Dictionary)[raw_k]):
-					unlocked[aid] = true
-
-		var raw_st: Variant = parsed.get("stats", null)
-		if raw_st is Dictionary:
-			var st_in: Dictionary = raw_st
-			for int_key in ["kills_total", "current_wave", "specials_used", "captures_total"]:
-				var iv: Variant = st_in.get(int_key, 0)
-				stats[int_key] = maxi(int(iv), 0) if SaveStore.is_number(iv) else 0
-			var dv: Variant = st_in.get("vehicle_drive_time", 0.0)
-			stats["vehicle_drive_time"] = maxf(float(dv), 0.0) if SaveStore.is_number(dv) else 0.0
-			var wv: Variant = st_in.get("weapons_used", [])
-			var clean_weapons: Array = []
-			if wv is Array:
-				for item in (wv as Array):
-					if item is String and String(item) != "" and not clean_weapons.has(String(item)):
-						clean_weapons.append(String(item))
-			stats["weapons_used"] = clean_weapons
-
+		var norm := AchievementRules.normalize_save_payload(res["data"], SAVE_VERSION)
+		unlocked = norm["unlocked"]
+		stats = norm["stats"]
+		need_migrate = bool(norm["need_migrate"])
+		if bool(norm["version_too_new"]):
+			push_warning("Achievements: 存档版本 v%d 高于当前 v%d，可能存在兼容性问题" % [int(norm["raw_version"]), SAVE_VERSION])
 		if bool(res["recovered"]):
 			push_warning("Achievements: recovered save from %s for %s" % [String(res["source"]), save_path])
-
-	# 填充默认值
-	if not stats.has("kills_total"):
-		stats["kills_total"] = 0
-	if not stats.has("current_wave"):
-		stats["current_wave"] = 0
-	if not stats.has("specials_used"):
-		stats["specials_used"] = 0
-	if not stats.has("captures_total"):
-		stats["captures_total"] = 0
-	if not stats.has("vehicle_drive_time"):
-		stats["vehicle_drive_time"] = 0.0
-	if not stats.has("weapons_used"):
-		stats["weapons_used"] = []
 
 	# v1 旧档迁移或从备份恢复：原子写回 v2 格式
 	if need_migrate or bool(res["recovered"]):
@@ -341,14 +274,7 @@ func load_save() -> void:
 
 func reset_save() -> void:
 	unlocked = {}
-	stats = {
-		"kills_total": 0,
-		"current_wave": 0,
-		"specials_used": 0,
-		"captures_total": 0,
-		"vehicle_drive_time": 0.0,
-		"weapons_used": [],
-	}
+	stats = AchievementRules.default_stats()
 	_prev_assist_counts = 0
 	_prev_wave = 0
 	_wave_had_damage = false

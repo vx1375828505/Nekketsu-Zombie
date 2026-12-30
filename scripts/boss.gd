@@ -483,7 +483,7 @@ func _on_phase_change(new_phase: int) -> void:
 		eye_r.color = Color(1.0, 0.6, 0.1, 1.0)
 	emit_signal("phase_changed", new_phase)
 	# V3.5 换阶段：横幅告诉玩家「它要变招了」+ 雷声 + 震屏
-	var fxp := get_node_or_null("/root/Fx")
+	var fxp := PresentationPort.fx(self)
 	if fxp:
 		fxp.banner("第 %d 阶段" % new_phase, String(_phase_def.get("name", "")) + "——招式变了，小心！", Color(1.0, 0.25, 0.2))
 		fxp.shake(8.0, 0.4)
@@ -524,10 +524,10 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 		final_dmg = int(round(float(dmg) * 2.0))
 	hp = maxi(hp - final_dmg, 0)
 	# 伤害数字和 CombatBus 都在减伤 / 弱点算完之后发，显示的才是真正扣的血
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -50), final_dmg, _is_melee, false)
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.hit_landed.emit(global_position + Vector2(0, -50), final_dmg, _is_melee, bus.is_crit(final_dmg, _is_melee, hp <= 0), hp <= 0)
 	# super_armor=true：仅扣血，不闪红不后撤（霸体帧）
@@ -861,7 +861,7 @@ func _on_death() -> void:
 	_taunting = false
 	_posing = false
 	weak_point_active = false
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.enemy_died.emit("boss", boss_id, global_position, _death_kind)
 	# 遗言气泡
@@ -899,7 +899,7 @@ func get_current_phase() -> int:
 
 # ---- V3.5 出招预警：冲刺 = 地上一条红带，砸地 = 红圈慢慢变大，拳 / 踢 = 头上「！」----
 func _warn(kind: String) -> void:
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.boss_charge.emit(global_position, kind)
 	var world := get_tree().current_scene

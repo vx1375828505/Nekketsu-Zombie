@@ -139,7 +139,7 @@ func complete_step(step_id: String) -> void:
 	if _done or current_step_id() != step_id:
 		return
 	SoundKit.play("pickup", 0.0)
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("text") and is_instance_valid(_player):
 		fx.text(_player.global_position + Vector2(0, -86), "完成!", Color(0.35, 1.0, 0.55))
 	_step_idx += 1

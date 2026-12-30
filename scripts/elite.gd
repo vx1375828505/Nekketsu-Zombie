@@ -320,10 +320,10 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	_death_kind = last_hit_kind
 	last_hit_kind = "bullet"
 	hp = maxi(hp - dmg, 0)
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -34), dmg, is_melee, hp <= 0)
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.hit_landed.emit(global_position + Vector2(0, -34), dmg, is_melee, bus.is_crit(dmg, is_melee, hp <= 0), hp <= 0)
 	# 霸体帧：仅扣血，不闪红不后撤；非霸体闪红 0.12s + 轻微后撤

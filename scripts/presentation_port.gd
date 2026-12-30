@@ -1,0 +1,48 @@
+class_name PresentationPort
+extends RefCounted
+## 展示层端口：战斗 / 敌人 / 投射物代码取 Fx、CombatBus 的唯一入口。
+##
+## 原来各文件散写 get_node_or_null("/root/Fx")、get_node_or_null("/root/CombatBus")，
+## 展示层 Autoload 的名字和位置硬编码进了战斗逻辑，headless 测试也无从注入假节点。
+## 现在统一经本端口解析：正式运行仍按原路径取 Autoload，找不到返回 null，
+## 调用方原有的判空 / has_method 逻辑原样保留，行为零变化。
+##
+## 注意 --script 模式没有 Autoload 全局名，所以这里也只能用
+## from.get_node_or_null("/root/...")，不能直接写 Fx / CombatBus 全局名。
+## CombatBus 的 14 个信号定义、emit 参数都不在本文件，仍归 combat_bus.gd。
+
+# 测试注入钩子：键为 Autoload 名（"Fx" / "CombatBus"），值为假节点或 null。
+# 键存在即生效（值为 null 表示模拟 Autoload 缺失）；正式运行不写入此表。
+static var _overrides: Dictionary = {}
+
+
+## 取 Fx 展示节点（特效 / 伤害数字 / 震屏等）；缺失或 from 无效时返回 null。
+static func fx(from: Node) -> Node:
+	return _resolve(from, "Fx")
+
+
+## 取 CombatBus 事件总线节点；缺失或 from 无效时返回 null。
+static func bus(from: Node) -> Node:
+	return _resolve(from, "CombatBus")
+
+
+## 仅供测试：为某个 Autoload 名注入假节点（传 null 模拟缺失）。
+## 注入后 fx() / bus() 不再走 /root/ 解析，headless 无 Autoload 也能测。
+static func set_override_for_test(autoload_name: String, node: Node) -> void:
+	_overrides[autoload_name] = node
+
+
+## 仅供测试：清掉全部注入，恢复正式的 /root/ 解析。每个用例结束都应调用。
+static func clear_overrides_for_test() -> void:
+	_overrides.clear()
+
+
+static func _resolve(from: Node, autoload_name: String) -> Node:
+	if _overrides.has(autoload_name):
+		var injected: Variant = _overrides[autoload_name]
+		# 注入的假节点已被释放时按缺失处理，和 get_node_or_null 的判空语义一致。
+		return injected if is_instance_valid(injected) else null
+	if from == null or not is_instance_valid(from) or not from.is_inside_tree():
+		# 不在场景树里时绝对路径取不到（原直连会报错并返回 null），这里直接按缺失处理。
+		return null
+	return from.get_node_or_null("/root/" + autoload_name)

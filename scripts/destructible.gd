@@ -89,7 +89,7 @@ func take_damage(_dmg: int) -> void:
 
 
 func _destroy() -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.spark(global_position, true, Color(1.0, 0.8, 0.3))
 		if fx.has_method("shockwave"):

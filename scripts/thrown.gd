@@ -84,7 +84,7 @@ func _check_hits() -> void:
 				z.take_damage(dmg)
 			if z.has_method("knock_down"):
 				z.knock_down(dir)
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx:
 				fx.shake(4.0, 0.1)
 			if _pierce <= 0:

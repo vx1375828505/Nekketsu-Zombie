@@ -1,7 +1,7 @@
 extends Node
 ## CombatBus 战斗事件总线（Autoload，名字 CombatBus；故意不加 class_name，免得和 Autoload 名冲突）
 ## 后端在对的时刻 emit，前端（特效、音效、HUD、震屏）只管 connect。参数都是值，不传回调。
-## 发射方一律用 get_node_or_null("/root/CombatBus") 取，冒烟测试的 --script 模式没有 Autoload 全局名。
+## 发射方一律经 PresentationPort.bus(self) 取（见 presentation_port.gd），冒烟测试的 --script 模式没有 Autoload 全局名。
 ## 详细说明见 docs/COMBAT_BUS_PLAN.md。
 
 ## 每扣一次扳机发一次（霰弹 5 颗也只发 1 次）；手雷不算开枪。dir = 朝向 1 / -1

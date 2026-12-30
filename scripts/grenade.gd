@@ -78,7 +78,7 @@ func _explode() -> void:
 		if is_instance_valid(h) and not h.is_queued_for_deletion() and h.has_method("take_damage") and h.global_position.distance_to(global_position) <= BLAST_RADIUS + 16.0:
 			h.take_damage(2)
 	# V3.1 爆炸视觉：火球 + 烟 + 冲击波圈 + 碎片 + 震屏（原来是一个橙色方块）
-	var fxn := get_node_or_null("/root/Fx")
+	var fxn := PresentationPort.fx(self)
 	if fxn and fxn.has_method("explosion"):
 		fxn.explosion(global_position, BLAST_RADIUS)
 	queue_free()

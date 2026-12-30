@@ -95,7 +95,7 @@ static func apply_hit(el: String, target: Node2D, attacker: Node, weather_name: 
 	if el == "" or not ELEMENTS.has(el) or not is_instance_valid(target):
 		return
 	var col: Color = ELEMENTS[el]["color"]
-	var fx := target.get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(target)
 	if fx and fx.has_method("element_vfx"):
 		fx.element_vfx(el, target.global_position + Vector2(0, 4), 1, 0.72)
 	match el:

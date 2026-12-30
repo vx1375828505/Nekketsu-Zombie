@@ -260,15 +260,25 @@ var _boss_entrance_gen: int = 0
 
 
 func _is_alive_hostile(n: Node) -> bool:
-	if n == null or not is_instance_valid(n) or n.is_queued_for_deletion():
-		return false
-	if not (n is Node2D) or not n.has_method("take_damage"):
-		return false
-	if "dying" in n and bool(n.get("dying")):
-		return false
-	if "hp" in n and int(n.get("hp")) <= 0:
-		return false
-	return n is Zombie or n.is_in_group("zombies") or n.is_in_group("elites") or n.is_in_group("boss")
+	# 节点状态在此取好，判定本身委托 DomainRules 纯函数
+	if n == null or not is_instance_valid(n):
+		return DomainRules.is_alive_hostile_state({"valid": false})
+	var has_dying := "dying" in n
+	var has_hp := "hp" in n
+	return DomainRules.is_alive_hostile_state({
+		"valid": true,
+		"queued_for_deletion": n.is_queued_for_deletion(),
+		"is_node2d": n is Node2D,
+		"has_take_damage": n.has_method("take_damage"),
+		"has_dying": has_dying,
+		"dying": bool(n.get("dying")) if has_dying else false,
+		"has_hp": has_hp,
+		"hp": int(n.get("hp")) if has_hp else 0,
+		"is_zombie": n is Zombie,
+		"in_zombies": n.is_in_group("zombies"),
+		"in_elites": n.is_in_group("elites"),
+		"in_boss": n.is_in_group("boss"),
+	})
 
 
 func _update_zombie_targets() -> void:
@@ -479,29 +489,12 @@ func _play_story(lines: Array) -> void:
 
 # ---- V1.2 按 wave_config 构建本波丧尸类型队列并打散 ----
 func _build_spawn_queue(wc: Dictionary) -> void:
-	_spawn_queue.clear()
-	for i in int(wc.get("walkers", 0)):
-		_spawn_queue.append(Zombie.Type.WALKER)
-	for i in int(wc.get("runners", 0)):
-		_spawn_queue.append(Zombie.Type.RUNNER)
-	for i in int(wc.get("fat", 0)):
-		_spawn_queue.append(Zombie.Type.FAT)
-	# V3.2 一屏丧尸更多：普通丧尸数量 ×CROWD_MULT
-	var extra := int(ceil(float(_spawn_queue.size()) * (CROWD_MULT - 1.0)))
-	for i in extra:
-		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.7 else Zombie.Type.RUNNER)
-	# V3.4 难度：普通丧尸数量 ×count
-	var want := maxi(1, int(round(float(_spawn_queue.size()) * GameProfile.diff("count"))))
-	while _spawn_queue.size() < want:
-		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.6 else Zombie.Type.RUNNER)
-	while _spawn_queue.size() > want:
-		_spawn_queue.pop_back()
-	# V3.2 变异丧尸：wave_config 里写 "mutants": {"bomber": 1, "spitter": 2}
-	var mut: Dictionary = wc.get("mutants", {})
-	for mid in mut:
-		for i in int(mut[mid]):
-			_spawn_queue.append(String(mid))
-	_spawn_queue.shuffle()
+	# 队列构成委托 DomainRules 纯函数；randf / shuffle 仍走全局 RNG，
+	# 调用次数与顺序与原实现一致，刷怪序列不变
+	var randf_fn := func() -> float: return randf()
+	var shuffle_fn := func(q: Array) -> void: q.shuffle()
+	_spawn_queue = DomainRules.build_spawn_queue(wc, CROWD_MULT, GameProfile.diff("count"),
+		Zombie.Type.WALKER, Zombie.Type.RUNNER, Zombie.Type.FAT, randf_fn, shuffle_fn)
 
 
 func _spawn_zombie() -> void:
@@ -529,21 +522,30 @@ const MAX_ALIVE_DEFAULT := 12
 
 func _max_alive() -> int:
 	var cfg: Dictionary = LevelConfig.get_level(current_level)
-	var m := int(cfg.get("max_alive", MAX_ALIVE_DEFAULT))
-	if GameProfile.mode == "challenge" and _rules.has("max_alive"):
-		return int(_rules["max_alive"])
-	var wc: Dictionary = _wave_cfg(wave - 1)
-	if String(wc.get("boss_id", "")) != "" or wc.has("mutants") and int((wc["mutants"] as Dictionary).get("giant", 0)) > 0:
-		m += 3   # 大波
-	return m
+	var challenge_override := GameProfile.mode == "challenge" and _rules.has("max_alive")
+	# 挑战覆盖时与原实现一样不取波次配置
+	var wc: Dictionary = {}
+	if not challenge_override:
+		wc = _wave_cfg(wave - 1)
+	return DomainRules.max_alive(int(cfg.get("max_alive", MAX_ALIVE_DEFAULT)),
+		challenge_override, int(_rules.get("max_alive", 0)), wc)
 
 
 func _alive_zombie_count() -> int:
-	var n := 0
+	var states: Array = []
 	for c in zombies.get_children():
-		if c is Zombie and not c.dying and not c.begging and not c.is_queued_for_deletion():
-			n += 1
-	return n
+		var dying := false
+		var begging := false
+		if c is Zombie:
+			dying = c.dying
+			begging = c.begging
+		states.append({
+			"is_zombie": c is Zombie,
+			"dying": dying,
+			"begging": begging,
+			"queued_for_deletion": c.is_queued_for_deletion(),
+		})
+	return DomainRules.count_alive_zombies(states)
 
 
 # 出场方式：从两边走进来 / 从地下钻出来 / 从天上（楼上）掉下来
@@ -617,14 +619,14 @@ func _introduce_mutant(mid: String) -> void:
 	var md := EnemyDefs.get_mutant_def(mid)
 	if md.is_empty():
 		return
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("banner"):
 		fx.banner(String(md.get("name", mid)), String(md.get("desc", "")))
 
 
 # 从地下钻出来：先冒土，身子从脚底一点点长出来，这段时间不动
 func _entrance_rise(z: Zombie) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("dirt"):
 		fx.dirt(z.global_position + Vector2(0, -2))
 	z.set_physics_process(false)
@@ -663,7 +665,7 @@ func spawn_extra_zombies(count: int, near: Vector2) -> void:
 
 # ---- V1.2 关卡切换：释放旧 Level 节点，从 LevelConfig 加载新场景并重置波次 ----
 func load_level(index: int, with_story: bool = true) -> void:
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.wipe()
 	current_level = index
@@ -844,7 +846,7 @@ func _on_laser_fired(pos: Vector2, dir: Vector2, source_player: Player = player)
 			var hdx := ((hz as Node2D).global_position.x - pos.x) * dir.x
 			if hdx > -6.0 and hdx < 620.0 and absf((hz as Node2D).global_position.y - pos.y) < 64.0:
 				hz.take_damage(1)
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("beam"):
 		fx.beam(pos, end)
 
@@ -874,7 +876,7 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	var el := String(source_player.active_element)
 	if el == "" and weather != null:
 		el = weather.ambient_element()
-	var fx_m := get_node_or_null("/root/Fx")
+	var fx_m := PresentationPort.fx(self)
 	var slash_col: Color = ElementDefs.get_element(el).get("color", Color(1.0, 0.85, 0.25)) if el != "" else Color(1.0, 0.85, 0.25)
 	var is_air_kick := not source_player.is_on_floor()
 	var is_dash_hit := absf(source_player.velocity.x) > 120.0
@@ -952,7 +954,7 @@ func apply_special_element(source_player: Player) -> void:
 	var el := String(econ.special_element) if econ != null else ""
 	if el == "":
 		return
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var from := source_player.global_position + Vector2(0, -40)
 	for n in get_tree().get_nodes_in_group("zombies"):
 		if not _is_alive_hostile(n):
@@ -981,7 +983,7 @@ func _on_special_used(source_player: Player = player) -> void:
 func _run_dnf_awakening(source_player: Player) -> void:
 	if not is_instance_valid(source_player):
 		return
-	var bus := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.skill_cast.emit(source_player.player_index, source_player.character_id, "awakening", source_player.global_position, int(source_player.facing))
 	var cdata: Dictionary = CharacterData.get_character(source_player.character_id)
@@ -990,7 +992,7 @@ func _run_dnf_awakening(source_player: Player) -> void:
 	var col: Color = cdata.get("awakening_color", Color(1.0, 0.82, 0.18, 1.0))
 	var style := String(cdata.get("awakening_style", "meteor"))
 	var portrait := String(cdata.get("sprite", ""))
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	# 觉醒期间短暂无敌
 	var prev_inv := source_player.invincible
 	source_player.invincible = true
@@ -1054,7 +1056,7 @@ func _run_dnf_awakening(source_player: Player) -> void:
 
 
 func _damage_all_enemies(dmg: int, col: Color) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	for n in get_tree().get_nodes_in_group("zombies"):
 		if _is_alive_hostile(n) and n.has_method("take_damage"):
 			n.take_damage(dmg)
@@ -1070,15 +1072,11 @@ func _damage_all_enemies(dmg: int, col: Color) -> void:
 
 # 双人合体技检测：P1/P2 都存活、距离 < 60、0.3s 内双方都按了 melee、冷却就绪
 func _check_combo_attack() -> void:
-	if _combo_cooldown > 0.0 or game_over or level_transitioning:
-		return
-	if player.dead or player2.dead:
-		return
-	if player.global_position.distance_to(player2.global_position) >= COMBO_ATTACK_RANGE:
-		return
-	if absf(_p1_melee_time - _p2_melee_time) > COMBO_ATTACK_WINDOW:
-		return
-	_trigger_combo_attack()
+	if DomainRules.can_trigger_combo(_combo_cooldown, game_over, level_transitioning,
+			player.dead, player2.dead,
+			player.global_position.distance_to(player2.global_position),
+			COMBO_ATTACK_RANGE, _p1_melee_time, _p2_melee_time, COMBO_ATTACK_WINDOW):
+		_trigger_combo_attack()
 
 
 # 合体技效果：双方同时前冲，对前方 150px 敌人造成 (P1.atk + P2.atk)×2 伤害
@@ -1623,7 +1621,7 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	var boss_name: String = String(boss_def.get("display_name", boss_def.get("name", boss_id)))
 	var boss_max_hp: int = int(boss.max_hp) if "max_hp" in boss else int(boss_def.get("hp", 400))
 	hud.show_boss_bar(boss_name, boss_max_hp)
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.boss_enter.emit(boss_id, boss_name)
 	return boss
@@ -1688,16 +1686,13 @@ func _reset_level_stats() -> void:
 		if is_instance_valid(p):
 			p.hits_taken = 0
 			p.second_wind_used = false
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and "best_combo" in fx:
 		fx.best_combo = 0
 
 
 func _drop_mult() -> float:
-	var m := GameProfile.diff("drop")
-	if player.has_passive("lucky"):
-		m *= 1.3
-	return m
+	return DomainRules.drop_mult(GameProfile.diff("drop"), player.has_passive("lucky"))
 
 
 func _codex_item(item_type: String) -> void:
@@ -1721,21 +1716,13 @@ func _wave_cfg(w_index: int) -> Dictionary:
 			return ModeDefs.endless_wave(w_index + 1)
 		"challenge":
 			var wc := ModeDefs.endless_wave(int(_rules.get("start_wave", 1)) + w_index)
-			wc.erase("boss_id")
-			wc.erase("elite_id")
-			if _rules.has("interval"):
-				wc["interval"] = float(_rules["interval"])
-			return wc
+			return DomainRules.adjust_challenge_wave(wc, _rules)
 	return LevelConfig.get_wave_config(current_level, w_index)
 
 
 func _total_waves() -> int:
-	match GameProfile.mode:
-		"endless":
-			return 1000000
-		"challenge":
-			return int(_rules.get("waves", 1000000))
-	return LevelConfig.get_total_waves(current_level)
+	return DomainRules.total_waves(GameProfile.mode,
+		int(_rules.get("waves", 1000000)), int(LevelConfig.get_total_waves(current_level)))
 
 
 # 开局：无尽 / 挑战不播剧情，直接换场地开打
@@ -1768,7 +1755,7 @@ func _start_mode() -> void:
 		if wn != "" and weather:
 			weather.set_weather(wn)
 		var cd2 := ModeDefs.get_challenge(GameProfile.challenge_id)
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx and fx.has_method("banner"):
 			fx.banner(String(cd2.get("name", "")), String(cd2.get("desc", "")), Color(1.0, 0.75, 0.2))
 	_show_transition_banner(title)
@@ -1838,7 +1825,7 @@ func _stop_fighting() -> void:
 
 
 func _result_rows() -> Array:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var combo := int(fx.best_combo) if fx and "best_combo" in fx else 0
 	return [
 		["用时", ResultPanel.fmt_time(elapsed_time - _lv_start_time)],
@@ -1864,7 +1851,7 @@ func _grant_xp(amount: int) -> Array:
 
 
 func _show_level_result() -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var combo := int(fx.best_combo) if fx and "best_combo" in fx else 0
 	var t := elapsed_time - _lv_start_time
 	var par := 40.0 + 14.0 * float(LevelConfig.get_total_waves(current_level))
@@ -1899,7 +1886,7 @@ func _endless_end() -> void:
 	var coins := int(round(float(reached * 20) * GameProfile.diff("coin")))
 	Economy.add_coins(coins)
 	var xp := reached * 10 + _lv_kills / 2
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	GameProfile.stat_max("best_combo", int(fx.best_combo) if fx and "best_combo" in fx else 0)
 	GameProfile.stat_add("play_time", maxf(elapsed_time - _lv_start_time, 0.0))
 	var lines: Array = ["新纪录！" if new_best else "最高纪录：第 %d 波" % GameProfile.best_wave(), "+%d 金币    +%d 经验" % [coins, xp]]
@@ -1953,7 +1940,7 @@ func go_to_title() -> void:
 	Economy.reset()
 	PackLoader.clear_active_pack()
 	GameProfile.mode = "story"
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("change_scene"):
 		fx.change_scene("res://scenes/title.tscn")
 	else:
@@ -2035,12 +2022,8 @@ var bounty_done: bool = false
 
 
 func _zombie_toughness_mult() -> float:
-	if GameProfile.mode == "tutorial":
-		return 1.0
-	var lv_bonus := 1.0 + float(maxi(current_level - 1, 0)) * 0.35
-	var w_bonus := 1.0 + float(maxi(wave - 1, 0)) * 0.08
-	var pack_bonus := 1.30 if GameProfile.mode == "pack" else 1.0
-	return 2.0 * lv_bonus * w_bonus * pack_bonus * GameProfile.ng_hp_mult()
+	return DomainRules.zombie_toughness_mult(GameProfile.mode, current_level, wave,
+		GameProfile.ng_hp_mult())
 
 
 func _init_run_bounty() -> void:
@@ -2071,7 +2054,7 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 		var af := String(z.champion_affix)
 		var bonus_coins := int(round((80.0 if af == "golden" else 30.0) * GameProfile.ng_reward_mult()))
 		Economy.add_coins(bonus_coins)
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.text(z.global_position + Vector2(0, -78), "+%d 金币 冠军战利品!" % bonus_coins, Color(1.0, 0.88, 0.2))
 		var drop_id := "dragon_pill" if af == "golden" else ItemDefs.roll_drop()
@@ -2083,7 +2066,7 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 	elif bounty_id == "champions" and is_champ:
 		bounty_progress += 1
 	elif bounty_id == "air_or_combo":
-		var fx2 := get_node_or_null("/root/Fx")
+		var fx2 := PresentationPort.fx(self)
 		if fx2 and "best_combo" in fx2:
 			bounty_progress = maxi(bounty_progress, int(fx2.best_combo))
 	if bounty_progress >= bounty_target:
@@ -2092,7 +2075,7 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 		Economy.add_coins(reward)
 		player.add_energy(100.0)
 		SoundKit.play("rank_s", 0.0)
-		var fx3 := get_node_or_null("/root/Fx")
+		var fx3 := PresentationPort.fx(self)
 		if fx3 and fx3.has_method("banner"):
 			fx3.banner("悬赏达成！", "+%d 金币 · 觉醒能量回满！" % reward, Color(1.0, 0.85, 0.2))
 		if hud and hud.has_method("set_bounty_text"):

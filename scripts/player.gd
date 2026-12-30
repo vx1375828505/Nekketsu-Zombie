@@ -239,7 +239,7 @@ func apply_character(char_id: String) -> void:
 		max_hp = MAX_HP
 		hp = max_hp
 		hp_changed.emit(hp, max_hp)
-		var bus_empty := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+		var bus_empty := PresentationPort.bus(self)
 		if bus_empty:
 			bus_empty.character_applied.emit(player_index, character_id, max_hp, char_height_scale)
 		return
@@ -273,7 +273,7 @@ func apply_character(char_id: String) -> void:
 		_apply_height_scale()
 		# 原创帧表（docs/CHARACTER_SPRITE_SPEC.md）：有 frames.json 就用新图，没有就继续用上面的旧单帧贴图
 		_setup_sheet(String(data.get("sheet_dir", "")))
-	var bus := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.character_applied.emit(player_index, character_id, max_hp, char_height_scale)
 
@@ -523,7 +523,7 @@ func _physics_process(delta: float) -> void:
 			melee_weapon_durability -= 1
 			SoundKit.play("chainsaw", -4.0)
 			_show_pose(POSE_PUNCH[0], 0.14)
-			var bus_saw := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+			var bus_saw := PresentationPort.bus(self)
 			if bus_saw:
 				bus_saw.melee_triggered.emit(player_index, "chainsaw", global_position, int(facing), current_melee_damage)
 			melee_requested.emit(global_position, Vector2(facing, 0.0))
@@ -579,7 +579,7 @@ func _try_release_personal_special() -> bool:
 		g.apply_special_element(self)
 	energy = 0.0
 	energy_changed.emit(energy, MAX_ENERGY)
-	var bus := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.skill_cast.emit(player_index, character_id, skill_id, global_position, int(facing))
 	set_expression("grin")
@@ -629,7 +629,7 @@ func _try_release_personal_special() -> bool:
 			_show_pose(POSE_SPECIAL, _special_anim_time())
 			_hit_front_band(FAKE_BEAM_LENGTH, FAKE_BEAM_HALF_HEIGHT, dmg)
 			velocity.x -= facing * 90.0  # 后坐力：小孩被自己的光线推得退一步
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx and fx.has_method("zap"):
 				var from := global_position + Vector2(facing * 14.0, -30.0)
 				for i in 3:
@@ -1083,12 +1083,12 @@ func toggle_gun() -> void:
 	if dead or half_zombie:
 		return
 	if gun_locked and not gun_drawn:
-		var fxl := get_node_or_null("/root/Fx")
+		var fxl := PresentationPort.fx(self)
 		if fxl:
 			fxl.text(global_position + Vector2(0, -70), "这关不许用枪!", Color(1.0, 0.45, 0.3))
 		return
 	gun_drawn = not gun_drawn
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("text"):
 		fx.text(global_position + Vector2(0, -70), "掏枪!" if gun_drawn else "空手!", Color(1.0, 0.85, 0.2) if gun_drawn else Color(1.0, 0.45, 0.3))
 	weapon_changed.emit(current_weapon if gun_drawn else "fist")
@@ -1171,7 +1171,7 @@ func throw_grenade() -> void:
 		return
 	var n: int = int(weapon_ammo.get("grenade", 0))
 	if n <= 0:
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx and fx.has_method("text"):
 			fx.text(global_position + Vector2(0, -70), "没雷了", Color(0.8, 0.8, 0.8))
 		return
@@ -1184,7 +1184,7 @@ func throw_grenade() -> void:
 
 # 当前帧的枪口世界坐标（持枪姿势帧里记录了枪口像素位置）
 func _bus_weapon_switched(weapon_id: String) -> void:
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.weapon_switched.emit(weapon_id)
 
@@ -1221,14 +1221,14 @@ func _try_shoot() -> void:
 
 	var d := Vector2(facing, 0.0)
 	var muzzle := get_muzzle_pos()
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("muzzle"):
 		fx.muzzle(muzzle, d, current_weapon)
 		if current_weapon != "grenade":
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
 	SoundKit.play(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.shot_fired.emit(String(current_weapon), muzzle, int(facing))
 	match current_weapon:
@@ -1261,7 +1261,7 @@ func _try_shoot() -> void:
 
 
 func _emit_melee_triggered(action_kind: String) -> void:
-	var bus := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.melee_triggered.emit(player_index, action_kind, global_position, int(facing), current_melee_damage)
 
@@ -1549,10 +1549,10 @@ func take_damage(dmg: int) -> void:
 		second_wind_used = true
 		hp = max_hp
 		hp_changed.emit(hp, max_hp)
-		var bus_sw := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+		var bus_sw := PresentationPort.bus(self)
 		if bus_sw:
 			bus_sw.player_stood_up.emit(player_index, character_id, "second_wind")
-		var fxs := get_node_or_null("/root/Fx")
+		var fxs := PresentationPort.fx(self)
 		if fxs:
 			fxs.text(global_position + Vector2(0, -90), "不死身！", Color(1.0, 0.4, 0.3))
 		return
@@ -1563,14 +1563,14 @@ func take_damage(dmg: int) -> void:
 		return
 	hp = maxi(hp - real, 0)
 	hp_changed.emit(hp, actual_max)
-	var bus_hit := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus_hit := PresentationPort.bus(self)
 	if bus_hit and real > 0:
 		bus_hit.player_hurt.emit(player_index, character_id, real, hp, actual_max)
 	invincible = true
 	visual.modulate = Color(1.0, 0.45, 0.45, 1.0)
 	_hurt_time = HURT_DURATION
 	# V3.0 挨打：红色火花 + 震屏（只有 1P 挨打才震，队友挨打不震）
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.spark(global_position + Vector2(0, -24), false, Color(1.0, 0.3, 0.25))
 	if player_index == 1 and not is_bot:
@@ -1676,7 +1676,7 @@ func _do_stand_up() -> void:
 	wait.tween_callback(func() -> void:
 		invincible = false
 	)
-	var bus := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.player_stood_up.emit(player_index, character_id, "guts")
 	stood_up.emit(player_index)
@@ -2319,7 +2319,7 @@ func pick_item(id: String) -> bool:
 		return false
 	SoundKit.play("powerup" if (d.get("effect", {}) as Dictionary).has("special") or id in ["star", "magnet"] else "pickup", -3.0)
 	var e: Dictionary = d.get("effect", {})
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var actual_max := get_max_hp()
 	if bool(d.get("bag", false)) and hp >= actual_max and bag.size() < BAG_SIZE and (not e.has("energy") or energy >= MAX_ENERGY):
 		bag.append(id)
@@ -2368,7 +2368,7 @@ func _apply_effect(e: Dictionary) -> void:
 			el_id = ElementDefs.random_element()
 		active_element = el_id
 		element_time = float(el_arr[1])
-		var fx_el := get_node_or_null("/root/Fx")
+		var fx_el := PresentationPort.fx(self)
 		var ed := ElementDefs.get_element(el_id)
 		if fx_el and not ed.is_empty():
 			fx_el.shockwave(global_position + Vector2(0, 8), 85.0, ed["color"])
@@ -2421,7 +2421,7 @@ func _tick_items(delta: float) -> void:
 		var id: String = bag.pop_front()
 		var d := ItemDefs.get_item(id)
 		_apply_effect(d.get("effect", {}))
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.text(global_position + Vector2(0, -80), "吃了" + String(d.get("name", "")) + "!", Color(0.6, 1.0, 0.6))
 		changed = true
@@ -2437,7 +2437,7 @@ func _tick_items(delta: float) -> void:
 		_cloak_fx_t -= delta
 		if _cloak_fx_t <= 0.0 and absf(velocity.x) > 40.0:
 			_cloak_fx_t = 0.09
-			var fx_c := get_node_or_null("/root/Fx")
+			var fx_c := PresentationPort.fx(self)
 			if fx_c and fx_c.has_method("afterimage"):
 				fx_c.afterimage(self, Color(0.72, 0.45, 1.0, 0.55))
 	if changed:
@@ -2471,7 +2471,7 @@ func _update_melee_spr(_delta: float) -> void:
 		# 锯的时候抖 + 往前顶 + 冒火星
 		base += Vector2(2.0 * facing + randf_range(-0.8, 0.8), randf_range(-0.8, 0.8))
 		if randf() < 0.35:
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx and fx.has_method("spark"):
 				fx.spark(to_global(base + Vector2(9.0 * facing, 0)), false, Color(1.0, 0.8, 0.3))
 	_melee_spr.position = base
@@ -2494,7 +2494,7 @@ var _cloak_fx_t: float = 0.0
 
 func _trigger_time_watch(dur: float) -> void:
 	SoundKit.play("powerup", 0.0, 0.05)
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.flash_screen(Color(0.45, 0.85, 1.0, 0.30), 0.25)
 		fx.text(global_position + Vector2(0, -96), "子弹时间!", Color(0.55, 0.9, 1.0))
@@ -2504,7 +2504,7 @@ func _trigger_time_watch(dur: float) -> void:
 
 
 func _trigger_turret_support(bursts: int) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.text(global_position + Vector2(0, -96), "机枪炮台部署!", Color(0.85, 0.95, 1.0))
 	for _b in bursts:
@@ -2649,10 +2649,10 @@ func cast_skill(slot: int) -> bool:
 		return false
 	skill_cd[slot] = SKILL_MAX_CD[slot]
 	var skill_ids := ["dnf_uppercut", "dnf_gale_dash", "dnf_quake"]
-	var bus := get_node_or_null("/root/CombatBus") if is_inside_tree() else null
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.skill_cast.emit(player_index, character_id, skill_ids[slot], global_position, int(facing))
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var we := _current_weather_and_element()
 	var wname: String = String(we[0])
 	var el: String = String(we[1])

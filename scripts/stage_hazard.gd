@@ -308,7 +308,7 @@ func _process(delta: float) -> void:
 func _shock_in_puddle() -> void:
 	if not is_inside_tree():
 		return
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	for n in get_tree().get_nodes_in_group("zombies"):
 		var z := n as Node2D
 		if z == null or z.is_queued_for_deletion():
@@ -337,7 +337,7 @@ func _explode_barrel() -> void:
 	_triggered = true
 	SoundKit.play("explosion", 0.0)
 	SoundKit.vibrate(140)
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		if fx.has_method("boom"):
 			fx.boom(global_position, 1.25)
@@ -395,7 +395,7 @@ func _on_billboard_impact() -> void:
 		return
 	SoundKit.play("explosion_small", 1.0)
 	SoundKit.vibrate(110)
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		if fx.has_method("shake"):
 			fx.shake(8.0, 0.25)

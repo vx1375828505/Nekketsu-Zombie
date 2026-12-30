@@ -42,6 +42,7 @@ var special_element: String = ""          # V3.3 必杀附加属性：fire 火�
 
 # ---- V2.2 角色专属必杀习得持久化（user://specials.json）----
 const SaveStore := preload("res://scripts/save_store.gd")
+const EconomyRules := preload("res://scripts/economy_rules.gd")  # 纯规则层：判定/算术/载荷规范化
 const SPECIALS_SAVE_VERSION := 1
 var unlocked_specials: Dictionary = {}     # key=skill_id（如 mach_kick）, value=true
 const SPECIALS_SAVE_PATH := "user://specials.json"
@@ -58,17 +59,12 @@ func _ready() -> void:
 # ---- V2.2 必杀习得查询/解锁接口 ----
 # 由 skill_id（角色的 special_skill 字段）查询是否已习得
 func is_special_learned(skill_id: String) -> bool:
-	return bool(unlocked_specials.get(skill_id, false))
+	return EconomyRules.is_special_learned(unlocked_specials, skill_id)
 
 
 # 统一查询技能书/必杀书是否已拥有（包含跨重启持久化的专属必杀）
 func is_skill_owned(item_id: String) -> bool:
-	if purchased_skills.has(item_id):
-		return true
-	var item: Dictionary = SHOP_ITEMS.get(item_id, {})
-	if item.has("skill_id"):
-		return is_special_learned(str(item["skill_id"]))
-	return false
+	return EconomyRules.is_skill_owned(purchased_skills, unlocked_specials, item_id, SHOP_ITEMS.get(item_id, {}))
 
 
 # 由角色 id 查询其专属必杀是否已习得
@@ -79,7 +75,7 @@ func has_special_unlocked(char_id: String) -> bool:
 		skill_id = str(cd.get_character(char_id).get("special_skill", ""))
 	if skill_id == "":
 		return false
-	return bool(unlocked_specials.get(skill_id, false))
+	return EconomyRules.is_special_learned(unlocked_specials, skill_id)
 
 
 # 解锁某个必杀技并持久化到 user://specials.json
@@ -91,8 +87,7 @@ func unlock_special(skill_id: String) -> void:
 
 
 func _save_specials() -> void:
-	var data := {"version": SPECIALS_SAVE_VERSION, "unlocked": unlocked_specials}
-	SaveStore.write_json_atomic(specials_save_path, data)
+	SaveStore.write_json_atomic(specials_save_path, EconomyRules.specials_payload(unlocked_specials, SPECIALS_SAVE_VERSION))
 
 
 func _load_specials() -> void:
@@ -100,34 +95,11 @@ func _load_specials() -> void:
 	var res := SaveStore.read_json_dict(specials_save_path)
 	if not bool(res["ok"]):
 		return
-	var parsed: Dictionary = res["data"]
-	var need_migrate := false
-	var raw_ver: Variant = parsed.get("version", null)
-	if not SaveStore.is_number(raw_ver) or int(raw_ver) < 1:
-		need_migrate = true
-	elif int(raw_ver) > SPECIALS_SAVE_VERSION:
-		push_warning("Economy: specials save version v%d > current v%d, loading compatible fields" % [int(raw_ver), SPECIALS_SAVE_VERSION])
-
-	var raw_ul: Variant = parsed.get("unlocked", null)
-	if raw_ul is Dictionary:
-		var ul: Dictionary = raw_ul
-		for k in ul.keys():
-			var sid := str(k)
-			if sid != "" and ul[k] is bool and bool(ul[k]):
-				unlocked_specials[sid] = true
-			elif sid != "" and ul[k] is bool and not bool(ul[k]):
-				continue
-			elif sid != "" and SaveStore.is_number(ul[k]) and int(ul[k]) != 0:
-				unlocked_specials[sid] = true
-				need_migrate = true
-	elif raw_ul is Array:
-		# Legacy array format: ["mach_kick", ...] -> migrate to Dictionary map.
-		for item in (raw_ul as Array):
-			if item is String and String(item) != "":
-				unlocked_specials[String(item)] = true
-		need_migrate = true
-
-	if bool(res["recovered"]) or need_migrate:
+	var norm := EconomyRules.normalize_specials_payload(res["data"], SPECIALS_SAVE_VERSION)
+	unlocked_specials = norm["unlocked"]
+	if bool(norm["version_too_new"]):
+		push_warning("Economy: specials save version v%d > current v%d, loading compatible fields" % [int(norm["raw_version"]), SPECIALS_SAVE_VERSION])
+	if bool(res["recovered"]) or bool(norm["need_migrate"]):
 		if bool(res["recovered"]):
 			push_warning("Economy: recovered specials save from %s for %s" % [String(res["source"]), specials_save_path])
 		_save_specials()
@@ -135,25 +107,27 @@ func _load_specials() -> void:
 
 # ---- 金币增删 ----
 func add_coins(amount: int) -> void:
-	if amount <= 0:
+	var r := EconomyRules.add_coins_result(coins, total_earned, amount)
+	if not bool(r["ok"]):
 		return
 	SoundKit.play("coin", -8.0, 0.02)
-	coins += amount
-	total_earned += amount
+	coins = int(r["coins"])
+	total_earned = int(r["total_earned"])
 	coins_changed.emit(coins)
 
 
 func spend_coins(amount: int) -> bool:
-	if amount < 0 or coins < amount:
+	var r := EconomyRules.spend_coins_result(coins, amount)
+	if not bool(r["ok"]):
 		return false
-	coins -= amount
+	coins = int(r["coins"])
 	coins_changed.emit(coins)
 	return true
 
 
 # ---- 死亡金钱减半（学热血物语回档）----
 func on_player_death() -> void:
-	coins = int(floor(coins / 2.0))
+	coins = EconomyRules.death_coins(coins)
 	coins_changed.emit(coins)
 
 
@@ -165,7 +139,7 @@ func buy_item(item_id: String, player: Player) -> bool:
 	if item_id.begins_with("up_"):
 		var w := item_id.substr(3)
 		var cost := GameProfile.upgrade_cost(w)
-		if cost < 0 or coins < cost:
+		if not bool(EconomyRules.upgrade_gate(coins, cost)["ok"]):
 			return false
 		if not GameProfile.upgrade_weapon(w):
 			return false
@@ -178,12 +152,9 @@ func buy_item(item_id: String, player: Player) -> bool:
 	var item: Dictionary = SHOP_ITEMS[item_id]
 	var price: int = int(item["price"])
 	var category: String = str(item["category"])
-	# 技能书/必杀书不可重复购买（含跨重启持久化的 user://specials.json）
-	if category == "skill" and is_skill_owned(item_id):
-		return false
-	if player == null and category in ["ammo", "gear", "food"]:
-		return false
-	if coins < price:
+	# 判定委托纯规则层（顺序不变）：技能书已拥有 -> 无收货玩家 -> 金币不足
+	var gate := EconomyRules.purchase_gate(coins, price, category, is_skill_owned(item_id), player != null)
+	if not bool(gate["ok"]):
 		return false
 	spend_coins(price)
 	match category:
@@ -216,15 +187,13 @@ func buy_item(item_id: String, player: Player) -> bool:
 			# 永久升级：记录并提升倍率（实际伤害倍率在 player.gd 未接入，
 			# 此处仅维护 Economy 上的接口值，供后续模块/UI 读取）
 			purchased_skills[item_id] = true
-			match item_id:
-				"skill_combo_plus":
-					combo_damage_mult = 1.2
-				"skill_special_boost":
-					special_damage_mult = 1.3
-				"skill_special_fire":
-					special_element = "fire"
-				"skill_special_thunder":
-					special_element = "electric"
+			var effect := EconomyRules.skill_book_effect(item_id)
+			if effect.has("combo_damage_mult"):
+				combo_damage_mult = float(effect["combo_damage_mult"])
+			if effect.has("special_damage_mult"):
+				special_damage_mult = float(effect["special_damage_mult"])
+			if effect.has("special_element"):
+				special_element = str(effect["special_element"])
 			# ---- V2.2 必杀书：解锁对应角色个人武技（持久化）----
 			if item.has("skill_id"):
 				unlock_special(str(item["skill_id"]))
@@ -238,10 +207,7 @@ func get_items_by_category(category: String) -> Array:
 		for w in GameProfile.UPGRADE_WEAPONS:
 			result.append("up_" + w)
 		return result
-	for item_id in SHOP_ITEMS.keys():
-		if str(SHOP_ITEMS[item_id]["category"]) == category:
-			result.append(item_id)
-	return result
+	return EconomyRules.items_by_category(SHOP_ITEMS, category)
 
 
 func get_categories() -> Array:

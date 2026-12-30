@@ -107,7 +107,7 @@ func _on_hit(body: Node2D) -> void:
 	if _hit.has(body):
 		return
 	_hit[body] = true
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if weapon == "rocket":
 		# 火箭：命中就炸，范围伤害（含直击目标、元素触发与机关引爆）
 		if fx:

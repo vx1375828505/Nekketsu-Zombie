@@ -172,12 +172,12 @@ func set_weather(name: String) -> void:
 	apply_quality()
 	var wlbl := String(cfg.get("label", ""))
 	if wlbl != "" and is_inside_tree():
-		var fx_w := get_node_or_null("/root/Fx")
+		var fx_w := PresentationPort.fx(self)
 		if fx_w and fx_w.has_method("text"):
 			var cam := get_viewport().get_camera_2d()
 			var pos := cam.global_position + Vector2(0, -90) if cam else Vector2(640, 260)
 			fx_w.text(pos, "天气：" + wlbl, Color(0.85, 0.95, 1.0))
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.weather_changed.emit(preset_name)
 
@@ -399,7 +399,7 @@ func _do_strike(x: float) -> void:
 	pts.append(Vector2(x, ground_y))
 	_bolts.append({"pts": pts, "t": 0.0})
 	_scorches.append({"x": x, "t": 0.0})
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("explosion"):
 		fx.explosion(Vector2(x, ground_y - 6), 34.0)
 		fx.shake(10.0, 0.3)
@@ -511,7 +511,7 @@ func _apply_ice_slip(delta: float) -> void:
 
 # V4.0 天降冰雹：命中丧尸冰冻+扣血
 func _drop_hail(x: float) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("shockwave"):
 		fx.shockwave(Vector2(x, ground_y), 52.0, Color(0.55, 0.9, 1.0))
 	SoundKit.play("shockwave", -4.0, 0.2)
@@ -542,7 +542,7 @@ func _tick_tornado(delta: float) -> void:
 			var p := n as CharacterBody2D
 			if absf(p.global_position.x - _tornado_x) < 32.0 and p.is_on_floor():
 				p.velocity.y = -480.0
-				var fx := get_node_or_null("/root/Fx")
+				var fx := PresentationPort.fx(self)
 				if fx and fx.has_method("text"):
 					fx.text(p.global_position + Vector2(0, -82), "龙卷升空!", Color(0.6, 0.95, 1.0))
 
@@ -554,7 +554,7 @@ func _trigger_quake() -> void:
 	_event_cd = 2.8
 	SoundKit.play("shockwave", 2.0, 0.08)
 	SoundKit.vibrate(120)
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.shake(12.0, 0.45)
 	for n in get_tree().get_nodes_in_group("zombies"):
@@ -581,7 +581,7 @@ func _drop_fireball(x: float) -> void:
 	if _event_cd > 0.0:
 		return
 	_event_cd = 2.8
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.explosion(Vector2(x, ground_y - 6.0), 54.0)
 	for n in get_tree().get_nodes_in_group("zombies"):
@@ -598,7 +598,7 @@ func _drop_meteor(x: float) -> void:
 	if _event_cd > 0.0:
 		return
 	_event_cd = 2.8
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.pillar(Vector2(x, ground_y), Color(1.0, 0.86, 0.25), 34.0)
 		fx.shockwave(Vector2(x, ground_y), 68.0, Color(1.0, 0.86, 0.25))
@@ -615,7 +615,7 @@ func _trigger_vine_burst(x: float) -> void:
 	if _event_cd > 0.0:
 		return
 	_event_cd = 2.8
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.shockwave(Vector2(x, ground_y), 64.0, Color(0.28, 0.90, 0.45))
 	for n in get_tree().get_nodes_in_group("zombies"):
