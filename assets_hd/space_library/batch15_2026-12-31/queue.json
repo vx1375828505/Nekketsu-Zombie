@@ -1,0 +1,194 @@
+[
+ {
+  "name": "bomber_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);bomber walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: hunched green zombie with a huge glowing red cracked spherical belly, torn brown rag vest and torn brown pants, bare feet, sunken eyes, open snarling mouth, shambling walk pose toward the left, one foot forward, belly wobbling, arms dangling and swinging loosely, head lolling, goofy determined face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "bomber_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);bomber attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: hunched green zombie with a huge glowing red cracked spherical belly, torn brown rag vest and torn brown pants, bare feet, sunken eyes, open snarling mouth, attack pose lunging toward the left, red belly swollen even bigger and glowing brighter as if about to burst, both arms flung backward, mouth wide open, one leg kicked back, comically overcommitted, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "spitter_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);spitter walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: gaunt green zombie with a glowing translucent green throat sac under the chin, torn black long coat, dark torn pants, worn brown boots, long clawed fingers, hunched shambling walk pose toward the left, one foot forward, green throat sac bulging, long arms dangling, head tilted down, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "spitter_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);spitter attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: gaunt green zombie with a glowing translucent green throat sac under the chin, torn black long coat, dark torn pants, worn brown boots, long clawed fingers, attack pose leaning far toward the left, cheeks puffed, spitting one big glowing green acid blob with small droplets toward the left, throat sac squeezed, eyes bulging comically, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "armored_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);armored walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: bulky green zombie in riveted steel helmet, riveted steel chest plate, shoulder pads and gauntlets, olive military pants, heavy brown boots, heavy stomping walk pose toward the left, one boot forward, shoulders rolling, fists clenched, helmet slightly tilted, unstoppable tank-like stride, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "armored_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);armored attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: bulky green zombie in riveted steel helmet, riveted steel chest plate, shoulder pads and gauntlets, olive military pants, heavy brown boots, attack pose charging toward the left with a shoulder tackle, one steel gauntlet fist punching forward to the left, other arm swung back, legs in a deep lunge, roaring face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "screamer_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);screamer walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: skinny pale-green zombie with an oversized wide-open screaming mouth, torn dirty grey shirt, torn black pants, bare feet, bulging eyes, tiptoeing shambling walk pose toward the left, knees bent, long arms dangling, mouth half open warming up, eyes darting, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "screamer_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);screamer attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: skinny pale-green zombie with an oversized wide-open screaming mouth, torn dirty grey shirt, torn black pants, bare feet, bulging eyes, attack pose leaning toward the left screaming at full volume, mouth stretched impossibly wide, concentric sound-wave rings bursting from the mouth toward the left, arms flung back, one leg kicked up behind, hair blown back, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "leaper_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);leaper walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: wiry bright-green zombie with very long arms and long clawed fingers, torn brown shorts, bare feet, hunched knuckle-walking build, wild dark hair, low crouched knuckle-walk pose toward the left, long arms reaching to the ground, hips high, head low and grinning, ready to spring, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "leaper_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);leaper attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: wiry bright-green zombie with very long arms and long clawed fingers, torn brown shorts, bare feet, hunched knuckle-walking build, wild dark hair, attack pose airborne pouncing toward the left, body stretched horizontal, both long clawed arms reaching far to the left, legs trailing bent behind, mouth open, feet off the ground but anchor line kept at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "vampire_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);vampire walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12: pale-green vampire zombie with slicked-back black hair, pointed ears, visible fangs, black suit, long tattered deep-red cape, elegant striding walk pose toward the left, one leg forward, red cape flowing behind to the right, one clawed hand raised theatrically, fangs bared in a smug grin, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "vampire_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);vampire attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12: pale-green vampire zombie with slicked-back black hair, pointed ears, visible fangs, black suit, long tattered deep-red cape, attack pose lunging toward the left with a claw swipe, leading claw slashing to the left, red cape billowing dramatically behind, other arm swept back, fangs bared, legs in a deep fencing lunge, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "giant_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);giant walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: enormous hugely muscular bright-green zombie, small head on massive shoulders, torn dark shorts, bare feet, huge fists, heavy lumbering walk pose toward the left, one huge foot forward, massive arms swinging low with knuckles near the ground, shoulders hunched, tiny head glaring, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "giant_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);giant attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: enormous hugely muscular bright-green zombie, small head on massive shoulders, torn dark shorts, bare feet, huge fists, attack pose smashing both huge fists down toward the left in an overhead double hammer blow, back arched, legs braced wide, roaring with comically strained face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "butcher_walk",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);butcher walk;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: bulky green zombie butcher in a blood-stained white apron over a dark shirt, dark pants, black boots, holding one big meat cleaver, heavy waddling walk pose toward the left, one boot forward, big cleaver held low in the trailing hand dragging sparks of motion, free arm swinging, grumpy glare, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "butcher_attack",
+  "category": "enemy",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);butcher attack;与batch4 hurt/death合齐",
+  "prompt": "identity lock, same character as batch12/batch4: bulky green zombie butcher in a blood-stained white apron over a dark shirt, dark pants, black boots, holding one big meat cleaver, attack pose chopping toward the left, big cleaver raised high overhead with both hands about to come down, body twisted, one leg lunging forward, yelling face, apron flapping, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "street_boss_walk",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);street_boss walk",
+  "prompt": "identity lock, same character as batch12: muscular green zombie street boss with a tall purple pompadour, black leather long coat, gold dollar-sign chain necklace, purple belt with hanging chain, black pants, black boots, holding a spiked baseball bat, swaggering boss walk pose toward the left, one boot forward, spiked bat resting on the shoulder, chest out, chin up, free hand swinging with exaggerated confidence, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "street_boss_attack",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);street_boss attack",
+  "prompt": "identity lock, same character as batch12: muscular green zombie street boss with a tall purple pompadour, black leather long coat, gold dollar-sign chain necklace, purple belt with hanging chain, black pants, black boots, holding a spiked baseball bat, attack pose swinging the spiked bat in a huge two-handed home-run swing toward the left, body fully twisted, coat flaring, legs in a wide batting stance, yelling face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "street_boss_hurt",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);street_boss hurt",
+  "prompt": "identity lock, same character as batch12: muscular green zombie street boss with a tall purple pompadour, black leather long coat, gold dollar-sign chain necklace, purple belt with hanging chain, black pants, black boots, holding a spiked baseball bat, hurt pose recoiling toward the right while still facing left, clutching his chest with one hand, spiked bat drooping in the other, head thrown back, cartoon yellow stars circling his purple pompadour, knees buckling, comically pained face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center, recoiling but feet planted of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "street_boss_death",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "landscape",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);street_boss death",
+  "prompt": "identity lock, same character as batch12: muscular green zombie street boss with a tall purple pompadour, black leather long coat, gold dollar-sign chain necklace, purple belt with hanging chain, black pants, black boots, holding a spiked baseball bat, death pose lying flat on his back along the bottom, arms and legs sprawled, spiked bat dropped beside him, tongue out, dizzy spiral eyes, purple pompadour squashed flat, coat spread under him, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "final_boss_walk",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);final_boss walk",
+  "prompt": "identity lock, same character as batch12: pale final-boss zombie lord with long flowing white hair, pointed ears, ornate black red and gold armor, long tattered deep-red cape, clawed gauntlets, menacing gliding walk pose toward the left, one armored boot forward, red cape and white hair flowing behind to the right, one clawed gauntlet raised, cold arrogant glare, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "final_boss_attack",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);final_boss attack",
+  "prompt": "identity lock, same character as batch12: pale final-boss zombie lord with long flowing white hair, pointed ears, ornate black red and gold armor, long tattered deep-red cape, clawed gauntlets, attack pose lunging toward the left with a claw slash, three white slash arcs cutting through the air to the left of his gauntlet, cape and white hair whipping behind, other arm swept back, fangs bared, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "final_boss_hurt",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "portrait",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);final_boss hurt",
+  "prompt": "identity lock, same character as batch12: pale final-boss zombie lord with long flowing white hair, pointed ears, ornate black red and gold armor, long tattered deep-red cape, clawed gauntlets, hurt pose recoiling toward the right while still facing left, one clawed gauntlet clutching his chest armor, head snapped back, white hair and red cape flaring wildly, knees buckling, shocked furious face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center, recoiling but feet planted of the image, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "final_boss_death",
+  "category": "boss",
+  "group": "batch15_敌人Boss高清重生组",
+  "orientation": "landscape",
+  "spec": "batch15高清重生单图(替代batch12切分低清版);final_boss death",
+  "prompt": "identity lock, same character as batch12: pale final-boss zombie lord with long flowing white hair, pointed ears, ornate black red and gold armor, long tattered deep-red cape, clawed gauntlets, death pose lying flat on his back along the bottom, arms sprawled, long white hair spread around his head, tattered red cape spread under the armor like a carpet, eyes closed, one clawed gauntlet limp, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ }
+]
