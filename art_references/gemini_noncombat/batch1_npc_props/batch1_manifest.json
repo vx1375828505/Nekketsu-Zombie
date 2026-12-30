@@ -1,0 +1,185 @@
+{
+  "task_id": "Z-ART-LONG",
+  "branch": "ai/gemini/zombie-noncombat-art-refs",
+  "pr": 35,
+  "batch": "batch1_npc_props",
+  "style": "HD-2D 32-bit arcade pixel art, realistic anime proportions (non-Q)",
+  "source": "Gemini original generation + local chroma-key & verification",
+  "license": "Original (project-owned, no third-party ripped assets)",
+  "normal_zombie_dedup_audit": {
+    "pr40_c2348e3_normal_zombie": {
+      "total_files": 158,
+      "unique_pixel_frames": 113,
+      "duplicate_frames": 45
+    },
+    "pr35_b4d6a43_zombie_normal_hd2d_sheet": {
+      "planned_frames": 34,
+      "unique_pixel_frames": 32,
+      "intentional_or_pending_reuse": [
+        "walk_00 == idle_00",
+        "idle_04 == idle_01"
+      ],
+      "action_plan": "Replace 2 reused slots with distinct transition frames in Batch 2 enemy animation pass"
+    }
+  },
+  "npc_portraits": [
+    {
+      "id": "xiaoxue",
+      "name_zh": "小雪",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/npc_portraits/xiaoxue_hd2d.webp",
+      "replaces": "assets/portraits/xiaoxue.svg",
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 1,
+      "unique_frames": 1,
+      "status": "completed",
+      "bytes": 18342,
+      "sha1": "934ff277c9f1c5be1061e294c2a64ff958902411",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "transparent_ratio_pct": 0.0,
+      "decode_status": "VERIFIED_CLEAN"
+    },
+    {
+      "id": "shiradake",
+      "name_zh": "白岳（学生会会长/社长）",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/npc_portraits/shiradake_hd2d.webp",
+      "replaces": "assets/portraits/shiradake.svg",
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 1,
+      "unique_frames": 1,
+      "status": "completed",
+      "bytes": 23632,
+      "sha1": "e865dcd7402f630bf2c687470fee7895e846b959",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "transparent_ratio_pct": 0.0,
+      "decode_status": "VERIFIED_CLEAN"
+    },
+    {
+      "id": "bosozoku_sub",
+      "name_zh": "暴走族干部",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/npc_portraits/bosozoku_sub_hd2d.webp",
+      "replaces": "assets/portraits/bosozoku_sub.svg",
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 1,
+      "unique_frames": 1,
+      "status": "completed",
+      "bytes": 32970,
+      "sha1": "4b32d1d4ae55eda900866ab9fa0cc8600525ea88",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "transparent_ratio_pct": 0.0,
+      "decode_status": "VERIFIED_CLEAN"
+    }
+  ],
+  "props_destructibles": [
+    {
+      "id": "vending_machine",
+      "name_zh": "自动售货机",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/props_destructibles/vending_machine_states_hd2d.webp",
+      "replaces": "assets/props/vending_machine.png",
+      "cell_size": [256, 256],
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 2,
+      "unique_frames": 2,
+      "states": [
+        {"name": "intact", "frame_index": 0, "rect": [0, 0, 256, 256]},
+        {"name": "damaged", "frame_index": 1, "rect": [256, 0, 256, 256]}
+      ],
+      "status": "completed",
+      "bytes": 34742,
+      "sha1": "640ee04458c7c91c41ae6b6d82e45a89c576fd48",
+      "width": 512,
+      "height": 256,
+      "mode": "RGBA",
+      "transparent_ratio_pct": 52.3,
+      "decode_status": "VERIFIED_CLEAN"
+    },
+    {
+      "id": "trash_can",
+      "name_zh": "街头垃圾桶",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/props_destructibles/trash_can_states_hd2d.webp",
+      "replaces": "assets/props/trash_can.png",
+      "cell_size": [192, 192],
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 2,
+      "unique_frames": 2,
+      "states": [
+        {"name": "intact", "frame_index": 0, "rect": [0, 0, 192, 192]},
+        {"name": "damaged", "frame_index": 1, "rect": [192, 0, 192, 192]}
+      ],
+      "status": "completed",
+      "bytes": 17106,
+      "sha1": "63bef2cef1032b434fa4dd5d0d617ff322ea03a7",
+      "width": 384,
+      "height": 192,
+      "mode": "RGBA",
+      "transparent_ratio_pct": 55.9,
+      "decode_status": "VERIFIED_CLEAN"
+    },
+    {
+      "id": "crate",
+      "name_zh": "工业木箱",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/props_destructibles/crate_states_hd2d.webp",
+      "replaces": "assets/props/crate.png",
+      "cell_size": [192, 192],
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 2,
+      "unique_frames": 2,
+      "states": [
+        {"name": "intact", "frame_index": 0, "rect": [0, 0, 192, 192]},
+        {"name": "damaged", "frame_index": 1, "rect": [192, 0, 192, 192]}
+      ],
+      "status": "completed",
+      "bytes": 25046,
+      "sha1": "6d87413be71435ca1de159870493681c7c6e8bdb",
+      "width": 384,
+      "height": 192,
+      "mode": "RGBA",
+      "transparent_ratio_pct": 45.0,
+      "decode_status": "VERIFIED_CLEAN"
+    },
+    {
+      "id": "barrel",
+      "name_zh": "危险品铁油桶",
+      "path": "art_references/gemini_noncombat/batch1_npc_props/props_destructibles/barrel_states_hd2d.webp",
+      "replaces": "assets/props/barrel.png",
+      "cell_size": [192, 192],
+      "anchor": [0.5, 1.0],
+      "fps": null,
+      "planned_frames": 2,
+      "unique_frames": 2,
+      "states": [
+        {"name": "intact", "frame_index": 0, "rect": [0, 0, 192, 192]},
+        {"name": "damaged", "frame_index": 1, "rect": [192, 0, 192, 192]}
+      ],
+      "status": "completed",
+      "bytes": 17754,
+      "sha1": "8fc084e4056ea7a8db1c8b42fe5fe24ab16129df",
+      "width": 384,
+      "height": 192,
+      "mode": "RGBA",
+      "transparent_ratio_pct": 53.9,
+      "decode_status": "VERIFIED_CLEAN"
+    }
+  ],
+  "contact_sheet": {
+    "path": "art_references/gemini_noncombat/batch1_npc_props/batch1_contact_sheet.webp",
+    "bytes": 27934,
+    "sha1": "dc120d2c42b9d6dca3e890d20a59f892e83bdb19",
+    "width": 880,
+    "height": 352,
+    "mode": "RGB",
+    "transparent_ratio_pct": 0.0,
+    "decode_status": "VERIFIED_CLEAN"
+  }
+}

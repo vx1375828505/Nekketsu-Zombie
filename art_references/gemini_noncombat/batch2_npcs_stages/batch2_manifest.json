@@ -1,0 +1,209 @@
+{
+  "batch": "batch2",
+  "branch": "ai/gemini/zombie-noncombat-art-refs",
+  "pr": 35,
+  "task": "Z-ART-LONG",
+  "scope": "Batch 2A: Remaining 6/9 NPC portraits (100% story_data.gd complete); Batch 2B: Sequel 3/8 stages (subway, hospital, harbor)",
+  "contact_sheets": [
+    {
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/batch2_npc_contact_sheet.webp",
+      "size_px": [
+        832,
+        600
+      ],
+      "bytes": 53998,
+      "git_blob_sha1": "4d3b18053ac1936c550a47f9caa6f9fb0b5729a4"
+    },
+    {
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/batch2_stages_contact_sheet.webp",
+      "size_px": [
+        768,
+        456
+      ],
+      "bytes": 21814,
+      "git_blob_sha1": "5db9bd1d0a4c64cfff1984e1a1b80dd956e9be6f"
+    }
+  ],
+  "assets": [
+    {
+      "id": "npc_butcher",
+      "npc_key": "butcher",
+      "label": "丧尸屠夫",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/butcher_hd2d.webp",
+      "size_px": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 46856,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "bottom_center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "c98c562b484c4a0dadc751ebb470818a917cdbb6",
+      "git_blob_sha1": "92e74555286e87267be39bd7327a1da6d753ca46"
+    },
+    {
+      "id": "npc_cyborg",
+      "npc_key": "cyborg",
+      "label": "鬼冢改造体",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/cyborg_hd2d.webp",
+      "size_px": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 30332,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "bottom_center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "a88a6791fcf51cce8fad6bacd81a78f28d6d5e04",
+      "git_blob_sha1": "233c02e33cdfe5f88d8969211a6e1cfa628d25f0"
+    },
+    {
+      "id": "npc_dock_boss",
+      "npc_key": "dock_boss",
+      "label": "码头老大",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/dock_boss_hd2d.webp",
+      "size_px": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 32222,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "bottom_center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "3400f58190d51f3dae3c62255279836795e25e32",
+      "git_blob_sha1": "f30f6d393cd91114656f90fc51cd0cfe5d0396dc"
+    },
+    {
+      "id": "npc_nurse",
+      "npc_key": "nurse",
+      "label": "医院护士",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/nurse_hd2d.webp",
+      "size_px": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 29236,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "bottom_center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "59aa0624d6016fa968b7f5c423aafe6291150362",
+      "git_blob_sha1": "4f99b7a9fc8f1a3d7ac232f3c406dae5865209e7"
+    },
+    {
+      "id": "npc_civilian",
+      "npc_key": "civilian",
+      "label": "幸存市民",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/civilian_hd2d.webp",
+      "size_px": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 30134,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "bottom_center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "f5106a1f85a88f1f10b7d1ac61ebddf156b7e568",
+      "git_blob_sha1": "a1986d43333381b9548bb7196a2dedf23e1cc838"
+    },
+    {
+      "id": "npc_mystery",
+      "npc_key": "mystery",
+      "label": "神秘剪影人",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/mystery_hd2d.webp",
+      "size_px": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 19742,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "bottom_center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "26586e317df5c2019e2d8b3f35141674499f0df6",
+      "git_blob_sha1": "b95c3e0a2cb47957bcba5870187aae48dc1b6eb1"
+    },
+    {
+      "id": "stage_subway",
+      "stage_key": "subway",
+      "label": "Stage 6: Subway (废弃地铁站台)",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/stages/subway_hd2d.webp",
+      "size_px": [
+        1280,
+        720
+      ],
+      "mode": "RGB",
+      "bytes": 44648,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "bd274aaf87349f35bfd5d8ce6415add8b779b105",
+      "git_blob_sha1": "84b648b359f4844fd0d4e65c9a14c281ab5a2e3a"
+    },
+    {
+      "id": "stage_hospital",
+      "stage_key": "hospital",
+      "label": "Stage 7: Hospital (废墟医院病房)",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/stages/hospital_hd2d.webp",
+      "size_px": [
+        960,
+        540
+      ],
+      "mode": "RGB",
+      "bytes": 29334,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "0df367a7db1a659298522b344dc81c7b6ae1cd61",
+      "git_blob_sha1": "c9efad6d04f84bc1bfb3931af605a0e5e819b0d4"
+    },
+    {
+      "id": "stage_harbor",
+      "stage_key": "harbor",
+      "label": "Stage 8: Harbor (暴雨港口码头)",
+      "repo_path": "art_references/gemini_noncombat/batch2_npcs_stages/stages/harbor_hd2d.webp",
+      "size_px": [
+        960,
+        540
+      ],
+      "mode": "RGB",
+      "bytes": 24762,
+      "planned_frames": 1,
+      "effective_unique_frames": 1,
+      "anchor": "center",
+      "fps": 0,
+      "source": "Gemini HD-2D original generation (CC0 / project-owned)",
+      "decode_ok": true,
+      "sha1_raw": "d67cb4c4366530cf6796709985ac05d02f8e5acd",
+      "git_blob_sha1": "b4e5e139ebbd6ee29341237951acd094c6fe2a95"
+    }
+  ]
+}
