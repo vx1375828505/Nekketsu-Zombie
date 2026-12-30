@@ -505,7 +505,7 @@ func _ensure_game_over_buttons() -> void:
 	UiKit.arcade(home, Color(0.25, 0.55, 1.0), 28, Vector2(230, 70))
 	home.pressed.connect(func() -> void:
 		get_tree().paused = false
-		Economy.reset()
+		PresentationPort.economy(self).reset()
 		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.change_scene("res://scenes/title.tscn")

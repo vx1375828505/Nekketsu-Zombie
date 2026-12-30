@@ -105,6 +105,10 @@ func _process(_delta: float) -> void:
 	_update_camera()
 
 
+func _econ() -> Node:
+	return PresentationPort.economy(self)
+
+
 func _ready() -> void:
 	_setup_camera()
 	_setup_weather()
@@ -203,8 +207,8 @@ func _ready() -> void:
 	add_child(shop_inst)
 	shop_inst.visible = false
 	shop = shop_inst
-	Economy.coins_changed.connect(hud.set_coins)
-	hud.set_coins(Economy.coins)
+	PresentationPort.economy(self).coins_changed.connect(hud.set_coins)
+	hud.set_coins(PresentationPort.economy(self).coins)
 
 	# ---- V1.2 暂停菜单：实例化并隐藏，ESC 或触屏 BtnPause 开关 ----
 	var pm_inst: CanvasLayer = PAUSE_MENU_SCENE.instantiate()
@@ -862,7 +866,7 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 		_p2_melee_time = elapsed_time
 	_check_combo_attack()
 	var range_x := 60.0 * source_player.get_buff_multiplier("melee_range")
-	var combo_mult := float(Economy.combo_damage_mult) if Economy != null and "combo_damage_mult" in Economy else 1.0
+	var combo_mult := float(_econ().combo_damage_mult) if _econ() != null and "combo_damage_mult" in _econ() else 1.0
 	var dmg := int(round(source_player.current_melee_damage * source_player.get_buff_multiplier("attack") * combo_mult))
 	# V3.1 收枪空手时拳脚更狠
 	if not source_player.gun_drawn and source_player.equipped_melee_weapon == "":
@@ -1086,7 +1090,7 @@ func _trigger_combo_attack() -> void:
 	var fdir := player.facing
 	var p1_atk: int = maxi(player.current_melee_damage, 2)
 	var p2_atk: int = maxi(player2.current_melee_damage, 2)
-	var combo_mult := float(Economy.combo_damage_mult) if Economy != null and "combo_damage_mult" in Economy else 1.0
+	var combo_mult := float(_econ().combo_damage_mult) if _econ() != null and "combo_damage_mult" in _econ() else 1.0
 	var dmg: int = int(round((p1_atk + p2_atk) * COMBO_ATTACK_DAMAGE_MULT * combo_mult))
 	for z in zombies.get_children():
 		if _is_alive_hostile(z) and not (z is Zombie and (z as Zombie).begging):
@@ -1402,7 +1406,7 @@ func _on_zombie_died(z: Node2D) -> void:
 	if randf() < 0.5:
 		recipient.add_energy(15.0)
 	else:
-		Economy.add_coins(randi_range(5, 10))
+		PresentationPort.economy(self).add_coins(randi_range(5, 10))
 	# V3.3 掉落表（ItemDefs.DROP_TABLE）：吃的、回气、特殊子弹、无敌星、磁铁…
 	_lv_kills += 1
 	ProfilePort.stat_add("kills", 1)
@@ -1426,13 +1430,13 @@ func _on_zombie_died(z: Node2D) -> void:
 	if z is Zombie:
 		var coin_range := WaveRules.kill_coin_range(int(z.ztype))
 		if coin_range != Vector2i(0, 0):
-			Economy.add_coins(randi_range(coin_range.x, coin_range.y))
+			PresentationPort.economy(self).add_coins(randi_range(coin_range.x, coin_range.y))
 
 
 func _on_player_died(who: Player = null) -> void:
 	# ---- V1.2 死亡金钱减半（人机队友死亡不惩罚 P1 金币）----
 	if who == null or not who.is_bot:
-		Economy.on_player_death()
+		PresentationPort.economy(self).on_player_death()
 	# ---- V1.1 载具：玩家死亡时强制跳车兜底（伤害重定向理论上不会触发）----
 	if player.in_vehicle and is_instance_valid(player.current_vehicle):
 		player.current_vehicle.exit()
@@ -1469,18 +1473,18 @@ func _on_player_died(who: Player = null) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if game_over and (event.is_action_pressed("restart") or event.is_action_pressed("p2_restart")):
 		# V1.2 重开：清空金币/累计/永久技能（Economy 为跨场景 Autoload）
-		Economy.reset()
+		PresentationPort.economy(self).reset()
 		get_tree().reload_current_scene()
 		return
 	# ---- V1.2 暂停时冻结快捷键（商店/跳关等），暂停菜单自身处理 ESC/R ----
 	if is_paused:
 		return
 	# ---- V1.2 ESC 暂停/继续（桌面端；移动端用触屏 BtnPause）----
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not game_over and not Economy.shop_open:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not game_over and not PresentationPort.economy(self).shop_open:
 		toggle_pause()
 		return
 	# ---- V1.2 B 键开关黑市商店（游戏未结束且商店未开时响应；打开后由商店自身在暂停中处理 B 关闭）----
-	if not game_over and not Economy.shop_open:
+	if not game_over and not PresentationPort.economy(self).shop_open:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
 			_toggle_shop()
 	# ---- V1.2 关卡选择（仅调试包 & 剧情/剧情包模式有效，防止续章/挑战/发布包越界跳关）----
@@ -1501,7 +1505,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_shop() -> void:
 	if game_over or shop == null:
 		return
-	if Economy.shop_open:
+	if PresentationPort.economy(self).shop_open:
 		shop.close()
 	else:
 		shop.open()
@@ -1527,7 +1531,7 @@ func toggle_pause() -> void:
 func _restart_game() -> void:
 	is_paused = false
 	get_tree().paused = false
-	Economy.reset()
+	PresentationPort.economy(self).reset()
 	get_tree().reload_current_scene()
 
 
@@ -1599,7 +1603,7 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 			ProfilePort.stat_add("kills", 1)
 			_on_champion_and_bounty_kill(_b)
 			var base_reward := 180.0 if boss_id == "final_boss" else 120.0
-			Economy.add_coins(int(round(base_reward * ProfilePort.diff("coin") * ProfilePort.ng_reward_mult())))
+			PresentationPort.economy(self).add_coins(int(round(base_reward * ProfilePort.diff("coin") * ProfilePort.ng_reward_mult())))
 			# V3.3：Boss 必掉一件大武器 + 便当
 			_spawn_buff_drop(_b.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
 			_spawn_buff_drop(_b.global_position + Vector2(24, 0), "food_bento"))
@@ -1640,7 +1644,7 @@ func spawn_elite(elite_id: String, pos: Vector2) -> Node:
 				_challenge_kills += 1
 				if ModeRules.challenge_kill_target_reached(_rules, _challenge_kills):
 					_challenge_end(true)
-			Economy.add_coins(int(round(float(randi_range(35, 55)) * ProfilePort.diff("coin") * ProfilePort.ng_reward_mult())))
+			PresentationPort.economy(self).add_coins(int(round(float(randi_range(35, 55)) * ProfilePort.diff("coin") * ProfilePort.ng_reward_mult())))
 			# V3.3：精英 70% 掉一件大武器，另掉一样道具
 			if randf() < 0.7:
 				_spawn_buff_drop(_eb.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
@@ -1824,7 +1828,7 @@ func _show_level_result() -> void:
 		int(ProfilePort.rank_xp()[rank]), _lv_kills, ProfilePort.diff("coin"), reward_mult)
 	var coins := int(rewards["coins"])
 	var xp := int(rewards["xp"])
-	Economy.add_coins(coins)
+	PresentationPort.economy(self).add_coins(coins)
 	ProfilePort.record_rank(current_level, rank, ProfilePort.pack_id() if ProfilePort.mode() == "pack" else "")
 	ProfilePort.stat_add("clears", 1)
 	ProfilePort.stat_add("play_time", maxf(t, 0.0))
@@ -1849,7 +1853,7 @@ func _endless_end() -> void:
 	var new_best := ProfilePort.record_wave(reached)
 	var rewards := ModeRules.endless_rewards(reached, _lv_kills, ProfilePort.diff("coin"))
 	var coins := int(rewards["coins"])
-	Economy.add_coins(coins)
+	PresentationPort.economy(self).add_coins(coins)
 	var xp := int(rewards["xp"])
 	var fx := PresentationPort.fx(self)
 	ProfilePort.stat_max("best_combo", int(fx.best_combo) if fx and "best_combo" in fx else 0)
@@ -1874,7 +1878,7 @@ func _challenge_end(win: bool) -> void:
 		var first := ProfilePort.clear_challenge(ProfilePort.challenge_id())
 		var rewards := ModeRules.challenge_rewards(int(cd.get("reward", 500)), first, _lv_kills)
 		var reward := int(rewards["coins"])
-		Economy.add_coins(reward)
+		PresentationPort.economy(self).add_coins(reward)
 		lines.append(("第一次通过！" if first else "再次通过") + "  +%d 金币" % reward)
 		lines.append_array(_grant_xp(int(rewards["xp"])))
 	else:
@@ -1903,7 +1907,7 @@ func _open_mode_result(title: String, rows: Array, rank: String, lines: Array, s
 
 func go_to_title() -> void:
 	get_tree().paused = false
-	Economy.reset()
+	PresentationPort.economy(self).reset()
 	PackLoader.clear_active_pack()
 	ProfilePort.set_mode("story")
 	var fx := PresentationPort.fx(self)
@@ -1971,7 +1975,7 @@ func _on_tutorial_finished(completed: bool) -> void:
 	if not is_instance_valid(self):
 		return
 	get_tree().paused = false
-	Economy.reset()
+	PresentationPort.economy(self).reset()
 	if act == "story":
 		ProfilePort.set_mode("story")
 		get_tree().change_scene_to_file("res://scenes/main.tscn")
@@ -2019,7 +2023,7 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 	if is_champ:
 		var af := String(z.champion_affix)
 		var bonus_coins := int(round((80.0 if af == "golden" else 30.0) * ProfilePort.ng_reward_mult()))
-		Economy.add_coins(bonus_coins)
+		PresentationPort.economy(self).add_coins(bonus_coins)
 		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.text(z.global_position + Vector2(0, -78), "+%d 金币 冠军战利品!" % bonus_coins, Color(1.0, 0.88, 0.2))
@@ -2038,7 +2042,7 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 	if bounty_progress >= bounty_target:
 		bounty_done = true
 		var reward := int(round(150.0 * ProfilePort.ng_reward_mult()))
-		Economy.add_coins(reward)
+		PresentationPort.economy(self).add_coins(reward)
 		player.add_energy(100.0)
 		PresentationPort.play_sound("rank_s", 0.0)
 		var fx3 := PresentationPort.fx(self)

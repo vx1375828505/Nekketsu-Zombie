@@ -708,14 +708,14 @@ static func _test_p2_and_game_source_contracts() -> void:
 		"func _is_alive_hostile(",
 		"_pending_boss_entrances",
 		"_scale_special_enemy(",
-		"Economy.combo_damage_mult",
+		"combo_damage_mult",
 		"source_player.char_atk_mult",
 		"get_weapon_max_ammo(",
 		"not who.is_bot",
 		"OS.is_debug_build()",
 		"ProfilePort.ng_reward_mult()",
 		"ProfilePort.stat_add(\"play_time\"",
-		"Economy.reset()",
+		"economy(self).reset()",
 		"boss_enter.emit(boss_id, boss_name)",
 		"ProfilePort.pack_id() if ProfilePort.mode() == \"pack\" else \"\"",
 		"if _is_alive_hostile(n) and n.has_method(\"take_damage\"):",
@@ -723,7 +723,7 @@ static func _test_p2_and_game_source_contracts() -> void:
 	]:
 		assert(gsrc.find(needle) >= 0, "game.gd 应包含修复契约: %s" % needle)
 	var ssrc := FileAccess.get_file_as_string("res://scripts/shop.gd")
-	assert(ssrc.find("Economy.is_skill_owned(item_id)") >= 0, "shop.gd 应复用 Economy.is_skill_owned(item_id)")
+	assert(ssrc.find("economy(self).is_skill_owned(item_id)") >= 0, "shop.gd 应经端口复用 is_skill_owned(item_id)")
 	var asrc := FileAccess.get_file_as_string("res://scripts/achievements.gd")
 	assert(asrc.find("LevelConfig.get_total_waves(1)") >= 0 and asrc.find("ProfilePort.mode() == \"story\"") >= 0, "achievements.gd clear_ch1 应限定 story 模式并读取主线 1 关总波数")
 	var vsrc := FileAccess.get_file_as_string("res://scripts/vehicle.gd")

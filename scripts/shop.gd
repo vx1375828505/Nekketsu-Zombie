@@ -27,11 +27,11 @@ const CATEGORY_NAMES := {
 
 func _ready() -> void:
 	# 连接金币变化
-	if not Economy.coins_changed.is_connected(_update_coins):
-		Economy.coins_changed.connect(_update_coins)
+	if not PresentationPort.economy(self).coins_changed.is_connected(_update_coins):
+		PresentationPort.economy(self).coins_changed.connect(_update_coins)
 	_build_category_buttons()
 	_refresh_items()
-	_update_coins(Economy.coins)
+	_update_coins(PresentationPort.economy(self).coins)
 	close_button.pressed.connect(close)
 	visible = false
 	# V3.0 磨砂背景 + 半透明面板 + 街机风关闭键
@@ -53,7 +53,7 @@ func _ready() -> void:
 
 # ---- 构建左侧分类按钮 ----
 func _build_category_buttons() -> void:
-	for cat in Economy.get_categories():
+	for cat in PresentationPort.economy(self).get_categories():
 		var btn := Button.new()
 		btn.text = CATEGORY_NAMES.get(cat, cat)
 		UiKit.arcade(btn, Color(0.3, 0.32, 0.42), 20, Vector2(180, 50))
@@ -90,7 +90,7 @@ func _refresh_items() -> void:
 	# 清空旧行
 	for child in item_list.get_children():
 		child.queue_free()
-	var item_ids: Array = Economy.get_items_by_category(current_category)
+	var item_ids: Array = PresentationPort.economy(self).get_items_by_category(current_category)
 	if item_ids.is_empty():
 		var empty := Label.new()
 		empty.text = "（暂无商品）"
@@ -100,7 +100,7 @@ func _refresh_items() -> void:
 	for item_id in item_ids:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
-		var item: Dictionary = Economy.get_item(item_id)
+		var item: Dictionary = PresentationPort.economy(self).get_item(item_id)
 		# 商品名（宽一点）
 		var name_lbl := Label.new()
 		name_lbl.text = "· " + str(item.get("name", item_id))
@@ -114,7 +114,7 @@ func _refresh_items() -> void:
 		price_lbl.add_theme_font_size_override("font_size", 18)
 		price_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25, 1))
 		# 已拥有的技能书标记
-		var owned: bool = (current_category == "skill" and Economy.is_skill_owned(item_id)) or bool(item.get("maxed", false))
+		var owned: bool = (current_category == "skill" and PresentationPort.economy(self).is_skill_owned(item_id)) or bool(item.get("maxed", false))
 		# 购买按钮
 		var buy_btn := Button.new()
 		buy_btn.text = ("满级" if item.has("maxed") else "已拥有") if owned else ("升级" if current_category == "upgrade" else "购买")
@@ -130,15 +130,15 @@ func _refresh_items() -> void:
 
 # ---- 购买 ----
 func _on_buy(item_id: String) -> void:
-	var item: Dictionary = Economy.get_item(item_id)
+	var item: Dictionary = PresentationPort.economy(self).get_item(item_id)
 	selected_item = item_id
 	var player := _get_player()
 	if player == null:
 		desc_label.text = "找不到玩家，无法购买"
 		return
-	if Economy.buy_item(item_id, player):
+	if PresentationPort.economy(self).buy_item(item_id, player):
 		desc_label.text = "购买成功！%s" % str(item.get("desc", ""))
-		_update_coins(Economy.coins)
+		_update_coins(PresentationPort.economy(self).coins)
 		_refresh_items()
 	else:
 		desc_label.text = "金币不足或已拥有：%s" % str(item.get("desc", ""))
@@ -168,9 +168,9 @@ func _update_coins(amount: int) -> void:
 # ---- 打开 / 关闭 ----
 func open() -> void:
 	visible = true
-	Economy.shop_open = true
+	PresentationPort.economy(self).shop_open = true
 	get_tree().paused = true
-	_update_coins(Economy.coins)
+	_update_coins(PresentationPort.economy(self).coins)
 	_refresh_items()
 	# V3.0 打开时高亮当前分类，方向键上下选分类、左右到商品、确认购买、返回关闭
 	if _category_buttons.has(current_category):
@@ -179,7 +179,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
-	Economy.shop_open = false
+	PresentationPort.economy(self).shop_open = false
 	get_tree().paused = false
 
 
