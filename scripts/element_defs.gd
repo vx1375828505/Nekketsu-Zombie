@@ -122,7 +122,7 @@ static func apply_hit(el: String, target: Node2D, attacker: Node, weather_name: 
 				target.apply_status("stun")
 			if fx and fx.has_method("shockwave"):
 				fx.shockwave(target.global_position + Vector2(0, 8), 72.0, col)
-			SoundKit.play("shockwave", -5.0, 0.1)
+			PresentationPort.play_sound("shockwave", -5.0, 0.1)
 		"wind":
 			if fx and fx.has_method("slash"):
 				fx.slash(target.global_position + Vector2(0, -24), 1, col, true)

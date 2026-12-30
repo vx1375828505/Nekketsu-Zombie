@@ -1,4 +1,6 @@
 extends Node
+
+const _DomainRules := preload("res://scripts/domain_rules.gd")
 ## CombatBus 战斗事件总线（Autoload，名字 CombatBus；故意不加 class_name，免得和 Autoload 名冲突）
 ## 后端在对的时刻 emit，前端（特效、音效、HUD、震屏）只管 connect。参数都是值，不传回调。
 ## 发射方一律经 PresentationPort.bus(self) 取（见 presentation_port.gd），冒烟测试的 --script 模式没有 Autoload 全局名。
@@ -34,6 +36,6 @@ signal player_died(player_index: int, char_id: String, pos: Vector2)
 signal enemy_died(enemy_kind: String, enemy_id: String, pos: Vector2, hit_kind: String)
 
 
-## 暴击规则：和 fx.gd 里的一样，前后端共用这一条
+## 暴击规则已归位 DomainRules.is_crit；这里保留同名委托，兼容既有调用与测试。
 static func is_crit(dmg: int, melee: bool, kill: bool) -> bool:
-	return dmg >= 6 or (melee and kill)
+	return _DomainRules.is_crit(dmg, melee, kill)

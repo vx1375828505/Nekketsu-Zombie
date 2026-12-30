@@ -12,8 +12,8 @@ var _can_advance: bool = true
 func _ready() -> void:
 	Engine.max_fps = int(GameProfile.setting("fps_limit", 60))
 	PackLoader.ensure_loaded()
-	SoundKit.music("title")
-	SoundKit.ambient("")
+	PresentationPort.play_music("title")
+	PresentationPort.play_ambient("")
 	_apply_hotblood_style()
 	_apply_v3_scene()
 
@@ -197,7 +197,7 @@ func _open_codex() -> void:
 
 func _go_select() -> void:
 	_can_advance = false
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("change_scene"):
 		fx.change_scene("res://scenes/select.tscn")
 	else:
@@ -304,7 +304,7 @@ func _advance() -> void:
 	PackLoader.clear_active_pack()
 	GameProfile.mode = "story"
 	_can_advance = false
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.change_scene("res://scenes/select.tscn")
 	else:

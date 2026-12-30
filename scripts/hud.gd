@@ -506,7 +506,7 @@ func _ensure_game_over_buttons() -> void:
 	home.pressed.connect(func() -> void:
 		get_tree().paused = false
 		Economy.reset()
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.change_scene("res://scenes/title.tscn")
 		else:

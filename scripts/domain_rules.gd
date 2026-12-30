@@ -155,3 +155,9 @@ static func can_trigger_combo(combo_cooldown: float, game_over: bool,
 	if absf(p1_melee_time - p2_melee_time) > melee_window:
 		return false
 	return true
+
+
+## 暴击判定（原 combat_bus.gd 的 is_crit，规则归位领域层）：
+## 伤害 >= 6，或近战击杀。fx 表现与 hit_landed 信号共用这一条。
+static func is_crit(dmg: int, melee: bool, kill: bool) -> bool:
+	return dmg >= 6 or (melee and kill)

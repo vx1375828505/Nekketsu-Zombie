@@ -170,7 +170,7 @@ func _on_main_menu() -> void:
 	close()
 	get_tree().paused = false
 	Economy.reset()
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.change_scene("res://scenes/select.tscn")
 

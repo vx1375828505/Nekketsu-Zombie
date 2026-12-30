@@ -67,7 +67,7 @@ func _ready() -> void:
 
 
 func _connect_combat_bus() -> void:
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus == null:
 		return
 	if bus.has_signal("weapon_switched") and not bus.weapon_switched.is_connected(_on_bus_weapon_switched):

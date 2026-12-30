@@ -6,6 +6,7 @@ signal achievement_unlocked(id: String, name: String)
 
 const SaveStore := preload("res://scripts/save_store.gd")
 const AchievementRules := preload("res://scripts/achievement_rules.gd")  # 纯规则层：条件评估/增量算术/载荷规范化
+const AchievementToastUI := preload("res://scripts/achievement_toast.gd")  # 展示层：Toast UI 构建
 const SAVE_PATH := "user://achievements.json"
 const SAVE_VERSION := 2  # V2.0 存档 schema 版本号：v1 无 version 字段，v2 增加 version 标记
 var save_path: String = SAVE_PATH
@@ -45,12 +46,14 @@ var _wave_had_damage := false
 var _prev_player_hp: Dictionary = {}
 var _prev_session_kills := 0
 var _prev_player_grenades: Dictionary = {}
+var _bus_poll_queued := false  # CombatBus 事件触发的即时检查合并标记（同帧多事件只查一次）
 
 
 func _ready() -> void:
 	load_save()
 	# Autoload 在主场景加载前初始化，延迟一帧再实例化 UI / 连接信号
 	call_deferred("_setup_ui")
+	call_deferred("_connect_combat_bus")
 
 
 func _setup_ui() -> void:
@@ -73,7 +76,22 @@ func _process(delta: float) -> void:
 
 
 # ---- 轮询游戏状态（零侵入）----
+# 采集（读 game/players 现场）与状态更新（差值规则在 AchievementRules）分开，
+# 执行顺序与拆分前逐条一致；0.5s 轮询兜底 + CombatBus 事件即时触发（见下）。
 func _poll_stats() -> void:
+	_collect_game_stats()
+	var players := get_tree().get_nodes_in_group("players")
+	var total_assist := _collect_player_stats(players)
+	# 累计收服数：assist_units 会被召唤消耗，用差值累计（召唤使数量下降时不计入）
+	var cr := AchievementRules.captures_poll_result(_prev_assist_counts, total_assist, int(stats.get("captures_total", 0)))
+	_prev_assist_counts = int(cr["prev_assist_counts"])
+	stats["captures_total"] = int(cr["captures_total"])
+	_collect_damage_state(players)
+	_apply_wave_transition()
+	_check_all_achievements()
+
+
+func _collect_game_stats() -> void:
 	var g := _get_game_node()
 	if g:
 		var kills_val = g.get("kills")
@@ -84,7 +102,8 @@ func _poll_stats() -> void:
 			stats["kills_total"] = int(kr["kills_total"])
 		stats["current_wave"] = int(wave_val) if wave_val != null else 0
 
-	var players := get_tree().get_nodes_in_group("players")
+
+func _collect_player_stats(players: Array) -> int:
 	var total_assist := 0
 	var weapons: Array = stats.get("weapons_used", [])
 	for p in players:
@@ -103,12 +122,10 @@ func _poll_stats() -> void:
 			if not p.special_used.is_connected(_on_special_used):
 				p.special_used.connect(_on_special_used)
 	stats["weapons_used"] = weapons
+	return total_assist
 
-	# 累计收服数：assist_units 会被召唤消耗，用差值累计（召唤使数量下降时不计入）
-	var cr := AchievementRules.captures_poll_result(_prev_assist_counts, total_assist, int(stats.get("captures_total", 0)))
-	_prev_assist_counts = int(cr["prev_assist_counts"])
-	stats["captures_total"] = int(cr["captures_total"])
 
+func _collect_damage_state(players: Array) -> void:
 	# 先检测本波是否受到伤害或死亡（防止切波前最后 0.5s 受伤/死亡漏判）
 	for p in players:
 		if p is Player and not p.is_queued_for_deletion():
@@ -120,6 +137,8 @@ func _poll_stats() -> void:
 				_wave_had_damage = true
 			_prev_player_hp[key] = hp_now
 
+
+func _apply_wave_transition() -> void:
 	# 波次推进：仅当波次严格递增且上一波零伤害时解锁“无伤过关”
 	var wt := AchievementRules.wave_transition(_prev_wave, int(stats.get("current_wave", 0)), _wave_had_damage)
 	if bool(wt["unlock_flawless"]):
@@ -127,7 +146,46 @@ func _poll_stats() -> void:
 	_prev_wave = int(wt["prev_wave"])
 	_wave_had_damage = bool(wt["wave_had_damage"])
 
-	_check_all_achievements()
+
+# ---- CombatBus 事件即时检查（0.5s 轮询保留兜底）----
+# enemy_died/player_died/skill_cast 只触发一次合并后的延迟 _poll_stats：
+# 计数仍走 kills/captures 差值规则（重复触发不重复计数），unlock 幂等，
+# 解锁时机只会从轮询时刻提前到事件所在帧末，不改阈值/存档/信号。
+# 用 call_deferred 避开物理回调中途改场景树（toast 建节点）。
+func _connect_combat_bus() -> void:
+	var bus := PresentationPort.bus(self)
+	if bus == null:
+		return
+	if bus.has_signal("enemy_died") and not bus.enemy_died.is_connected(_on_bus_enemy_died):
+		bus.enemy_died.connect(_on_bus_enemy_died)
+	if bus.has_signal("player_died") and not bus.player_died.is_connected(_on_bus_player_died):
+		bus.player_died.connect(_on_bus_player_died)
+	if bus.has_signal("skill_cast") and not bus.skill_cast.is_connected(_on_bus_skill_cast):
+		bus.skill_cast.connect(_on_bus_skill_cast)
+
+
+func _on_bus_enemy_died(_enemy_kind: String, _enemy_id: String, _pos: Vector2, _hit_kind: String) -> void:
+	_queue_bus_poll()
+
+
+func _on_bus_player_died(_player_index: int, _char_id: String, _pos: Vector2) -> void:
+	_queue_bus_poll()
+
+
+func _on_bus_skill_cast(_player_index: int, _char_id: String, _skill_id: String, _pos: Vector2, _dir: int) -> void:
+	_queue_bus_poll()
+
+
+func _queue_bus_poll() -> void:
+	if _bus_poll_queued:
+		return
+	_bus_poll_queued = true
+	call_deferred("_run_bus_poll")
+
+
+func _run_bus_poll() -> void:
+	_bus_poll_queued = false
+	_poll_stats()
 
 
 func _get_game_node() -> Node:
@@ -216,35 +274,11 @@ func get_unlocked_count() -> int:
 	return unlocked.size()
 
 
-# ---- Toast 提示（程序化构建，滑入动画，2.5s 后自动消失）----
+# ---- Toast 提示（UI 构建在 achievement_toast.gd 展示层，此处只委托）----
 func _show_toast(name: String) -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 100
-	get_tree().root.add_child(layer)
-	var bg := ColorRect.new()
-	bg.color = Color(0.1, 0.1, 0.12, 0.95)
-	bg.size = Vector2(380, 56)
-	bg.position = Vector2(450, -80)
-	layer.add_child(bg)
-	var border := ColorRect.new()
-	border.color = Color(1, 0.85, 0.2, 1)
-	border.size = Vector2(380, 3)
-	border.position = Vector2(0, 0)
-	bg.add_child(border)
-	var label := Label.new()
-	label.text = "🏆 成就解锁：" + name
-	label.add_theme_font_size_override("font_size", 20)
-	label.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
-	label.position = Vector2(14, 14)
-	label.size = Vector2(352, 30)
-	bg.add_child(label)
-	var tw := layer.create_tween()
-	tw.tween_property(bg, "position:y", 24.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(2.1)
-	tw.tween_property(bg, "position:y", -80.0, 0.4).set_trans(Tween.TRANS_LINEAR)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(layer):
-			layer.queue_free())
+	var toast: CanvasLayer = AchievementToastUI.new()
+	toast.toast_name = name
+	get_tree().root.add_child(toast)
 
 
 # ---- 本地存档（user:// JSON，V2.0 增加 version 字段，原子写入 + 备份恢复）----

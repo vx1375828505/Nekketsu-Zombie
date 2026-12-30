@@ -256,7 +256,7 @@ func take_damage(dmg: int = 1) -> void:
 		tw.tween_property(_visual, "position:x", 4.0, 0.04)
 		tw.tween_property(_visual, "position:x", -4.0, 0.04)
 		tw.tween_property(_visual, "position:x", 0.0, 0.04)
-	SoundKit.play("hit_flesh", -4.0)
+	PresentationPort.play_sound("hit_flesh", -4.0)
 	if _hits >= max_h:
 		if hazard_type == "barrel":
 			_explode_barrel()
@@ -280,7 +280,7 @@ func _process(delta: float) -> void:
 				_state = "active"
 				_timer = PUDDLE_ACTIVE_DUR
 				_tick_timer = 0.0
-				SoundKit.play("zap", -6.0)
+				PresentationPort.play_sound("zap", -6.0)
 			"active":
 				_state = "safe"
 				_timer = PUDDLE_SAFE_DUR
@@ -335,8 +335,8 @@ func _explode_barrel() -> void:
 	if _triggered:
 		return
 	_triggered = true
-	SoundKit.play("explosion", 0.0)
-	SoundKit.vibrate(140)
+	PresentationPort.play_sound("explosion", 0.0)
+	PresentationPort.vibrate(140)
 	var fx := PresentationPort.fx(self)
 	if fx:
 		if fx.has_method("boom"):
@@ -393,8 +393,8 @@ func _on_billboard_impact() -> void:
 	if not is_inside_tree():
 		queue_free()
 		return
-	SoundKit.play("explosion_small", 1.0)
-	SoundKit.vibrate(110)
+	PresentationPort.play_sound("explosion_small", 1.0)
+	PresentationPort.vibrate(110)
 	var fx := PresentationPort.fx(self)
 	if fx:
 		if fx.has_method("shake"):

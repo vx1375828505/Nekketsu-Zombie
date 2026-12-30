@@ -80,7 +80,7 @@ func _ready() -> void:
 		tb.text = String(td["label"])
 		UiKit.arcade(tb, td["col"], 20, Vector2(150, 44))
 		tb.pressed.connect(func() -> void:
-			SoundKit.play("ui_move", -4.0, 0.0)
+			PresentationPort.play_sound("ui_move", -4.0, 0.0)
 			switch_tab(tid))
 		tab_bar.add_child(tb)
 		_tab_btns[tid] = tb
@@ -129,7 +129,7 @@ func _build_audio_tab() -> void:
 	_add_toggle("战斗音效开关", "sfx_enabled", true, "拳脚打击、枪械、爆炸与界面提示音", func() -> void: _sync_audio())
 	_add_slider("战斗音效音量", "sfx", 1.0, func(_v: float) -> void:
 		_sync_audio()
-		SoundKit.play("ui_ok", -4.0, 0.0))
+		PresentationPort.play_sound("ui_ok", -4.0, 0.0))
 	_add_toggle("天气环境音", "ambient_enabled", true, "雨声、狂风与场景环境氛围声", func() -> void: _sync_audio())
 	_add_slider("环境声音量", "ambient", 0.6, func(_v: float) -> void: _sync_audio())
 
@@ -149,11 +149,11 @@ func _build_audio_tab() -> void:
 	prev_b.pressed.connect(func() -> void:
 		SoundKit.prev_track()
 		track_lbl.text = SoundKit.current_track_title()
-		SoundKit.play("ui_ok", -6.0, 0.0))
+		PresentationPort.play_sound("ui_ok", -6.0, 0.0))
 	next_b.pressed.connect(func() -> void:
 		SoundKit.next_track()
 		track_lbl.text = SoundKit.current_track_title()
-		SoundKit.play("ui_ok", -6.0, 0.0))
+		PresentationPort.play_sound("ui_ok", -6.0, 0.0))
 	row.add_child(prev_b)
 	row.add_child(track_lbl)
 	row.add_child(next_b)
@@ -290,7 +290,7 @@ func _build_data_tab() -> void:
 		if not _wipe_armed:
 			_wipe_armed = true
 			wipe_btn.text = "⚠️ 再次点击确认清空所有金币/角色/关卡记录！"
-			SoundKit.play("ui_back", -2.0, 0.0)
+			PresentationPort.play_sound("ui_back", -2.0, 0.0)
 			return
 		_wipe_armed = false
 		GameProfile.reset_all()
@@ -352,7 +352,7 @@ func _add_toggle(label_text: String, key: String, def_v: bool, hint: String = ""
 		update_txt.call()
 		if on_change.is_valid():
 			on_change.call()
-		SoundKit.play("ui_ok", -4.0, 0.0))
+		PresentationPort.play_sound("ui_ok", -4.0, 0.0))
 	row.add_child(b)
 
 
@@ -364,7 +364,7 @@ func _add_cycle(label_text: String, value_fn: Callable, on_press: Callable) -> v
 	b.pressed.connect(func() -> void:
 		on_press.call()
 		b.text = String(value_fn.call())
-		SoundKit.play("ui_ok", -4.0, 0.0))
+		PresentationPort.play_sound("ui_ok", -4.0, 0.0))
 	row.add_child(b)
 
 
@@ -375,7 +375,7 @@ func _add_action(label_text: String, btn_text: String, col: Color, on_press: Cal
 	UiKit.arcade(b, col, 18, Vector2(548, 48))
 	b.pressed.connect(func() -> void:
 		on_press.call()
-		SoundKit.play("ui_ok", -4.0, 0.0))
+		PresentationPort.play_sound("ui_ok", -4.0, 0.0))
 	row.add_child(b)
 
 

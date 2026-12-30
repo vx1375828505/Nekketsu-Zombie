@@ -152,7 +152,7 @@ func _ready() -> void:
 
 
 func _connect_combat_bus() -> void:
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus == null:
 		return
 	if bus.has_signal("shot_fired") and not bus.shot_fired.is_connected(_on_bus_shot_fired):
@@ -316,14 +316,14 @@ func hit(pos: Vector2, dmg: int, melee: bool, kill: bool = false) -> void:
 	var crit := dmg >= 6 or (melee and kill)
 	# V4.0 DNF 风格打击声：暴击/重击叠加金属脆裂低频重拳，近战带破风斩击
 	if crit:
-		SoundKit.play("crit_hit", -1.0, 0.08)
+		PresentationPort.play_sound("crit_hit", -1.0, 0.08)
 	elif melee:
-		SoundKit.play("kick" if heavy else "punch", -2.0)
-		SoundKit.play("slash_light", -6.0, 0.12)
+		PresentationPort.play_sound("kick" if heavy else "punch", -2.0)
+		PresentationPort.play_sound("slash_light", -6.0, 0.12)
 	else:
-		SoundKit.play("hit_flesh", -6.0)
+		PresentationPort.play_sound("hit_flesh", -6.0)
 	if kill:
-		SoundKit.play_any("zombie_die", 2, -4.0)
+		PresentationPort.play_sound_any("zombie_die", 2, -4.0)
 	spark(pos, heavy, Color(1.0, 0.45, 0.18) if crit else Color(1.0, 0.92, 0.35))
 	if melee or crit:
 		slash(pos, 1 if randf() < 0.5 else -1, Color(1.0, 0.38, 0.15) if crit else Color(1.0, 0.9, 0.35), crit)
@@ -462,7 +462,7 @@ func wipe(mid_callback: Callable = Callable(), dur: float = 0.35) -> void:
 
 
 func change_scene(path: String) -> void:
-	SoundKit.play("ui_ok", -4.0)
+	PresentationPort.play_sound("ui_ok", -4.0)
 	wipe(func() -> void: get_tree().change_scene_to_file(path))
 
 
@@ -605,8 +605,8 @@ class Shell extends Node2D:
 
 # ---------------- V3.1 爆炸（手雷 / 落雷 / 自爆丧尸共用）----------------
 func explosion(pos: Vector2, radius: float = 80.0) -> void:
-	SoundKit.play("explosion" if radius >= 60.0 else "explosion_small", 0.0, 0.1)
-	SoundKit.vibrate(60)
+	PresentationPort.play_sound("explosion" if radius >= 60.0 else "explosion_small", 0.0, 0.1)
+	PresentationPort.vibrate(60)
 	var w := _world()
 	if w == null:
 		return
@@ -796,7 +796,7 @@ func _show_banner(title: String, desc: String, col: Color) -> void:
 
 # ---------------- V3.3 电弧 / 激光 ----------------
 func zap(a: Vector2, b: Vector2) -> void:
-	SoundKit.play("zap", -6.0)
+	PresentationPort.play_sound("zap", -6.0)
 	var w := _world()
 	if w == null:
 		return
@@ -823,7 +823,7 @@ func zap(a: Vector2, b: Vector2) -> void:
 
 
 func beam(a: Vector2, b: Vector2) -> void:
-	SoundKit.play("laser", -3.0)
+	PresentationPort.play_sound("laser", -3.0)
 	var w := _world()
 	if w == null:
 		return
@@ -929,8 +929,8 @@ func flash_screen(col: Color = Color(1.0, 0.96, 0.85, 0.45), dur: float = 0.22) 
 
 # DNF 经典觉醒特写 Cut-In：斜切暗黑能量条 + 速度线 + 放大角色立绘滑入 + 觉醒奥义名
 func awakening_cutin(title: String, subtitle: String, col: Color, portrait_path: String = "") -> void:
-	SoundKit.play("awakening_cutin", 2.0, 0.03)
-	SoundKit.vibrate(110)
+	PresentationPort.play_sound("awakening_cutin", 2.0, 0.03)
+	PresentationPort.vibrate(110)
 	hitstop(0.16)
 	shake(10.0, 0.35)
 	flash_screen(Color(col.r, col.g, col.b, 0.38), 0.25)

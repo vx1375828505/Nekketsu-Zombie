@@ -280,66 +280,47 @@ func apply_character(char_id: String) -> void:
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----
 func _get_move_axis() -> float:
-	if player_index == 2:
-		return Input.get_axis("p2_move_left", "p2_move_right")
-	return Input.get_axis("move_left", "move_right")
+	return PlayerInput.move_axis(player_index)
 
 
 func _is_jump_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_jump")
-	return Input.is_action_just_pressed("jump")
+	return PlayerInput.is_jump_pressed(player_index)
 
 
 func _is_crouch_held() -> bool:
-	if player_index == 2:
-		return Input.is_action_pressed("p2_crouch")
-	return Input.is_action_pressed("crouch")
+	return PlayerInput.is_crouch_held(player_index)
 
 
 func _is_shoot_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_shoot")
-	return Input.is_action_just_pressed("shoot")
+	return PlayerInput.is_shoot_pressed(player_index)
 
 
 func _is_shoot_held() -> bool:
-	if player_index == 2:
-		return Input.is_action_pressed("p2_shoot")
-	return Input.is_action_pressed("shoot")
+	return PlayerInput.is_shoot_held(player_index)
 
 
 func _is_holster_pressed() -> bool:
-	var a := "p2_holster" if player_index == 2 else "holster"
-	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+	return PlayerInput.is_holster_pressed(player_index)
 
 
 func _is_use_item_pressed() -> bool:
-	var a := "p2_use_item" if player_index == 2 else "use_item"
-	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+	return PlayerInput.is_use_item_pressed(player_index)
 
 
 func _is_grenade_pressed() -> bool:
-	var a := "p2_grenade" if player_index == 2 else "grenade"
-	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+	return PlayerInput.is_grenade_pressed(player_index)
 
 
 func _is_melee_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_melee")
-	return Input.is_action_just_pressed("melee")
+	return PlayerInput.is_melee_pressed(player_index)
 
 
 func _is_melee_held() -> bool:
-	if player_index == 2:
-		return Input.is_action_pressed("p2_melee")
-	return Input.is_action_pressed("melee")
+	return PlayerInput.is_melee_held(player_index)
 
 
 func _is_special_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_special")
-	return Input.is_action_just_pressed("special")
+	return PlayerInput.is_special_pressed(player_index)
 
 
 func _physics_process(delta: float) -> void:
@@ -419,11 +400,7 @@ func _physics_process(delta: float) -> void:
 
 	# ---- V1.1 载具进入：crouch 刚按下且附近有空载具时进入（bot 不读键盘，跳过）----
 	if not in_vehicle and not is_bot:
-		var crouch_just := false
-		if player_index == 2:
-			crouch_just = Input.is_action_just_pressed("p2_crouch")
-		else:
-			crouch_just = Input.is_action_just_pressed("crouch")
+		var crouch_just := PlayerInput.is_crouch_just_pressed(player_index)
 		if crouch_just:
 			for v in get_tree().get_nodes_in_group("vehicles"):
 				if v is CharacterBody2D and v.get("driver") == null and not v.get("destroyed"):
@@ -504,11 +481,7 @@ func _physics_process(delta: float) -> void:
 
 	# ---- V1.1 半尸化：血腥喷射代替射击（按住持续喷射，0.1s 间隔）----
 	if half_zombie and not in_vehicle:
-		var _spray_held := false
-		if player_index == 2:
-			_spray_held = Input.is_action_pressed("p2_shoot")
-		else:
-			_spray_held = Input.is_action_pressed("shoot")
+		var _spray_held := _is_shoot_held()
 		if _spray_held and blood_spray_cooldown <= 0.0:
 			_blood_spray()
 
@@ -521,7 +494,7 @@ func _physics_process(delta: float) -> void:
 			current_melee_range_mult = float(Weapons.MELEE_WEAPONS["chainsaw"]["range_mult"])
 			melee_finisher = false
 			melee_weapon_durability -= 1
-			SoundKit.play("chainsaw", -4.0)
+			PresentationPort.play_sound("chainsaw", -4.0)
 			_show_pose(POSE_PUNCH[0], 0.14)
 			var bus_saw := PresentationPort.bus(self)
 			if bus_saw:
@@ -1158,7 +1131,7 @@ func throw_item() -> bool:
 	th.setup(id, global_position + Vector2(14.0 * facing, -48.0), float(facing), global_position.y)
 	get_tree().current_scene.add_child(th)
 	_show_pose(POSE_PUNCH[1], 0.22)
-	SoundKit.play("throw")
+	PresentationPort.play_sound("throw")
 	return true
 
 
@@ -1176,7 +1149,7 @@ func throw_grenade() -> void:
 			fx.text(global_position + Vector2(0, -70), "没雷了", Color(0.8, 0.8, 0.8))
 		return
 	weapon_ammo["grenade"] = n - 1
-	SoundKit.play("throw")
+	PresentationPort.play_sound("throw")
 	grenade_requested.emit(global_position + Vector2(10.0 * facing, -30.0), Vector2(facing, 0.0))
 	_show_pose(POSE_PUNCH[0], 0.18)
 	_refresh_ammo_hud()
@@ -1227,7 +1200,7 @@ func _try_shoot() -> void:
 		if current_weapon != "grenade":
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
-	SoundKit.play(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
+	PresentationPort.play_sound(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
 	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.shot_fired.emit(String(current_weapon), muzzle, int(facing))
@@ -1541,8 +1514,8 @@ func take_damage(dmg: int) -> void:
 		hits_taken += 1
 		got_hit.emit(real)
 		if not is_bot:
-			SoundKit.play("hurt", -2.0)
-			SoundKit.vibrate(50)
+			PresentationPort.play_sound("hurt", -2.0)
+			PresentationPort.vibrate(50)
 	# V3.4「不死身」被动：每关一次，被打倒时满血站起
 	max_hp = get_max_hp()
 	if (hp - real) <= 0 and not second_wind_used and has_passive("second_wind"):
@@ -2317,7 +2290,7 @@ func pick_item(id: String) -> bool:
 	var d := ItemDefs.get_item(id)
 	if d.is_empty():
 		return false
-	SoundKit.play("powerup" if (d.get("effect", {}) as Dictionary).has("special") or id in ["star", "magnet"] else "pickup", -3.0)
+	PresentationPort.play_sound("powerup" if (d.get("effect", {}) as Dictionary).has("special") or id in ["star", "magnet"] else "pickup", -3.0)
 	var e: Dictionary = d.get("effect", {})
 	var fx := PresentationPort.fx(self)
 	var actual_max := get_max_hp()
@@ -2493,7 +2466,7 @@ var _cloak_fx_t: float = 0.0
 
 
 func _trigger_time_watch(dur: float) -> void:
-	SoundKit.play("powerup", 0.0, 0.05)
+	PresentationPort.play_sound("powerup", 0.0, 0.05)
 	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.flash_screen(Color(0.45, 0.85, 1.0, 0.30), 0.25)
@@ -2526,7 +2499,7 @@ func _trigger_turret_support(bursts: int) -> void:
 				best_d = d
 				target = z
 		if target and target.has_method("take_damage"):
-			SoundKit.play("machine_gun", -4.0, 0.1)
+			PresentationPort.play_sound("machine_gun", -4.0, 0.1)
 			if fx and fx.has_method("beam"):
 				fx.beam(global_position + Vector2(0, -30), target.global_position + Vector2(0, -24))
 			target.take_damage(8)
@@ -2589,12 +2562,7 @@ func _draw_ground_shadow_and_aura() -> void:
 func _get_depth_axis() -> float:
 	if is_bot or dead or standing_up or in_vehicle:
 		return 0.0
-	var v := touch_depth_axis
-	if player_index == 1:
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-			v -= 1.0
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-			v += 1.0
+	var v := touch_depth_axis + PlayerInput.depth_key_axis(player_index)
 	return clampf(v, -1.0, 1.0)
 
 
@@ -2609,9 +2577,8 @@ func _tick_25d_and_skills(delta: float) -> void:
 		depth_y = clampf(depth_y + dy * DEPTH_SPEED * delta, DEPTH_MIN, DEPTH_MAX)
 	# 键盘 Q / E / R 快捷释放 DNF 3 大主动技能（非 bot）
 	if not is_bot and player_index == 1:
-		var keys := [KEY_Q, KEY_E, KEY_R]
 		for i in 3:
-			var now := Input.is_key_pressed(keys[i])
+			var now := PlayerInput.is_skill_key_pressed(i)
 			if now and not _skill_prev_keys[i]:
 				cast_skill(i)
 			_skill_prev_keys[i] = now
@@ -2664,8 +2631,8 @@ func cast_skill(slot: int) -> bool:
 	match slot:
 		0:
 			# 技能 1「上挑」：升龙浮空追击
-			SoundKit.play("kick", -1.0, 0.08)
-			SoundKit.play("slash_light", -3.0, 0.1)
+			PresentationPort.play_sound("kick", -1.0, 0.08)
+			PresentationPort.play_sound("slash_light", -3.0, 0.1)
 			if fx:
 				if fx.has_method("play_sheet"):
 					fx.play_sheet("uppercut", hit_origin + Vector2(0, 6), facing, Color.WHITE.lerp(col, 0.3), 1.0, 56)
@@ -2691,7 +2658,7 @@ func cast_skill(slot: int) -> bool:
 						ElementDefs.apply_hit(el, z, self, wname)
 		1:
 			# 技能 2「疾风冲」：高速突进 + 沿途聚怪
-			SoundKit.play("awakening_slash", -2.0, 0.08)
+			PresentationPort.play_sound("awakening_slash", -2.0, 0.08)
 			velocity.x = float(facing) * 520.0
 			dash_active = true
 			dash_timer = 0.24
@@ -2725,7 +2692,7 @@ func cast_skill(slot: int) -> bool:
 		2:
 			# 技能 3「崩山震」：霸体震地 + 当前天气元素大爆发
 			super_armor_time = maxf(super_armor_time, 0.65)
-			SoundKit.play("shockwave", 0.0, 0.06)
+			PresentationPort.play_sound("shockwave", 0.0, 0.06)
 			if fx:
 				if fx.has_method("shockwave"):
 					fx.shockwave(global_position + Vector2(0, 14 + depth_y), 115.0, col)

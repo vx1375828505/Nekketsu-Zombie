@@ -1,6 +1,6 @@
 class_name PresentationPort
 extends RefCounted
-## 展示层端口：战斗 / 敌人 / 投射物代码取 Fx、CombatBus 的唯一入口。
+## 展示层端口：战斗 / 敌人 / 投射物代码取 Fx、CombatBus、音效的唯一入口。
 ##
 ## 原来各文件散写 get_node_or_null("/root/Fx")、get_node_or_null("/root/CombatBus")，
 ## 展示层 Autoload 的名字和位置硬编码进了战斗逻辑，headless 测试也无从注入假节点。
@@ -11,7 +11,8 @@ extends RefCounted
 ## from.get_node_or_null("/root/...")，不能直接写 Fx / CombatBus 全局名。
 ## CombatBus 的 14 个信号定义、emit 参数都不在本文件，仍归 combat_bus.gd。
 
-# 测试注入钩子：键为 Autoload 名（"Fx" / "CombatBus"），值为假节点或 null。
+# 测试注入钩子：键为 Autoload 名（"Fx" / "CombatBus" / "Sound"），值为假节点或 null。
+# "Sound" 假节点需有 play/play_any/music/ambient/vibrate 方法（缺哪个哪个 no-op）。
 # 键存在即生效（值为 null 表示模拟 Autoload 缺失）；正式运行不写入此表。
 static var _overrides: Dictionary = {}
 
@@ -24,6 +25,70 @@ static func fx(from: Node) -> Node:
 ## 取 CombatBus 事件总线节点；缺失或 from 无效时返回 null。
 static func bus(from: Node) -> Node:
 	return _resolve(from, "CombatBus")
+
+
+## 播音效（原 SoundKit.play）；有 "Sound" 注入时转发假节点，否则转发 SoundKit。
+static func play_sound(sound_name: String, vol_db: float = 0.0, pitch_var: float = 0.07) -> void:
+	var fake := _sound_override()
+	if fake != null:
+		if fake.has_method("play"):
+			fake.play(sound_name, vol_db, pitch_var)
+		return
+	SoundKit.play(sound_name, vol_db, pitch_var)
+
+
+## 随机播一组音效之一（原 SoundKit.play_any）。
+static func play_sound_any(prefix: String, count: int, vol_db: float = 0.0) -> void:
+	var fake := _sound_override()
+	if fake != null:
+		if fake.has_method("play_any"):
+			fake.play_any(prefix, count, vol_db)
+		return
+	SoundKit.play_any(prefix, count, vol_db)
+
+
+## 切背景音乐（原 SoundKit.music）。
+static func play_music(music_name: String) -> void:
+	var fake := _sound_override()
+	if fake != null:
+		if fake.has_method("music"):
+			fake.music(music_name)
+		return
+	SoundKit.music(music_name)
+
+
+## 切环境音（原 SoundKit.ambient，传 "" 停）。
+static func play_ambient(ambient_name: String) -> void:
+	var fake := _sound_override()
+	if fake != null:
+		if fake.has_method("ambient"):
+			fake.ambient(ambient_name)
+		return
+	SoundKit.ambient(ambient_name)
+
+
+## 震动（原 SoundKit.vibrate）。
+static func vibrate(ms: int = 40) -> void:
+	var fake := _sound_override()
+	if fake != null:
+		if fake.has_method("vibrate"):
+			fake.vibrate(ms)
+		return
+	SoundKit.vibrate(ms)
+
+
+# 有 "Sound" 注入时返回假节点（注入 null/已释放返回哨兵空节点，调用方按 has_method no-op，
+# 不回落 SoundKit，保证测试隔离）；无注入返回 null，调用方走 SoundKit 静态方法。
+static func _sound_override() -> Object:
+	if not _overrides.has("Sound"):
+		return null
+	var injected: Variant = _overrides["Sound"]
+	return injected if is_instance_valid(injected) else _missing_sound
+
+
+# 注入为 null/已释放时的哨兵：无任何音效方法，has_method 守卫下全部 no-op。
+# 用 RefCounted 而非 Node，避免静态持有节点在退出时报 ObjectDB 泄漏。
+static var _missing_sound := RefCounted.new()
 
 
 ## 仅供测试：为某个 Autoload 名注入假节点（传 null 模拟缺失）。

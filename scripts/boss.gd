@@ -487,7 +487,7 @@ func _on_phase_change(new_phase: int) -> void:
 	if fxp:
 		fxp.banner("第 %d 阶段" % new_phase, String(_phase_def.get("name", "")) + "——招式变了，小心！", Color(1.0, 0.25, 0.2))
 		fxp.shake(8.0, 0.4)
-	SoundKit.play("thunder", 0.0, 0.0)
+	PresentationPort.play_sound("thunder", 0.0, 0.0)
 	# 0.5s 过渡后进入 POSE 1.5s，弱点窗口按配置维持 3.0s
 	var cb := func() -> void:
 		if not is_instance_valid(self):
@@ -529,7 +529,7 @@ func take_damage(dmg: int, _is_melee: bool = false) -> void:
 		_fx.hit(global_position + Vector2(0, -50), final_dmg, _is_melee, false)
 	var bus := PresentationPort.bus(self)
 	if bus:
-		bus.hit_landed.emit(global_position + Vector2(0, -50), final_dmg, _is_melee, bus.is_crit(final_dmg, _is_melee, hp <= 0), hp <= 0)
+		bus.hit_landed.emit(global_position + Vector2(0, -50), final_dmg, _is_melee, DomainRules.is_crit(final_dmg, _is_melee, hp <= 0), hp <= 0)
 	# super_armor=true：仅扣血，不闪红不后撤（霸体帧）
 	if not super_armor:
 		visual.modulate = Color(1.0, 0.55, 0.55, 1.0)
@@ -905,7 +905,7 @@ func _warn(kind: String) -> void:
 	var world := get_tree().current_scene
 	if world == null:
 		return
-	SoundKit.play("ui_back", -6.0, 0.0)
+	PresentationPort.play_sound("ui_back", -6.0, 0.0)
 	match kind:
 		"dash":
 			var strip := Polygon2D.new()

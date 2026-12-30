@@ -333,3 +333,15 @@ flowchart TD
 | 新增测试 | `tests/test_decoupling.gd`：端口注入、纯函数边界、规则层源码契约、CombatBus 14 信号契约 |
 | 本地回归（Godot 4.3 headless） | test_decoupling / test_combat_fixes / test_save_hardening / test_system_audit / test_safe_area 全过；smoke 清空 app_userdata 后「全部通过」，仅剩既存 `awakening_cutin` 音效缺失断言（CI 的 prepare-assets 会拉取音频/ui_v46 素材，本地无此素材） |
 | 未动 | 美术分支 #40/#35、#39 原分支、main；未合 main、未发版；`SoundKit.`、`is_crit` 归位、achievements 去轮询、player/game 拆分留待下一阶段 |
+
+## 9. 第二阶段落地结果
+
+| 项 | 结果 |
+|---|---|
+| player 输入适配 | 新建 `scripts/player_input.gd`；player.gd 已无 `Input.`/`InputMap.` 直用（触控轴状态与 bot 决策仍在 player，登记未抽） |
+| game 模式规则 | 新建 `scripts/mode_rules.gd`（125 行）；挑战计时/击倒目标/无尽天气/HUD 文案/结算行/XP 文案/奖励评级七组纯规则委托 |
+| 音效端口 | `presentation_port` 新增 `play_sound/play_sound_any/play_music/play_ambient/vibrate`（带 `"Sound"` 注入钩子）；战斗/应用/展示侧 SoundKit 音效直连全部收敛，仅 settings_panel 曲目控制（current_track_title/prev/next/loop）保留展示层内部直连 |
+| is_crit 归位 | `DomainRules.is_crit` 为唯一实现，`combat_bus.is_crit` 委托兼容，boss/elite/zombie 改调领域规则 |
+| achievements 拆分 | toast UI 抽 `scripts/achievement_toast.gd`；`_poll_stats` 拆采集/状态更新；订阅 CombatBus `enemy_died/player_died/skill_cast` 合并延迟即时检查，0.5s 轮询兜底保留，差值计数不重复、unlock 幂等 |
+| 展示层内部直连 | hud/pause_menu/result_panel/select/title/fx 的 `/root/Fx`、`/root/CombatBus` 改经端口；剩余 `/root/` 仅状态/数据层（CharacterData/Achievements/Economy/Sound/Game） |
+| 仍未拆 | player 动画姿态与 bot、game 波次导演/HUD 协调、GameProfile 静态面、economy 发货直写 Player、CombatBus 无生产监听信号接线 |

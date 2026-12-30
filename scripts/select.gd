@@ -476,7 +476,7 @@ func _on_start() -> void:
 	_starting = true
 	# P2 = 剧情搭档（选铁拳时搭档是急使，否则是铁拳），由 AI 控制
 	CharacterData.select(2, StoryData.buddy_id())  # V2.4：2P 用剧情里的搭档
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.change_scene("res://scenes/main.tscn")
 	else:
@@ -496,7 +496,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		# 返回键：回标题页
 		_starting = true
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.change_scene("res://scenes/title.tscn")
 		else:

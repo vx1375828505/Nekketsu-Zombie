@@ -94,7 +94,7 @@ func _destroy() -> void:
 		fx.spark(global_position, true, Color(1.0, 0.8, 0.3))
 		if fx.has_method("shockwave"):
 			fx.shockwave(global_position + Vector2(0, 16), 44.0, Color(0.95, 0.78, 0.4))
-	SoundKit.play("shockwave", -6.0, 0.18)
+	PresentationPort.play_sound("shockwave", -6.0, 0.18)
 	_spawn_drop()
 	queue_free()
 

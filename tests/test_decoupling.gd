@@ -8,6 +8,23 @@ const Port := preload("res://scripts/presentation_port.gd")
 const DR := preload("res://scripts/domain_rules.gd")
 const ER := preload("res://scripts/economy_rules.gd")
 const AR := preload("res://scripts/achievement_rules.gd")
+const PI_ := preload("res://scripts/player_input.gd")
+const MR := preload("res://scripts/mode_rules.gd")
+
+
+class FakeSound:
+	extends Node
+	var calls: Array = []
+	func play(sound_name: String, vol_db: float, pitch_var: float) -> void:
+		calls.append(["play", sound_name, vol_db, pitch_var])
+	func play_any(prefix: String, count: int, vol_db: float) -> void:
+		calls.append(["play_any", prefix, count, vol_db])
+	func music(music_name: String) -> void:
+		calls.append(["music", music_name])
+	func ambient(ambient_name: String) -> void:
+		calls.append(["ambient", ambient_name])
+	func vibrate(ms: int) -> void:
+		calls.append(["vibrate", ms])
 
 const COMBAT_BUS_SIGNALS := [
 	"shot_fired", "weapon_switched", "hit_landed", "counter", "boss_enter",
@@ -28,6 +45,7 @@ func _run() -> void:
 	_test_achievement_rules()
 	_test_source_contract()
 	_test_combat_bus_contract()
+	_test_phase2()
 	print("decoupling ok")
 	print("== 分层解耦回归全部通过 ==")
 	quit(0)
@@ -183,6 +201,7 @@ func _test_source_contract() -> void:
 		"res://scripts/domain_rules.gd",
 		"res://scripts/economy_rules.gd",
 		"res://scripts/achievement_rules.gd",
+		"res://scripts/mode_rules.gd",
 	]:
 		var src := FileAccess.get_file_as_string(path)
 		assert(src != "", "规则文件可读: " + path)
@@ -207,3 +226,41 @@ func _test_combat_bus_contract() -> void:
 	for sig in COMBAT_BUS_SIGNALS:
 		assert(bus.has_signal(sig), "CombatBus 14 信号契约: " + sig)
 	bus.free()
+
+
+func _test_phase2() -> void:
+	# player 输入适配：动作名映射 p1/p2 原样。
+	assert(PI_.action_name(1, "jump") == "jump", "P1 动作名")
+	assert(PI_.action_name(2, "jump") == "p2_jump", "P2 动作名")
+	assert(PI_.action_name(2, "move_left") == "p2_move_left", "P2 移动动作名")
+	# mode 纯规则边界。
+	assert(MR.challenge_time_tick({}, 5.0, 1.0)["ended"] == false, "无时限挑战不结束")
+	assert(MR.challenge_time_tick({"time_limit": 10.0, "survive": true}, 9.5, 1.0)["win"],
+		"生存挑战到时算赢")
+	assert(not MR.challenge_kill_target_reached({}, 99), "无击倒目标不达成")
+	assert(MR.challenge_kill_target_reached({"kill_target": 10}, 10), "击倒目标达成")
+	assert(MR.endless_weather_due(6) and not MR.endless_weather_due(1)
+		and not MR.endless_weather_due(5), "无尽换天气波次")
+	assert(MR.format_time(125.0) == "2:05", "用时文案")
+	# is_crit 归位后原式不变。
+	assert(DR.is_crit(6, false, false), "伤害≥6 暴击")
+	assert(DR.is_crit(2, true, true), "近战击杀暴击")
+	assert(not DR.is_crit(2, false, true), "子弹小伤害击杀不暴击")
+	# 音效端口注入转发 + 注入 null no-op。
+	var fake := FakeSound.new()
+	Port.set_override_for_test("Sound", fake)
+	Port.play_sound("hit", -4.0, 0.0)
+	Port.play_music("street")
+	Port.vibrate(50)
+	assert(fake.calls == [["play", "hit", -4.0, 0.0], ["music", "street"], ["vibrate", 50]],
+		"音效端口转发假节点: %s" % str(fake.calls))
+	Port.set_override_for_test("Sound", null)
+	Port.play_sound("hit")
+	assert(fake.calls.size() == 3, "注入 null 时音效 no-op 不回落")
+	Port.clear_overrides_for_test()
+	fake.free()
+	# 战斗/应用侧不再直连 SoundKit（settings 曲目控制除外）。
+	for path in ["res://scripts/player.gd", "res://scripts/game.gd",
+			"res://scripts/zombie.gd", "res://scripts/boss.gd", "res://scripts/fx.gd"]:
+		assert(not FileAccess.get_file_as_string(path).contains("SoundKit."),
+			path + " 应经 PresentationPort 发音效")

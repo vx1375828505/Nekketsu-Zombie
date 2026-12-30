@@ -110,7 +110,7 @@ func add_coins(amount: int) -> void:
 	var r := EconomyRules.add_coins_result(coins, total_earned, amount)
 	if not bool(r["ok"]):
 		return
-	SoundKit.play("coin", -8.0, 0.02)
+	PresentationPort.play_sound("coin", -8.0, 0.02)
 	coins = int(r["coins"])
 	total_earned = int(r["total_earned"])
 	coins_changed.emit(coins)
