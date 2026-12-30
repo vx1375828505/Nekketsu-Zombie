@@ -38,9 +38,9 @@
 | 第 3 关 | `city1` / `city1_pale` | 暴走族聚集地（天台/总部） | 1280×720 镜像图 + 旧 480×270 | 原创补齐 | **缺失** | 真无缝循环天台霓虹铁网分层 + 雷暴(`storm`)/龙卷风(`tornado`)氛围层 |
 | 第 4 关 | `factory` | 白岳制药工厂（商店街/地下实验室） | 1280×720 镜像图 + 旧 480×270 | 原创补齐 | **缺失** | 真无缝循环工业厂房与培养槽实验室分层 + 毒雾(`toxic_fog`)/地震(`quake`)变体 |
 | 第 5 关 | `city3` / `city3_pale` | 终章·工厂深处 | 1280×720 镜像图 + 旧 480×270 | 原创补齐 | **缺失** | 真无缝循环终局废墟核心分层 + 烈日火雨(`heatwave`)/雷雨(`storm`)变体 |
-| 续章 6 | `subway` | 废弃地铁站台 | 仅 4 个占位 SVG (0.8–2.7KB) + 480×270 `bg_full.png` | 原创补齐 | **缺失（高优）** | 全新 HD-2D 无缝分层：隧道壁/废弃电车/立柱遮挡/湿滑站台地面 |
-| 续章 7 | `hospital` | 废墟医院病房 | 仅 4 个占位 SVG (0.5–2.8KB) + 480×270 `bg_full.png` | 原创补齐 | **缺失（高优）** | 全新 HD-2D 无缝分层：走廊深处/病床隔离帘/警示灯前景/地砖反光 |
-| 续章 8 | `harbor` | 暴雨港口码头 | 仅 4 个占位 SVG (0.6–3.4KB) + 480×270 `bg_full.png` | 原创补齐 | **缺失（高优）** | 全新 HD-2D 无缝分层：夜海天空/远景吊机/集装箱群/湿滑码头路面 |
+| 续章 6 | `subway` | 废弃地铁站台 | 仅 4 个占位 SVG (0.8–2.7KB) + 480×270 `bg_full.png` | 原创补齐 | **已补基准图（Batch 2，待补无缝分层）** | `batch2_npcs_stages/stages/subway_hd2d.webp` (1280×720) |
+| 续章 7 | `hospital` | 废墟医院病房 | 仅 4 个占位 SVG (0.5–2.8KB) + 480×270 `bg_full.png` | 原创补齐 | **已补基准图（Batch 2，待补无缝分层）** | `batch2_npcs_stages/stages/hospital_hd2d.webp` (960×540) |
+| 续章 8 | `harbor` | 暴雨港口码头 | 仅 4 个占位 SVG (0.6–3.4KB) + 480×270 `bg_full.png` | 原创补齐 | **已补基准图（Batch 2，待补无缝分层）** | `batch2_npcs_stages/stages/harbor_hd2d.webp` (960×540) |
 
 ---
 
@@ -51,12 +51,12 @@
 | `xiaoxue` | 小雪 | 1.5KB 占位 SVG | **已补（Batch 1）** | `art_references/gemini_noncombat/batch1_npc_props/npc_portraits/xiaoxue_hd2d.webp` (512×512) |
 | `shiradake` | 白岳（会长/社长） | 1.6KB 占位 SVG | **已补（Batch 1）** | `art_references/gemini_noncombat/batch1_npc_props/npc_portraits/shiradake_hd2d.webp` (512×512) |
 | `bosozoku_sub` | 暴走族干部 | 1.6KB 占位 SVG | **已补（Batch 1）** | `art_references/gemini_noncombat/batch1_npc_props/npc_portraits/bosozoku_sub_hd2d.webp` (512×512) |
-| `butcher` | 丧尸屠夫（食堂大叔） | 1.5KB 占位 SVG | **缺失（Batch 2）** | 待补 512×512 HD-2D 对话立绘 |
-| `cyborg` | 改造人/鬼冢改造体 | 1.5KB 占位 SVG | **缺失（Batch 2）** | 待补 512×512 HD-2D 对话立绘 |
-| `dock_boss` | 码头老大 | 1.6KB 占位 SVG | **缺失（Batch 2）** | 待补 512×512 HD-2D 对话立绘 |
-| `nurse` | 医院护士 | 1.7KB 占位 SVG | **缺失（Batch 2）** | 待补 512×512 HD-2D 对话立绘 |
-| `civilian` | 幸存市民 | 1.4KB 占位 SVG | **缺失（Batch 2）** | 待补 512×512 HD-2D 对话立绘 |
-| `mystery` | 神秘剪影人 | 0.6KB 占位 SVG | **缺失（Batch 2）** | 待补 512×512 HD-2D 对话立绘 |
+| `butcher` | 丧尸屠夫（食堂大叔） | 1.5KB 占位 SVG | **已补（Batch 2）** | `batch2_npcs_stages/npc_portraits/butcher_hd2d.webp` (512×512) |
+| `cyborg` | 改造人/鬼冢改造体 | 1.5KB 占位 SVG | **已补（Batch 2）** | `batch2_npcs_stages/npc_portraits/cyborg_hd2d.webp` (512×512) |
+| `dock_boss` | 码头老大 | 1.6KB 占位 SVG | **已补（Batch 2）** | `batch2_npcs_stages/npc_portraits/dock_boss_hd2d.webp` (512×512) |
+| `nurse` | 医院护士 | 1.7KB 占位 SVG | **已补（Batch 2）** | `batch2_npcs_stages/npc_portraits/nurse_hd2d.webp` (512×512) |
+| `civilian` | 幸存市民 | 1.4KB 占位 SVG | **已补（Batch 2）** | `batch2_npcs_stages/npc_portraits/civilian_hd2d.webp` (512×512) |
+| `mystery` | 神秘剪影人 | 0.6KB 占位 SVG | **已补（Batch 2）** | `batch2_npcs_stages/npc_portraits/mystery_hd2d.webp` (512×512) |
 
 ---
 
@@ -87,3 +87,7 @@
    - NPC 对话立绘 3 枚（512×512 RGB WebP，`unique_frames=1` 静态立绘）：`xiaoxue`（小雪）、`shiradake`（白岳）、`bosozoku_sub`（暴走族干部），均 100% 原创自产、完整解码通过。
    - 可破坏场景物双态透明图集 4 枚（RGBA WebP，脚底居中锚点 `[0.5, 1.0]`，`planned_frames=2 / unique_frames=2`：`intact` + `damaged`）：`vending_machine`（512×256）、`trash_can`（384×192）、`crate`（384×192）、`barrel`（384×192），均 0 洋红残边、完整解码通过。
    - 预览图：`batch1_contact_sheet.webp`（880×352）。
+5. **Batch 2 已补齐（2026-12-29，PR #35）**：
+   - `art_references/gemini_noncombat/batch2_npcs_stages/npc_portraits/`：补齐剩余 6 张 NPC 对话立绘（`butcher` / `cyborg` / `dock_boss` / `nurse` / `civilian` / `mystery`，512×512 HD-2D WebP，`story_data.gd` 9/9 全部收口）。
+   - `art_references/gemini_noncombat/batch2_npcs_stages/stages/`：补齐续章 3 关 HD-2D 基准横版场景（`subway_hd2d.webp` 1280×720、`hospital_hd2d.webp` 960×540、`harbor_hd2d.webp` 960×540）。
+   - 预览图与清单：`batch2_npc_contact_sheet.webp`（832×600）、`batch2_stages_contact_sheet.webp`（768×456）、`batch2_manifest.json`（全量 Git Blob SHA1 校验通过）。
