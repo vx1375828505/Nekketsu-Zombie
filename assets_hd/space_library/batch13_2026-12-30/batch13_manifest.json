@@ -1,0 +1,1696 @@
+{
+ "batch": "batch13_2026-12-30",
+ "source": "生图空间 re-xie-sang-shi-sheng-tu-kong-jian id518-561",
+ "description": "11角色×4动作中间关键帧(victory_mid/throw_mid/crouch_mid/land_mid)共44张,深灰底原图+透明版,正常比例非Q版(kid儿童比例),朝右为主(victory部分近正面)",
+ "count": 44,
+ "raw_size": [
+  1152,
+  2048
+ ],
+ "method": "深灰底连通域抠图: border-median bg, neutral candidate, edge-connected removal, 2px feather, original size RGBA WebP q90; 四角alpha逐张校验=0",
+ "matte_bad": [],
+ "animation_spec": [
+  {
+   "action": "victory",
+   "frames": 16,
+   "fps": 24,
+   "this_batch": "victory_mid 中间关键帧1张/角色"
+  },
+  {
+   "action": "throw",
+   "frames": 16,
+   "fps": 24,
+   "this_batch": "throw_mid 中间关键帧1张/角色"
+  },
+  {
+   "action": "crouch",
+   "frames": 8,
+   "fps": 12,
+   "this_batch": "crouch_mid 中间关键帧1张/角色"
+  },
+  {
+   "action": "land",
+   "frames": 16,
+   "fps": 24,
+   "this_batch": "land_mid 中间关键帧1张/角色"
+  }
+ ],
+ "anchor": "脚底/图底中心",
+ "logical_cell": [
+  112,
+  96
+ ],
+ "cell_anchor": [
+  48,
+  80
+ ],
+ "assembly_notes": "透明版保留原画布1152x2048勿裁切,整画布等比缩放后按锚点对齐,勿按alpha_bbox对齐(land/victory腾空或横展姿势为动作本身);pompadour_land与thunder_dash_victory alpha贴满左右缘注意裁切",
+ "visual_qa": {
+  "pompadour": "蓝黄外套短碎发白鞋对版,四姿势批内一致;crouch发色偏棕、发型更蓬;land双臂横展alpha贴满画布左右缘,拼装注意边缘裁切风险",
+  "fighter": "红道服黑裤赤脚无头巾对版;crouch道服偏暗红;land左裤腿变白灰(漂移)",
+  "sprinter": "蓝白运动服蓝长裤白鞋对版;victory黑发、其余蓝发,crouch/land多蓝头带;victory为奔跑举拳非站立庆祝",
+  "tank": "大胡子灰甲对版;victory须发灰白显老、其余深色胡须,crouch/land甲更厚重;throw举轮胎(搞笑投掷物)",
+  "bosozoku": "紫发紫黑长衣木刀对版,批内一致;throw木刀在腰间、手抛小球;land长衣呈披风状",
+  "kid": "纸箱盔黄短裤红披风凉鞋对版,儿童比例;crouch明显像素画风且更Q版(与批内画风不一致);land上衣变红无袖;throw抱蓝球",
+  "thunder_courier": "橙黄外套青围巾背包对版,批内一致;land左裤腿变白灰(漂移);victory/throw/crouch带纸箱道具",
+  "thunder_fist": "红道服红头巾黑裤赤脚对版;crouch/land变无袖破损道服,victory/throw为长袖;land单膝跪地",
+  "thunder_dash": "青蓝卫衣白短裤蓝鞋对版;victory头身比偏Q、卫衣偏青且双臂贴满画布左右缘;crouch黑发、其余蓝青刺发,卫衣色深浅漂移",
+  "thunder_guard": "黄盔橙背心对版;crouch/land多战术护膝黑手套、体型更壮;victory/crouch持警棍",
+  "thunder_crow": "黑马尾紫长衣木刀对版,批内一致;crouch小腿多绷带;land马尾与衣摆动态夸张"
+ },
+ "residual": [
+  "形象漂移见visual_qa,待Dot判断重生或接受;重点:kid_crouch像素画风、fighter_land/thunder_courier_land单裤腿白灰、tank_victory灰白须发、sprinter发色/头带、thunder_fist袖型、thunder_dash_victory偏Q",
+  "本批每动作仅mid中间帧,全帧需与既有起止帧插值/补帧,由Codex组装侧处理",
+  "只美术不拼装不合main不发版,交Codex组装/Dot终审"
+ ],
+ "files": [
+  {
+   "src": "batch13_2026-12-30/hero/pompadour_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/pompadour_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 165798,
+   "bg_median": [
+    64,
+    64,
+    64
+   ],
+   "alpha_coverage_pct": 32.64,
+   "alpha_bbox": [
+    198,
+    81,
+    1018,
+    1985
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "victory_mid",
+   "raw": "hero/pompadour_victory_mid.webp",
+   "transparent": "transparent/hero/pompadour_victory_mid.webp",
+   "raw_bytes": 243530,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/pompadour_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/pompadour_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 206306,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 34.11,
+   "alpha_bbox": [
+    104,
+    92,
+    1003,
+    1958
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "throw_mid",
+   "raw": "hero/pompadour_throw_mid.webp",
+   "transparent": "transparent/hero/pompadour_throw_mid.webp",
+   "raw_bytes": 288380,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/pompadour_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/pompadour_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 209706,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 46.35,
+   "alpha_bbox": [
+    116,
+    184,
+    1048,
+    1915
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "crouch_mid",
+   "raw": "hero/pompadour_crouch_mid.webp",
+   "transparent": "transparent/hero/pompadour_crouch_mid.webp",
+   "raw_bytes": 320002,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/pompadour_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/pompadour_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 172180,
+   "bg_median": [
+    43,
+    43,
+    43
+   ],
+   "alpha_coverage_pct": 33.51,
+   "alpha_bbox": [
+    0,
+    408,
+    1151,
+    1810
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "land_mid",
+   "raw": "hero/pompadour_land_mid.webp",
+   "transparent": "transparent/hero/pompadour_land_mid.webp",
+   "raw_bytes": 273164,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/fighter_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/fighter_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 143902,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 30.83,
+   "alpha_bbox": [
+    122,
+    121,
+    987,
+    1974
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "victory_mid",
+   "raw": "hero/fighter_victory_mid.webp",
+   "transparent": "transparent/hero/fighter_victory_mid.webp",
+   "raw_bytes": 220846,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/fighter_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/fighter_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 212056,
+   "bg_median": [
+    49,
+    49,
+    49
+   ],
+   "alpha_coverage_pct": 37.66,
+   "alpha_bbox": [
+    58,
+    159,
+    1142,
+    1928
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "throw_mid",
+   "raw": "hero/fighter_throw_mid.webp",
+   "transparent": "transparent/hero/fighter_throw_mid.webp",
+   "raw_bytes": 299370,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/fighter_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/fighter_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 147030,
+   "bg_median": [
+    65,
+    65,
+    65
+   ],
+   "alpha_coverage_pct": 37.92,
+   "alpha_bbox": [
+    115,
+    391,
+    1059,
+    1886
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "crouch_mid",
+   "raw": "hero/fighter_crouch_mid.webp",
+   "transparent": "transparent/hero/fighter_crouch_mid.webp",
+   "raw_bytes": 220348,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/fighter_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/fighter_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 179786,
+   "bg_median": [
+    41,
+    41,
+    41
+   ],
+   "alpha_coverage_pct": 33.64,
+   "alpha_bbox": [
+    59,
+    323,
+    1081,
+    1764
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "land_mid",
+   "raw": "hero/fighter_land_mid.webp",
+   "transparent": "transparent/hero/fighter_land_mid.webp",
+   "raw_bytes": 268728,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/sprinter_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/sprinter_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 160836,
+   "bg_median": [
+    49,
+    49,
+    49
+   ],
+   "alpha_coverage_pct": 29.06,
+   "alpha_bbox": [
+    51,
+    124,
+    1049,
+    1952
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "victory_mid",
+   "raw": "hero/sprinter_victory_mid.webp",
+   "transparent": "transparent/hero/sprinter_victory_mid.webp",
+   "raw_bytes": 226640,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/sprinter_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/sprinter_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 199710,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 32.0,
+   "alpha_bbox": [
+    31,
+    153,
+    1123,
+    1905
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "throw_mid",
+   "raw": "hero/sprinter_throw_mid.webp",
+   "transparent": "transparent/hero/sprinter_throw_mid.webp",
+   "raw_bytes": 279354,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/sprinter_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/sprinter_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 219654,
+   "bg_median": [
+    65,
+    65,
+    65
+   ],
+   "alpha_coverage_pct": 41.63,
+   "alpha_bbox": [
+    62,
+    286,
+    1125,
+    1829
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "crouch_mid",
+   "raw": "hero/sprinter_crouch_mid.webp",
+   "transparent": "transparent/hero/sprinter_crouch_mid.webp",
+   "raw_bytes": 328722,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/sprinter_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/sprinter_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 214666,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 34.43,
+   "alpha_bbox": [
+    21,
+    291,
+    1136,
+    1906
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "land_mid",
+   "raw": "hero/sprinter_land_mid.webp",
+   "transparent": "transparent/hero/sprinter_land_mid.webp",
+   "raw_bytes": 309480,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/tank_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/tank_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 161564,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 32.3,
+   "alpha_bbox": [
+    55,
+    150,
+    1098,
+    1946
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "victory_mid",
+   "raw": "hero/tank_victory_mid.webp",
+   "transparent": "transparent/hero/tank_victory_mid.webp",
+   "raw_bytes": 230106,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/tank_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/tank_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 180122,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 30.72,
+   "alpha_bbox": [
+    120,
+    182,
+    1007,
+    1895
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "throw_mid",
+   "raw": "hero/tank_throw_mid.webp",
+   "transparent": "transparent/hero/tank_throw_mid.webp",
+   "raw_bytes": 255328,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/tank_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/tank_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 222822,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 38.86,
+   "alpha_bbox": [
+    83,
+    385,
+    1074,
+    1870
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "crouch_mid",
+   "raw": "hero/tank_crouch_mid.webp",
+   "transparent": "transparent/hero/tank_crouch_mid.webp",
+   "raw_bytes": 328082,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/tank_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/tank_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 184728,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 39.85,
+   "alpha_bbox": [
+    42,
+    415,
+    1113,
+    1765
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "land_mid",
+   "raw": "hero/tank_land_mid.webp",
+   "transparent": "transparent/hero/tank_land_mid.webp",
+   "raw_bytes": 281664,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/bosozoku_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/bosozoku_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 202464,
+   "bg_median": [
+    61,
+    61,
+    61
+   ],
+   "alpha_coverage_pct": 42.29,
+   "alpha_bbox": [
+    125,
+    29,
+    1003,
+    2006
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "victory_mid",
+   "raw": "hero/bosozoku_victory_mid.webp",
+   "transparent": "transparent/hero/bosozoku_victory_mid.webp",
+   "raw_bytes": 298334,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/bosozoku_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/bosozoku_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 221706,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 41.1,
+   "alpha_bbox": [
+    49,
+    120,
+    1134,
+    1927
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "throw_mid",
+   "raw": "hero/bosozoku_throw_mid.webp",
+   "transparent": "transparent/hero/bosozoku_throw_mid.webp",
+   "raw_bytes": 322812,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/bosozoku_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/bosozoku_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 175294,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 38.59,
+   "alpha_bbox": [
+    22,
+    297,
+    1130,
+    1814
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "crouch_mid",
+   "raw": "hero/bosozoku_crouch_mid.webp",
+   "transparent": "transparent/hero/bosozoku_crouch_mid.webp",
+   "raw_bytes": 272958,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/bosozoku_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/bosozoku_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 183224,
+   "bg_median": [
+    73,
+    73,
+    72
+   ],
+   "alpha_coverage_pct": 30.41,
+   "alpha_bbox": [
+    49,
+    392,
+    1120,
+    1721
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "land_mid",
+   "raw": "hero/bosozoku_land_mid.webp",
+   "transparent": "transparent/hero/bosozoku_land_mid.webp",
+   "raw_bytes": 269200,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/kid_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/kid_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 142062,
+   "bg_median": [
+    43,
+    43,
+    43
+   ],
+   "alpha_coverage_pct": 35.42,
+   "alpha_bbox": [
+    51,
+    327,
+    1118,
+    1734
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "victory_mid",
+   "raw": "hero/kid_victory_mid.webp",
+   "transparent": "transparent/hero/kid_victory_mid.webp",
+   "raw_bytes": 215940,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/kid_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/kid_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 159280,
+   "bg_median": [
+    51,
+    51,
+    50
+   ],
+   "alpha_coverage_pct": 36.97,
+   "alpha_bbox": [
+    20,
+    374,
+    1140,
+    1768
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "throw_mid",
+   "raw": "hero/kid_throw_mid.webp",
+   "transparent": "transparent/hero/kid_throw_mid.webp",
+   "raw_bytes": 249310,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/kid_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/kid_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 72990,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 27.01,
+   "alpha_bbox": [
+    112,
+    606,
+    1020,
+    1755
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "crouch_mid",
+   "raw": "hero/kid_crouch_mid.webp",
+   "transparent": "transparent/hero/kid_crouch_mid.webp",
+   "raw_bytes": 159074,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/kid_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/kid_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 171516,
+   "bg_median": [
+    66,
+    68,
+    68
+   ],
+   "alpha_coverage_pct": 33.12,
+   "alpha_bbox": [
+    74,
+    393,
+    1052,
+    1711
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "land_mid",
+   "raw": "hero/kid_land_mid.webp",
+   "transparent": "transparent/hero/kid_land_mid.webp",
+   "raw_bytes": 259902,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_courier_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_courier_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 179796,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 29.38,
+   "alpha_bbox": [
+    49,
+    66,
+    1087,
+    1999
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "victory_mid",
+   "raw": "hero/thunder_courier_victory_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_victory_mid.webp",
+   "raw_bytes": 256162,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_courier_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_courier_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 179166,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 28.94,
+   "alpha_bbox": [
+    36,
+    371,
+    1137,
+    1736
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "throw_mid",
+   "raw": "hero/thunder_courier_throw_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_throw_mid.webp",
+   "raw_bytes": 256286,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_courier_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_courier_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 180908,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 45.3,
+   "alpha_bbox": [
+    62,
+    280,
+    1077,
+    1808
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "crouch_mid",
+   "raw": "hero/thunder_courier_crouch_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_crouch_mid.webp",
+   "raw_bytes": 275540,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_courier_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_courier_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 245924,
+   "bg_median": [
+    42,
+    42,
+    42
+   ],
+   "alpha_coverage_pct": 37.47,
+   "alpha_bbox": [
+    56,
+    227,
+    1116,
+    1874
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "land_mid",
+   "raw": "hero/thunder_courier_land_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_land_mid.webp",
+   "raw_bytes": 337544,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_fist_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_fist_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 151420,
+   "bg_median": [
+    71,
+    71,
+    71
+   ],
+   "alpha_coverage_pct": 34.95,
+   "alpha_bbox": [
+    227,
+    46,
+    973,
+    2015
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "victory_mid",
+   "raw": "hero/thunder_fist_victory_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_victory_mid.webp",
+   "raw_bytes": 214762,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_fist_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_fist_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 207900,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 42.04,
+   "alpha_bbox": [
+    52,
+    175,
+    1104,
+    1925
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "throw_mid",
+   "raw": "hero/thunder_fist_throw_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_throw_mid.webp",
+   "raw_bytes": 300782,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_fist_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_fist_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 135002,
+   "bg_median": [
+    62,
+    62,
+    62
+   ],
+   "alpha_coverage_pct": 34.92,
+   "alpha_bbox": [
+    114,
+    376,
+    1029,
+    1792
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "crouch_mid",
+   "raw": "hero/thunder_fist_crouch_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_crouch_mid.webp",
+   "raw_bytes": 208080,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_fist_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_fist_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 204664,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 39.06,
+   "alpha_bbox": [
+    39,
+    346,
+    1114,
+    1735
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "land_mid",
+   "raw": "hero/thunder_fist_land_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_land_mid.webp",
+   "raw_bytes": 293358,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_dash_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_dash_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 174934,
+   "bg_median": [
+    49,
+    49,
+    49
+   ],
+   "alpha_coverage_pct": 33.64,
+   "alpha_bbox": [
+    0,
+    169,
+    1151,
+    1939
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "victory_mid",
+   "raw": "hero/thunder_dash_victory_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_victory_mid.webp",
+   "raw_bytes": 263258,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_dash_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_dash_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 218822,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 35.2,
+   "alpha_bbox": [
+    67,
+    129,
+    1099,
+    1959
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "throw_mid",
+   "raw": "hero/thunder_dash_throw_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_throw_mid.webp",
+   "raw_bytes": 296442,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_dash_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_dash_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 180100,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 36.17,
+   "alpha_bbox": [
+    69,
+    452,
+    1086,
+    1829
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "crouch_mid",
+   "raw": "hero/thunder_dash_crouch_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_crouch_mid.webp",
+   "raw_bytes": 293614,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_dash_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_dash_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 200810,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 32.48,
+   "alpha_bbox": [
+    23,
+    267,
+    1136,
+    1892
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "land_mid",
+   "raw": "hero/thunder_dash_land_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_land_mid.webp",
+   "raw_bytes": 282758,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_guard_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_guard_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 164990,
+   "bg_median": [
+    42,
+    42,
+    42
+   ],
+   "alpha_coverage_pct": 34.88,
+   "alpha_bbox": [
+    142,
+    96,
+    1041,
+    1971
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "victory_mid",
+   "raw": "hero/thunder_guard_victory_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_victory_mid.webp",
+   "raw_bytes": 246212,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_guard_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_guard_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 167988,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 32.47,
+   "alpha_bbox": [
+    27,
+    263,
+    1142,
+    1862
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "throw_mid",
+   "raw": "hero/thunder_guard_throw_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_throw_mid.webp",
+   "raw_bytes": 233660,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_guard_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_guard_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 167820,
+   "bg_median": [
+    42,
+    42,
+    42
+   ],
+   "alpha_coverage_pct": 37.47,
+   "alpha_bbox": [
+    71,
+    317,
+    1132,
+    1776
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "crouch_mid",
+   "raw": "hero/thunder_guard_crouch_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_crouch_mid.webp",
+   "raw_bytes": 240050,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_guard_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_guard_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 223500,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 47.23,
+   "alpha_bbox": [
+    18,
+    314,
+    1126,
+    1896
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "land_mid",
+   "raw": "hero/thunder_guard_land_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_land_mid.webp",
+   "raw_bytes": 341724,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_crow_victory_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_crow_victory_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 187946,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 38.77,
+   "alpha_bbox": [
+    177,
+    44,
+    1089,
+    2008
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "victory_mid",
+   "raw": "hero/thunder_crow_victory_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_victory_mid.webp",
+   "raw_bytes": 268024,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_crow_throw_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_crow_throw_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 195126,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 36.9,
+   "alpha_bbox": [
+    90,
+    163,
+    1074,
+    1911
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "throw_mid",
+   "raw": "hero/thunder_crow_throw_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_throw_mid.webp",
+   "raw_bytes": 279688,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_crow_crouch_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_crow_crouch_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 159502,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 40.92,
+   "alpha_bbox": [
+    41,
+    251,
+    1119,
+    1827
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "crouch_mid",
+   "raw": "hero/thunder_crow_crouch_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_crouch_mid.webp",
+   "raw_bytes": 232202,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  },
+  {
+   "src": "batch13_2026-12-30/hero/thunder_crow_land_mid.webp",
+   "dst": "batch13_2026-12-30/transparent/hero/thunder_crow_land_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 195460,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 37.07,
+   "alpha_bbox": [
+    37,
+    185,
+    1127,
+    1888
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "land_mid",
+   "raw": "hero/thunder_crow_land_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_land_mid.webp",
+   "raw_bytes": 258796,
+   "raw_size": [
+    1152,
+    2048
+   ]
+  }
+ ]
+}
