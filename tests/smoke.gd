@@ -68,6 +68,7 @@ func _run() -> void:
 	_test_kid_hero()
 	_test_kid_polish()
 	_test_sprite_sheet()
+	_test_art40_sheet()
 	_test_combat_bus()
 	load("res://tests/test_system_audit.gd").run_suite(self)
 	var combat_fixes: GDScript = load("res://tests/test_combat_fixes.gd") as GDScript
@@ -2257,6 +2258,32 @@ func _make_test_sheet(dir: String, drop_anim: String = "") -> void:
 	f.store_string(JSON.stringify(info))
 	f.close()
 
+
+func _test_art40_sheet() -> void:
+	# 只走 #41 的 SpriteSheet，保留正式角色的旧帧表和挂点。
+	var dir := "res://tests/fixtures/art40/"
+	var info := SpriteSheet.load_info(dir)
+	var frames := SpriteSheet.load_frames(dir)
+	assert(frames != null, "ART40 图集加载失败")
+	if frames == null:
+		quit(1)
+		return
+	var actions := ["shoot", "walk_shoot", "jump_shoot", "crouch_shoot"]
+	for i in range(4):
+		var requested := PlayerAnimRules.pose_to_anim(900 + 10 * i, "idle", true)
+		assert(requested == actions[i] and SpriteSheet.resolve(info, requested) == requested)
+	var count := 0
+	var regions := {}
+	for action in frames.get_animation_names():
+		for i in range(frames.get_frame_count(action)):
+			var tile := frames.get_frame_texture(action, i) as AtlasTexture
+			assert(tile != null and tile.region.size == Vector2(224, 192))
+			assert(Rect2(Vector2.ZERO, tile.atlas.get_size()).encloses(tile.region))
+			assert(not regions.has(tile.region))
+			regions[tile.region] = true
+			count += 1
+	assert(count == 192 and frames.get_frame_count("crouch_shoot") == 8)
+	print("ART40: 192 hero regions, 4 shot actions, single-cell crop OK")
 
 func _test_sprite_sheet() -> void:
 	SpriteSheet.clear_cache()
