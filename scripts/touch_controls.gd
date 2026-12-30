@@ -412,22 +412,39 @@ func _in_joy_zone(pos: Vector2) -> bool:
 	return pos.x >= float(m["left"]) and pos.x <= vp.x * JOY_ZONE_WIDTH and pos.y >= JOY_ZONE_TOP + float(m["top"]) and pos.y <= vp.y - float(m["bottom"])
 
 
+# 扩大判定区重叠时，按距各自按钮中心的相对距离选中，避免主键抢走技能键。
+func _pick_touch_button(pos: Vector2) -> Control:
+	var best: Control = null
+	var score := INF
+	for group in [buttons, custom_buttons]:
+		for key in group:
+			var ctrl := key as Control
+			if not _hit(ctrl, pos):
+				continue
+			var rect := ctrl.get_global_rect()
+			var distance := pos.distance_to(rect.get_center()) / maxf(1.0, maxf(rect.size.x, rect.size.y))
+			if distance < score:
+				score = distance
+				best = ctrl
+	return best
+
+
 func _touch(ev: InputEventScreenTouch) -> void:
 	if ev.pressed:
-		# 先看是不是按在按钮上（按钮优先，避免左上角小按钮被摇杆抢走）
-		for b in buttons:
-			var info: Dictionary = buttons[b]
-			if info["index"] == -1 and _hit(b, ev.position):
-				_press_button(info, ev.index)
+		var target := _pick_touch_button(ev.position)
+		if target:
+			var custom := custom_buttons.has(target)
+			var info: Dictionary = custom_buttons[target] if custom else buttons[target]
+			if info["index"] != -1:
 				return
-		for b in custom_buttons:
-			var info: Dictionary = custom_buttons[b]
-			if info["index"] == -1 and _hit(b, ev.position):
+			if not custom:
+				_press_button(info, ev.index)
+			else:
 				info["index"] = ev.index
 				if info["style"]:
 					info["style"].bg_color = info["pressed"]
 				_on_custom_button_pressed(info["kind"])
-				return
+			return
 		# 左半屏：浮动摇杆（或设置里选「固定摇杆」则留在左下角原位）
 		if joy_index == -1 and _in_joy_zone(ev.position):
 			joy_index = ev.index

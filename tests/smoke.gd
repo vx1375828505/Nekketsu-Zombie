@@ -217,6 +217,18 @@ func _test_level1() -> void:
 	var inst = level.instantiate()
 	assert(inst != null, "level1 实例化成功")
 	root.add_child(inst)
+	var config := LevelConfig.get_level(1)
+	assert(not LevelConfig.get_wave_config(1, 4).has("segment"))
+	assert(LevelConfig.get_wave_config(1, 5).get("segment", "") == "后巷")
+	for key in ["backdrop", "backdrop2"]:
+		inst.use_backdrop(String(config[key]), 600.0, 0.0, 2400.0)
+		var bg := inst.backdrop as Backdrop
+		assert(bg.set_name == config[key])
+		assert(bg._layers.size() == 3, "Missing imported layer " + str(config[key]))
+		var mid := bg._layers[1].get_child(0) as Sprite2D
+		assert(mid.texture.resource_path.ends_with("/" + str(config[key]) + "_25d/layer_2_mid.png"))
+	var sky := load("res://assets/backgrounds/factory_25d/layer_0_sky.png") as Texture2D
+	assert(sky != null and sky.get_size() == Vector2(480, 270))
 	inst.queue_free()
 	print("level1 ok")
 

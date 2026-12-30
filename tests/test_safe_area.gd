@@ -284,6 +284,17 @@ static func _t4_touch_controls_scale_and_joy(root: Window, settings: Dictionary)
 				var dist := a.get_center().distance_to(b.get_center())
 				var min_dist := (minf(a.size.x, a.size.y) + minf(b.size.x, b.size.y)) * 0.5
 				assert(dist >= min_dist - 0.5, "no overlap %s vs %s @ %s (dist=%.1f < %.1f)" % [rects[i]["name"], rects[j]["name"], pr["name"], dist, min_dist])
+		tc.visible = true
+		for pair in [["BtnSkill2", "BtnJump"], ["BtnSkill3", "BtnSpecial"]]:
+			var skill := tc.get_node(pair[0]) as Control
+			var primary := tc.get_node(pair[1]) as Control
+			var sc := skill.get_global_rect().get_center()
+			var pc := primary.get_global_rect().get_center()
+			assert(tc._pick_touch_button(sc) == skill, "skill center " + str(pair))
+			assert(tc._pick_touch_button(pc) == primary, "primary center " + str(pair))
+			var towards := sc.direction_to(pc)
+			var edge := sc + towards * skill.get_global_rect().size.x * 0.45
+			assert(tc._pick_touch_button(edge) == skill, "skill inner edge " + str(pair))
 		# 检查左侧摇杆区拒绝挖孔与底部手势条
 		assert(not tc._in_joy_zone(Vector2(float(m["left"]) - 5.0, vp.y * 0.6)), "joy rejects left cutout")
 		assert(not tc._in_joy_zone(Vector2(vp.x * 0.2, vp.y - float(m["bottom"]) + 5.0)), "joy rejects gesture bar")

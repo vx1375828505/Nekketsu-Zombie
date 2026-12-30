@@ -226,6 +226,29 @@ func _test_source_contract() -> void:
 
 func _test_combat_bus_contract() -> void:
 	var bus: Node = load("res://scripts/combat_bus.gd").new()
+	var expected := {
+		"shot_fired": ["weapon_id", "muzzle_pos", "dir"],
+		"weapon_switched": ["weapon_id"],
+		"hit_landed": ["pos", "dmg", "melee", "crit", "kill"],
+		"counter": ["pos", "attacker", "target"],
+		"boss_enter": ["boss_id", "boss_name"],
+		"boss_charge": ["pos", "style"],
+		"weather_changed": ["weather_id"],
+		"character_applied": ["player_index", "char_id", "max_hp", "height_scale"],
+		"melee_triggered": ["player_index", "action_kind", "pos", "dir", "dmg"],
+		"skill_cast": ["player_index", "char_id", "skill_id", "pos", "dir"],
+		"player_hurt": ["player_index", "char_id", "dmg", "hp_left", "max_hp"],
+		"player_stood_up": ["player_index", "char_id", "kind"],
+		"player_died": ["player_index", "char_id", "pos"],
+		"enemy_died": ["enemy_kind", "enemy_id", "pos", "hit_kind"]
+	}
+	for entry in bus.get_signal_list():
+		var key := String(entry["name"])
+		if expected.has(key):
+			var names: Array = []
+			for arg in entry["args"]:
+				names.append(String(arg["name"]))
+			assert(names == expected[key], "CombatBus ordered parameters: " + key)
 	for sig in COMBAT_BUS_SIGNALS:
 		assert(bus.has_signal(sig), "CombatBus 14 信号契约: " + sig)
 	bus.free()
