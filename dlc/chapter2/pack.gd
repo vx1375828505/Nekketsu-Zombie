@@ -17,7 +17,7 @@ func info() -> Dictionary:
 func register() -> void:
 	# 仅当无 2.5D / 高清 / V4.0 全景资源时才注册 V3.6 4 层 SVG 回退参数，
 	# 避免在 bg_full.png 存在时把 Backdrop.SETS 的 scroll [0.85] 与 feet 222/224 覆盖回旧参数。
-	var svg_fallbacks := {
+	var svg_fallbacks: Dictionary = {
 		"subway": {
 			"feet": 212,
 			"scroll": [0.1, 0.4, 0.75, 1.0],
@@ -34,9 +34,10 @@ func register() -> void:
 			"ground": Color(0.15, 0.20, 0.23),
 		},
 	}
-	for bg_key in ["subway", "hospital", "harbor"]:
-		var bg_dir := "res://assets/backgrounds/" + bg_key
-		var has_hd := Backdrop.SETS_25D.has(bg_key) or ResourceLoader.exists(bg_dir + "/bg_hd.png") or ResourceLoader.exists(bg_dir + "/bg_full.png") or FileAccess.file_exists(bg_dir + "/bg_hd.png") or FileAccess.file_exists(bg_dir + "/bg_full.png")
+	for raw_key in ["subway", "hospital", "harbor"]:
+		var bg_key: String = String(raw_key)
+		var bg_dir: String = "res://assets/backgrounds/" + bg_key
+		var has_hd: bool = Backdrop.SETS_25D.has(bg_key) or ResourceLoader.exists(bg_dir + "/bg_hd.png") or ResourceLoader.exists(bg_dir + "/bg_full.png") or FileAccess.file_exists(bg_dir + "/bg_hd.png") or FileAccess.file_exists(bg_dir + "/bg_full.png")
 		if has_hd and Backdrop.SETS.has(bg_key):
 			continue
 		var cfg: Dictionary = svg_fallbacks[bg_key]

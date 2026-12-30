@@ -160,7 +160,7 @@ static func get_wave_config(level_index: int, wave: int) -> Dictionary:
 
 
 static func get_total_waves(level_index: int) -> int:
-	var lv := get_level(level_index)
+	var lv: Dictionary = get_level(level_index)
 	if lv.is_empty():
 		return 0
 	return int(lv.get("waves", 5))
