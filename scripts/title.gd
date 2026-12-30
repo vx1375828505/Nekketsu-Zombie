@@ -10,7 +10,7 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
-	Engine.max_fps = int(GameProfile.setting("fps_limit", 60))
+	Engine.max_fps = int(ProfilePort.setting("fps_limit", 60))
 	PackLoader.ensure_loaded()
 	PresentationPort.play_music("title")
 	PresentationPort.play_ambient("")
@@ -137,27 +137,27 @@ func _add_btn(parent: Node, text: String, col: Color, cb: Callable) -> Button:
 
 
 func _refresh_diff() -> void:
-	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+	var d: Dictionary = ProfilePort.difficulties()[ProfilePort.difficulty()]
 	_diff_btn.text = "难度：" + String(d.get("name", ""))
 
 
 func _cycle_difficulty() -> void:
-	GameProfile.cycle_difficulty()
+	ProfilePort.cycle_difficulty()
 	_refresh_diff()
-	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+	var d: Dictionary = ProfilePort.difficulties()[ProfilePort.difficulty()]
 	if press_label:
 		press_label.text = String(d.get("desc", ""))
 
 
 func _start_tutorial() -> void:
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "tutorial"
+	ProfilePort.set_mode("tutorial")
 	_go_select()
 
 
 func _start_endless() -> void:
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "endless"
+	ProfilePort.set_mode("endless")
 	_go_select()
 
 
@@ -175,8 +175,8 @@ func _open_challenges() -> void:
 	add_child(m)
 	m.picked.connect(func(id: String) -> void:
 		PackLoader.clear_active_pack()
-		GameProfile.mode = "challenge"
-		GameProfile.challenge_id = id
+		ProfilePort.set_mode("challenge")
+		ProfilePort.set_challenge_id(id)
 		_go_select())
 	m.closed.connect(func() -> void: _start_btn.grab_focus())
 
@@ -205,7 +205,7 @@ func _go_select() -> void:
 
 
 func _open_achievements() -> void:
-	var ach := get_node_or_null("/root/Achievements")
+	var ach := PresentationPort.achievements(self)
 	if ach and ach.has_method("_toggle_panel"):
 		ach._toggle_panel()
 
@@ -302,7 +302,7 @@ func _advance() -> void:
 	if not _can_advance:
 		return
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "story"
+	ProfilePort.set_mode("story")
 	_can_advance = false
 	var fx := PresentationPort.fx(self)
 	if fx:

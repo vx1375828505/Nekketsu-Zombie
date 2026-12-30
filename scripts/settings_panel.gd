@@ -171,11 +171,11 @@ func _build_audio_tab() -> void:
 func _build_gameplay_tab() -> void:
 	_add_cycle("游戏难度",
 		func() -> String:
-			var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+			var d: Dictionary = ProfilePort.difficulties()[ProfilePort.difficulty()]
 			return "%s — %s" % [String(d["name"]), String(d["desc"])],
 		func() -> void:
-			var nd := GameProfile.cycle_difficulty()
-			var d: Dictionary = GameProfile.DIFFICULTIES[nd]
+			var nd := ProfilePort.cycle_difficulty()
+			var d: Dictionary = ProfilePort.difficulties()[nd]
 			_flash_status("难度已切换为「%s」（下波/新关卡生效）" % String(d["name"])))
 	_add_toggle("打击顿帧", "hitstop", true, "重击与破招时短暂定帧，增强街机格斗打击感")
 	_add_toggle("破招黑白闪帧", "impact_frames", true, "暴击/破招/觉醒终结瞬间的漫画高对比闪帧")
@@ -186,33 +186,33 @@ func _build_gameplay_tab() -> void:
 func _build_controls_tab() -> void:
 	_add_cycle("触控按键大小",
 		func() -> String:
-			var s := float(GameProfile.setting("btn_scale", 1.0))
+			var s := float(ProfilePort.setting("btn_scale", 1.0))
 			for e in BTN_SCALES:
 				if absf(float(e[0]) - s) < 0.02:
 					return String(e[1])
 			return "中 (100%)",
 		func() -> void:
-			var s := float(GameProfile.setting("btn_scale", 1.0))
+			var s := float(ProfilePort.setting("btn_scale", 1.0))
 			var i := 1
 			for k in BTN_SCALES.size():
 				if absf(float(BTN_SCALES[k][0]) - s) < 0.02:
 					i = k
-			GameProfile.set_setting("btn_scale", float(BTN_SCALES[(i + 1) % BTN_SCALES.size()][0]))
+			ProfilePort.set_setting("btn_scale", float(BTN_SCALES[(i + 1) % BTN_SCALES.size()][0]))
 			_sync_controls())
 	_add_cycle("按键透明度",
 		func() -> String:
-			var a := float(GameProfile.setting("btn_opacity", 0.9))
+			var a := float(ProfilePort.setting("btn_opacity", 0.9))
 			for e in BTN_OPACITIES:
 				if absf(float(e[0]) - a) < 0.03:
 					return String(e[1])
 			return "90%",
 		func() -> void:
-			var a := float(GameProfile.setting("btn_opacity", 0.9))
+			var a := float(ProfilePort.setting("btn_opacity", 0.9))
 			var i := 2
 			for k in BTN_OPACITIES.size():
 				if absf(float(BTN_OPACITIES[k][0]) - a) < 0.03:
 					i = k
-			GameProfile.set_setting("btn_opacity", float(BTN_OPACITIES[(i + 1) % BTN_OPACITIES.size()][0]))
+			ProfilePort.set_setting("btn_opacity", float(BTN_OPACITIES[(i + 1) % BTN_OPACITIES.size()][0]))
 			_sync_controls())
 	_add_toggle("固定摇杆位置", "joy_fixed", false, "关 = 左半屏随手浮动摇杆；开 = 固定在左下角", func() -> void: _sync_controls())
 	_add_toggle("手机震动反馈", "vibrate", true, "暴击、觉醒与受击时触发手机触觉震动")
@@ -221,45 +221,45 @@ func _build_controls_tab() -> void:
 func _build_graphics_tab() -> void:
 	_add_cycle("画质预设",
 		func() -> String:
-			var q := String(GameProfile.setting("quality", "high"))
+			var q := String(ProfilePort.setting("quality", "high"))
 			for e in QUALITY_MODES:
 				if String(e[0]) == q:
 					return String(e[1])
 			return String(QUALITY_MODES[0][1]),
 		func() -> void:
-			var q := String(GameProfile.setting("quality", "high"))
+			var q := String(ProfilePort.setting("quality", "high"))
 			var i := 0
 			for k in QUALITY_MODES.size():
 				if String(QUALITY_MODES[k][0]) == q:
 					i = k
 			var nq := String(QUALITY_MODES[(i + 1) % QUALITY_MODES.size()][0])
-			GameProfile.set_setting("quality", nq)
+			ProfilePort.set_setting("quality", nq)
 			if nq == "low":
-				GameProfile.set_setting("hd2d_lighting", false)
-				GameProfile.set_setting("bloom", false)
+				ProfilePort.set_setting("hd2d_lighting", false)
+				ProfilePort.set_setting("bloom", false)
 			elif nq == "high":
-				GameProfile.set_setting("hd2d_lighting", true)
-				GameProfile.set_setting("bloom", true)
+				ProfilePort.set_setting("hd2d_lighting", true)
+				ProfilePort.set_setting("bloom", true)
 			else:
-				GameProfile.set_setting("hd2d_lighting", true)
-				GameProfile.set_setting("bloom", false)
+				ProfilePort.set_setting("hd2d_lighting", true)
+				ProfilePort.set_setting("bloom", false)
 			_sync_graphics()
 			switch_tab("graphics"))
 	_add_toggle("HD-2D 光影与前景视差", "hd2d_lighting", true, "开启霓虹/灯笼动态氛围光晕与 2.5D 前景高速视差剪影", func() -> void: _sync_graphics())
 	_add_toggle("霓虹与特效辉光", "bloom", true, "HD-2D 霓虹灯牌、路灯与技能打击感加强辉光", func() -> void: _sync_graphics())
 	_add_cycle("帧率上限",
-		func() -> String: return "%d FPS" % int(GameProfile.setting("fps_limit", 60)),
+		func() -> String: return "%d FPS" % int(ProfilePort.setting("fps_limit", 60)),
 		func() -> void:
-			var cur := int(GameProfile.setting("fps_limit", 60))
+			var cur := int(ProfilePort.setting("fps_limit", 60))
 			var nxt := 30 if cur >= 60 else 60
-			GameProfile.set_setting("fps_limit", nxt)
+			ProfilePort.set_setting("fps_limit", nxt)
 			Engine.max_fps = nxt
 			_flash_status("帧率上限已设为 %d FPS" % nxt))
 	_add_toggle("显示实时 FPS", "show_fps", false, "在战斗画面右上角显示当前帧率", func() -> void: _sync_hud())
 
 
 func _build_data_tab() -> void:
-	var st: Dictionary = GameProfile.data().get("stats", {})
+	var st: Dictionary = ProfilePort.data().get("stats", {})
 	var mins := int(float(st.get("play_time", 0.0)) / 60.0)
 	var summary := Label.new()
 	summary.text = "当前存档战绩：累计击杀 %d  ·  最高连击 %d  ·  通关 %d 次  ·  游玩 %d 分钟" % [
@@ -270,16 +270,16 @@ func _build_data_tab() -> void:
 	_content_box.add_child(summary)
 
 	_add_action("恢复默认设置", "仅重置声音/画质/操作设置，保留关卡与角色存档", Color(0.25, 0.58, 0.92), func() -> void:
-		GameProfile.reset_settings()
+		ProfilePort.reset_settings()
 		_sync_audio()
 		_sync_controls()
 		_sync_graphics()
 		_sync_hud()
-		Engine.max_fps = int(GameProfile.setting("fps_limit", 60))
+		Engine.max_fps = int(ProfilePort.setting("fps_limit", 60))
 		_flash_status("已恢复全部默认设置"))
 
 	_add_action("重置新手教学", "下次进入第 1 关时重新触发操作引导", Color(0.32, 0.72, 0.48), func() -> void:
-		GameProfile.reset_tutorial()
+		ProfilePort.reset_tutorial()
 		_flash_status("新手教学状态已重置"))
 
 	var wipe_row := _make_row("清除全部存档")
@@ -293,7 +293,7 @@ func _build_data_tab() -> void:
 			PresentationPort.play_sound("ui_back", -2.0, 0.0)
 			return
 		_wipe_armed = false
-		GameProfile.reset_all()
+		ProfilePort.reset_all()
 		_sync_audio()
 		_sync_controls()
 		_sync_graphics()
@@ -322,7 +322,7 @@ func _add_slider(label_text: String, key: String, def_v: float, on_change: Calla
 	sl.min_value = 0.0
 	sl.max_value = 1.0
 	sl.step = 0.05
-	sl.value = float(GameProfile.setting(key, def_v))
+	sl.value = float(ProfilePort.setting(key, def_v))
 	sl.custom_minimum_size = Vector2(440, 44)
 	var val_lbl := Label.new()
 	val_lbl.text = "%d%%" % int(round(sl.value * 100.0))
@@ -331,7 +331,7 @@ func _add_slider(label_text: String, key: String, def_v: float, on_change: Calla
 	val_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	UiKit.title_label(val_lbl, Color(1.0, 0.9, 0.35), 20, 4)
 	sl.value_changed.connect(func(v: float) -> void:
-		GameProfile.set_setting(key, v)
+		ProfilePort.set_setting(key, v)
 		val_lbl.text = "%d%%" % int(round(v * 100.0))
 		on_change.call(v))
 	row.add_child(sl)
@@ -342,13 +342,13 @@ func _add_toggle(label_text: String, key: String, def_v: bool, hint: String = ""
 	var row := _make_row(label_text)
 	var b := Button.new()
 	var update_txt := func() -> void:
-		var on := bool(GameProfile.setting(key, def_v))
+		var on := bool(ProfilePort.setting(key, def_v))
 		b.text = ("【开】 " if on else "【关】 ") + hint
 		b.modulate = Color(1.0, 1.0, 1.0) if on else Color(0.74, 0.74, 0.80)
 	UiKit.arcade(b, Color(0.24, 0.56, 0.92), 18, Vector2(548, 48))
 	update_txt.call()
 	b.pressed.connect(func() -> void:
-		GameProfile.set_setting(key, not bool(GameProfile.setting(key, def_v)))
+		ProfilePort.set_setting(key, not bool(ProfilePort.setting(key, def_v)))
 		update_txt.call()
 		if on_change.is_valid():
 			on_change.call()

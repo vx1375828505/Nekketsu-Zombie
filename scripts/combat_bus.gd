@@ -36,6 +36,18 @@ signal player_died(player_index: int, char_id: String, pos: Vector2)
 signal enemy_died(enemy_kind: String, enemy_id: String, pos: Vector2, hit_kind: String)
 
 
+## 接线审计（第三阶段，逐信号查生产 emit/connect，测试监听不计）：
+## 有生产监听（8）：shot_fired→fx、weapon_switched→sound、counter→fx+sound、
+## boss_enter→fx、boss_charge→fx+sound、skill_cast/player_died/enemy_died→achievements。
+## 无生产监听（6，保留不删）：hit_landed（伤害数字/暴击表现现由 fx 直调，
+## 留作命中表现解耦入口）、weather_changed（天气表现现由 weather 自理，留作
+## HUD/音效订阅入口）、character_applied（留作 HUD/选角回显订阅入口）、
+## melee_triggered（近战音效/特效现由 player 直调，留作表现订阅入口）、
+## player_hurt（受击闪红/音效现由 player 直调，留作 HUD 订阅入口）、
+## player_stood_up（根性/不死身表现现由 player 直调，留作特效/音效订阅入口）。
+## 六个均有生产 emit 与测试断言，删了会丢已验证的事件契约；接线属表现层
+## 改造，不为接线改玩法，故本阶段只登记。
+
 ## 暴击规则已归位 DomainRules.is_crit；这里保留同名委托，兼容既有调用与测试。
 static func is_crit(dmg: int, melee: bool, kill: bool) -> bool:
 	return _DomainRules.is_crit(dmg, melee, kill)

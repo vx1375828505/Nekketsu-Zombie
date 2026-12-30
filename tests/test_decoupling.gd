@@ -10,6 +10,8 @@ const ER := preload("res://scripts/economy_rules.gd")
 const AR := preload("res://scripts/achievement_rules.gd")
 const PI_ := preload("res://scripts/player_input.gd")
 const MR := preload("res://scripts/mode_rules.gd")
+const WR := preload("res://scripts/wave_rules.gd")
+const PP := preload("res://scripts/profile_port.gd")
 
 
 class FakeSound:
@@ -46,6 +48,7 @@ func _run() -> void:
 	_test_source_contract()
 	_test_combat_bus_contract()
 	_test_phase2()
+	_test_phase3()
 	print("decoupling ok")
 	print("== 分层解耦回归全部通过 ==")
 	quit(0)
@@ -264,3 +267,20 @@ func _test_phase2() -> void:
 			"res://scripts/zombie.gd", "res://scripts/boss.gd", "res://scripts/fx.gd"]:
 		assert(not FileAccess.get_file_as_string(path).contains("SoundKit."),
 			path + " 应经 PresentationPort 发音效")
+
+
+func _test_phase3() -> void:
+	# ProfilePort 转发与 GameProfile 一致（mode 静态往返后恢复）。
+	var prev_mode := PP.mode()
+	PP.set_mode("endless")
+	assert(PP.mode() == "endless", "ProfilePort mode 往返")
+	PP.set_mode(prev_mode)
+	assert(PP.diff("coin") > 0.0, "ProfilePort diff 转发")
+	# wave 纯规则存在性与边界（细节由各路自检覆盖）。
+	assert(WR.scaled_max_hp(10, 1.5) == 15, "wave 刷怪血量缩放")
+	# 生产代码 GameProfile 直连清零（profile_port/game_profile 本体除外）。
+	for path in ["res://scripts/game.gd", "res://scripts/player.gd",
+			"res://scripts/economy.gd", "res://scripts/achievements.gd",
+			"res://scripts/settings_panel.gd", "res://scripts/title.gd"]:
+		assert(not FileAccess.get_file_as_string(path).contains("GameProfile."),
+			path + " 应经 ProfilePort")

@@ -52,7 +52,7 @@ func _ready() -> void:
 	var first: Button = null
 	for info in packs:
 		var pid := String(info.get("id", ""))
-		var cleared := GameProfile.pack_cleared(pid)
+		var cleared := ProfilePort.pack_cleared(pid)
 		var b := Button.new()
 		b.text = ("【通】" if cleared else "") + String(info.get("name", pid))
 		UiKit.arcade(b, Color(0.25, 0.65, 0.45) if cleared else Color(0.2, 0.58, 0.88), 24, Vector2(330, 62))
@@ -101,7 +101,7 @@ func _describe(pid: String) -> void:
 	var feat := String(info.get("features", ""))
 	if feat != "":
 		lines.append("\n特色：" + feat)
-	if GameProfile.pack_cleared(pid):
+	if ProfilePort.pack_cleared(pid):
 		lines.append("\n状态：已通关")
 	_desc.text = "\n".join(lines)
 

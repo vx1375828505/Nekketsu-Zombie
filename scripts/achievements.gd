@@ -204,43 +204,43 @@ func _on_special_used() -> void:
 
 
 # ---- 成就条件检查 ----
-# 应用层只采集外部事实（GameProfile/CharacterData/各 Defs）组装 context，
+# 应用层只采集外部事实（ProfilePort/CharacterData/各 Defs）组装 context，
 # 阈值判定与解锁顺序在 AchievementRules.evaluate_unlocks（纯函数）。
 func _check_all_achievements() -> void:
 	# 先核心成就（与原顺序一致：核心 unlock 先于 V3.4 采集/判定）
 	var core_context := {
 		"all_weapons": ALL_WEAPONS,
 		"drive_seconds_threshold": DRIVE_SECONDS_FOR_VEHICLE_ACH,
-		"clear_ch1": GameProfile.mode == "story" and (GameProfile.best_rank(1) != "" or int(stats.get("current_wave", 0)) >= LevelConfig.get_total_waves(1)),
+		"clear_ch1": ProfilePort.mode() == "story" and (ProfilePort.best_rank(1) != "" or int(stats.get("current_wave", 0)) >= LevelConfig.get_total_waves(1)),
 	}
 	for aid in AchievementRules.evaluate_core_unlocks(stats, core_context):
 		unlock(String(aid))
 	var cleared := 0
 	for id in ModeDefs.challenge_ids():
-		if GameProfile.challenge_cleared(id):
+		if ProfilePort.challenge_cleared(id):
 			cleared += 1
-	var raw_ranks: Variant = GameProfile.data().get("level_rank", {})
+	var raw_ranks: Variant = ProfilePort.data().get("level_rank", {})
 	var ranks: Dictionary = raw_ranks if raw_ranks is Dictionary else {}
 	var any_level_10 := false
-	var cd := get_node_or_null("/root/CharacterData")
+	var cd := PresentationPort.character_data(self)
 	if cd:
 		for cid in cd.CHARACTERS:
-			if GameProfile.get_level(String(cid)) >= 10:
+			if ProfilePort.get_level(String(cid)) >= 10:
 				any_level_10 = true
 				break
 	var got := 0
-	var raw_cx: Variant = GameProfile.data().get("codex", {})
+	var raw_cx: Variant = ProfilePort.data().get("codex", {})
 	var cx: Dictionary = raw_cx if raw_cx is Dictionary else {}
 	for kind in ["zombies", "mutants", "bosses", "weapons", "items"]:
 		var book: Variant = cx.get(kind, {})
 		if book is Dictionary:
 			got += (book as Dictionary).size()
 	var context := {
-		"best_wave": GameProfile.best_wave(),
+		"best_wave": ProfilePort.best_wave(),
 		"challenges_cleared": cleared,
 		"challenges_total": ModeDefs.challenge_ids().size(),
 		"has_rank_s": ranks.values().has("S"),
-		"hell_clears": GameProfile.stat("hell_clears"),
+		"hell_clears": ProfilePort.stat("hell_clears"),
 		"any_level_10": any_level_10,
 		"codex_got": got,
 		"codex_total": 5 + EnemyDefs.MUTANTS.size() + 4 + 10 + ItemDefs.ITEMS.size(),

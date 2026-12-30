@@ -713,11 +713,11 @@ static func _test_p2_and_game_source_contracts() -> void:
 		"get_weapon_max_ammo(",
 		"not who.is_bot",
 		"OS.is_debug_build()",
-		"GameProfile.ng_reward_mult()",
-		"GameProfile.stat_add(\"play_time\"",
+		"ProfilePort.ng_reward_mult()",
+		"ProfilePort.stat_add(\"play_time\"",
 		"Economy.reset()",
 		"boss_enter.emit(boss_id, boss_name)",
-		"GameProfile.pack_id if GameProfile.mode == \"pack\" else \"\"",
+		"ProfilePort.pack_id() if ProfilePort.mode() == \"pack\" else \"\"",
 		"if _is_alive_hostile(n) and n.has_method(\"take_damage\"):",
 		"if not pw.gun_locked:",
 	]:
@@ -725,6 +725,6 @@ static func _test_p2_and_game_source_contracts() -> void:
 	var ssrc := FileAccess.get_file_as_string("res://scripts/shop.gd")
 	assert(ssrc.find("Economy.is_skill_owned(item_id)") >= 0, "shop.gd 应复用 Economy.is_skill_owned(item_id)")
 	var asrc := FileAccess.get_file_as_string("res://scripts/achievements.gd")
-	assert(asrc.find("LevelConfig.get_total_waves(1)") >= 0 and asrc.find("GameProfile.mode == \"story\"") >= 0, "achievements.gd clear_ch1 应限定 story 模式并读取主线 1 关总波数")
+	assert(asrc.find("LevelConfig.get_total_waves(1)") >= 0 and asrc.find("ProfilePort.mode() == \"story\"") >= 0, "achievements.gd clear_ch1 应限定 story 模式并读取主线 1 关总波数")
 	var vsrc := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
 	assert(vsrc.find("absf(axis) > 0.01") >= 0 and vsrc.find("_require_crouch_release") >= 0, "vehicle.gd 应支持小幅摇杆转向与下蹲释放防抖")

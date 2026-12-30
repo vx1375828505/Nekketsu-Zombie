@@ -162,7 +162,7 @@ var _fps_refresh_t := 0.0
 
 
 func apply_hud_settings() -> void:
-	var show_fps := bool(GameProfile.setting("show_fps", false))
+	var show_fps := bool(ProfilePort.setting("show_fps", false))
 	if show_fps and _fps_label == null:
 		_fps_label = Label.new()
 		_fps_label.name = "FpsLabel"
@@ -223,7 +223,7 @@ static func _short_name_for(char_id: String) -> String:
 
 
 func refresh_character_names() -> void:
-	var cd := get_node_or_null("/root/CharacterData")
+	var cd := PresentationPort.character_data(self)
 	if cd == null or not cd.has_method("get_selected"):
 		return
 	var p1_id := String(cd.get_selected(1))

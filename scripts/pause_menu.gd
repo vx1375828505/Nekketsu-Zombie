@@ -147,7 +147,7 @@ func _on_restart() -> void:
 
 func _on_achievements() -> void:
 	# Achievements Autoload 已自带 _toggle_panel()（H 键同款），暂停下仍可打开
-	var ach := get_node_or_null("/root/Achievements")
+	var ach := PresentationPort.achievements(self)
 	if ach and ach.has_method("_toggle_panel"):
 		ach._toggle_panel()
 	else:
@@ -169,7 +169,9 @@ func _on_shop() -> void:
 func _on_main_menu() -> void:
 	close()
 	get_tree().paused = false
-	Economy.reset()
+	var eco := PresentationPort.economy(self)
+	if eco:
+		eco.reset()
 	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.change_scene("res://scenes/select.tscn")
@@ -181,7 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# 桌面端 R（restart 动作）或 ESC：继续游戏
 	if event.is_action_pressed("restart") or event.is_action_pressed("ui_cancel"):
 		# 成就面板开着时，返回键先关成就面板（由成就面板自己处理）
-		var ach := get_node_or_null("/root/Achievements")
+		var ach := PresentationPort.achievements(self)
 		if event.is_action_pressed("ui_cancel") and ach and ach.get("_panel") and ach._panel.visible:
 			return
 		_on_resume()

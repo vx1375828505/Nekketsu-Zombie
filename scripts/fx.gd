@@ -133,7 +133,7 @@ class SpriteSheetFx extends Node2D:
 
 
 func _fx_budget() -> int:
-	var low := String(GameProfile.setting("quality", "high")) == "low"
+	var low := String(ProfilePort.setting("quality", "high")) == "low"
 	var zcount := get_tree().get_nodes_in_group("zombies").size() if is_inside_tree() else 0
 	return MAX_FX_CROWD if (low or zcount >= 12) else MAX_FX_NORMAL
 
@@ -227,7 +227,7 @@ func spark(pos: Vector2, big: bool = false, col: Color = Color(1.0, 0.92, 0.35))
 
 # ---------------- 伤害数字 ----------------
 func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0, 0.95, 0.3)) -> void:
-	if not bool(GameProfile.setting("damage_numbers", true)):
+	if not bool(ProfilePort.setting("damage_numbers", true)):
 		return
 	var w := _world()
 	if w == null or value <= 0:
@@ -256,7 +256,7 @@ func number(pos: Vector2, value: int, crit: bool = false, col: Color = Color(1.0
 
 # ---------------- 震屏 / 顿帧 ----------------
 func shake(amount: float = 4.0, dur: float = 0.18) -> void:
-	if not bool(GameProfile.setting("screen_shake", true)):
+	if not bool(ProfilePort.setting("screen_shake", true)):
 		return
 	_shake_amt = maxf(_shake_amt, amount)
 	_shake_time = maxf(_shake_time, dur)
@@ -275,7 +275,7 @@ func camera_punch(zoom_add: float = 0.22, dur: float = 0.40) -> void:
 
 
 func hitstop(dur: float = 0.05) -> void:
-	if get_tree().paused or not bool(GameProfile.setting("hitstop", true)):
+	if get_tree().paused or not bool(ProfilePort.setting("hitstop", true)):
 		return
 	_hitstop_left = maxf(_hitstop_left, dur)
 	Engine.time_scale = 0.05
@@ -361,7 +361,7 @@ static func rank_of(n: int) -> Array:
 func _combo_end() -> void:
 	if _combo >= 7:
 		var bonus := _combo / 2
-		var eco := get_node_or_null("/root/Economy")
+		var eco := PresentationPort.economy(self)
 		if eco and eco.has_method("add_coins"):
 			eco.add_coins(bonus)
 		if _combo_label and is_instance_valid(_combo_label):
@@ -1114,7 +1114,7 @@ var _impact_rect: ColorRect = null
 
 
 func impact_frame(dur: float = 0.055) -> void:
-	if not bool(GameProfile.setting("impact_frames", true)) or _ui == null:
+	if not bool(ProfilePort.setting("impact_frames", true)) or _ui == null:
 		return
 	if _impact_rect == null or not is_instance_valid(_impact_rect):
 		_impact_rect = ColorRect.new()
@@ -1133,7 +1133,7 @@ func impact_frame(dur: float = 0.055) -> void:
 
 
 func distortion_ring(world_pos: Vector2, max_radius: float = 0.28, dur: float = 0.34) -> void:
-	if String(GameProfile.setting("quality", "high")) == "low" or _ui == null or not is_inside_tree():
+	if String(ProfilePort.setting("quality", "high")) == "low" or _ui == null or not is_inside_tree():
 		return
 	var vrect := get_viewport().get_visible_rect().size
 	if vrect.x <= 1.0 or vrect.y <= 1.0:

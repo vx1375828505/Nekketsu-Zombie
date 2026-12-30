@@ -345,3 +345,15 @@ flowchart TD
 | achievements 拆分 | toast UI 抽 `scripts/achievement_toast.gd`；`_poll_stats` 拆采集/状态更新；订阅 CombatBus `enemy_died/player_died/skill_cast` 合并延迟即时检查，0.5s 轮询兜底保留，差值计数不重复、unlock 幂等 |
 | 展示层内部直连 | hud/pause_menu/result_panel/select/title/fx 的 `/root/Fx`、`/root/CombatBus` 改经端口；剩余 `/root/` 仅状态/数据层（CharacterData/Achievements/Economy/Sound/Game） |
 | 仍未拆 | player 动画姿态与 bot、game 波次导演/HUD 协调、GameProfile 静态面、economy 发货直写 Player、CombatBus 无生产监听信号接线 |
+
+## 10. 第三阶段落地结果
+
+| 项 | 结果 |
+|---|---|
+| player bot/动画 | 新建 `player_bot.gd`（意图判定纯函数）、`player_anim_rules.gd`（姿态选择）；player 2719→2564 行 |
+| game 波次导演 | 新建 `wave_rules.gd`（14 纯函数：刷怪节奏/出场/缩放/掉落/结算去向/文案） |
+| economy 发货 | 组 effect 交 `player.apply_purchase_effect`，无方法回退直写；永久升级逻辑不动 |
+| 状态端口 | `presentation_port` 新增 `economy()/character_data()/achievements()`；剩余 `/root/` 仅 settings 的 Sound 与 touch_controls 的 Game |
+| GameProfile 收口 | 新建 `profile_port.gd`（65 转发函数）；生产代码 `GameProfile.` 直连清零 |
+| CombatBus 审计 | 14 信号 8 个有生产监听；6 个无监听保留理由登记在 combat_bus.gd 注释，未删未硬接 |
+| 仍未拆 | game 的 Economy Autoload 静态直连、player/game 本体协调逻辑（场景遍历/velocity/HUD 副作用）属编排层保留 |

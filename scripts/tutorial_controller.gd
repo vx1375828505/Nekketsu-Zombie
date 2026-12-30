@@ -250,7 +250,7 @@ func _finish_tutorial(completed: bool) -> void:
 		return
 	_done = true
 	if completed:
-		GameProfile.set_tutorial_done()
+		ProfilePort.set_tutorial_done()
 	_refresh_ui()
 	if _skip_btn:
 		_skip_btn.visible = false

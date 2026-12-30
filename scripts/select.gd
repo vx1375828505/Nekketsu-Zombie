@@ -105,9 +105,9 @@ func _v3_layout() -> void:
 	ml.offset_bottom = -124
 	ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiKit.title_label(ml, Color(1.0, 0.88, 0.3), 24, 6)
-	var pack_title := String(PackLoader.get_pack_info(GameProfile.pack_id).get("name", GameProfile.pack_id))
-	var mode_name := {"story": "剧情模式", "tutorial": "新手教学（第 0 关）", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
-	ml.text = "%s    难度：%s" % [mode_name.get(GameProfile.mode, ""), String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])]
+	var pack_title := String(PackLoader.get_pack_info(ProfilePort.pack_id()).get("name", ProfilePort.pack_id()))
+	var mode_name := {"story": "剧情模式", "tutorial": "新手教学（第 0 关）", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(ProfilePort.challenge_id()).get("name", ""))}
+	ml.text = "%s    难度：%s" % [mode_name.get(ProfilePort.mode(), ""), String(ProfilePort.difficulties()[ProfilePort.difficulty()]["name"])]
 	add_child(ml)
 	if start_button:
 		start_button.text = "开 始"
@@ -203,7 +203,7 @@ func _make_card(char_id: String, data: Dictionary) -> Control:
 
 	# 角色名
 	var name_lbl := Label.new()
-	var lvl := GameProfile.get_level(char_id)
+	var lvl := ProfilePort.get_level(char_id)
 	name_lbl.text = "%s\nLv%d" % [data.get("name", "?"), lvl] if _compact else "%s  Lv%d" % [data.get("name", "?"), lvl]  # V3.4 角色等级
 	name_lbl.add_theme_font_size_override("font_size", 16 if _compact else 24)
 	name_lbl.add_theme_color_override("font_color", Color.WHITE)
@@ -433,9 +433,9 @@ func _update_indicators() -> void:
 
 func _update_subtitle() -> void:
 	if subtitle != null:
-		var pack_title := String(PackLoader.get_pack_info(GameProfile.pack_id).get("name", GameProfile.pack_id))
-		var mode_name := {"story": "剧情模式", "tutorial": "新手教学（第 0 关）", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(GameProfile.challenge_id).get("name", ""))}
-		subtitle.text = "%s · 难度%s · ← → 选角色 · 按「确认」开始" % [mode_name.get(GameProfile.mode, ""), String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])]
+		var pack_title := String(PackLoader.get_pack_info(ProfilePort.pack_id()).get("name", ProfilePort.pack_id()))
+		var mode_name := {"story": "剧情模式", "tutorial": "新手教学（第 0 关）", "pack": "剧情包：" + pack_title, "endless": "无尽模式", "challenge": "挑战：" + String(ModeDefs.get_challenge(ProfilePort.challenge_id()).get("name", ""))}
+		subtitle.text = "%s · 难度%s · ← → 选角色 · 按「确认」开始" % [mode_name.get(ProfilePort.mode(), ""), String(ProfilePort.difficulties()[ProfilePort.difficulty()]["name"])]
 
 
 func _mark_all_cards() -> void:

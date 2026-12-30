@@ -69,7 +69,7 @@ func is_skill_owned(item_id: String) -> bool:
 
 # 由角色 id 查询其专属必杀是否已习得
 func has_special_unlocked(char_id: String) -> bool:
-	var cd := get_node_or_null("/root/CharacterData")
+	var cd := PresentationPort.character_data(self)
 	var skill_id := ""
 	if cd != null:
 		skill_id = str(cd.get_character(char_id).get("special_skill", ""))
@@ -135,17 +135,17 @@ func on_player_death() -> void:
 # item_id: SHOP_ITEMS 的 key；player: 收货玩家（P1 或最近存活玩家）
 # 返回 true=购买成功并已生效；false=商品不存在/金币不足/技能书已拥有
 func buy_item(item_id: String, player: Player) -> bool:
-	# V3.4 武器升级（永久，存在 GameProfile）
+	# V3.4 武器升级（永久，存在存档，经 ProfilePort）
 	if item_id.begins_with("up_"):
 		var w := item_id.substr(3)
-		var cost := GameProfile.upgrade_cost(w)
+		var cost := ProfilePort.upgrade_cost(w)
 		if not bool(EconomyRules.upgrade_gate(coins, cost)["ok"]):
 			return false
-		if not GameProfile.upgrade_weapon(w):
+		if not ProfilePort.upgrade_weapon(w):
 			return false
 		spend_coins(cost)
 		if player:
-			player._refresh_ammo_hud()
+			_deliver_purchase_effect(player, {"refresh_ammo_hud": true})
 		return true
 	if not SHOP_ITEMS.has(item_id):
 		return false
@@ -157,46 +157,50 @@ func buy_item(item_id: String, player: Player) -> bool:
 	if not bool(gate["ok"]):
 		return false
 	spend_coins(price)
+	# 发货效果化：ammo/gear/food 只组 effect 交 player.apply_purchase_effect 应用，
+	# Economy 不再直写 player 字段（顺序/数值与原直写逐条一致；泡面 heal 在 energy 前）。
+	# effect 结构：{ammo:{武器id:数量}, buffs:[[buff_id, 秒]], heal:int, energy:float,
+	# refresh_ammo_hud:bool}，缺的键表示无此效果。
+	var effect: Dictionary = {}
 	match category:
 		"ammo":
 			match item_id:
 				"ammo_mg":
-					player.weapon_ammo["machine_gun"] = int(player.weapon_ammo.get("machine_gun", 0)) + 60
+					effect = {"ammo": {"machine_gun": 60}, "refresh_ammo_hud": true}
 				"ammo_shotgun":
-					player.weapon_ammo["shotgun"] = int(player.weapon_ammo.get("shotgun", 0)) + 12
+					effect = {"ammo": {"shotgun": 12}, "refresh_ammo_hud": true}
 				"grenade_x3":
-					player.weapon_ammo["grenade"] = int(player.weapon_ammo.get("grenade", 0)) + 3
-			# 统一刷新弹药 HUD（内部 emit ammo_changed / grenade_changed）
-			player._refresh_ammo_hud()
+					effect = {"ammo": {"grenade": 3}, "refresh_ammo_hud": true}
 		"gear":
 			match item_id:
 				"armor_vest":
-					player.add_buff("armor_vest", 20.0)
+					effect = {"buffs": [["armor_vest", 20.0]]}
 				"iron_pipe":
-					player.add_buff("iron_pipe", 20.0)
+					effect = {"buffs": [["iron_pipe", 20.0]]}
 		"food":
 			match item_id:
 				"onigiri":
-					player.heal(25)
+					effect = {"heal": 25}
 				"noodles":
-					player.heal(15)
-					player.add_energy(20.0)
+					effect = {"heal": 15, "energy": 20.0}
 				"sports_drink":
-					player.add_buff("sports_drink", 15.0)
+					effect = {"buffs": [["sports_drink", 15.0]]}
 		"skill":
 			# 永久升级：记录并提升倍率（实际伤害倍率在 player.gd 未接入，
 			# 此处仅维护 Economy 上的接口值，供后续模块/UI 读取）
 			purchased_skills[item_id] = true
-			var effect := EconomyRules.skill_book_effect(item_id)
-			if effect.has("combo_damage_mult"):
-				combo_damage_mult = float(effect["combo_damage_mult"])
-			if effect.has("special_damage_mult"):
-				special_damage_mult = float(effect["special_damage_mult"])
-			if effect.has("special_element"):
-				special_element = str(effect["special_element"])
+			var book_effect := EconomyRules.skill_book_effect(item_id)
+			if book_effect.has("combo_damage_mult"):
+				combo_damage_mult = float(book_effect["combo_damage_mult"])
+			if book_effect.has("special_damage_mult"):
+				special_damage_mult = float(book_effect["special_damage_mult"])
+			if book_effect.has("special_element"):
+				special_element = str(book_effect["special_element"])
 			# ---- V2.2 必杀书：解锁对应角色个人武技（持久化）----
 			if item.has("skill_id"):
 				unlock_special(str(item["skill_id"]))
+	if not effect.is_empty():
+		_deliver_purchase_effect(player, effect)
 	return true
 
 
@@ -204,7 +208,7 @@ func buy_item(item_id: String, player: Player) -> bool:
 func get_items_by_category(category: String) -> Array:
 	var result: Array = []
 	if category == "upgrade":
-		for w in GameProfile.UPGRADE_WEAPONS:
+		for w in ProfilePort.upgrade_weapons():
 			result.append("up_" + w)
 		return result
 	return EconomyRules.items_by_category(SHOP_ITEMS, category)
@@ -217,15 +221,38 @@ func get_categories() -> Array:
 func get_item(item_id: String) -> Dictionary:
 	if item_id.begins_with("up_"):
 		var w := item_id.substr(3)
-		if not GameProfile.UPGRADE_WEAPONS.has(w):
+		if not ProfilePort.upgrade_weapons().has(w):
 			return {}
-		var lv := GameProfile.weapon_level(w)
-		var nm := String(GameProfile.UPGRADE_NAMES.get(w, w))
-		if lv >= GameProfile.MAX_WEAPON_LEVEL:
+		var lv := ProfilePort.weapon_level(w)
+		var nm := String(ProfilePort.upgrade_names().get(w, w))
+		if lv >= ProfilePort.max_weapon_level():
 			return {"name": "%s 满级（金色子弹）" % nm, "price": 0, "category": "upgrade", "maxed": true, "desc": "已经满级"}
-		return {"name": "%s Lv%d → Lv%d" % [nm, lv, lv + 1], "price": GameProfile.upgrade_cost(w), "category": "upgrade",
-			"desc": "%s 射速 +12%%、弹夹 +25%%、伤害 +20%%（永久）%s" % [nm, "，满级子弹变金色" if lv + 1 == GameProfile.MAX_WEAPON_LEVEL else ""]}
+		return {"name": "%s Lv%d → Lv%d" % [nm, lv, lv + 1], "price": ProfilePort.upgrade_cost(w), "category": "upgrade",
+			"desc": "%s 射速 +12%%、弹夹 +25%%、伤害 +20%%（永久）%s" % [nm, "，满级子弹变金色" if lv + 1 == ProfilePort.max_weapon_level() else ""]}
 	return SHOP_ITEMS.get(item_id, {})
+
+
+# 把购买效果交给 player 应用；player 无 apply_purchase_effect 时回退原直写保兼容。
+func _deliver_purchase_effect(player: Player, effect: Dictionary) -> void:
+	if player.has_method("apply_purchase_effect"):
+		player.apply_purchase_effect(effect)
+		# 接收方目前只在 effect 带弹药时刷 HUD；武器升级是纯刷新 effect，
+		# 这里补一次保证原 _refresh_ammo_hud 行为不丢（HUD setter 幂等，
+		# 接收方补齐 refresh_ammo_hud 后可删此兜底）。
+		if bool(effect.get("refresh_ammo_hud", false)) and (effect.get("ammo", {}) as Dictionary).is_empty():
+			player._refresh_ammo_hud()
+		return
+	var ammo: Dictionary = effect.get("ammo", {})
+	for weapon_id in ammo:
+		player.weapon_ammo[weapon_id] = int(player.weapon_ammo.get(weapon_id, 0)) + int(ammo[weapon_id])
+	if bool(effect.get("refresh_ammo_hud", false)):
+		player._refresh_ammo_hud()
+	for buff in effect.get("buffs", []):
+		player.add_buff(String(buff[0]), float(buff[1]))
+	if effect.has("heal"):
+		player.heal(int(effect["heal"]))
+	if effect.has("energy"):
+		player.add_energy(float(effect["energy"]))
 
 
 # ---- 重开清空 ----

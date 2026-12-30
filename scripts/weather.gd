@@ -184,7 +184,7 @@ func set_weather(name: String) -> void:
 
 # V3.5 画质「低」：关掉全屏调色和雾（这两个最吃手机显卡），雨点减半
 func apply_quality() -> void:
-	var q := String(GameProfile.setting("quality", "high"))
+	var q := String(ProfilePort.setting("quality", "high"))
 	var low := q == "low"
 	var med := q == "medium"
 	if _grade:
@@ -213,7 +213,7 @@ func _new_debris(vs: Vector2, anywhere: bool) -> Array:
 
 func _update_perf_scale(delta: float) -> void:
 	var zcount := get_tree().get_nodes_in_group("zombies").size()
-	var low := String(GameProfile.setting("quality", "high")) == "low"
+	var low := String(ProfilePort.setting("quality", "high")) == "low"
 	var target := 0.55 if (low or zcount >= PERF_ZOMBIE_THRESHOLD or delta > 0.019) else 1.0
 	_perf_scale = move_toward(_perf_scale, target, delta * 1.5)
 

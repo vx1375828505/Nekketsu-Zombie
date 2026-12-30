@@ -105,8 +105,8 @@ static func activate_pack(pack_id: String) -> bool:
 	var st: Dictionary = obj.call("story") if obj.has_method("story") else {}
 	if lvls.is_empty():
 		return false
-	GameProfile.mode = "pack"
-	GameProfile.pack_id = pack_id
+	ProfilePort.set_mode("pack")
+	ProfilePort.set_pack_id(pack_id)
 	LevelConfig.set_pack_levels(pack_id, lvls)
 	StoryData.set_pack_story(st)
 	StoryData.opening_seen = false
@@ -114,6 +114,6 @@ static func activate_pack(pack_id: String) -> bool:
 
 
 static func clear_active_pack() -> void:
-	GameProfile.pack_id = ""
+	ProfilePort.set_pack_id("")
 	LevelConfig.clear_pack_levels()
 	StoryData.clear_pack_story()
