@@ -1,0 +1,697 @@
+{
+ "batch": "batch26_feedback_enemy",
+ "ids": "23-34",
+ "id_from": 23,
+ "id_to": 34,
+ "source": "热血生图空间2 re-xie-sang-shi-sheng-tu-kong-jian-1 id23-34 单图直出(普通丧尸+bomber各一条连续6相位反馈链;ordinary锁batch22/batch1,bomber锁batch24;space_id按addItem顺序lo+i推定)",
+ "count": 12,
+ "bad": [],
+ "dup_hash": [],
+ "composition": "ordinary+bomber 各 fb1中弹僵直破功/fb2连中抖/fb3击飞翻滚/fb4横拍拍扁/fb5倒地抬头/fb6吸血爬起得意=12张竖图朝左;搞笑表情,正常比例非Q版",
+ "anchor": "fb1/fb2/fb4/fb6脚底/图底中心;fb3腾空身体中心(center_x/center_y);fb5倒地身体中心头左端抬起;透明版原尺寸勿裁切;按alpha_bbox归一化,顺序fb1->fb6",
+ "visual_qa": "ids 23-34 space re-xie-sang-shi-sheng-tu-kong-jian-1 热血生图空间2\n12张逐格目检(contact 6列x2行,一人一条链fb1->fb6):\nordinary链:fb1僵直眼凸小O嘴胸口冲击星头发竖起/fb2螺旋眼长舌如旗振动线/fb3腾空X眼吐舌星星运动弧四肢风车/fb4横拍成宽扁饼X眼长舌挤出/fb5倒地头左端抬起螺旋眼吐舌星星腿翘起/fb6半起身撑地握拳得意坏笑脸颊鼓包爱心闪光。绿皮乱发破灰褐衫破棕裤赤脚一致,朝左,正常比例非Q版,搞笑不正经到位,链连续性成立。\nbomber链:fb1眼凸小O嘴红肚冲击星凹陷/fb2红螺旋眼吐舌双手拍红肚振动/fb3绕红肚翻滚X眼吐舌星星蓝弧/fb4红肚拍成宽扁红饼脸探出长舌/fb5螺旋眼吐舌星星/fb6半起身撑地握拳坏笑红肚恢复圆亮爱心。绿皮红裂纹大肚棕破背心裤赤脚一致,正常比例非Q版。\n抠图:透明版四角alpha=0,bad=[] dup_hash=[],棋盘格上无深灰残块;轮廓带青/橙描边为原图风格,游戏内查青边。\n残余/residuals:\n1) bomber_fb5_down_headlift相位偏差最大:未仰面倒地,呈后仰站立/跌坐姿,红肚未朝天、头未在肚旁抬起,更像fb2/fb3中间相位,建议Dot判是否重生该单张。\n2) 贴边裁切:bomber_fb1双臂伸出左右边缘手被裁(edge L+R);bomber_fb4左右贴边手脚出框(edge L+R)且头脸朝右吐舌与朝左设定相反;bomber_fb5左手贴边(edge L);ordinary_fb4左贴边(edge L,速度线/舌尖)。其余8张无贴边。\n3) ordinary_fb4身下橙色椭圆盘像盘子/地毯,非预期拍扁残影,Codex接入需确认是否保留;ordinary_fb5主体明显小于同链其余相位,按bbox归一。\n4) fb6两角色脸偏拟人帅气(ordinary/bomber坏笑脸与fb1-fb5丧尸脸有漂移),发型亦变整齐,待Dot定版;bomber fb4/fb5红肚体积/形状变化大(fb5肚明显缩小)。\n5) fb4/fb5锚点非脚底:ordinary_fb4 foot_gap816/fb5 gap571,bomber_fb4 gap422/fb5 gap288,Codex按alpha_bbox/身体中心归一,勿按脚底对齐;fb3腾空用center。\n真机未测,未拼装,未合main,未发版,不board_done。",
+ "cross_batch_drift_pending_dot": [
+  "ordinary锁绿皮乱发破灰褐衫破棕裤赤脚驼背(batch22/batch1),与batch22反馈图同链衔接待核对",
+  "bomber锁红裂纹大肚棕破背心裤赤脚(batch24);fb4肚拍扁/fb5肚朝天为夸张变形,fb6恢复圆肚,待Dot定版"
+ ],
+ "pending_codex_dot": [
+  "Dot定版:搞笑度/链连续性/漂移/贴边",
+  "Codex拼装:6相位顺序锚点接入,alpha_bbox归一化,青边/灰底残块游戏内检查",
+  "真机未验"
+ ],
+ "residual": "只美术不拼装不合main不发版",
+ "files": [
+  {
+   "src": "batch26_feedback_enemy/enemy/ordinary_fb1_hit_stagger.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/ordinary_fb1_hit_stagger.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 178544,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 34.65,
+   "alpha_bbox": [
+    68,
+    82,
+    1035,
+    1957
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "ordinary_fb1_hit_stagger",
+   "category": "zombie",
+   "char": "ordinary",
+   "phase": "fb1_hit_stagger",
+   "phase_zh": "中弹僵直破功",
+   "anchor_note": "脚底/图底中心",
+   "orientation": "portrait",
+   "action": "fb1_hit_stagger",
+   "raw": "enemy/ordinary_fb1_hit_stagger.webp",
+   "transparent": "transparent/enemy/ordinary_fb1_hit_stagger.webp",
+   "raw_bytes": 253452,
+   "transparent_bytes": 178544,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1957,
+   "foot_gap_px": 90,
+   "subject_h": 1876,
+   "subject_w": 968,
+   "center_x": 551,
+   "center_y": 1019,
+   "raw_sha256": "e8d2ec1a137acf158ed1dc655e2fe349347fe317be7358e91758dd8c1992e35d",
+   "transparent_sha256": "46311ea7f0907f9e9d99b61bdba0ac3f517ae80b41307e2b7334b86463aa1cac",
+   "space_id": 23,
+   "space_name": "batch26_ordinary_fb1_hit_stagger"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/ordinary_fb2_multi_shake.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/ordinary_fb2_multi_shake.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 266340,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 45.17,
+   "alpha_bbox": [
+    18,
+    137,
+    1136,
+    1940
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "ordinary_fb2_multi_shake",
+   "category": "zombie",
+   "char": "ordinary",
+   "phase": "fb2_multi_shake",
+   "phase_zh": "连中抖",
+   "anchor_note": "脚底/图底中心",
+   "orientation": "portrait",
+   "action": "fb2_multi_shake",
+   "raw": "enemy/ordinary_fb2_multi_shake.webp",
+   "transparent": "transparent/enemy/ordinary_fb2_multi_shake.webp",
+   "raw_bytes": 351608,
+   "transparent_bytes": 266340,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1940,
+   "foot_gap_px": 107,
+   "subject_h": 1804,
+   "subject_w": 1119,
+   "center_x": 577,
+   "center_y": 1038,
+   "raw_sha256": "76cd49222c87813acffb464704216a5b2ed11f1d97886071ac56c847e2437fc7",
+   "transparent_sha256": "a011ebf3a639151822096e6409a5312e4a251a063b29d20ea3fe165edc19278c",
+   "space_id": 24,
+   "space_name": "batch26_ordinary_fb2_multi_shake"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/ordinary_fb3_fly_tumble.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/ordinary_fb3_fly_tumble.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 285584,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 30.2,
+   "alpha_bbox": [
+    48,
+    201,
+    1127,
+    1870
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "ordinary_fb3_fly_tumble",
+   "category": "zombie",
+   "char": "ordinary",
+   "phase": "fb3_fly_tumble",
+   "phase_zh": "击飞翻滚",
+   "anchor_note": "身体中心(center_x/center_y)",
+   "orientation": "portrait",
+   "action": "fb3_fly_tumble",
+   "raw": "enemy/ordinary_fb3_fly_tumble.webp",
+   "transparent": "transparent/enemy/ordinary_fb3_fly_tumble.webp",
+   "raw_bytes": 348002,
+   "transparent_bytes": 285584,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1870,
+   "foot_gap_px": 177,
+   "subject_h": 1670,
+   "subject_w": 1080,
+   "center_x": 587,
+   "center_y": 1035,
+   "raw_sha256": "585c2d8c20d61d9d696beac26f1487eadfd7c0856b47f36a171c13994293e3c3",
+   "transparent_sha256": "ae05439b3569a41f347a2d92787e1ed8ac85e49fb0a54833c0f22dac0a79a576",
+   "space_id": 25,
+   "space_name": "batch26_ordinary_fb3_fly_tumble"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/ordinary_fb4_slap_flat.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/ordinary_fb4_slap_flat.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 86972,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 12.46,
+   "alpha_bbox": [
+    0,
+    827,
+    1146,
+    1231
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "ordinary_fb4_slap_flat",
+   "category": "zombie",
+   "char": "ordinary",
+   "phase": "fb4_slap_flat",
+   "phase_zh": "横拍拍扁",
+   "anchor_note": "脚底/图底中心,身体横向拍扁",
+   "orientation": "portrait",
+   "action": "fb4_slap_flat",
+   "raw": "enemy/ordinary_fb4_slap_flat.webp",
+   "transparent": "transparent/enemy/ordinary_fb4_slap_flat.webp",
+   "raw_bytes": 194632,
+   "transparent_bytes": 86972,
+   "edge_touch": {
+    "left": true,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1231,
+   "foot_gap_px": 816,
+   "subject_h": 405,
+   "subject_w": 1147,
+   "center_x": 573,
+   "center_y": 1029,
+   "raw_sha256": "c636248343e34556dabe83595fbb1deff59c9af345234e2bd978923cf634a129",
+   "transparent_sha256": "0b9488eae5d13ee00941d9cec0933e1c83fb1028189c65eba35798bc4a5ae838",
+   "space_id": 26,
+   "space_name": "batch26_ordinary_fb4_slap_flat"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/ordinary_fb5_down_headlift.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/ordinary_fb5_down_headlift.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 122586,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 15.18,
+   "alpha_bbox": [
+    19,
+    794,
+    1129,
+    1476
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "ordinary_fb5_down_headlift",
+   "category": "zombie",
+   "char": "ordinary",
+   "phase": "fb5_down_headlift",
+   "phase_zh": "倒地抬头",
+   "anchor_note": "倒地身体中心,头在左端抬起",
+   "orientation": "portrait",
+   "action": "fb5_down_headlift",
+   "raw": "enemy/ordinary_fb5_down_headlift.webp",
+   "transparent": "transparent/enemy/ordinary_fb5_down_headlift.webp",
+   "raw_bytes": 238676,
+   "transparent_bytes": 122586,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1476,
+   "foot_gap_px": 571,
+   "subject_h": 683,
+   "subject_w": 1111,
+   "center_x": 574,
+   "center_y": 1135,
+   "raw_sha256": "b8f9bbbdfcadbf86f9ebc5b47d06949342125334a72429346ffe0e58e350ecad",
+   "transparent_sha256": "08be0771d17d58a13638526dc948ad988ee604436f0b95e3354fcd9fa69788ba",
+   "space_id": 27,
+   "space_name": "batch26_ordinary_fb5_down_headlift"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/ordinary_fb6_drain_getup.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/ordinary_fb6_drain_getup.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 240302,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 43.45,
+   "alpha_bbox": [
+    72,
+    119,
+    1077,
+    1904
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "ordinary_fb6_drain_getup",
+   "category": "zombie",
+   "char": "ordinary",
+   "phase": "fb6_drain_getup",
+   "phase_zh": "吸血爬起得意",
+   "anchor_note": "脚底/图底中心,半起身",
+   "orientation": "portrait",
+   "action": "fb6_drain_getup",
+   "raw": "enemy/ordinary_fb6_drain_getup.webp",
+   "transparent": "transparent/enemy/ordinary_fb6_drain_getup.webp",
+   "raw_bytes": 350166,
+   "transparent_bytes": 240302,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1904,
+   "foot_gap_px": 143,
+   "subject_h": 1786,
+   "subject_w": 1006,
+   "center_x": 574,
+   "center_y": 1011,
+   "raw_sha256": "061cfbcc2e2ba25f94f9c1fff8d0ffbb716bae22915c6675919784b16bc1096d",
+   "transparent_sha256": "86c67f3126986f387487605731a89a84761b8fbada8f8c9a556485e90717ec64",
+   "space_id": 28,
+   "space_name": "batch26_ordinary_fb6_drain_getup"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/bomber_fb1_hit_stagger.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/bomber_fb1_hit_stagger.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 217070,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 47.47,
+   "alpha_bbox": [
+    0,
+    129,
+    1151,
+    1922
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_fb1_hit_stagger",
+   "category": "zombie",
+   "char": "bomber",
+   "phase": "fb1_hit_stagger",
+   "phase_zh": "中弹僵直破功",
+   "anchor_note": "脚底/图底中心",
+   "orientation": "portrait",
+   "action": "fb1_hit_stagger",
+   "raw": "enemy/bomber_fb1_hit_stagger.webp",
+   "transparent": "transparent/enemy/bomber_fb1_hit_stagger.webp",
+   "raw_bytes": 317470,
+   "transparent_bytes": 217070,
+   "edge_touch": {
+    "left": true,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1922,
+   "foot_gap_px": 125,
+   "subject_h": 1794,
+   "subject_w": 1152,
+   "center_x": 575,
+   "center_y": 1025,
+   "raw_sha256": "eac3ef2777ff66dca51f8ce1fdca0ead9a4b62584c4531b73c5c76c389191562",
+   "transparent_sha256": "051bb0ede5c8a8270cdeb4e9ba8f38e5835df4dba1b86a1a0afd0cdf430ed4ff",
+   "space_id": 29,
+   "space_name": "batch26_bomber_fb1_hit_stagger"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/bomber_fb2_multi_shake.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/bomber_fb2_multi_shake.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 308096,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 44.32,
+   "alpha_bbox": [
+    48,
+    188,
+    1134,
+    1893
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_fb2_multi_shake",
+   "category": "zombie",
+   "char": "bomber",
+   "phase": "fb2_multi_shake",
+   "phase_zh": "连中抖",
+   "anchor_note": "脚底/图底中心",
+   "orientation": "portrait",
+   "action": "fb2_multi_shake",
+   "raw": "enemy/bomber_fb2_multi_shake.webp",
+   "transparent": "transparent/enemy/bomber_fb2_multi_shake.webp",
+   "raw_bytes": 422864,
+   "transparent_bytes": 308096,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1893,
+   "foot_gap_px": 154,
+   "subject_h": 1706,
+   "subject_w": 1087,
+   "center_x": 591,
+   "center_y": 1040,
+   "raw_sha256": "97dd5784726f59add47be4dd574292cb775149ccf328849839d618d44b1912a3",
+   "transparent_sha256": "d4e8edee1f0804138a2b9baeeaec228206cd2edfad8af38183a12ae299a25794",
+   "space_id": 30,
+   "space_name": "batch26_bomber_fb2_multi_shake"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/bomber_fb3_fly_tumble.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/bomber_fb3_fly_tumble.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 316828,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 42.47,
+   "alpha_bbox": [
+    47,
+    216,
+    1119,
+    1842
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_fb3_fly_tumble",
+   "category": "zombie",
+   "char": "bomber",
+   "phase": "fb3_fly_tumble",
+   "phase_zh": "击飞翻滚",
+   "anchor_note": "身体中心(center_x/center_y)",
+   "orientation": "portrait",
+   "action": "fb3_fly_tumble",
+   "raw": "enemy/bomber_fb3_fly_tumble.webp",
+   "transparent": "transparent/enemy/bomber_fb3_fly_tumble.webp",
+   "raw_bytes": 425438,
+   "transparent_bytes": 316828,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1842,
+   "foot_gap_px": 205,
+   "subject_h": 1627,
+   "subject_w": 1073,
+   "center_x": 583,
+   "center_y": 1029,
+   "raw_sha256": "631fdb0721f96497773e694487e3c51f455d57255588dd734bf9a10fc3193df9",
+   "transparent_sha256": "e24e4ee7cf34832b8aa6eec69117992f1c8b4d03cab96be0770f7fc2437f786b",
+   "space_id": 31,
+   "space_name": "batch26_bomber_fb3_fly_tumble"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/bomber_fb4_slap_flat.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/bomber_fb4_slap_flat.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 153258,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 32.24,
+   "alpha_bbox": [
+    0,
+    617,
+    1151,
+    1625
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_fb4_slap_flat",
+   "category": "zombie",
+   "char": "bomber",
+   "phase": "fb4_slap_flat",
+   "phase_zh": "横拍拍扁",
+   "anchor_note": "脚底/图底中心,身体横向拍扁",
+   "orientation": "portrait",
+   "action": "fb4_slap_flat",
+   "raw": "enemy/bomber_fb4_slap_flat.webp",
+   "transparent": "transparent/enemy/bomber_fb4_slap_flat.webp",
+   "raw_bytes": 305040,
+   "transparent_bytes": 153258,
+   "edge_touch": {
+    "left": true,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1625,
+   "foot_gap_px": 422,
+   "subject_h": 1009,
+   "subject_w": 1152,
+   "center_x": 575,
+   "center_y": 1121,
+   "raw_sha256": "5206e0e039c212f63edde2a827b1606cd6142b674587a7d393ccbfd53f59cf4a",
+   "transparent_sha256": "48a04fba17cdc4b538443d54e64c08f3b9ed1b19024768a7ef35732eb7f5396f",
+   "space_id": 32,
+   "space_name": "batch26_bomber_fb4_slap_flat"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/bomber_fb5_down_headlift.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/bomber_fb5_down_headlift.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 185462,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 27.51,
+   "alpha_bbox": [
+    0,
+    396,
+    1149,
+    1759
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_fb5_down_headlift",
+   "category": "zombie",
+   "char": "bomber",
+   "phase": "fb5_down_headlift",
+   "phase_zh": "倒地抬头",
+   "anchor_note": "倒地身体中心,头在左端抬起",
+   "orientation": "portrait",
+   "action": "fb5_down_headlift",
+   "raw": "enemy/bomber_fb5_down_headlift.webp",
+   "transparent": "transparent/enemy/bomber_fb5_down_headlift.webp",
+   "raw_bytes": 269884,
+   "transparent_bytes": 185462,
+   "edge_touch": {
+    "left": true,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1759,
+   "foot_gap_px": 288,
+   "subject_h": 1364,
+   "subject_w": 1150,
+   "center_x": 574,
+   "center_y": 1077,
+   "raw_sha256": "ed50e0257ae37122780ae9fea2074bc28fd3892cdee18e4dd4b0d8728d722f6e",
+   "transparent_sha256": "e04cae26c4e85353b3f2528abf487ebaef4e27838bc3dd6ef5d78fec22fab9c4",
+   "space_id": 33,
+   "space_name": "batch26_bomber_fb5_down_headlift"
+  },
+  {
+   "src": "batch26_feedback_enemy/enemy/bomber_fb6_drain_getup.webp",
+   "dst": "batch26_feedback_enemy/transparent/enemy/bomber_fb6_drain_getup.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 282734,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 50.93,
+   "alpha_bbox": [
+    42,
+    129,
+    1084,
+    1902
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_fb6_drain_getup",
+   "category": "zombie",
+   "char": "bomber",
+   "phase": "fb6_drain_getup",
+   "phase_zh": "吸血爬起得意",
+   "anchor_note": "脚底/图底中心,半起身",
+   "orientation": "portrait",
+   "action": "fb6_drain_getup",
+   "raw": "enemy/bomber_fb6_drain_getup.webp",
+   "transparent": "transparent/enemy/bomber_fb6_drain_getup.webp",
+   "raw_bytes": 408728,
+   "transparent_bytes": 282734,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1902,
+   "foot_gap_px": 145,
+   "subject_h": 1774,
+   "subject_w": 1043,
+   "center_x": 563,
+   "center_y": 1015,
+   "raw_sha256": "bf8c0e313b25d79beb3270b2e40ca481e87565257044630fcf26adce8e02a727",
+   "transparent_sha256": "fe458f94515b6696e9f0834a748580ed3e3a77d69955be4cbf6923e689abb701",
+   "space_id": 34,
+   "space_name": "batch26_bomber_fb6_drain_getup"
+  }
+ ]
+}
