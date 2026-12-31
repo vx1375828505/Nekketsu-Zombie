@@ -709,6 +709,9 @@ var _pose_frame_shown := -1
 # 原创帧表：有 frames.json 时用 AnimatedSprite2D「CharaSheet」代替 CharaTex
 var _sheet_spr: AnimatedSprite2D = null
 var _sheet_info: Dictionary = {}
+var _reaction_enabled := false
+var _standard_scale := Vector2.ONE
+var _standard_offset := Vector2.ZERO
 const SHEET_SCREEN_HEIGHT := 61.2   # 旧贴图 34 px × 1.8：新角色在屏幕上和现在一样高
 # ---- 角色身高（character_data 的 height_scale，默认 1.0）----
 const CHARA_BASE_SCALE := 1.8        # player.tscn 里 CharaTex 的缩放
@@ -769,7 +772,9 @@ func _setup_sheet(dir: String) -> void:
 		visual.add_child(_sheet_spr)
 		if chara:
 			visual.move_child(_sheet_spr, chara.get_index())
-	_sheet_spr.sprite_frames = frames
+	var installed := CombatReaction.install(character_id, frames, HURT_DURATION)
+	_reaction_enabled = installed != frames
+	_sheet_spr.sprite_frames = installed
 	var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
 	var feet := SpriteSheet._vec(_sheet_info.get("feet", [32, 60]))
 	var s := SHEET_SCREEN_HEIGHT * char_height_scale / float(_sheet_info.get("body_height", 52))
@@ -778,6 +783,8 @@ func _setup_sheet(dir: String) -> void:
 	var feet_y := (chara.position.y + 17.0 * chara.scale.y) if chara else 22.1
 	_sheet_spr.position = Vector2(0.0, feet_y)
 	_sheet_spr.offset = cell / 2.0 - feet
+	_standard_scale = _sheet_spr.scale
+	_standard_offset = _sheet_spr.offset
 	_sheet_spr.play(SpriteSheet.resolve(_sheet_info, "idle"))
 	if chara:
 		chara.visible = false
@@ -811,6 +818,10 @@ func _update_pose_frame(delta: float) -> void:
 		_pose_frame_shown = -1
 		var anim := SpriteSheet.resolve(_sheet_info, _pose_to_anim(idx))
 		if _sheet_spr.animation != anim:
+			if _reaction_enabled:
+				var hit := anim == "hurt"
+				_sheet_spr.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / CombatReaction.HEIGHT if hit else _standard_scale
+				_sheet_spr.offset = CombatReaction.CELL / 2.0 - CombatReaction.FEET if hit else _standard_offset
 			_sheet_spr.play(anim)
 		return
 	var tex := _pose_tex(idx)

@@ -68,6 +68,10 @@ func _single_cell(p: Node2D) -> bool:
 	if current == null or current.atlas == null:
 		return false
 	var cell := Vector2(64, 64)
+	if current.atlas.resource_path.begins_with("res://assets/reactions/"):
+		if sheet.animation != "hurt" or current.get_size() != CombatReaction.CELL:
+			return false
+		cell = current.atlas.get_size()
 	if current.region.size != cell or not Rect2(Vector2.ZERO, current.atlas.get_size()).encloses(current.region):
 		return false
 	seen[sheet.animation] = true
