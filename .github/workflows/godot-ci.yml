@@ -124,9 +124,12 @@ jobs:
           for t in test_stage_reactions test_decoupling test_combat_fixes test_save_hardening test_system_audit test_safe_area; do
             rm -rf "$HOME/.local/share/godot/app_userdata"
             echo "===== $t"
-            timeout 600 godot --headless --path . --script "res://tests/$t.gd" > "/tmp/$t.log" 2>&1
-            code=$?
-            tail -20 "/tmp/$t.log"
+            code=0
+            opts=()
+            if [[ "$t" == test_stage_reactions ]]; then opts+=(--fixed-fps 60); fi
+            timeout 600 godot --headless "${opts[@]}" --path . --script "res://tests/$t.gd" > "/tmp/$t.log" 2>&1 || code=$?
+            tail -25 "/tmp/$t.log"
+            if [[ "$code" != 0 ]]; then exit "$code"; fi
             if grep -nE "SCRIPT ERROR|Parse Error" -A1 "/tmp/$t.log"; then
               echo "::error::$t 有脚本错误或断言失败（见上面）"
               exit 1

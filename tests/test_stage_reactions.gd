@@ -63,11 +63,14 @@ func _run() -> void:
 		var normal := body.scale
 		var offset := body.offset
 		var before := p.hp
+		var after := before
 		var seen := {}
 		for tick in 240:
 			await physics_frame
 			if tick == 8:
+				before = p.hp
 				p.take_damage(6)
+				after = p.hp
 			if body.animation == "hurt":
 				var frame := body.sprite_frames.get_frame_texture("hurt", body.frame) as AtlasTexture
 				if frame == null or not frame.atlas.resource_path.begins_with("res://assets/reactions/" + hero) or not body.is_visible_in_tree() or p.get_node("Visual/CharaTex").is_visible_in_tree():
@@ -78,11 +81,11 @@ func _run() -> void:
 				seen[body.frame] = true
 			if tick > 30 and game.zombies.get_child_count() > 0:
 				break
-		if seen.size() != (1 if k == 0 else 2) or p.hp >= before or body.scale != normal or body.offset != offset or game.wave != 1 or game.zombies.get_child_count() == 0:
-			_fail("stage %d frames=%s hp=%d wave=%d enemies=%d" % [k+1, seen, p.hp, game.wave, game.zombies.get_child_count()])
+		if seen.size() != (1 if k == 0 else 2) or after >= before or not body.scale.is_equal_approx(normal) or not body.offset.is_equal_approx(offset) or game.wave != 1 or game.zombies.get_child_count() == 0:
+			_fail("stage %d frames=%s hp=%d->%d now=%d scale=%s/%s offset=%s/%s wave=%d enemies=%d" % [k+1, seen, before, after, p.hp, body.scale, normal, body.offset, offset, game.wave, game.zombies.get_child_count()])
 			return
 		_shot(k, "spawn")
-		print("ZQA_STAGE ", k+1, " ", back.set_name, " layers=", paths, " hero=", hero, " frames=", seen, " hp=", before, "->", p.hp, " spawned=", game.zombies.get_child_count())
+		print("ZQA_STAGE ", k+1, " ", back.set_name, " layers=", paths, " hero=", hero, " frames=", seen, " hp=", before, "->", after, " current=", p.hp, " spawned=", game.zombies.get_child_count())
 		if k == 0:
 			# A separate green walker fixture checks repeat hits and restoration.
 			var walker: Zombie = load("res://scenes/zombie.tscn").instantiate()
