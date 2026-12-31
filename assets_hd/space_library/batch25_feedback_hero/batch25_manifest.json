@@ -1,0 +1,437 @@
+{
+ "batch": "batch25_feedback_hero",
+ "ids": "726-733",
+ "id_from": 726,
+ "id_to": 733,
+ "source": "热血生图空间1 re-xie-sang-shi-sheng-tu-kong-jian id726-733 单图直出(P0样板 pompadour受击8相位;space_id按addItem顺序lo+i推定,export为完成序)",
+ "count": 8,
+ "bad": [],
+ "dup_hash": [],
+ "composition": "pompadour(短碎发蓝黄外套红白领口袖口深色裤白鞋)受击链8相位:hurt_impact/hurt_clutch/hurt_stumble/fly_back/spin_air/land_flat/knockdown_bounce/getup_dizzy;破功表情+轴线打横/倒置/拍扁+星/汗/X眼/方块嘴;正常比例非Q版,深灰底原图直出,空手无枪",
+ "anchor": "impact/clutch/stumble/getup_dizzy脚底图底中心;fly_back/spin_air/bounce身体中心(center_x/y);land_flat身体底中心;透明版原尺寸勿裁切,拼装按alpha_bbox归一化",
+ "visual_qa": "逐格目检 contact_batch25.jpg（4列x2行相位序，透明版棋盘底）2026-12-31：\n总体：8帧同一短碎发（非高飞机头）+蓝身黄袖varsity外套红白领口袖口+深裤白鞋，正常比例非Q版（land_flat头身比略大除外），空手无枪；破功度达标、非一本正经帅哥版，每帧至少有星/汗/舌头/X眼/蚊香眼/方块咬牙之一；bad=[] dup_hash=[] edge_touch全False，四角alpha全0，无贴边裁切，抠图无明显灰底残块（接触表尺度）。\n1 hurt_impact：头后仰、>_<眼、方块大嘴舌头侧吐、脸颊波纹、黄冲击星、单脚离地，破功最强，达标。\n2 hurt_clutch：弓腰C形捂肚、方块咬牙腮帮鼓、汗滴、膝盖内扣，达标；内搭变白T（与1/3黑内搭不一致，漂移）。\n3 hurt_stumble：双臂风车、双脚离地绊腿、瞪眼吐舌、汗，达标；左侧多一条蓝色飘带/围巾状物（形象锁无此件，漂移），内搭黑。\n4 fly_back：身体轴线打横头左脚右、挤眼吐长舌、黄运动线+星，达标；内搭露白。\n5 spin_air：腾空倒置头下脚上、蚊香眼吐舌、星环，达标；内搭白T。\n6 land_flat：X眼吐舌抬头看镜头、双臂星形摊开、劈叉贴地+底部尘带，搞笑达标；但非拍扁压薄而是坐地劈叉，头身比明显大于其余帧（略Q），alpha覆盖50.6%为全批最高，尺度偏大，残余待判是否重生。\n7 knockdown_bounce：倒U反弓头脚垂两端、蚊香眼张嘴、底部尘星，达标；主体尺度明显小于6（subject_w1198 vs 1900），拼装须按bbox归一化。\n8 getup_dizzy：蚊香眼吐舌、星环、外套滑肩露黑背心、摇晃半起身非帅气恢复，达标；左腿裤子变灰白水洗色与右腿黑裤不一致（漂移），外套滑肩幅度大。\n残余汇总：内搭黑/白交替（2/4/5白，1/3/6/8黑）；3蓝飘带多余件；6非拍扁+头大+尺度大；7尺度偏小；8单腿灰裤。相位连续性：受击向左退/横飞头左脚右/倒置/落地/起身链成立。样板够不够不正经待用户/Dot判，未擅自重生。",
+ "pending_codex_dot": [
+  "用户/Dot判样板够不够不正经再推广11角色+10敌人,勿先扩量",
+  "Codex拼装:8相位时序+hitstop60-90ms+影子留地+定格0.4-1.2s(引擎侧);贴边/青边/封闭灰残块游戏内查",
+  "真机帧率/实机视觉未验"
+ ],
+ "residual": "只美术不拼装不合main不发版;P0样板链,中间帧加密与开枪后坐/被扑倒/必杀pose为后续批次",
+ "files": [
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_hurt_impact.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_hurt_impact.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 162358,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 33.88,
+   "alpha_bbox": [
+    39,
+    200,
+    1100,
+    1907
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_hurt_impact",
+   "category": "hero",
+   "orientation": "portrait",
+   "anchor_type": "feet_bottom_center",
+   "raw": "hero/pompadour_hurt_impact.webp",
+   "transparent": "transparent/hero/pompadour_hurt_impact.webp",
+   "raw_bytes": 240126,
+   "transparent_bytes": 162358,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1907,
+   "foot_gap_px": 140,
+   "subject_h": 1708,
+   "subject_w": 1062,
+   "center_x": 569,
+   "center_y": 1053,
+   "raw_sha256": "7347339d64934359184e3c56bda36ee8f002e95cc01561463fb0468fb67a3a4f",
+   "transparent_sha256": "ea5a776455c8f02c5dc2338db0ab7e31361053ba118ed8d4f84cda5c4378b135",
+   "space_id": 726,
+   "space_name": "batch25_pompadour_hurt_impact"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_hurt_clutch.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_hurt_clutch.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 185702,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 37.46,
+   "alpha_bbox": [
+    99,
+    207,
+    1069,
+    1866
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_hurt_clutch",
+   "category": "hero",
+   "orientation": "portrait",
+   "anchor_type": "feet_bottom_center",
+   "raw": "hero/pompadour_hurt_clutch.webp",
+   "transparent": "transparent/hero/pompadour_hurt_clutch.webp",
+   "raw_bytes": 272786,
+   "transparent_bytes": 185702,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1866,
+   "foot_gap_px": 181,
+   "subject_h": 1660,
+   "subject_w": 971,
+   "center_x": 584,
+   "center_y": 1036,
+   "raw_sha256": "c8e92ae398b61667a352040c3049ebd4695c8a2cec539e456ed6fef3b99aa166",
+   "transparent_sha256": "1e5e619dd19a2be4ecee938beea5d7c2089e7afffb110a3d7fdad0b19a452246",
+   "space_id": 727,
+   "space_name": "batch25_pompadour_hurt_clutch"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_hurt_stumble.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_hurt_stumble.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 208694,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 34.19,
+   "alpha_bbox": [
+    47,
+    190,
+    1098,
+    1813
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_hurt_stumble",
+   "category": "hero",
+   "orientation": "portrait",
+   "anchor_type": "feet_bottom_center",
+   "raw": "hero/pompadour_hurt_stumble.webp",
+   "transparent": "transparent/hero/pompadour_hurt_stumble.webp",
+   "raw_bytes": 281120,
+   "transparent_bytes": 208694,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1813,
+   "foot_gap_px": 234,
+   "subject_h": 1624,
+   "subject_w": 1052,
+   "center_x": 572,
+   "center_y": 1001,
+   "raw_sha256": "b2027858a9eeb24b5000c7230629fbd6d4cae98cc090c8acc62a7bca8328f580",
+   "transparent_sha256": "e4ed95468d74bc92c59571289e6fdff60544e07d914ca59b1f4734ccd9b86953",
+   "space_id": 728,
+   "space_name": "batch25_pompadour_hurt_stumble"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_fly_back.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_fly_back.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 194430,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 28.68,
+   "alpha_bbox": [
+    255,
+    100,
+    1891,
+    1073
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_fly_back",
+   "category": "hero",
+   "orientation": "landscape",
+   "anchor_type": "body_center",
+   "raw": "hero/pompadour_fly_back.webp",
+   "transparent": "transparent/hero/pompadour_fly_back.webp",
+   "raw_bytes": 249942,
+   "transparent_bytes": 194430,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1073,
+   "foot_gap_px": 78,
+   "subject_h": 974,
+   "subject_w": 1637,
+   "center_x": 1073,
+   "center_y": 586,
+   "raw_sha256": "43fde5bb8e6a8885422ee9e97e1cbb775451c327992928e159da4faa777a38b3",
+   "transparent_sha256": "54d7b50b503f46ba02119d16d775ecb3d474050a9bbce30f63900808a5358f84",
+   "space_id": 729,
+   "space_name": "batch25_pompadour_fly_back"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_spin_air.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_spin_air.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 220614,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 32.07,
+   "alpha_bbox": [
+    33,
+    308,
+    1121,
+    1680
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_spin_air",
+   "category": "hero",
+   "orientation": "portrait",
+   "anchor_type": "body_center",
+   "raw": "hero/pompadour_spin_air.webp",
+   "transparent": "transparent/hero/pompadour_spin_air.webp",
+   "raw_bytes": 282692,
+   "transparent_bytes": 220614,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1680,
+   "foot_gap_px": 367,
+   "subject_h": 1373,
+   "subject_w": 1089,
+   "center_x": 577,
+   "center_y": 994,
+   "raw_sha256": "82f1e53e919aa81f8a65aa12837515b5cbf20c0a221f845df8038c402ac80750",
+   "transparent_sha256": "abd714ccecefbf92e23da2cccfb1e5574c747ea98cc7a1ed7d97053fa5317f5b",
+   "space_id": 730,
+   "space_name": "batch25_pompadour_spin_air"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_land_flat.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_land_flat.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 256874,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 50.6,
+   "alpha_bbox": [
+    85,
+    73,
+    1984,
+    1089
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_land_flat",
+   "category": "hero",
+   "orientation": "landscape",
+   "anchor_type": "body_bottom_center",
+   "raw": "hero/pompadour_land_flat.webp",
+   "transparent": "transparent/hero/pompadour_land_flat.webp",
+   "raw_bytes": 348320,
+   "transparent_bytes": 256874,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1089,
+   "foot_gap_px": 62,
+   "subject_h": 1017,
+   "subject_w": 1900,
+   "center_x": 1034,
+   "center_y": 581,
+   "raw_sha256": "b6c071b05c8046a11951a120bf71fd0f1f4b955fc3f8f28e1a598f8b1222177d",
+   "transparent_sha256": "4ff7b799d87b73676170e54f35fb1261bc7a9df36b5b52059548c40cc2d1cfd8",
+   "space_id": 731,
+   "space_name": "batch25_pompadour_land_flat"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_knockdown_bounce.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_knockdown_bounce.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 168784,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 24.29,
+   "alpha_bbox": [
+    415,
+    55,
+    1612,
+    1103
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_knockdown_bounce",
+   "category": "hero",
+   "orientation": "landscape",
+   "anchor_type": "body_center",
+   "raw": "hero/pompadour_knockdown_bounce.webp",
+   "transparent": "transparent/hero/pompadour_knockdown_bounce.webp",
+   "raw_bytes": 227710,
+   "transparent_bytes": 168784,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1103,
+   "foot_gap_px": 48,
+   "subject_h": 1049,
+   "subject_w": 1198,
+   "center_x": 1013,
+   "center_y": 579,
+   "raw_sha256": "67ecc4c29cb0aab36ce071e4bbf8064961498dc743cc14c4cc9f35c479ddd753",
+   "transparent_sha256": "b64556345cec2ba4bd55ecb8e151aa57d64d61a70f9f847b6646425ce308d1fd",
+   "space_id": 732,
+   "space_name": "batch25_pompadour_knockdown_bounce"
+  },
+  {
+   "src": "batch25_feedback_hero/hero/pompadour_getup_dizzy.webp",
+   "dst": "batch25_feedback_hero/transparent/hero/pompadour_getup_dizzy.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 218752,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 34.95,
+   "alpha_bbox": [
+    25,
+    216,
+    1131,
+    1852
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "pompadour_getup_dizzy",
+   "category": "hero",
+   "orientation": "portrait",
+   "anchor_type": "feet_bottom_center",
+   "raw": "hero/pompadour_getup_dizzy.webp",
+   "transparent": "transparent/hero/pompadour_getup_dizzy.webp",
+   "raw_bytes": 289336,
+   "transparent_bytes": 218752,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1852,
+   "foot_gap_px": 195,
+   "subject_h": 1637,
+   "subject_w": 1107,
+   "center_x": 578,
+   "center_y": 1034,
+   "raw_sha256": "438e065194dfeacbae3b23a88daf3f982ff57d56fc06bff1d3f80faef560725e",
+   "transparent_sha256": "0c638034c3ef0fa74bb40f297cd9f616cb57eacfafa8e97da1d06c87ee4a50e2",
+   "space_id": 733,
+   "space_name": "batch25_pompadour_getup_dizzy"
+  }
+ ]
+}
