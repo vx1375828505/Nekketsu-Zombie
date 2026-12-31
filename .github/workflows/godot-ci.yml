@@ -138,6 +138,47 @@ jobs:
           done
           grep -q "分层解耦回归全部通过" /tmp/test_decoupling.log
 
+  zqa-visual:
+    name: Z-QA-01 剧情实走与截图（独立 CI 存档）
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    needs: prepare-assets
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
+      - name: Run actual story waves with synthetic controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive LIBGL_ALWAYS_SOFTWARE=1
+          apt-get update -qq
+          apt-get install -y -qq xvfb xauth libgl1-mesa-dri ffmpeg
+          godot --headless --import > /tmp/zqa-import.log 2>&1
+          mkdir -p /tmp/zqa/frames
+          export XDG_DATA_HOME=/tmp/zqa/save ZQA_CAPTURE=/tmp/zqa/frames
+          timeout 900 xvfb-run -a -s '-screen 0 1920x1080x24' godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/test_zqa.gd 2>&1 | tee /tmp/zqa/story.log
+          grep -q 'ZQA reached wave 6' /tmp/zqa/story.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Infinite loop detected' /tmp/zqa/story.log; then exit 1; fi
+          ffmpeg -hide_banner -loglevel error -framerate 12 -i '/tmp/zqa/frames/shot_%05d.png' -an -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart /tmp/zqa/wave5-6.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zqa-transition
+          path: |
+            /tmp/zqa/story.log
+            /tmp/zqa/wave5-6.mp4
+            /tmp/zqa/frames/shot_00000.png
+          retention-days: 7
+
   export-android:
     name: 导出安卓 APK
     needs: [prepare-assets, test]

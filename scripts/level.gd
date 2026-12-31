@@ -102,12 +102,12 @@ func _setup_idle_shows() -> void:
 			z._apply_skin()
 		if z.is_in_group("hair_fix") and z.has_node("Visual/ArmR"):
 			var arm: Node2D = z.get_node("Visual/ArmR")
-			var tw := create_tween().set_loops()
+			var tw := arm.create_tween().set_loops()
 			tw.tween_property(arm, "rotation", -2.3, 0.5)
 			tw.tween_property(arm, "rotation", 1.45, 0.6)
 		elif z.has_node("Visual/Head"):
 			var hd: Node2D = z.get_node("Visual/Head")
-			var tw := create_tween().set_loops()
+			var tw := hd.create_tween().set_loops()
 			tw.tween_property(hd, "rotation", 0.15, 1.2)
 			tw.tween_property(hd, "rotation", -0.12, 1.2)
 
