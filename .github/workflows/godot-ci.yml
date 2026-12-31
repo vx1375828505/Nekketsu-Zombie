@@ -138,6 +138,35 @@ jobs:
           done
           grep -q "分层解耦回归全部通过" /tmp/test_decoupling.log
 
+  zqa-poses:
+    name: Z-QA-01 雷霆双角色候选图集（仅审图）
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - uses: actions/checkout@v4
+        with:
+          ref: b2718a871050cc0ea9c86ac6547d294475a26a61
+          path: muse
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets_hd/space_library/**/transparent/**/thunder_courier_*
+            /assets_hd/space_library/**/transparent/**/thunder_crow_*
+      - run: |
+          python3 -m pip install pillow
+          python3 tools/zqa_poses.py muse/assets_hd/space_library /tmp/pose-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zqa-pose-review
+          path: /tmp/pose-review
+          if-no-files-found: error
+
   zqa-visual:
     name: Z-QA-01 剧情实走与截图（独立 CI 存档）
     if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
