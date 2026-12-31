@@ -1,0 +1,194 @@
+[
+ {
+  "name": "prop_flyaway_01",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;prop_flyaway 第1/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: a wooden street crate and a red traffic cone and a small metal oil barrel, the same three dusk-town street props in every frame, warm orange sunset light, frame 1 of 4, the instant of impact from the left: crate dented and squashed flat on its left side, cone bent double like rubber, barrel dented inward, cartoon impact burst and stars at the left edge of the props, props still low near bottom center, just starting to lift, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "prop_flyaway_02",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;prop_flyaway 第2/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: a wooden street crate and a red traffic cone and a small metal oil barrel, the same three dusk-town street props in every frame, warm orange sunset light, frame 2 of 4, props launched flying toward the upper right: crate tumbling diagonally, cone spinning with its tip bent, barrel rotating, wooden planks and small debris trailing toward the lower left, curved motion arcs behind them, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "prop_flyaway_03",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;prop_flyaway 第3/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: a wooden street crate and a red traffic cone and a small metal oil barrel, the same three dusk-town street props in every frame, warm orange sunset light, frame 3 of 4, props at the top of the arc in the upper right, crate upside down with lid flapping open, cone stretched long like a noodle mid-spin, barrel squashed oval, stars circling, debris scattered in a silly arc, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "prop_flyaway_04",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;prop_flyaway 第4/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: a wooden street crate and a red traffic cone and a small metal oil barrel, the same three dusk-town street props in every frame, warm orange sunset light, frame 4 of 4, props falling back down toward the lower right, crate and barrel wobbling and squashing as they descend, cone fluttering flat like a flag, motion arcs curving downward, about to crash, still fully airborne, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "trash_lid_spin_01",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;trash_lid_spin 第1/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one round galvanized steel trash-can lid with a central handle, slightly dented, teal-grey metal with warm orange sunset rim light, the same lid in every frame, frame 1 of 4, lid just popped off upward from bottom center, tilted 30 degrees, handle up, small cartoon pop burst and stars under it, a banana peel and crumpled paper bits jumping with it, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "trash_lid_spin_02",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;trash_lid_spin 第2/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one round galvanized steel trash-can lid with a central handle, slightly dented, teal-grey metal with warm orange sunset rim light, the same lid in every frame, frame 2 of 4, lid spinning like a frisbee toward the upper right, seen at a steep angle, circular spin motion rings around its rim, banana peel trailing behind, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "trash_lid_spin_03",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;trash_lid_spin 第3/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one round galvanized steel trash-can lid with a central handle, slightly dented, teal-grey metal with warm orange sunset rim light, the same lid in every frame, frame 3 of 4, lid at upper right spinning fastest, almost edge-on, wobbling oval squash, concentric cartoon spin arcs and stars around it, paper bits orbiting it like tiny moons, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "trash_lid_spin_04",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;trash_lid_spin 第4/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one round galvanized steel trash-can lid with a central handle, slightly dented, teal-grey metal with warm orange sunset rim light, the same lid in every frame, frame 4 of 4, lid descending toward the lower right, spin slowing, wobbling like a settling coin, tilted back toward flat, banana peel draped over its handle, motion arcs curving down, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "tire_bounce_01",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;tire_bounce 第1/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one black rubber car tire with a silver hubcap rim and worn tread, warm orange sunset rim light, the same tire in every frame, hubcap design identical, frame 1 of 4, tire squashed flat like a pancake at bottom center at the instant of landing, rubber bulging out sideways, hubcap squashed oval, cartoon impact stars and dust puffs at both sides, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "tire_bounce_02",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;tire_bounce 第2/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one black rubber car tire with a silver hubcap rim and worn tread, warm orange sunset rim light, the same tire in every frame, hubcap design identical, frame 2 of 4, tire rebounding upward and stretching tall like rubber, elongated oval shape, hubcap stretched, motion arcs below it, small pebbles bouncing with it, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "tire_bounce_03",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;tire_bounce 第3/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one black rubber car tire with a silver hubcap rim and worn tread, warm orange sunset rim light, the same tire in every frame, hubcap design identical, frame 3 of 4, tire round again at the top of its bounce in the upper center, slightly tilted, rotating slowly, stars and a silly wobble, pebbles trailing below, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "tire_bounce_04",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;tire_bounce 第4/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one black rubber car tire with a silver hubcap rim and worn tread, warm orange sunset rim light, the same tire in every frame, hubcap design identical, frame 4 of 4, tire falling back down toward bottom center, slightly squashing in anticipation, tilted the other way, motion arcs curving down, about to land and squash again, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "signboard_drop_01",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;signboard_drop 第1/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one rectangular hanging shop signboard on two short chains, teal board with a plain orange circle emblem and no letters, wooden frame, warm sunset light, the same signboard in every frame, frame 1 of 4, signboard hanging near top center, swung hard to the left at 35 degrees, chains taut and diagonal, cartoon creak vibration lines, one chain link stretching comically, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "signboard_drop_02",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;signboard_drop 第2/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one rectangular hanging shop signboard on two short chains, teal board with a plain orange circle emblem and no letters, wooden frame, warm sunset light, the same signboard in every frame, frame 2 of 4, signboard swung back to the right at 40 degrees, overshooting, chains crossed and tangled, board squashing slightly, stars and vibration lines, the left chain snapping with a cartoon burst, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "signboard_drop_03",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;signboard_drop 第3/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one rectangular hanging shop signboard on two short chains, teal board with a plain orange circle emblem and no letters, wooden frame, warm sunset light, the same signboard in every frame, frame 3 of 4, signboard falling diagonally toward the lower right, hanging by one broken chain, rotating, wooden frame cracking at one corner, splinters and stars trailing, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "signboard_drop_04",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;signboard_drop 第4/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one rectangular hanging shop signboard on two short chains, teal board with a plain orange circle emblem and no letters, wooden frame, warm sunset light, the same signboard in every frame, frame 4 of 4, signboard crashing flat at bottom center, squashed and bent like rubber on impact, emblem circle squashed oval, broken chain coiled on top of it, dust puffs and impact stars at both ends, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "road_skid_dust_01",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;road_skid_dust 第1/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one long near-black rubber skid mark streak with tan and orange dust clouds, no road surface drawn, only the skid streak and dust on the plain background, same skid shape growing across frames, frame 1 of 4, short near-black skid streak starting at lower left, small tan dust puff at its head, a few pebbles kicked up, cartoon speed lines, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "road_skid_dust_02",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;road_skid_dust 第2/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one long near-black rubber skid mark streak with tan and orange dust clouds, no road surface drawn, only the skid streak and dust on the plain background, same skid shape growing across frames, frame 2 of 4, skid streak longer and curving toward center, wavy like a snake, bigger orange-tan dust cloud billowing at the head, pebbles and a crumpled paper ball tumbling in the dust, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "road_skid_dust_03",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;road_skid_dust 第3/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one long near-black rubber skid mark streak with tan and orange dust clouds, no road surface drawn, only the skid streak and dust on the plain background, same skid shape growing across frames, frame 3 of 4, skid streak longest, S-curved across the lower half toward the right, huge comical dust cloud with a swirling spiral shape at the right end, debris orbiting inside the dust, stars, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "road_skid_dust_04",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;road_skid_dust 第4/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: one long near-black rubber skid mark streak with tan and orange dust clouds, no road surface drawn, only the skid streak and dust on the plain background, same skid shape growing across frames, frame 4 of 4, skid streak complete and fading at the right end, dust cloud settling and spreading flat and low, pebbles dropping, small dust puffs drifting, calm after the slide, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "weather_rain_leaf_01",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;weather_rain_leaf 第1/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: bright cyan-blue cartoon rain splashes and orange-red autumn leaves in a swirling wind vortex, no ground, no puddle surface drawn, same leaf colors in every frame, frame 1 of 4, a few diagonal cyan rain streaks falling from upper left, small crown-shaped splash bursts at bottom center, three orange leaves just lifting off and tilting in the wind, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "weather_rain_leaf_02",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;weather_rain_leaf 第2/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: bright cyan-blue cartoon rain splashes and orange-red autumn leaves in a swirling wind vortex, no ground, no puddle surface drawn, same leaf colors in every frame, frame 2 of 4, rain streaks denser and more diagonal, bigger crown splashes along the bottom, leaves swirling upward in a beginning spiral toward center, curved wind arcs, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "weather_rain_leaf_03",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;weather_rain_leaf 第3/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: bright cyan-blue cartoon rain splashes and orange-red autumn leaves in a swirling wind vortex, no ground, no puddle surface drawn, same leaf colors in every frame, frame 3 of 4, full comical whirlwind vortex at center: orange-red leaves orbiting in a tall spiral, rain streaks bending around the vortex, splash crowns flying sideways, stars and wind arcs, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "weather_rain_leaf_04",
+  "category": "scene",
+  "groupName": "batch27_场景元素反馈连续组",
+  "orientation": "landscape",
+  "spec": "batch27场景元素反馈连续组;weather_rain_leaf 第4/4帧;黄昏町道具/天气夸张搞笑反馈,配合角色comic反馈;同物同机位同尺度连续帧;深灰底抠图;无人物无文字",
+  "prompt": "identity lock, same object across all 4 frames: bright cyan-blue cartoon rain splashes and orange-red autumn leaves in a swirling wind vortex, no ground, no puddle surface drawn, same leaf colors in every frame, frame 4 of 4, whirlwind loosening and drifting toward the right, leaves scattering and fluttering down, rain easing to sparse streaks, last small splash crowns at bottom, one leaf stuck spinning slowly at center, single scene element only, one sprite not a sheet, no characters, no people, no zombies, side view, fixed camera, same object design and same scale as the other frames of this sequence, whole subject fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground plane, no street, no buildings, no text, no letters, no watermark, warm dusk-town sunset rim light in orange and teal, FC retro beat-em-up slapstick: funny exaggerated improper over-the-top comic reaction, squash and stretch, cartoon yellow stars and curved motion arcs inside the frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ }
+]
