@@ -139,7 +139,7 @@ jobs:
           grep -q "分层解耦回归全部通过" /tmp/test_decoupling.log
 
   zqa-poses:
-    name: Z-QA-01 雷霆双角色候选图集（仅审图）
+    name: Z-QA-01 11角色候选图集（仅审图）
     if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
     permissions:
       contents: read
@@ -156,8 +156,17 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /assets_hd/space_library/**/transparent/**/pompadour_*
+            /assets_hd/space_library/**/transparent/**/fighter_*
+            /assets_hd/space_library/**/transparent/**/sprinter_*
+            /assets_hd/space_library/**/transparent/**/tank_*
+            /assets_hd/space_library/**/transparent/**/bosozoku_*
+            /assets_hd/space_library/**/transparent/**/kid_*
             /assets_hd/space_library/**/transparent/**/thunder_courier_*
             /assets_hd/space_library/**/transparent/**/thunder_crow_*
+            /assets_hd/space_library/**/transparent/**/thunder_guard_*
+            /assets_hd/space_library/**/transparent/**/thunder_dash_*
+            /assets_hd/space_library/**/transparent/**/thunder_fist_*
       - run: |
           python3 -m pip install pillow
           python3 tools/zqa_poses.py muse/assets_hd/space_library /tmp/pose-review
@@ -166,6 +175,249 @@ jobs:
           name: zqa-pose-review
           path: /tmp/pose-review
           if-no-files-found: error
+
+  zqa-pose-engine:
+    needs: zqa-poses
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: zqa-pose-review
+          path: /tmp/check-poses/poses
+      - shell: bash
+        run: |
+          set -eo pipefail
+          cp scripts/sprite_sheet.gd tools/check_review_poses.gd.txt /tmp/check-poses/
+          cd /tmp/check-poses
+          mv check_review_poses.gd.txt check_review_poses.gd
+          echo 'config_version=5' > project.godot
+          timeout 90 godot --headless --script check_review_poses.gd | tee result.log
+          grep -Eq '^POSE_CHECKED (10|11)
+    name: Z-QA-01 剧情实走与截图（独立 CI 存档）
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    needs: prepare-assets
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
+      - name: Run actual story waves with synthetic controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive LIBGL_ALWAYS_SOFTWARE=1
+          apt-get update -qq
+          apt-get install -y -qq xvfb xauth libgl1-mesa-dri ffmpeg
+          godot --headless --import > /tmp/zqa-import.log 2>&1
+          mkdir -p /tmp/zqa/frames
+          export XDG_DATA_HOME=/tmp/zqa/save ZQA_CAPTURE=/tmp/zqa/frames
+          timeout 900 xvfb-run -a -s '-screen 0 1920x1080x24' godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/test_zqa.gd 2>&1 | tee /tmp/zqa/story.log
+          grep -q 'ZQA reached wave 6' /tmp/zqa/story.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Infinite loop detected' /tmp/zqa/story.log; then exit 1; fi
+          ffmpeg -hide_banner -loglevel error -framerate 12 -i '/tmp/zqa/frames/shot_%05d.png' -an -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart /tmp/zqa/wave5-6.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zqa-transition
+          path: |
+            /tmp/zqa/story.log
+            /tmp/zqa/wave5-6.mp4
+            /tmp/zqa/frames/shot_00000.png
+          retention-days: 7
+
+  export-android:
+    name: 导出安卓 APK
+    needs: [prepare-assets, test]
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 合并 v4.0/v4.1 美术与音频素材
+        uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
+
+      - name: 准备 debug keystore
+        shell: bash
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+              -keypass android -storepass android \
+              -keystore ~/.android/debug.keystore \
+              -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          fi
+
+      - name: 配置导出模板与编辑器设置
+        shell: bash
+        run: |
+          set -e
+          echo "HOME=$HOME  XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-<未设置>}  ANDROID_HOME=${ANDROID_HOME:-<未设置>}"
+          # 0) 先让 Godot 初始化一次 EditorSettings（生成官方格式默认文件，避免手写格式不被识别）
+          mkdir -p "$HOME/.config/godot"
+          godot --headless --editor --quit 2>&1 | tail -3 || true
+          echo "--- Godot 生成的默认 settings 前 8 行 ---"
+          head -8 "$HOME/.config/godot/editor_settings-4.3.tres" 2>/dev/null || echo "（未生成，路径可能不同）"
+          find "$HOME" -name "editor_settings*" -path "*godot*" 2>/dev/null | head -5
+          # 1) 镜像内置导出模板默认在 /root/.local，而容器 HOME=/github/home，
+          #    需把 4.3.stable 模板链接/复制到 HOME 下，否则报 No export template found。
+          TPL_SRC="$(find /root/.local /usr /opt -path '*export_templates/4.3.stable/android_debug.apk' 2>/dev/null | head -1 || true)"
+          if [ -z "$TPL_SRC" ]; then
+            TPL_SRC="$(find / -path '*export_templates/4.3.stable/android_debug.apk' 2>/dev/null | head -1 || true)"
+          fi
+          if [ -n "$TPL_SRC" ]; then
+            TPL_DIR="$(dirname "$TPL_SRC")"
+            echo "--- 镜像模板目录: $TPL_DIR ---"
+            ls -la "$TPL_DIR" | head -40
+            mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+            for f in "$TPL_DIR"/*; do
+              [ -f "$f" ] && cp -f "$f" "$HOME/.local/share/godot/export_templates/4.3.stable/" || true
+            done
+            echo "导出模板已就位: $(ls "$HOME/.local/share/godot/export_templates/4.3.stable" | wc -l) 个文件"
+            echo "--- HOME 模板目录 android 相关 ---"
+            ls -la "$HOME/.local/share/godot/export_templates/4.3.stable" | grep -i android || echo "（无 android 模板！）"
+          else
+            echo "警告：未找到 android_debug.apk 模板"
+          fi
+          # 2) 探测 JDK 路径（Godot Android 导出必需）
+          JAVA_DIR="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          echo "JDK 路径: $JAVA_DIR"
+          # 3) 写入 Godot 编辑器设置（Godot 4.3 真实键名：export/android/*）：
+          #    Java SDK + debug keystore 路径（校验仅回退读取 editor settings 的 keystore 路径）
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\n' "$JAVA_DIR" "$HOME/.android/debug.keystore" > "$HOME/.config/godot/editor_settings-4.3.tres"
+          echo "--- 覆盖后 settings 内容 ---"
+          cat "$HOME/.config/godot/editor_settings-4.3.tres"
+
+      - name: 导出 APK（正式版本 tag 必须正式签名，分支/PR 可回退 debug 产物）
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_USER: ${{ secrets.ANDROID_KEYSTORE_USER }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p build/android
+          IS_RELEASE_TAG=0
+          if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [[ "${GITHUB_REF:-}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            IS_RELEASE_TAG=1
+          fi
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_USER:-}" ] && [ -n "${ANDROID_KEYSTORE_PASS:-}" ]; then
+            echo "检测到正式发布密钥，使用 Release 正式签名导出（支持覆盖更新安装）"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$HOME/.android/release.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.android/release.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$ANDROID_KEYSTORE_USER"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASS"
+            godot --headless --export-release "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          elif [ "$IS_RELEASE_TAG" -eq 1 ]; then
+            echo "::error::正式版本 tag 发布必须配置正式签名 Secrets，禁止回退 debug 签名"
+            exit 1
+          else
+            echo "未配置 ANDROID_KEYSTORE_BASE64 等 Secrets，分支/PR 构建回退为 debug 签名产物供验证（禁止用于正式发布，配置方法见 docs/发布签名指南.md）"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+            export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+            godot --headless --export-debug "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          fi
+          ls -la build/android/
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: build/android/hot-blood-zombie.apk
+          if-no-files-found: error
+
+  release-audit:
+    name: 发布检查脚本单测与产物审计
+    needs: export-android
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 下载 APK 产物
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: build/android/
+
+      - name: 运行发布检查脚本单元测试
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools -p "test_*.py" -v
+
+      - name: 运行草稿期发布资产审查（不阻塞 PR/主线调试产物，仅拦 B/C/D/E 回退与解析错误）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/android_release_check.py --apk build/android/hot-blood-zombie.apk
+
+  release:
+    name: 发布 Release（仅正式版本 tag 门禁发布）
+    needs: [export-android, release-audit]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 下载 APK 产物
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: build/android/
+
+      - name: 校验正式版本号 tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::非法发布 tag 格式: $TAG（仅允许 vX.Y.Z 或带预发布后缀的语义化版本）"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: 正式发布严格门禁检查（--strict-release）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/android_release_check.py \
+            --apk build/android/hot-blood-zombie.apk \
+            --strict-release \
+            --format markdown
+
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: 正式发布 ${{ steps.ver.outputs.tag }}
+          files: build/android/hot-blood-zombie.apk
+          generate_release_notes: true
+ result.log
 
   zqa-visual:
     name: Z-QA-01 剧情实走与截图（独立 CI 存档）
