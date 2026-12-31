@@ -1,0 +1,1071 @@
+{
+ "batch": "batch24_2026-12-31",
+ "ids": "1-20",
+ "id_from": 1,
+ "id_to": 20,
+ "source": "生图空间2 re-xie-sang-shi-sheng-tu-kong-jian-2 id1-20 单图直出(敌人/Boss夸张搞笑反馈 hurt_comic+flyaway_comic,形象锁batch15/16/18文字正典;space_id按space_queue addItem顺序lo+i推定;export stream为完成序不作id序证据,文件名以空间名batch24_*为准)",
+ "count": 20,
+ "bad": [],
+ "dup_hash": [],
+ "composition": "enemy 8变种(bomber/spitter/armored/screamer/leaper/vampire/giant/butcher)+street_boss/final_boss 各hurt_comic/flyaway_comic=20张竖图朝左;FC热血式脸变形拍扁/X眼/星星/飞出旋转,补batch16 hurt与batch18 knockdown的正经版之缺",
+ "anchor": "hurt_comic脚底/图底中心朝左后仰;flyaway_comic腾空旋转身体中心锚点(center_x/center_y见files),头朝右上脚朝左下;透明版保留原尺寸勿裁切;拼装按alpha_bbox归一化尺度与锚点",
+ "visual_qa": "ids 1-20 space re-xie-sang-shi-sheng-tu-kong-jian-2\n20张逐格目检:8变种+2Boss hurt_comic/flyaway_comic夸张搞笑到位(X眼吐舌/脸变形/专属笑点:红肚/喉囊/钢盔/大嘴尖鼻/长臂打结/披风盖脸/小头缩肩/围裙翻盖头/紫飞机头/白发糊脸,飞出旋转星星弧线),非一本正经,正常比例非Q版,朝左,bad=[] dup_hash=[]\n残余:vampire_flyaway右贴边(bbox x至1151);spitter_hurt头顶黑色漩涡像帽子;armored整体偏橄榄军装;跨批服装不一致见manifest cross_batch_drift_pending_dot待Dot定版;脚底/中心锚点浮动Codex按bbox归一;真机未测未拼装未合main未发版",
+ "cross_batch_drift_pending_dot": [
+  "spitter:本批锁黑长外套+棕靴(batch16/18);batch15 walk/attack为棕破布赤脚,正典待Dot定版",
+  "screamer:本批锁灰衫黑裤赤脚(batch16/18);batch15为白色长袍式,待Dot定版",
+  "armored:本批锁橄榄军裤(batch16/18);batch15为棕破裤,待Dot定版",
+  "giant:本批锁深色短裤无背心(batch16);batch15为棕长破裤+破背心,batch18肤色明显亮绿,待Dot定版",
+  "butcher:本批锁深色衬衫+血围裙+大砍刀;batch15棕衫,batch16 death木勺替代+围裙近干净,待Dot定版",
+  "street_boss:本批锁紫飞机头+黑皮长外套黑裤黑靴+金美元链+钉棒;batch15四张漂移紫外套紫裤紫运动鞋,batch18目检记紫色莫西干,待Dot定版",
+  "vampire:本批锁黑西装红披风(batch12/15/16/18);batch4 hurt/death偏棕色外套,接续待Dot定版",
+  "spitter喉囊位置:batch16 hurt喉囊被手捧在胸前如球,本批锁颌下喉囊,目检核对"
+ ],
+ "pending_codex_dot": [
+  "Dot定版:夸张度是否够FC不正经/漂移/贴边/替代接受或单张重生;跨批服装正典见cross_batch_drift_pending_dot",
+  "Codex拼装:hurt_comic/flyaway_comic引用接入,按alpha_bbox归一化尺度与脚底/身体中心锚点;贴边张注意裁切;青边光晕与封闭灰底残块游戏内检查",
+  "真机帧率/实机视觉未验"
+ ],
+ "residual": "只美术不拼装不合main不发版;夸张反馈中间帧加密为后续批次",
+ "files": [
+  {
+   "src": "batch24_2026-12-31/enemy/bomber_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/bomber_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 319622,
+   "bg_median": [
+    68,
+    68,
+    68
+   ],
+   "alpha_coverage_pct": 49.75,
+   "alpha_bbox": [
+    76,
+    131,
+    1109,
+    1940
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/bomber_hurt_comic.webp",
+   "transparent": "transparent/enemy/bomber_hurt_comic.webp",
+   "raw_bytes": 442450,
+   "transparent_bytes": 319622,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1940,
+   "foot_gap_px": 107,
+   "subject_h": 1810,
+   "subject_w": 1034,
+   "center_x": 592,
+   "center_y": 1035,
+   "raw_sha256": "42e30ad4f23283353e88b155e7379fb1fd9c02f9c49738a42d6ac27222acd5d5",
+   "transparent_sha256": "bd119979762eb807f5afc3b21e4d116aa1b4befdbcdd464d9727cd3e4bbd7b29",
+   "space_id": 1,
+   "space_name": "batch24_bomber_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/bomber_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/bomber_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 295136,
+   "bg_median": [
+    68,
+    68,
+    68
+   ],
+   "alpha_coverage_pct": 35.32,
+   "alpha_bbox": [
+    24,
+    198,
+    1102,
+    1862
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/bomber_flyaway_comic.webp",
+   "transparent": "transparent/enemy/bomber_flyaway_comic.webp",
+   "raw_bytes": 388268,
+   "transparent_bytes": 295136,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1862,
+   "foot_gap_px": 185,
+   "subject_h": 1665,
+   "subject_w": 1079,
+   "center_x": 563,
+   "center_y": 1030,
+   "raw_sha256": "c47d2b9714468abec1e6081ced7816e04cbcb072c014634489aa33b69ddbace5",
+   "transparent_sha256": "87d62c931662e2cc518b68be21fb92c278115ff8f800450efc2f3660bec7319f",
+   "space_id": 2,
+   "space_name": "batch24_bomber_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/spitter_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/spitter_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 279488,
+   "bg_median": [
+    63,
+    63,
+    63
+   ],
+   "alpha_coverage_pct": 39.26,
+   "alpha_bbox": [
+    64,
+    164,
+    1099,
+    1909
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/spitter_hurt_comic.webp",
+   "transparent": "transparent/enemy/spitter_hurt_comic.webp",
+   "raw_bytes": 369760,
+   "transparent_bytes": 279488,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1909,
+   "foot_gap_px": 138,
+   "subject_h": 1746,
+   "subject_w": 1036,
+   "center_x": 581,
+   "center_y": 1036,
+   "raw_sha256": "2ee935b7b492078a9895e71a78e5086cee301f4178f7d96543c6f90402f9dc49",
+   "transparent_sha256": "9de6417356a7b71d73fb0d112c2a2f7440fe702ff9470be7b34faafdb8c4bddf",
+   "space_id": 3,
+   "space_name": "batch24_spitter_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/spitter_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/spitter_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 199182,
+   "bg_median": [
+    68,
+    68,
+    68
+   ],
+   "alpha_coverage_pct": 25.72,
+   "alpha_bbox": [
+    36,
+    329,
+    1116,
+    1733
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/spitter_flyaway_comic.webp",
+   "transparent": "transparent/enemy/spitter_flyaway_comic.webp",
+   "raw_bytes": 256450,
+   "transparent_bytes": 199182,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1733,
+   "foot_gap_px": 314,
+   "subject_h": 1405,
+   "subject_w": 1081,
+   "center_x": 576,
+   "center_y": 1031,
+   "raw_sha256": "81f3111c158ab4994de24b3b9668f131726d3df935b98dd640004bdb100b98b9",
+   "transparent_sha256": "46517a0a9fc969edbbadb4e4a575fc36c1438deb2dfdd90cf212d6f0f7ecdc77",
+   "space_id": 4,
+   "space_name": "batch24_spitter_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/armored_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/armored_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 311606,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 40.39,
+   "alpha_bbox": [
+    45,
+    262,
+    1108,
+    1900
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/armored_hurt_comic.webp",
+   "transparent": "transparent/enemy/armored_hurt_comic.webp",
+   "raw_bytes": 411844,
+   "transparent_bytes": 311606,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1900,
+   "foot_gap_px": 147,
+   "subject_h": 1639,
+   "subject_w": 1064,
+   "center_x": 576,
+   "center_y": 1081,
+   "raw_sha256": "795df7308023757d8a74c15b2aae335cfefd3e5deee6d8f6fb0a46b6ca04d4bc",
+   "transparent_sha256": "8bd2ef17a769ba62c19fb930b3ce001615d287ac53eff226aed50f055e768a27",
+   "space_id": 5,
+   "space_name": "batch24_armored_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/armored_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/armored_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 244332,
+   "bg_median": [
+    63,
+    63,
+    63
+   ],
+   "alpha_coverage_pct": 30.07,
+   "alpha_bbox": [
+    50,
+    288,
+    1100,
+    1795
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/armored_flyaway_comic.webp",
+   "transparent": "transparent/enemy/armored_flyaway_comic.webp",
+   "raw_bytes": 329328,
+   "transparent_bytes": 244332,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1795,
+   "foot_gap_px": 252,
+   "subject_h": 1508,
+   "subject_w": 1051,
+   "center_x": 575,
+   "center_y": 1041,
+   "raw_sha256": "fc4dbb84f2adf3ea721153574e11128a5d7696f27c3c46f0b724910d38bf23d6",
+   "transparent_sha256": "962a14e1736a4d2563c988eda5cc0e147ef3f6a89086bf090f4543f85032683e",
+   "space_id": 6,
+   "space_name": "batch24_armored_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/screamer_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/screamer_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 249148,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 34.6,
+   "alpha_bbox": [
+    75,
+    159,
+    1072,
+    1933
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/screamer_hurt_comic.webp",
+   "transparent": "transparent/enemy/screamer_hurt_comic.webp",
+   "raw_bytes": 331244,
+   "transparent_bytes": 249148,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1933,
+   "foot_gap_px": 114,
+   "subject_h": 1775,
+   "subject_w": 998,
+   "center_x": 573,
+   "center_y": 1046,
+   "raw_sha256": "e1287ccc0c119dec14939a00fd850bbfe70ab5084ea49d7447cdb3cf1116f51b",
+   "transparent_sha256": "e1fbacdddf7107c194fd285e8221303072d9c2bbe0c92adf2eb7b9322d7124e0",
+   "space_id": 7,
+   "space_name": "batch24_screamer_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/screamer_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/screamer_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 300726,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 29.57,
+   "alpha_bbox": [
+    41,
+    279,
+    1113,
+    1810
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/screamer_flyaway_comic.webp",
+   "transparent": "transparent/enemy/screamer_flyaway_comic.webp",
+   "raw_bytes": 358922,
+   "transparent_bytes": 300726,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1810,
+   "foot_gap_px": 237,
+   "subject_h": 1532,
+   "subject_w": 1073,
+   "center_x": 577,
+   "center_y": 1044,
+   "raw_sha256": "9420172d2ef408e23bf40cc262b5e76c7b3648df59606248245040bf2b43b575",
+   "transparent_sha256": "e7b45fc3d11e2671fe82563fa22407a1e3c5dc6098ae32a9f8b1e5c630f0ba75",
+   "space_id": 8,
+   "space_name": "batch24_screamer_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/leaper_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/leaper_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 251268,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 38.06,
+   "alpha_bbox": [
+    56,
+    174,
+    1059,
+    1914
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/leaper_hurt_comic.webp",
+   "transparent": "transparent/enemy/leaper_hurt_comic.webp",
+   "raw_bytes": 335016,
+   "transparent_bytes": 251268,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1914,
+   "foot_gap_px": 133,
+   "subject_h": 1741,
+   "subject_w": 1004,
+   "center_x": 557,
+   "center_y": 1044,
+   "raw_sha256": "1cc368c52e1a0c4d7548cc865ebe7db6444144d288938bf30cc578cf0fcabc55",
+   "transparent_sha256": "c1b2cc300fe1c7bcea25c4fcf8db4c949b74b5adc5695eefdd56726208101a54",
+   "space_id": 9,
+   "space_name": "batch24_leaper_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/leaper_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/leaper_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 212970,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 21.16,
+   "alpha_bbox": [
+    24,
+    355,
+    1124,
+    1576
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/leaper_flyaway_comic.webp",
+   "transparent": "transparent/enemy/leaper_flyaway_comic.webp",
+   "raw_bytes": 277574,
+   "transparent_bytes": 212970,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1576,
+   "foot_gap_px": 471,
+   "subject_h": 1222,
+   "subject_w": 1101,
+   "center_x": 574,
+   "center_y": 965,
+   "raw_sha256": "54c172d221323aa8503433f6d4b69a1a1631e4fb3d7ac3f04bd18319b8edbfff",
+   "transparent_sha256": "9ab819edc20c5b02facd709afc2b224ba861123dd474c317b89ce6614004352a",
+   "space_id": 10,
+   "space_name": "batch24_leaper_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/vampire_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/vampire_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 224608,
+   "bg_median": [
+    61,
+    61,
+    61
+   ],
+   "alpha_coverage_pct": 35.68,
+   "alpha_bbox": [
+    73,
+    198,
+    1104,
+    1873
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/vampire_hurt_comic.webp",
+   "transparent": "transparent/enemy/vampire_hurt_comic.webp",
+   "raw_bytes": 305678,
+   "transparent_bytes": 224608,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1873,
+   "foot_gap_px": 174,
+   "subject_h": 1676,
+   "subject_w": 1032,
+   "center_x": 588,
+   "center_y": 1035,
+   "raw_sha256": "8299055f58298c78f4136de6ad544f0b2964d3047db0366f4b5d94ff5df49ac0",
+   "transparent_sha256": "43971ccb5facd14316e86e4504eeaeda7f8b4308a456e1e85f357f87b1e32343",
+   "space_id": 11,
+   "space_name": "batch24_vampire_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/vampire_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/vampire_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 221878,
+   "bg_median": [
+    71,
+    71,
+    71
+   ],
+   "alpha_coverage_pct": 29.92,
+   "alpha_bbox": [
+    37,
+    35,
+    1151,
+    1902
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/vampire_flyaway_comic.webp",
+   "transparent": "transparent/enemy/vampire_flyaway_comic.webp",
+   "raw_bytes": 308054,
+   "transparent_bytes": 221878,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1902,
+   "foot_gap_px": 145,
+   "subject_h": 1868,
+   "subject_w": 1115,
+   "center_x": 594,
+   "center_y": 968,
+   "raw_sha256": "571ae070a104d0964501972f5dbf446d754ff5c4022ccebc1cb5198d95767360",
+   "transparent_sha256": "1681efd814e1b09ef405593a2b22a66b9583811dadfeaf038a9572011c5c065e",
+   "space_id": 12,
+   "space_name": "batch24_vampire_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/giant_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/giant_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 268788,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 48.92,
+   "alpha_bbox": [
+    41,
+    148,
+    1119,
+    1950
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/giant_hurt_comic.webp",
+   "transparent": "transparent/enemy/giant_hurt_comic.webp",
+   "raw_bytes": 346206,
+   "transparent_bytes": 268788,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1950,
+   "foot_gap_px": 97,
+   "subject_h": 1803,
+   "subject_w": 1079,
+   "center_x": 580,
+   "center_y": 1049,
+   "raw_sha256": "a6105ff7d81087f716908ff90636cc4c989c01b0aca383de53696b3ac2b52f5f",
+   "transparent_sha256": "3e702175daddab30bd5ff4857a8d35f9b5a7a57940f1c6def705eabe85c5dddb",
+   "space_id": 13,
+   "space_name": "batch24_giant_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/giant_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/giant_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 300842,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 32.53,
+   "alpha_bbox": [
+    28,
+    222,
+    1121,
+    1794
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/giant_flyaway_comic.webp",
+   "transparent": "transparent/enemy/giant_flyaway_comic.webp",
+   "raw_bytes": 368462,
+   "transparent_bytes": 300842,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1794,
+   "foot_gap_px": 253,
+   "subject_h": 1573,
+   "subject_w": 1094,
+   "center_x": 574,
+   "center_y": 1008,
+   "raw_sha256": "981cedfa77339b9daafc3ba746e6abbac39c10d1e747ea4d38a4633904a65a6d",
+   "transparent_sha256": "14c16995b4b8347e708c0873a0cba8f2cd27d31a2da856c4f97e726d8faab41d",
+   "space_id": 14,
+   "space_name": "batch24_giant_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/butcher_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/butcher_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 268714,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 35.35,
+   "alpha_bbox": [
+    36,
+    243,
+    1122,
+    1867
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_hurt_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "enemy/butcher_hurt_comic.webp",
+   "transparent": "transparent/enemy/butcher_hurt_comic.webp",
+   "raw_bytes": 366886,
+   "transparent_bytes": 268714,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1867,
+   "foot_gap_px": 180,
+   "subject_h": 1625,
+   "subject_w": 1087,
+   "center_x": 579,
+   "center_y": 1055,
+   "raw_sha256": "fa9b424d8978427ba8aa4ec179815c174bd1c1c12afda3d006eef60f324d5d60",
+   "transparent_sha256": "837a4e5ce5137fe302f3ef83288f05c2b07dd6f55878e38c0c891705d15fe187",
+   "space_id": 15,
+   "space_name": "batch24_butcher_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/enemy/butcher_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/enemy/butcher_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 293494,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 34.08,
+   "alpha_bbox": [
+    52,
+    191,
+    1122,
+    1847
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_flyaway_comic",
+   "category": "enemy",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "enemy/butcher_flyaway_comic.webp",
+   "transparent": "transparent/enemy/butcher_flyaway_comic.webp",
+   "raw_bytes": 383214,
+   "transparent_bytes": 293494,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1847,
+   "foot_gap_px": 200,
+   "subject_h": 1657,
+   "subject_w": 1071,
+   "center_x": 587,
+   "center_y": 1019,
+   "raw_sha256": "cd5cc95d6ebcb4644a490fa8a8c2e97d6f6ff8777164ba52120e5a27a1717881",
+   "transparent_sha256": "a19c7ea3917a115494204be524a81d5b4f941e8d9e5e1c0ef9e56a236893f01a",
+   "space_id": 16,
+   "space_name": "batch24_butcher_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/boss/street_boss_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/boss/street_boss_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 269596,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 38.43,
+   "alpha_bbox": [
+    18,
+    246,
+    1119,
+    1843
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_hurt_comic",
+   "category": "boss",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "boss/street_boss_hurt_comic.webp",
+   "transparent": "transparent/boss/street_boss_hurt_comic.webp",
+   "raw_bytes": 365750,
+   "transparent_bytes": 269596,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1843,
+   "foot_gap_px": 204,
+   "subject_h": 1598,
+   "subject_w": 1102,
+   "center_x": 568,
+   "center_y": 1044,
+   "raw_sha256": "dd659da6359169ed08c31db85ff1df7d2dc07c2c095d542d4f23e79f93f0f118",
+   "transparent_sha256": "845481821959ed938c5b8b1458ac74338730f408315b226f6ee3552639b11f34",
+   "space_id": 17,
+   "space_name": "batch24_street_boss_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/boss/street_boss_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/boss/street_boss_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 299122,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 28.33,
+   "alpha_bbox": [
+    40,
+    316,
+    1120,
+    1729
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_flyaway_comic",
+   "category": "boss",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "boss/street_boss_flyaway_comic.webp",
+   "transparent": "transparent/boss/street_boss_flyaway_comic.webp",
+   "raw_bytes": 366946,
+   "transparent_bytes": 299122,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1729,
+   "foot_gap_px": 318,
+   "subject_h": 1414,
+   "subject_w": 1081,
+   "center_x": 580,
+   "center_y": 1022,
+   "raw_sha256": "51e01e6e6ff27f10f4ee6c34398dfc097a19e173066a056c862ada30a127127f",
+   "transparent_sha256": "2ef159829afd837e20b7399cb5068707ad0b894f1ee44501f35241b9c652ffa8",
+   "space_id": 18,
+   "space_name": "batch24_street_boss_flyaway_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/boss/final_boss_hurt_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/boss/final_boss_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 318078,
+   "bg_median": [
+    69,
+    69,
+    69
+   ],
+   "alpha_coverage_pct": 35.39,
+   "alpha_bbox": [
+    33,
+    196,
+    1123,
+    1889
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_hurt_comic",
+   "category": "boss",
+   "orientation": "portrait",
+   "action": "hurt_comic",
+   "raw": "boss/final_boss_hurt_comic.webp",
+   "transparent": "transparent/boss/final_boss_hurt_comic.webp",
+   "raw_bytes": 407614,
+   "transparent_bytes": 318078,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1889,
+   "foot_gap_px": 158,
+   "subject_h": 1694,
+   "subject_w": 1091,
+   "center_x": 578,
+   "center_y": 1042,
+   "raw_sha256": "a38068c55b4f4c29e29bea42b8b48f317a3ea27335d18ad6739c2eff3de72505",
+   "transparent_sha256": "68d9a03292e64adece04f8d6b3b7ca686fd57f7489170519bbc67fe284773db2",
+   "space_id": 19,
+   "space_name": "batch24_final_boss_hurt_comic"
+  },
+  {
+   "src": "batch24_2026-12-31/boss/final_boss_flyaway_comic.webp",
+   "dst": "batch24_2026-12-31/transparent/boss/final_boss_flyaway_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 250296,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 26.11,
+   "alpha_bbox": [
+    40,
+    275,
+    1138,
+    1750
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_flyaway_comic",
+   "category": "boss",
+   "orientation": "portrait",
+   "action": "flyaway_comic",
+   "raw": "boss/final_boss_flyaway_comic.webp",
+   "transparent": "transparent/boss/final_boss_flyaway_comic.webp",
+   "raw_bytes": 324022,
+   "transparent_bytes": 250296,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1750,
+   "foot_gap_px": 297,
+   "subject_h": 1476,
+   "subject_w": 1099,
+   "center_x": 589,
+   "center_y": 1012,
+   "raw_sha256": "1bc914647a774de8729b1244a00cd8c3b75f94370ba0fe7b073b5964aec2fde1",
+   "transparent_sha256": "504187c4e283dbece8919db78fb9fb9367d0c23fc6ef1db38f0119e531e2e8ea",
+   "space_id": 20,
+   "space_name": "batch24_final_boss_flyaway_comic"
+  }
+ ]
+}
