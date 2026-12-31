@@ -1,0 +1,979 @@
+{
+ "batch": "batch23_2026-12-31",
+ "source": "生图空间1 re-xie-sang-shi-sheng-tu-kong-jian-1 id1-22 group=batch23_11角色夸张反馈",
+ "count": 22,
+ "actions": {
+  "hurt_comic": {
+   "orientation": "portrait"
+  },
+  "knockdown_comic": {
+   "orientation": "portrait"
+  }
+ },
+ "comic_note": "FC热血式夸张搞笑不正经反馈(用户纠正现有图太正经):hurt_comic脸变形/后仰/X眼/舌头/星星汗滴,knockdown_comic拍扁/星星绕头/四肢乱摊;空手无枪;正常比例非Q版(kid儿童比例)",
+ "anchor": "竖图1152x2048朝右;hurt_comic脚底图底中心,knockdown_comic横躺图底附近(头右脚左)foot_line_y为身体下缘;透明版保留原尺寸勿裁切,拼装按alpha_bbox/foot_line_y归一化",
+ "visual_qa": {
+  "ids": "1-22",
+  "space": "re-xie-sang-shi-sheng-tu-kong-jian-1",
+  "audit": "22张逐格目检:11角色hurt_comic/knockdown_comic夸张搞笑到位(X眼吐舌哀嚎/后仰风车臂/倒地星形乱摊星星),非一本正经,正常比例非Q版,朝右,空手无枪,bad=[] dup_hashes={}",
+  "residuals": [
+   "kid两张偏成年肌肉男,纸箱头盔变纸箱帽/头套,儿童感弱待Dot定版或重生",
+   "tank_hurt裤色偏浅灰白与其余深裤不一致",
+   "thunder_guard_knockdown安全帽偏鸭舌帽且无袖肌肉臂",
+   "fighter/thunder_fist同红道服仅头带区分,拼装注意别串",
+   "脚底/倒地锚点浮动,Codex按alpha_bbox归一",
+   "真机未测,未拼装未合main未发版"
+  ]
+ },
+ "bad": [],
+ "dup_hashes": {},
+ "residual": "夸张反馈每人2张(hurt_comic/knockdown_comic),与既有正经hurt/knockdown并存供Codex选用;仍未达每人几百有效帧;拼装归Codex;只美术不拼装不合main不发版",
+ "files": [
+  {
+   "src": "batch23_2026-12-31/hero/pompadour_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/pompadour_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 230064,
+   "bg_median": [
+    64,
+    63,
+    63
+   ],
+   "alpha_coverage_pct": 36.97,
+   "alpha_bbox": [
+    29,
+    175,
+    1101,
+    1898
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "hurt_comic",
+   "raw": "hero/pompadour_hurt_comic.webp",
+   "transparent": "transparent/hero/pompadour_hurt_comic.webp",
+   "raw_bytes": 312420,
+   "foot_line_y": 1898,
+   "subject_height": 1724,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "9f3c9b021a777c8534932f694bef1f51cc2bab60c1ca4dde429e91bd5afb0328",
+   "transparent_sha256": "f465352a569b86febcda241e6f4f3c9867725fcb113e4aea02506a357c3795fc"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/pompadour_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/pompadour_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 128552,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 18.84,
+   "alpha_bbox": [
+    21,
+    686,
+    1129,
+    1515
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "knockdown_comic",
+   "raw": "hero/pompadour_knockdown_comic.webp",
+   "transparent": "transparent/hero/pompadour_knockdown_comic.webp",
+   "raw_bytes": 257134,
+   "foot_line_y": 1515,
+   "subject_height": 830,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "b2c6ef9039f9fe33336e60610a952674075f3cb3dc74027a93d7a2075526987f",
+   "transparent_sha256": "4c2c27076c553171e741ac6a9fb5ba65baa82008c3b7db58c4f6d69ca240f836"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/fighter_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/fighter_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 143670,
+   "bg_median": [
+    65,
+    65,
+    65
+   ],
+   "alpha_coverage_pct": 26.91,
+   "alpha_bbox": [
+    66,
+    246,
+    989,
+    1893
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "hurt_comic",
+   "raw": "hero/fighter_hurt_comic.webp",
+   "transparent": "transparent/hero/fighter_hurt_comic.webp",
+   "raw_bytes": 205616,
+   "foot_line_y": 1893,
+   "subject_height": 1648,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "5e29f9d616e910e020c17d2f4bd3026aeda708a950ec300f5a5da2f7c2c7a27f",
+   "transparent_sha256": "a0247ccb3f96508654c75bd08b30768b691ba434455da0bfad193b98ca716753"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/fighter_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/fighter_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 128508,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 17.45,
+   "alpha_bbox": [
+    24,
+    808,
+    1138,
+    1502
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "knockdown_comic",
+   "raw": "hero/fighter_knockdown_comic.webp",
+   "transparent": "transparent/hero/fighter_knockdown_comic.webp",
+   "raw_bytes": 263196,
+   "foot_line_y": 1502,
+   "subject_height": 695,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "6a4593e20a62ecce9ec7290d86bc19c803567c0f89cde96b6790a796548bc1d7",
+   "transparent_sha256": "dca17e3a15ceda8ebcbc5acce9f254c09e4116954119c927fa814fef19c4c96c"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/sprinter_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/sprinter_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 133792,
+   "bg_median": [
+    57,
+    57,
+    56
+   ],
+   "alpha_coverage_pct": 29.84,
+   "alpha_bbox": [
+    96,
+    186,
+    991,
+    1878
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "hurt_comic",
+   "raw": "hero/sprinter_hurt_comic.webp",
+   "transparent": "transparent/hero/sprinter_hurt_comic.webp",
+   "raw_bytes": 200662,
+   "foot_line_y": 1878,
+   "subject_height": 1693,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "5c451baf818f60c9240441a0c84cdd2606dfbb1e62133dcd78da14a9cc22faee",
+   "transparent_sha256": "a368485e6d53e4cdb8b935ca8e13428ff93d4d39077b70367fb7eb9754cc2a0c"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/sprinter_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/sprinter_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 106200,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 12.9,
+   "alpha_bbox": [
+    24,
+    875,
+    1129,
+    1392
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "knockdown_comic",
+   "raw": "hero/sprinter_knockdown_comic.webp",
+   "transparent": "transparent/hero/sprinter_knockdown_comic.webp",
+   "raw_bytes": 221414,
+   "foot_line_y": 1392,
+   "subject_height": 518,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "598523a4b246ba7a29e3ec12aec17b157ce34612ceb4e9e8595e926c260a5c1a",
+   "transparent_sha256": "cfa10f582dd5db44556be350c20e766132237198867fc4686d2604a760b3c442"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/tank_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/tank_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 219594,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 30.18,
+   "alpha_bbox": [
+    58,
+    272,
+    1065,
+    1881
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "hurt_comic",
+   "raw": "hero/tank_hurt_comic.webp",
+   "transparent": "transparent/hero/tank_hurt_comic.webp",
+   "raw_bytes": 288008,
+   "foot_line_y": 1881,
+   "subject_height": 1610,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "ddd18b649f4468823b6683755b816aae6a7cd4ec7591343072fdcecdc4e26e00",
+   "transparent_sha256": "599f9325b170888248e8f98f282e92045c4012ab50ac3a34c329ed2aa4ebf02b"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/tank_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/tank_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 157596,
+   "bg_median": [
+    54,
+    56,
+    58
+   ],
+   "alpha_coverage_pct": 25.71,
+   "alpha_bbox": [
+    32,
+    579,
+    1139,
+    1487
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "knockdown_comic",
+   "raw": "hero/tank_knockdown_comic.webp",
+   "transparent": "transparent/hero/tank_knockdown_comic.webp",
+   "raw_bytes": 373498,
+   "foot_line_y": 1487,
+   "subject_height": 909,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "e989485e6cb17ee6ca52bce92f3612ffec6439202be4ff39583278ed1b3f1167",
+   "transparent_sha256": "c178e76cd4e5406d9a083a324deed3a7bc1feef9782c6be037c30e20a8470420"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/kid_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/kid_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 208236,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 30.09,
+   "alpha_bbox": [
+    42,
+    269,
+    1043,
+    1821
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "hurt_comic",
+   "raw": "hero/kid_hurt_comic.webp",
+   "transparent": "transparent/hero/kid_hurt_comic.webp",
+   "raw_bytes": 273566,
+   "foot_line_y": 1821,
+   "subject_height": 1553,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "37363c0d5902edf8792bd2892b5136ce469e466332f8201f556e2a8565d6cae6",
+   "transparent_sha256": "b85803be11f885abf14898f17c2ac8e5312bc7cb5f70f791ff8f0d296d23c8d0"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/kid_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/kid_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 210532,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 22.64,
+   "alpha_bbox": [
+    12,
+    595,
+    1142,
+    1643
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "knockdown_comic",
+   "raw": "hero/kid_knockdown_comic.webp",
+   "transparent": "transparent/hero/kid_knockdown_comic.webp",
+   "raw_bytes": 441576,
+   "foot_line_y": 1643,
+   "subject_height": 1049,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "c847ee900b29846387d40436dbee96ad6588f28a51b38acf2fb6dc75c9df2cce",
+   "transparent_sha256": "6dfbcffe80ff2985ad6ec260253fb90ecc9a4f8789562a4b99199ea0ade265e7"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/bosozoku_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/bosozoku_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 184484,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 32.04,
+   "alpha_bbox": [
+    53,
+    176,
+    1080,
+    1900
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "hurt_comic",
+   "raw": "hero/bosozoku_hurt_comic.webp",
+   "transparent": "transparent/hero/bosozoku_hurt_comic.webp",
+   "raw_bytes": 263974,
+   "foot_line_y": 1900,
+   "subject_height": 1725,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "0ad32319cdba5214c41fe6e0c5f62286bccc31fc13d453209e4e5c29019bfb15",
+   "transparent_sha256": "41b4c8ce2e830c86c28544fcdac58bcd2520821ce64887b00516b56db00fa8f6"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/bosozoku_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/bosozoku_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 97540,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 14.86,
+   "alpha_bbox": [
+    12,
+    861,
+    1128,
+    1379
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "knockdown_comic",
+   "raw": "hero/bosozoku_knockdown_comic.webp",
+   "transparent": "transparent/hero/bosozoku_knockdown_comic.webp",
+   "raw_bytes": 219556,
+   "foot_line_y": 1379,
+   "subject_height": 519,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "5da6ad7eddf06963c216ea745a625d43b61161ada3e6bab85dba01747a2a78b3",
+   "transparent_sha256": "7cf825601d0d9de26a0062cc3d0f669978b568523e51995070a69befea68dd07"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_fist_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_fist_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 208588,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 34.04,
+   "alpha_bbox": [
+    48,
+    173,
+    1032,
+    1927
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "hurt_comic",
+   "raw": "hero/thunder_fist_hurt_comic.webp",
+   "transparent": "transparent/hero/thunder_fist_hurt_comic.webp",
+   "raw_bytes": 271470,
+   "foot_line_y": 1927,
+   "subject_height": 1755,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "0008c3afda12550d5d0b4b92f878f45de76a0edbc4240815c989c372f31d7a0d",
+   "transparent_sha256": "7bd0d2f8eacc86633eff9fc5ec655aa8b725a09070f522ded28ba069d45df874"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_fist_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_fist_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 119842,
+   "bg_median": [
+    72,
+    72,
+    72
+   ],
+   "alpha_coverage_pct": 14.93,
+   "alpha_bbox": [
+    11,
+    915,
+    1147,
+    1531
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "knockdown_comic",
+   "raw": "hero/thunder_fist_knockdown_comic.webp",
+   "transparent": "transparent/hero/thunder_fist_knockdown_comic.webp",
+   "raw_bytes": 240372,
+   "foot_line_y": 1531,
+   "subject_height": 617,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "527bf892a905c89b7479dc8d5a2cc68661b0101e7060fe68f3cc63bc01f064e4",
+   "transparent_sha256": "113cac7a3160c41f47bda641a94c85453660188aa73f64fb21eb4bafebc42177"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_dash_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_dash_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 190376,
+   "bg_median": [
+    65,
+    65,
+    65
+   ],
+   "alpha_coverage_pct": 28.02,
+   "alpha_bbox": [
+    33,
+    263,
+    1110,
+    1830
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "hurt_comic",
+   "raw": "hero/thunder_dash_hurt_comic.webp",
+   "transparent": "transparent/hero/thunder_dash_hurt_comic.webp",
+   "raw_bytes": 251496,
+   "foot_line_y": 1830,
+   "subject_height": 1568,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "a5a91b76cb4a8b31f540240c80ce17bd181108f3b939d06715c8b23699eaee2c",
+   "transparent_sha256": "d2fc483a3b44e11d0ea5aa5fce31cd9823f4a40f768641cb3cf858ae8a7a7a64"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_dash_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_dash_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 143772,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 20.65,
+   "alpha_bbox": [
+    39,
+    680,
+    1120,
+    1526
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "knockdown_comic",
+   "raw": "hero/thunder_dash_knockdown_comic.webp",
+   "transparent": "transparent/hero/thunder_dash_knockdown_comic.webp",
+   "raw_bytes": 296422,
+   "foot_line_y": 1526,
+   "subject_height": 847,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "2292bac764cc5983c40fdf44fd368b0915bdc37893f983c0ff8e67f1261119e4",
+   "transparent_sha256": "c9a990518490d71ff01fc32b32cb18bb942465963ba469f33a2166d52300c8c7"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_guard_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_guard_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 221562,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 30.86,
+   "alpha_bbox": [
+    32,
+    312,
+    1096,
+    1879
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "hurt_comic",
+   "raw": "hero/thunder_guard_hurt_comic.webp",
+   "transparent": "transparent/hero/thunder_guard_hurt_comic.webp",
+   "raw_bytes": 307800,
+   "foot_line_y": 1879,
+   "subject_height": 1568,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "af108f8646de2124e15cca843bc11ea8f1690d67abf802802890763dbcf69810",
+   "transparent_sha256": "7c807572e9a4ae8e63f174844e54927c3b1ff90443dd2b961cd198cd6519d773"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_guard_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_guard_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 134342,
+   "bg_median": [
+    61,
+    61,
+    61
+   ],
+   "alpha_coverage_pct": 21.65,
+   "alpha_bbox": [
+    8,
+    588,
+    1143,
+    1603
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "knockdown_comic",
+   "raw": "hero/thunder_guard_knockdown_comic.webp",
+   "transparent": "transparent/hero/thunder_guard_knockdown_comic.webp",
+   "raw_bytes": 260614,
+   "foot_line_y": 1603,
+   "subject_height": 1016,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "6704205b81cdfc52beb9d4c931d271d0870eb910dc8616daeb081acf8cb61c44",
+   "transparent_sha256": "4e20a9dce04360f4d8ccc4820beb3fb5fc84a03e10cd52b725aa8481e4e9039c"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_crow_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_crow_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 148420,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 32.12,
+   "alpha_bbox": [
+    11,
+    278,
+    986,
+    1884
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "hurt_comic",
+   "raw": "hero/thunder_crow_hurt_comic.webp",
+   "transparent": "transparent/hero/thunder_crow_hurt_comic.webp",
+   "raw_bytes": 217658,
+   "foot_line_y": 1884,
+   "subject_height": 1607,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "97f12a88918b5836c4c26f9ebf43c90da23f5ffb68f2e5c830202f8fac964019",
+   "transparent_sha256": "d8bfdb20a88bbbe514e9770cf04855c2955e42e2499461691f22f1146b2f7587"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_crow_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_crow_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 111658,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 17.0,
+   "alpha_bbox": [
+    20,
+    600,
+    1136,
+    1510
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "knockdown_comic",
+   "raw": "hero/thunder_crow_knockdown_comic.webp",
+   "transparent": "transparent/hero/thunder_crow_knockdown_comic.webp",
+   "raw_bytes": 240300,
+   "foot_line_y": 1510,
+   "subject_height": 911,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "b37a24fd62abf9d6289e71525b7c00fc97158367dbd2f792314557e5d9e74ddd",
+   "transparent_sha256": "1bf038cafbaec74b55049720b02a46d181f9944ccfe16aa4b245f2667004ca27"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_courier_hurt_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_courier_hurt_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 235906,
+   "bg_median": [
+    62,
+    62,
+    62
+   ],
+   "alpha_coverage_pct": 34.45,
+   "alpha_bbox": [
+    39,
+    316,
+    1130,
+    1851
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "hurt_comic",
+   "raw": "hero/thunder_courier_hurt_comic.webp",
+   "transparent": "transparent/hero/thunder_courier_hurt_comic.webp",
+   "raw_bytes": 315240,
+   "foot_line_y": 1851,
+   "subject_height": 1536,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "1b84b0f29b98bcbf9bb4760ccc596c73f9b58d453ebd76af1894dbfab5da8311",
+   "transparent_sha256": "b6447291692323e21f6ed449b4c48547af703f955b144437a7c4eb6e91ce997c"
+  },
+  {
+   "src": "batch23_2026-12-31/hero/thunder_courier_knockdown_comic.webp",
+   "dst": "batch23_2026-12-31/transparent/hero/thunder_courier_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 138430,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 20.74,
+   "alpha_bbox": [
+    17,
+    614,
+    1119,
+    1506
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "knockdown_comic",
+   "raw": "hero/thunder_courier_knockdown_comic.webp",
+   "transparent": "transparent/hero/thunder_courier_knockdown_comic.webp",
+   "raw_bytes": 279708,
+   "foot_line_y": 1506,
+   "subject_height": 893,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "06150e9088d28a42cf868f4498ec93c7c213a3c6a0aa2527f0a8c7e1a2262274",
+   "transparent_sha256": "090e5052c4dc1592abc093490d871de06e1845d4fdd3279dd6d1e4a4fb8d69ba"
+  }
+ ]
+}
