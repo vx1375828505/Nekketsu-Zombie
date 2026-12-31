@@ -230,6 +230,9 @@ jobs:
           godot --headless --import > /tmp/zqa-import.log 2>&1
           mkdir -p /tmp/zqa/frames
           export XDG_DATA_HOME=/tmp/zqa/save ZQA_CAPTURE=/tmp/zqa/frames
+          mkdir -p /tmp/zqa/stages
+          ZQA_STAGE_CAPTURE=/tmp/zqa/stages XDG_DATA_HOME=/tmp/zqa/stage-save timeout 240 xvfb-run -a -s '-screen 0 1920x1080x24' godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/test_stage_reactions.gd 2>&1 | tee /tmp/zqa/stages/entry.log
+          grep -q 'ZQA 八关入口与战斗受击全部通过' /tmp/zqa/stages/entry.log
           timeout 900 xvfb-run -a -s '-screen 0 1920x1080x24' godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/test_zqa.gd 2>&1 | tee /tmp/zqa/story.log
           grep -q 'ZQA reached wave 6' /tmp/zqa/story.log
           if grep -E 'SCRIPT ERROR|Parse Error|Infinite loop detected' /tmp/zqa/story.log; then exit 1; fi
@@ -239,6 +242,7 @@ jobs:
         with:
           name: zqa-transition
           path: |
+            /tmp/zqa/stages/
             /tmp/zqa/story.log
             /tmp/zqa/wave5-6.mp4
             /tmp/zqa/frames/shot_00000.png

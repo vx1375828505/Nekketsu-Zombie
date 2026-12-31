@@ -185,7 +185,45 @@ static func _skin_frames(skin_name: String) -> SpriteFrames:
 
 # 根据类型选皮肤：普通 = 绿皮 / 灰皮随机，疾跑 = 女高中生，胖子 = 放大的灰皮，
 # 不良少年 = 绿皮染深，暴走族 = 灰皮染红
+# Muse batch26: only unarmoured green walkers use this pair.
+# Reuse the active skin node. Its cached walk/attack frames remain unchanged.
+var _impact_active := false
+var _impact_home := Transform2D.IDENTITY
+var _impact_original: SpriteFrames
+
+func _restore_impact() -> void:
+	if not _impact_active:
+		return
+	_impact_active = false
+	skin.transform = _impact_home
+	skin.flip_h = false
+	skin.sprite_frames = _impact_original
+	skin.play("walk")
+
+func _show_impact() -> void:
+	if skin == null or ztype != Type.WALKER or mutant_id != "" or humanoid or _thrown_t >= 0.0:
+		return
+	var repeat := _impact_active
+	_restore_impact()
+	if skin.sprite_frames != _skin_frames("green"):
+		return
+	var tex: Texture2D = preload("res://assets/reactions/ordinary_fb2_multi_shake.webp") if repeat else preload("res://assets/reactions/ordinary_fb1_hit_stagger.webp")
+	var foot := Vector2(577, 1940) if repeat else Vector2(551, 1957)
+	var height := 1803.0 if repeat else 1875.0
+	_impact_home = skin.transform
+	_impact_original = skin.sprite_frames
+	_impact_active = true
+	var frame := SpriteFrames.new()
+	frame.add_frame("default", tex)
+	skin.sprite_frames = frame
+	skin.play("default")
+	# Source art looks left; the walker's local forward axis is +X.
+	skin.flip_h = true
+	skin.scale = Vector2.ONE * (125.0 * SKIN_BASE_SCALE / height)
+	skin.position = Vector2(0, 20) - Vector2(tex.get_width() - foot.x, foot.y) * skin.scale
+
 func _apply_skin() -> void:
+	_restore_impact()
 	var skin_name := "green"
 	var size_mult := 1.0
 	var tint := Color.WHITE
@@ -238,6 +276,8 @@ func _apply_skin() -> void:
 
 func _update_skin(delta: float, moving: bool) -> void:
 	if skin == null:
+		return
+	if _impact_active:
 		return
 	_attack_anim_timer = maxf(_attack_anim_timer - delta, 0.0)
 	var near := false
@@ -693,12 +733,15 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 		visual.modulate = Color(3.0, 3.0, 3.0, 1.0)
 		if _hurt_tween and _hurt_tween.is_valid():
 			_hurt_tween.kill()
+		if hp > 0 and dmg > 0:
+			_show_impact()
 		_hurt_tween = create_tween()
 		_hurt_tween.tween_interval(0.07)
 		_hurt_tween.tween_property(visual, "modulate", Color(1.0, 0.6, 0.6, 1.0), 0.0)
 		_hurt_tween.tween_interval(0.06)
 		_hurt_tween.tween_callback(func() -> void:
 			if is_instance_valid(self):
+				_restore_impact()
 				visual.modulate = Color.WHITE
 		)
 	# V1.3 扛伤：受击轻微后撤（霸体/死血不后撤；fat 有硬直抗性×(1-stun_resist)）
@@ -748,6 +791,7 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 
 # ---- V1.1 求饶状态 ----
 func _enter_begging() -> void:
+	_restore_impact()
 	begging = true
 	silly_state = "none"
 	if _silly_tween and _silly_tween.is_valid():
@@ -808,6 +852,7 @@ func capture() -> Dictionary:
 
 
 func _start_death_anim() -> void:
+	_restore_impact()
 	dying = true
 	silly_state = "none"
 	velocity = Vector2.ZERO
@@ -981,6 +1026,7 @@ func can_be_grabbed() -> bool:
 
 
 func get_thrown(dir: float) -> void:
+	_restore_impact()
 	if not can_be_grabbed():
 		return
 	_thrown_t = 0.0

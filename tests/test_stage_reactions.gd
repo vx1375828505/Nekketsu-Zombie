@@ -10,7 +10,19 @@ func _fail(msg: String) -> void:
 	push_error(msg)
 	quit(1)
 
+var capture := OS.get_environment("ZQA_STAGE_CAPTURE")
+
+func _shot(k: int, phase: String) -> void:
+	if capture.is_empty():
+		return
+	RenderingServer.force_draw(false)
+	var image := root.get_texture().get_image()
+	if image == null or image.is_empty() or image.save_png(capture.path_join("%02d_%s.png" % [k+1, phase])) != OK:
+		_fail("capture " + phase)
+
 func _run() -> void:
+	if not capture.is_empty():
+		RenderingServer.render_loop_enabled = false
 	seed(4242042)
 	ProfilePort.set_mode("story")
 	for k in 8:
@@ -43,6 +55,8 @@ func _run() -> void:
 			_fail("no layers")
 			return
 		var hero := "thunder_courier" if k % 2 == 0 else "thunder_fist"
+		if k == 0:
+			hero = "pompadour"
 		var p: Player = game.player
 		p.apply_character(hero)
 		var body := p.get_node("Visual/CharaSheet") as AnimatedSprite2D
@@ -59,13 +73,35 @@ func _run() -> void:
 				if frame == null or not frame.atlas.resource_path.begins_with("res://assets/reactions/" + hero) or not body.is_visible_in_tree() or p.get_node("Visual/CharaTex").is_visible_in_tree():
 					_fail("reaction layer: " + hero)
 					return
+				if not seen.has(body.frame):
+					_shot(k, "hit%d" % body.frame)
 				seen[body.frame] = true
 			if tick > 30 and game.zombies.get_child_count() > 0:
 				break
-		if seen.size() != 2 or p.hp >= before or body.scale != normal or body.offset != offset or game.wave != 1 or game.zombies.get_child_count() == 0:
+		if seen.size() != (1 if k == 0 else 2) or p.hp >= before or body.scale != normal or body.offset != offset or game.wave != 1 or game.zombies.get_child_count() == 0:
 			_fail("stage %d frames=%s hp=%d wave=%d enemies=%d" % [k+1, seen, p.hp, game.wave, game.zombies.get_child_count()])
 			return
+		_shot(k, "spawn")
 		print("ZQA_STAGE ", k+1, " ", back.set_name, " layers=", paths, " hero=", hero, " frames=", seen, " hp=", before, "->", p.hp, " spawned=", game.zombies.get_child_count())
+		if k == 0:
+			# A separate green walker fixture checks repeat hits and restoration.
+			var walker: Zombie = load("res://scenes/zombie.tscn").instantiate()
+			game.add_child(walker)
+			walker.setup(Zombie.Type.WALKER, p)
+			walker.skin.sprite_frames = Zombie._skin_frames("green")
+			var base := walker.skin.transform
+			for phase in ["fb1", "fb2"]:
+				walker.take_damage(1)
+				var art := walker.skin.sprite_frames.get_frame_texture(walker.skin.animation, 0)
+				if not walker.skin.flip_h or not art.resource_path.contains(phase):
+					_fail("walker " + phase)
+					return
+			for step in 20:
+				await physics_frame
+			if walker.skin.flip_h or walker.skin.sprite_frames != Zombie._skin_frames("green") or not walker.skin.transform.is_equal_approx(base):
+				_fail("walker restore")
+				return
+			print("ZQA_WALKER impact, repeat and restore OK")
 		current_scene = null
 		game.queue_free()
 		await process_frame
