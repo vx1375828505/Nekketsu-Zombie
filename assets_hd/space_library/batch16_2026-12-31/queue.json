@@ -1,0 +1,130 @@
+[
+ {
+  "name": "bomber_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);bomber hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: hunched green zombie with a huge glowing red cracked spherical belly, torn brown rag vest and torn brown pants, bare feet, sunken eyes, open snarling mouth, hurt pose recoiling toward the right while still facing left, both hands clutching the huge red belly, belly dented and wobbling with its glow dimming, head thrown back, cartoon yellow stars circling his head, knees buckling, comically pained face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "bomber_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);bomber death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: hunched green zombie with a huge glowing red cracked spherical belly, torn brown rag vest and torn brown pants, bare feet, sunken eyes, open snarling mouth, death pose lying flat on his back along the bottom, arms and legs sprawled, the huge red belly deflated into a wrinkled sagging red sack, tongue out, dizzy spiral eyes, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "spitter_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);spitter hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: gaunt green zombie with a glowing translucent green throat sac under the chin, torn black long coat, dark torn pants, worn brown boots, long clawed fingers, hurt pose recoiling toward the right while still facing left, one clawed hand clutching his squeezed green throat sac, a small dribble of glowing green acid leaking from his mouth, eyes bulging comically, black long coat flaring, knees buckling, worn brown boots planted, NOT brown rags, NOT barefoot, throat sac small under the chin not covering the face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "spitter_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);spitter death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: gaunt green zombie with a glowing translucent green throat sac under the chin, torn black long coat, dark torn pants, worn brown boots, long clawed fingers, death pose lying flat on his back along the bottom, arms and legs sprawled, torn black long coat spread under him, green throat sac deflated and dim, one small glowing green acid blob beside his head, tongue out, dizzy spiral eyes, worn brown boots on his feet, NOT brown rags, NOT barefoot, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "armored_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);armored hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: bulky green zombie in riveted steel helmet, riveted steel chest plate, shoulder pads and gauntlets, olive military pants, heavy brown boots, hurt pose recoiling toward the right while still facing left, one steel gauntlet clutching his dented riveted chest plate, riveted steel helmet dented and tilted down over his eyes, cartoon yellow stars ringing the helmet, shoulders hunched, knees buckling, olive military pants, NOT brown torn pants, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "armored_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);armored death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: bulky green zombie in riveted steel helmet, riveted steel chest plate, shoulder pads and gauntlets, olive military pants, heavy brown boots, death pose lying flat on his back along the bottom, arms and legs sprawled in riveted steel armor, helmet tilted sideways still on his head, dizzy spiral eyes peeking under the helmet brim, olive military pants and heavy brown boots, NOT brown torn pants, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "screamer_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);screamer hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: skinny pale-green zombie with an oversized wide-open screaming mouth, torn dirty grey shirt, torn black pants, bare feet, bulging eyes, hurt pose recoiling toward the right while still facing left, oversized mouth snapped shut and clamped with puffed cheeks, both hands clutching his throat, bulging eyes watering, one tiny squeak puff escaping his lips, knees buckling, torn dirty grey shirt and torn black pants, NOT a white robe, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "screamer_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);screamer death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: skinny pale-green zombie with an oversized wide-open screaming mouth, torn dirty grey shirt, torn black pants, bare feet, bulging eyes, death pose lying flat on his back along the bottom, arms and legs sprawled, oversized mouth hanging wide open and limp with tongue out, dizzy spiral eyes, torn dirty grey shirt and torn black pants, NOT a white robe, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "leaper_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);leaper hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: wiry bright-green zombie with very long arms and long clawed fingers, torn brown shorts, bare feet, hunched knuckle-walking build, wild dark hair, hurt pose recoiling toward the right while still facing left in a low crouch, one very long arm clutching his ribs, the other long clawed hand knuckled on the ground bracing him, wild dark hair standing up, cartoon yellow stars circling his head, comically pained grin, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "leaper_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);leaper death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: wiry bright-green zombie with very long arms and long clawed fingers, torn brown shorts, bare feet, hunched knuckle-walking build, wild dark hair, death pose lying flat on his back along the bottom, both very long arms sprawled wide with long clawed fingers curled up, legs bent frog-like, wild dark hair spread around his head, tongue out, dizzy spiral eyes, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "vampire_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);vampire hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: pale-green vampire zombie with slicked-back black hair, pointed ears, visible fangs, black suit, long tattered deep-red cape, hurt pose recoiling toward the right while still facing left, one clawed hand clutching his chest, long tattered deep-red cape flaring wildly behind him, slicked-back black hair messed up, fangs gritted, knees buckling, shocked furious face, black suit and red cape, NOT a brown coat, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "vampire_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);vampire death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: pale-green vampire zombie with slicked-back black hair, pointed ears, visible fangs, black suit, long tattered deep-red cape, death pose lying flat on his back along the bottom, arms sprawled, long tattered deep-red cape spread under him like a carpet, slicked-back black hair spread around his head, tongue out beside one fang, dizzy spiral eyes, black suit and red cape, NOT a brown coat, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "giant_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);giant hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: enormous hugely muscular bright-green zombie, small head on massive shoulders, torn dark shorts, bare feet, huge fists, hurt pose recoiling toward the right while still facing left, both huge fists clutching his massive belly, small head thrown back with cartoon yellow stars circling it, massive shoulders slumped, knees buckling under his huge weight, comically pained face, torn dark shorts, NO vest, NOT long pants, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "giant_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);giant death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: enormous hugely muscular bright-green zombie, small head on massive shoulders, torn dark shorts, bare feet, huge fists, death pose lying flat on his back along the bottom, massive arms sprawled with huge fists open and limp, huge legs sprawled, small head lolled to the side, tongue out, dizzy spiral eyes, torn dark shorts, NO vest, NOT long pants, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "butcher_hurt",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "portrait",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);butcher hurt;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: bulky green zombie butcher in a blood-stained white apron over a dark shirt, dark pants, black boots, holding one big meat cleaver, hurt pose recoiling toward the right while still facing left, one hand clutching his belly over the big blood-stained white apron, the big meat cleaver drooping low in his other hand still gripped not dropped, cartoon yellow stars circling his head, knees buckling, comically pained face, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, feet anchor at bottom center of the image, recoiling but feet planted, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "butcher_death",
+  "category": "enemy",
+  "group": "batch16_敌人hurt_death高清重生组",
+  "orientation": "landscape",
+  "spec": "batch16高清重生单图(替代batch4 hurt/death,形象锁batch15 walk/attack);butcher death;与batch15 walk/attack合齐四姿势",
+  "prompt": "identity lock, same character as batch15: bulky green zombie butcher in a blood-stained white apron over a dark shirt, dark pants, black boots, holding one big meat cleaver, death pose lying flat on his back along the bottom, arms and legs sprawled, big blood-stained white apron spread over him, the big meat cleaver dropped flat beside his limp hand, tongue out, dizzy spiral eyes, single character only, one sprite not a sheet, full body lying flat, normal adult proportions, NOT chibi, NOT Q-version, head toward the left, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, body resting along the bottom center of the image as the anchor line, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ }
+]
