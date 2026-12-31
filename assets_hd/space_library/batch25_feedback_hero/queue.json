@@ -1,0 +1,74 @@
+[
+ {
+  "name": "pompadour_hurt_impact",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "portrait",
+  "anchor": "feet_bottom_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_hurt_impact;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点feet_bottom_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 1 of 8 hurt_impact, the exact instant a heavy blow lands on his face from the right: head snapped back to the left and tilted back 35 degrees, cheek squashed flat with ripple rings, eyes squeezed shut into >_< shapes, huge square open wailing mouth, tongue flopping out sideways, big sweat drops and a yellow impact star burst at the struck cheek, torso recoiling backward, arms flung up uselessly, one white sneaker lifting off on tiptoe, jacket collar flying up, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_hurt_clutch",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "portrait",
+  "anchor": "feet_bottom_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_hurt_clutch;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点feet_bottom_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 2 of 8 hurt_clutch, doubled over clutching his stomach with both hands after the blow: back hunched in a deep C curve facing right, knees buckling inward knocking together, eyes squeezed shut, square gritted teeth, cheeks puffed, sweat drops spraying, blue and yellow jacket bunched up around his shoulders, butt sticking out backward, feet pigeon-toed in white sneakers, pathetic not heroic, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_hurt_stumble",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "portrait",
+  "anchor": "feet_bottom_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_hurt_stumble;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点feet_bottom_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 3 of 8 hurt_stumble, delayed stagger backward to the left about to fall: body leaning back at a ridiculous angle past the balance point, arms windmilling in big circles, one leg crossed over the other tripping on his own white sneaker, head lolling sideways, half-open dizzy eyes looking in two directions, wavy open mouth, tongue hanging out, sweat drops and small stars around his head, jacket flapping open, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_fly_back",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "landscape",
+  "anchor": "body_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_fly_back;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点body_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 4 of 8 fly_back, launched horizontally backward through the air to the left, body axis completely horizontal like a flying plank, head leading on the left, feet trailing on the right, back arched in a C curve, arms and legs flailing in four different directions, X-shaped dizzy eyes, huge square screaming mouth, tongue streaming, jacket and hair blown toward the right, curved motion lines and stars trailing behind him, airborne freeze-frame, not standing, not lying on ground, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_spin_air",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "portrait",
+  "anchor": "body_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_spin_air;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点body_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 5 of 8 spin_air, tumbling upside down mid-air: body diagonal and inverted, head down at lower left, white sneakers kicking up at upper right, one arm grabbing at empty air, other arm tangled in his own blue and yellow jacket which flops over half his face, spiral mosquito-coil dizzy eyes, tongue flapping upward, ring of yellow stars circling his head, legs scissoring apart, airborne freeze-frame, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_land_flat",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "landscape",
+  "anchor": "body_bottom_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_land_flat;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点body_bottom_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 6 of 8 land_flat, slammed flat onto the ground like a pancake and holding the pose: body horizontal and comically squashed thin along the bottom of the frame, arms and legs splayed starfish-style, head lifted and turned toward the viewer with X-shaped eyes, tongue stuck out flat, cheek pressed squashed, dust puffs and yellow stars bursting at both sides, jacket spread flat around him, white sneakers pointing opposite directions, defeated and funny, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_knockdown_bounce",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "landscape",
+  "anchor": "body_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_knockdown_bounce;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点body_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 7 of 8 knockdown_bounce, bouncing back up off the ground from the flat landing: body horizontal but bowed upward in an upside-down U arch, belly up, head and white sneakers drooping down at both ends, arms flopping loosely upward, spiral dizzy eyes, mouth open in a dazed wail, stars and dust puffs below him, jacket hanging down toward the ground, airborne rebound freeze-frame, not standing, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "pompadour_getup_dizzy",
+  "category": "hero",
+  "groupName": "batch25_P0英雄受击8相位",
+  "orientation": "portrait",
+  "anchor": "feet_bottom_center",
+  "spec": "batch25 P0样板 pompadour受击8相位连续链 pompadour_getup_dizzy;FC反馈汇报2026-12-31;破功表情/轴线打横拍扁/定格;正常比例非Q版原图直出深灰底;锚点feet_bottom_center;空手无枪保链内一致",
+  "prompt": "identity lock, same character in every frame of this 8-phase chain: delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, empty hands, no weapon, PHASE 8 of 8 getup_dizzy, wobbling halfway up and about to fall again, NOT a cool recovery: knees bent and knocking, torso swaying sideways, arms spread wide windmilling for balance, head tilted with spiral mosquito-coil dizzy eyes, wavy mouth, tongue out, ring of yellow stars circling his head, jacket hanging askew off one shoulder, one white sneaker turned sideways, whole body trembling in a silly zigzag, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground line, no text, no watermark, FC retro beat-em-up slapstick feedback: handsome hero completely losing his cool for 0.1-1.2 seconds, funny improper exaggerated comic reaction, NOT serious, NOT cool, NOT handsome in this frame, high-detail crisp game sprite, original single-image resolution, no blur"
+ }
+]
