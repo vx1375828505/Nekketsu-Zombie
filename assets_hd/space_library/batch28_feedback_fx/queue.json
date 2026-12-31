@@ -1,0 +1,130 @@
+[
+ {
+  "name": "starburst_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;星爆第1帧;透明底可叠加;中心锚点",
+  "prompt": "compact cartoon impact starburst at exact center, 8 thick yellow-orange spikes with white-hot core and bold black outline, small red-orange inner burst, frame 1 of 2 onset, burst fills about half the canvas, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "starburst_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;星爆第2帧;透明底可叠加;中心锚点",
+  "prompt": "expanded cartoon impact starburst at exact center, 12 longer yellow-orange spikes rotated 15 degrees from frame 1 with white-hot core and bold black outline, four small yellow stars flying outward, frame 2 of 2 peak, burst fills about three quarters of the canvas, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "impact_ring_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;冲击圈第1帧;透明底可叠加;中心锚点",
+  "prompt": "small thick glowing white-cyan shockwave ring at exact center with hollow empty middle, short radial speed lines outside the ring, bold comic outline, frame 1 of 2 onset, ring diameter about one third of the canvas, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "impact_ring_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;冲击圈第2帧;透明底可叠加;中心锚点",
+  "prompt": "large thin glowing white-cyan shockwave ring at exact center with hollow empty middle, ring broken into arcs, long radial speed lines and small spark ticks outside, frame 2 of 2 expanded, ring diameter about three quarters of the canvas, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "sweat_fly_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;汗滴飞第1帧;透明底可叠加;中心锚点",
+  "prompt": "three big glossy blue cartoon sweat drops with white highlights and bold outline clustered near exact center, tiny motion ticks, frame 1 of 2 just bursting out, drops still close together, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "sweat_fly_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;汗滴飞第2帧;透明底可叠加;中心锚点",
+  "prompt": "six big glossy blue cartoon sweat drops with white highlights and bold outline flying outward in all directions from exact center with curved motion trails, frame 2 of 2 scattered wide, center left empty, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "spiral_eyes_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;蚊香眼第1帧;透明底可叠加;中心锚点",
+  "prompt": "a pair of dizzy spiral eyes only, two round white eye discs side by side at exact center with tight black spiral pupils, bold black outline, no face, no head, frame 1 of 2 tight spirals, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "spiral_eyes_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;蚊香眼第2帧;透明底可叠加;中心锚点",
+  "prompt": "a pair of dizzy spiral eyes only, two round white eye discs side by side at exact center with wider black spiral pupils rotated opposite directions, discs slightly wobbling tilted, three tiny yellow stars above, no face, no head, frame 2 of 2, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "x_eyes_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;X眼第1帧;透明底可叠加;中心锚点",
+  "prompt": "a pair of knocked-out X eyes only, two round white eye discs side by side at exact center each with a bold black X across it, thick black outline, no face, no head, frame 1 of 2, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "x_eyes_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;X眼第2帧;透明底可叠加;中心锚点",
+  "prompt": "a pair of knocked-out X eyes only, two bigger round white eye discs side by side at exact center each with a thicker bold black X tilted slightly, three tiny yellow stars above, no face, no head, frame 2 of 2, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "sfx_frame_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;拟声框第1帧;透明底可叠加;中心锚点",
+  "prompt": "empty jagged comic onomatopoeia burst frame at exact center, thick yellow-white spiky starburst outline ring with completely hollow empty middle, bold black outline, absolutely no letters no words inside, frame 1 of 2 compact, fills about half the canvas, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "sfx_frame_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;拟声框第2帧;透明底可叠加;中心锚点",
+  "prompt": "empty jagged comic onomatopoeia burst frame at exact center, thicker orange-yellow spiky starburst outline ring rotated 10 degrees with completely hollow empty middle, bold black outline, absolutely no letters no words inside, frame 2 of 2 expanded, fills about three quarters of the canvas, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "drain_particles_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;吸血光粒第1帧;透明底可叠加;中心锚点",
+  "prompt": "glowing red and pink life-energy orbs with light trails scattered in a wide ring around exact center, trails pointing inward toward the empty center, vampire drain effect, frame 1 of 2 particles far out, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "drain_particles_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;吸血光粒第2帧;透明底可叠加;中心锚点",
+  "prompt": "glowing red and pink life-energy orbs with long light trails converging close to exact center, brightest orb at the center, trails streaming inward, vampire drain effect, frame 2 of 2 particles absorbed inward, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "squash_smoke_1",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;爆炸拍扁烟尘第1帧;透明底可叠加;中心锚点",
+  "prompt": "round cartoon explosion smoke puff at exact center, cream-white and light tan billowing cloud ball with bold outline, one yellow star and small debris bits bursting out, frame 1 of 2 round puff, smoke is light colored NOT dark grey, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ },
+ {
+  "name": "squash_smoke_2",
+  "category": "effect",
+  "groupName": "batch28_搞笑叠加接触特效",
+  "orientation": "square",
+  "spec": "batch28共享叠加特效;爆炸拍扁烟尘第2帧;透明底可叠加;中心锚点",
+  "prompt": "flattened cartoon explosion smoke cloud squashed wide like a pancake at exact center, cream-white and light tan billowing cloud spreading sideways low and wide with bold outline, small stars and debris bits at both ends, frame 2 of 2 squashed flat, smoke is light colored NOT dark grey, single overlay effect only, no character, no body, centered anchor at image center, generous margin on all sides, nothing touching or cropped by any edge, smooth bold-outline slapstick comic cartoon style, flat vivid colors, cel shading, IMPORTANT override: NOT pixel art, solid flat dark grey background (#333333), NOT black background, no shadow, no ground, no text, no watermark, high-detail crisp game sprite, original resolution, no blur"
+ }
+]
