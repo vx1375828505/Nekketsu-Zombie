@@ -775,6 +775,8 @@ func _setup_sheet(dir: String) -> void:
 	_sheet_spr.sprite_frames = installed
 	if not _sheet_spr.frame_changed.is_connected(_align_reviewed_frame):
 		_sheet_spr.frame_changed.connect(_align_reviewed_frame)
+		# Switching animations at index zero does not emit frame_changed.
+		_sheet_spr.animation_changed.connect(_align_reviewed_frame)
 	var cell := SpriteSheet.vec(_sheet_info.get("cell", [64, 64]))
 	var feet := SpriteSheet.vec(_sheet_info.get("feet", [32, 60]))
 	var s := SHEET_SCREEN_HEIGHT * char_height_scale / float(_sheet_info.get("body_height", 52))

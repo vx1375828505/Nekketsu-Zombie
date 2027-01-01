@@ -122,8 +122,9 @@ func _run() -> void:
 						body.frame = idx
 						var tex := sf.get_frame_texture(action, idx)
 						if action == "walk" or idx == 1:
-							if not tex.has_meta("contact") or body.offset == offset:
-								_fail("motion anchor " + actor)
+							var contact: Vector3 = tex.get_meta("contact", Vector3.ZERO)
+							if contact.z <= 0 or body.offset != tex.get_size() / 2.0 - Vector2(contact.x, contact.y):
+								_fail("motion anchor %s %s %d" % [actor, action, idx])
 								return
 						_shot(k, "%s_%s_%d" % [actor, action, idx])
 				body.play("idle")
