@@ -55,9 +55,9 @@ func _get_vfx_tex(key: String) -> Texture2D:
 	if not VFX_SHEETS.has(key):
 		return null
 	var p: String = String(VFX_SHEETS[key]["path"])
-	if not ResourceLoader.exists(p):
+	var tex := VisualAssets.texture(p)
+	if tex == null:
 		return null
-	var tex := load(p) as Texture2D
 	_vfx_cache[key] = tex
 	return tex
 
@@ -984,8 +984,8 @@ func awakening_cutin(title: String, subtitle: String, col: Color, portrait_path:
 		root_ctrl.add_child(sl)
 
 	# 左侧角色放大立绘滑入
-	if portrait_path != "" and ResourceLoader.exists(portrait_path):
-		var tex := load(portrait_path) as Texture2D
+	if portrait_path != "":
+		var tex := VisualAssets.texture(portrait_path)
 		if tex != null:
 			var tr := TextureRect.new()
 			tr.texture = tex

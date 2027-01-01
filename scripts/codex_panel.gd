@@ -113,10 +113,10 @@ func _entries(kind: String) -> Array:
 				out.append(["bosses", id, String(d.get("display_name", d.get("name", id))), {"skin": lk2[0], "tint": lk2[1]}])
 		"weapons":
 			for w in WEAPON_LIST:
-				out.append(["weapons", w[0], w[2], {"icon": "res://assets/items/%s.png" % w[1]}])
+				out.append(["weapons", w[0], w[2], {"icon": VisualAssets.asset_path("items/%s.png" % w[1])}])
 		"items":
 			for id in ItemDefs.ITEMS:
-				out.append(["items", id, String(ItemDefs.ITEMS[id].get("name", id)), {"icon": "res://assets/items/%s.png" % id}])
+				out.append(["items", id, String(ItemDefs.ITEMS[id].get("name", id)), {"icon": VisualAssets.asset_path("items/%s.png" % id)}])
 	return out
 
 
@@ -141,16 +141,16 @@ func _card(e: Array, seen: bool) -> Control:
 	var look: Dictionary = e[3]
 	var tex: Texture2D = null
 	var tint: Color = look.get("tint", Color.WHITE)
-	if look.has("icon") and ResourceLoader.exists(String(look["icon"])):
-		tex = load(String(look["icon"]))
+	if look.has("icon") and VisualAssets.has(String(look["icon"])):
+		tex = VisualAssets.texture(String(look["icon"]))
 	elif look.has("skin"):
 		var skin := String(look["skin"])
 		if skin in ["green", "gray", "girl"]:
 			var sf := Zombie._skin_frames(skin)
 			if sf and sf.has_animation("walk") and sf.get_frame_count("walk") > 0:
 				tex = sf.get_frame_texture("walk", 0)
-		elif ResourceLoader.exists("res://assets/characters/%s/000.png" % skin):
-			tex = load("res://assets/characters/%s/000.png" % skin)
+		elif VisualAssets.has(VisualAssets.character_frame_path(skin, 0)):
+			tex = VisualAssets.texture(VisualAssets.character_frame_path(skin, 0))
 	if tex:
 		var tr := TextureRect.new()
 		tr.texture = tex

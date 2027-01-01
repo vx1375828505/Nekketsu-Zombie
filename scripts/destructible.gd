@@ -125,8 +125,8 @@ func _setup_polished_art() -> void:
 		if old:
 			old.visible = false
 	var ppath := _pick_prop_path()
-	if ResourceLoader.exists(ppath):
-		var tex := load(ppath) as Texture2D
+	if VisualAssets.has(ppath):
+		var tex := VisualAssets.texture(ppath)
 		if tex:
 			var sh := Polygon2D.new()
 			var pts := PackedVector2Array()

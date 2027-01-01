@@ -355,8 +355,8 @@ func _update_prev_panel() -> void:
 		_prev_text.size.x = 380
 		_prev_text.text = "%s：%s" % [pspeaker, ptext]
 		var ppath := StoryData.portrait_path(pwho)
-		if ppath != "" and ResourceLoader.exists(ppath):
-			_prev_portrait.texture = load(ppath)
+		if ppath != "" and VisualAssets.has(ppath):
+			_prev_portrait.texture = VisualAssets.texture(ppath)
 			_prev_portrait.visible = true
 			_prev_letter.visible = false
 		else:
@@ -407,8 +407,8 @@ func _next() -> void:
 		_main_panel.rotation_degrees = -0.8 if is_ally else 0.8
 		var path := StoryData.portrait_path(who)
 		var psb := _portrait_bg.get_theme_stylebox("panel") as StyleBoxFlat
-		if path != "" and ResourceLoader.exists(path):
-			_portrait.texture = load(path)
+		if path != "" and VisualAssets.has(path):
+			_portrait.texture = VisualAssets.texture(path)
 			_portrait.visible = true
 			_portrait_letter.visible = false
 			psb.bg_color = Color(0.22, 0.38, 0.78) if is_ally else Color(0.55, 0.2, 0.32)

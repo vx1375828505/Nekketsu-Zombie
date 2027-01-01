@@ -57,7 +57,7 @@ func _v3_layout() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	move_child(bg, 0)
-	var dir := "res://assets/backgrounds/city2_pale"
+	var dir := VisualAssets.asset_path("backgrounds/city2_pale")
 	var da := DirAccess.open(dir)
 	var files: Array = []
 	if da:
@@ -68,7 +68,7 @@ func _v3_layout() -> void:
 	files.sort()
 	for f in files:
 		var tr := TextureRect.new()
-		tr.texture = load(dir + "/" + f)
+		tr.texture = VisualAssets.texture(VisualAssets.join_path(dir, f))
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -271,10 +271,10 @@ func _make_pixel_avatar(char_id: String, data: Dictionary) -> Control:
 	# 立绘贴图分支：优先加载原创角色目录里的 portrait.png（不叠加染蓝占位色）
 	var sheet_dir := String(data.get("sheet_dir", ""))
 	if sheet_dir != "":
-		var p_path := (sheet_dir if sheet_dir.ends_with("/") else sheet_dir + "/") + "portrait.png"
+		var p_path := VisualAssets.join_path(sheet_dir, "portrait.png")
 		var p_tex: Texture2D = null
-		if ResourceLoader.exists(p_path):
-			p_tex = load(p_path) as Texture2D
+		if VisualAssets.has(p_path):
+			p_tex = VisualAssets.texture(p_path)
 		elif FileAccess.file_exists(p_path):
 			var img := Image.load_from_file(p_path)
 			if img != null:
@@ -290,10 +290,10 @@ func _make_pixel_avatar(char_id: String, data: Dictionary) -> Control:
 			return box
 
 	var tex_path: String = AVATAR_TEX.get(char_id, "")
-	if tex_path != "" and ResourceLoader.exists(tex_path):
+	if tex_path != "" and VisualAssets.has(tex_path):
 		var tr := TextureRect.new()
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tr.texture = load(tex_path)
+		tr.texture = VisualAssets.texture(tex_path)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE

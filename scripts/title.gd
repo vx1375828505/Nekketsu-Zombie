@@ -35,10 +35,10 @@ func _apply_v3_scene() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	move_child(bg, 0)
-	var dir := "res://assets/backgrounds/city4"
+	var dir := VisualAssets.asset_path("backgrounds/city4")
 	for f in _bg_files(dir):
 		var tr := TextureRect.new()
-		tr.texture = load(dir + "/" + f)
+		tr.texture = VisualAssets.texture(VisualAssets.join_path(dir, f))
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -52,9 +52,9 @@ func _apply_v3_scene() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.add_child(shade)
 	# 两位主角（急使、铁拳）站在广场上
-	for spec in [["res://assets/characters/kunio/000.png", Vector2(250, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(1030, 640), -1.0]]:
+	for spec in [[VisualAssets.character_frame_path("kunio", 0), Vector2(250, 640), 1.0], [VisualAssets.character_frame_path("riki", 0), Vector2(1030, 640), -1.0]]:
 		var sp := Sprite2D.new()
-		sp.texture = load(spec[0])
+		sp.texture = VisualAssets.texture(String(spec[0]))
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sp.scale = Vector2(7.0 * spec[2], 7.0)
 		sp.centered = true
