@@ -121,7 +121,7 @@ jobs:
           set -uo pipefail
           cd "$GITHUB_WORKSPACE"
           # 与冒烟同理：assert 失败只打印 SCRIPT ERROR 不退出非零，靠扫日志 + 通过标记判断。
-          for t in test_decoupling test_combat_fixes test_save_hardening test_system_audit test_safe_area; do
+          for t in test_visual_decoupling test_decoupling test_combat_fixes test_save_hardening test_system_audit test_safe_area; do
             rm -rf "$HOME/.local/share/godot/app_userdata"
             echo "===== $t"
             timeout 600 godot --headless --path . --script "res://tests/$t.gd" > "/tmp/$t.log" 2>&1
@@ -137,6 +137,7 @@ jobs:
             fi
           done
           grep -q "分层解耦回归全部通过" /tmp/test_decoupling.log
+          grep -q "视觉解耦回归全部通过" /tmp/test_visual_decoupling.log
 
   export-android:
     name: 导出安卓 APK
