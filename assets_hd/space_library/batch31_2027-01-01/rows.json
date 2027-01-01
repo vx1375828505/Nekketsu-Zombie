@@ -1,0 +1,227 @@
+[
+ {
+  "name": "batch31_kid_walkseq3_v2",
+  "size": [
+   1152,
+   2048
+  ],
+  "raw_bytes": 286044,
+  "sha256": "742f36f38f109eb5a846a521615888993e89a6f466ce3604bf7ded87253e3ea0",
+  "alpha_coverage_pct": 34.55,
+  "alpha_bbox": [
+   27,
+   222,
+   1121,
+   1894
+  ],
+  "subject_h": 1673,
+  "subject_w": 1095,
+  "edge_touch": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_kid_walkseq2_v2",
+  "size": [
+   1152,
+   2048
+  ],
+  "raw_bytes": 294448,
+  "sha256": "0b7a97620d64f1cb11a81087f3dcf64fbd6ed1e4afa6ad6da637c765260f1ed7",
+  "alpha_coverage_pct": 39.03,
+  "alpha_bbox": [
+   49,
+   159,
+   1103,
+   1913
+  ],
+  "subject_h": 1755,
+  "subject_w": 1055,
+  "edge_touch": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_kid_walkseq4_v2",
+  "size": [
+   1152,
+   2048
+  ],
+  "raw_bytes": 244552,
+  "sha256": "0de0fcc11a3dc5540121b653d3e31b78aba4d3daf60792f7c4fe6dc06157b9da",
+  "alpha_coverage_pct": 35.29,
+  "alpha_bbox": [
+   59,
+   250,
+   1109,
+   1835
+  ],
+  "subject_h": 1586,
+  "subject_w": 1051,
+  "edge_touch": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_kid_walkseq1_v2",
+  "size": [
+   1152,
+   2048
+  ],
+  "raw_bytes": 337066,
+  "sha256": "56b200ef583bba6ee55081a85edeb22be54a5f2eb74cb77337d6df89ba871fbe",
+  "alpha_coverage_pct": 41.2,
+  "alpha_bbox": [
+   82,
+   140,
+   1103,
+   1942
+  ],
+  "subject_h": 1803,
+  "subject_w": 1022,
+  "edge_touch": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_tank_knockdown_v2",
+  "size": [
+   2048,
+   1152
+  ],
+  "raw_bytes": 320496,
+  "sha256": "dcb030deb0a3de00b3301ad1498c7c33da01986e8c56fd47573d7ef2d11dd8ee",
+  "alpha_coverage_pct": 43.28,
+  "alpha_bbox": [
+   83,
+   0,
+   1955,
+   1147
+  ],
+  "subject_h": 1148,
+  "subject_w": 1873,
+  "edge_touch": [
+   false,
+   true,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_tank_hurt_v2",
+  "size": [
+   1152,
+   2048
+  ],
+  "raw_bytes": 331726,
+  "sha256": "17c13d4e79e24ec6c0e6b269e1354b89122f3ace9e1112df5f743447005a883d",
+  "alpha_coverage_pct": 40.23,
+  "alpha_bbox": [
+   95,
+   152,
+   1079,
+   1951
+  ],
+  "subject_h": 1800,
+  "subject_w": 985,
+  "edge_touch": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_subway_mid_v2",
+  "size": [
+   2048,
+   1152
+  ],
+  "raw_bytes": 299032,
+  "sha256": "687f330aa85117c72cccec71a0ecdaca918add9c28bedf147ffa1c3c214a0673",
+  "alpha_coverage_pct": 28.89,
+  "alpha_bbox": [
+   43,
+   267,
+   2021,
+   890
+  ],
+  "subject_h": 624,
+  "subject_w": 1979,
+  "edge_touch": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_subway_near_v2",
+  "size": [
+   2048,
+   1152
+  ],
+  "raw_bytes": 461468,
+  "sha256": "db0046c051b027a357942fdc88536ae0d4a2a0e8009d021fe25e2ff7d38df8f5",
+  "alpha_coverage_pct": 57.4,
+  "alpha_bbox": [
+   0,
+   6,
+   2047,
+   1151
+  ],
+  "subject_h": 1146,
+  "subject_w": 2048,
+  "edge_touch": [
+   true,
+   false,
+   true,
+   true
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ },
+ {
+  "name": "batch31_subway_road_v2",
+  "size": [
+   2048,
+   1152
+  ],
+  "raw_bytes": 455294,
+  "sha256": "9ab71a1b726f19e98f136edf1ae9a43e5dd19d57c566923ffa89009a8faac9f0",
+  "alpha_coverage_pct": 43.81,
+  "alpha_bbox": [
+   0,
+   646,
+   2047,
+   1151
+  ],
+  "subject_h": 506,
+  "subject_w": 2048,
+  "edge_touch": [
+   true,
+   false,
+   true,
+   true
+  ],
+  "base": "/home/hatch/workspace/zombie-remake/repo/assets_hd/space_library/batch31_2027-01-01"
+ }
+]
