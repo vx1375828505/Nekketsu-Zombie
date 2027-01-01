@@ -48,7 +48,7 @@ func _target() -> Node2D:
 
 
 func _fx() -> Node:
-	return get_node_or_null("/root/Fx")
+	return PresentationPort.fx(self)
 
 
 # ---------------- 每帧 ----------------

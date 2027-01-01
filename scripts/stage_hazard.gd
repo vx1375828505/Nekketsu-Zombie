@@ -238,22 +238,25 @@ func _add_hit_area(sz: Vector2) -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if _triggered:
 		return
-	take_damage(1)
+	var dmg := 1
+	if is_instance_valid(area) and "weapon" in area and String(area.get("weapon")) == "rocket":
+		dmg = 2
+	take_damage(dmg)
 	if is_instance_valid(area) and area.get_script() != null:
 		area.queue_free()
 
 
-func take_damage(_dmg: int = 1) -> void:
+func take_damage(dmg: int = 1) -> void:
 	if _triggered or hazard_type == "puddle":
 		return
-	_hits += 1
+	_hits += maxi(dmg, 1)
 	var max_h := BARREL_MAX_HITS if hazard_type == "barrel" else BILLBOARD_MAX_HITS
 	if _visual:
 		var tw := create_tween()
 		tw.tween_property(_visual, "position:x", 4.0, 0.04)
 		tw.tween_property(_visual, "position:x", -4.0, 0.04)
 		tw.tween_property(_visual, "position:x", 0.0, 0.04)
-	SoundKit.play("hit_flesh", -4.0)
+	PresentationPort.play_sound("hit_flesh", -4.0)
 	if _hits >= max_h:
 		if hazard_type == "barrel":
 			_explode_barrel()
@@ -277,7 +280,7 @@ func _process(delta: float) -> void:
 				_state = "active"
 				_timer = PUDDLE_ACTIVE_DUR
 				_tick_timer = 0.0
-				SoundKit.play("zap", -6.0)
+				PresentationPort.play_sound("zap", -6.0)
 			"active":
 				_state = "safe"
 				_timer = PUDDLE_SAFE_DUR
@@ -305,7 +308,7 @@ func _process(delta: float) -> void:
 func _shock_in_puddle() -> void:
 	if not is_inside_tree():
 		return
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	for n in get_tree().get_nodes_in_group("zombies"):
 		var z := n as Node2D
 		if z == null or z.is_queued_for_deletion():
@@ -332,9 +335,9 @@ func _explode_barrel() -> void:
 	if _triggered:
 		return
 	_triggered = true
-	SoundKit.play("explosion", 0.0)
-	SoundKit.vibrate(140)
-	var fx := get_node_or_null("/root/Fx")
+	PresentationPort.play_sound("explosion", 0.0)
+	PresentationPort.vibrate(140)
+	var fx := PresentationPort.fx(self)
 	if fx:
 		if fx.has_method("boom"):
 			fx.boom(global_position, 1.25)
@@ -390,9 +393,9 @@ func _on_billboard_impact() -> void:
 	if not is_inside_tree():
 		queue_free()
 		return
-	SoundKit.play("explosion_small", 1.0)
-	SoundKit.vibrate(110)
-	var fx := get_node_or_null("/root/Fx")
+	PresentationPort.play_sound("explosion_small", 1.0)
+	PresentationPort.vibrate(110)
+	var fx := PresentationPort.fx(self)
 	if fx:
 		if fx.has_method("shake"):
 			fx.shake(8.0, 0.25)

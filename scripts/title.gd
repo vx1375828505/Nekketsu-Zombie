@@ -10,10 +10,10 @@ var _can_advance: bool = true
 
 
 func _ready() -> void:
-	Engine.max_fps = int(GameProfile.setting("fps_limit", 60))
+	Engine.max_fps = int(ProfilePort.setting("fps_limit", 60))
 	PackLoader.ensure_loaded()
-	SoundKit.music("title")
-	SoundKit.ambient("")
+	PresentationPort.play_music("title")
+	PresentationPort.play_ambient("")
 	_apply_hotblood_style()
 	_apply_v3_scene()
 
@@ -35,10 +35,10 @@ func _apply_v3_scene() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	move_child(bg, 0)
-	var dir := "res://assets/backgrounds/city4"
+	var dir := VisualAssets.asset_path("backgrounds/city4")
 	for f in _bg_files(dir):
 		var tr := TextureRect.new()
-		tr.texture = load(dir + "/" + f)
+		tr.texture = VisualAssets.texture(VisualAssets.join_path(dir, f))
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -52,9 +52,9 @@ func _apply_v3_scene() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.add_child(shade)
 	# 两位主角（急使、铁拳）站在广场上
-	for spec in [["res://assets/characters/kunio/000.png", Vector2(250, 640), 1.0], ["res://assets/characters/riki/000.png", Vector2(1030, 640), -1.0]]:
+	for spec in [[VisualAssets.character_frame_path("kunio", 0), Vector2(250, 640), 1.0], [VisualAssets.character_frame_path("riki", 0), Vector2(1030, 640), -1.0]]:
 		var sp := Sprite2D.new()
-		sp.texture = load(spec[0])
+		sp.texture = VisualAssets.texture(String(spec[0]))
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sp.scale = Vector2(7.0 * spec[2], 7.0)
 		sp.centered = true
@@ -137,27 +137,27 @@ func _add_btn(parent: Node, text: String, col: Color, cb: Callable) -> Button:
 
 
 func _refresh_diff() -> void:
-	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+	var d: Dictionary = ProfilePort.difficulties()[ProfilePort.difficulty()]
 	_diff_btn.text = "难度：" + String(d.get("name", ""))
 
 
 func _cycle_difficulty() -> void:
-	GameProfile.cycle_difficulty()
+	ProfilePort.cycle_difficulty()
 	_refresh_diff()
-	var d: Dictionary = GameProfile.DIFFICULTIES[GameProfile.difficulty()]
+	var d: Dictionary = ProfilePort.difficulties()[ProfilePort.difficulty()]
 	if press_label:
 		press_label.text = String(d.get("desc", ""))
 
 
 func _start_tutorial() -> void:
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "tutorial"
+	ProfilePort.set_mode("tutorial")
 	_go_select()
 
 
 func _start_endless() -> void:
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "endless"
+	ProfilePort.set_mode("endless")
 	_go_select()
 
 
@@ -175,8 +175,8 @@ func _open_challenges() -> void:
 	add_child(m)
 	m.picked.connect(func(id: String) -> void:
 		PackLoader.clear_active_pack()
-		GameProfile.mode = "challenge"
-		GameProfile.challenge_id = id
+		ProfilePort.set_mode("challenge")
+		ProfilePort.set_challenge_id(id)
 		_go_select())
 	m.closed.connect(func() -> void: _start_btn.grab_focus())
 
@@ -197,7 +197,7 @@ func _open_codex() -> void:
 
 func _go_select() -> void:
 	_can_advance = false
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("change_scene"):
 		fx.change_scene("res://scenes/select.tscn")
 	else:
@@ -205,7 +205,7 @@ func _go_select() -> void:
 
 
 func _open_achievements() -> void:
-	var ach := get_node_or_null("/root/Achievements")
+	var ach := PresentationPort.achievements(self)
 	if ach and ach.has_method("_toggle_panel"):
 		ach._toggle_panel()
 
@@ -302,9 +302,9 @@ func _advance() -> void:
 	if not _can_advance:
 		return
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "story"
+	ProfilePort.set_mode("story")
 	_can_advance = false
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.change_scene("res://scenes/select.tscn")
 	else:

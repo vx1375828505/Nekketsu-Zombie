@@ -41,9 +41,9 @@ func setup(id: String, from: Vector2, facing: float, floor_y: float) -> void:
 func _ready() -> void:
 	z_index = 40
 	_spr = Sprite2D.new()
-	var path := "res://assets/items/%s.png" % item
-	if ResourceLoader.exists(path):
-		_spr.texture = load(path)
+	var path := VisualFrameRules.item_texture_path(item)
+	if VisualAssets.has(path):
+		_spr.texture = VisualAssets.texture(path)
 	_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_spr.scale = Vector2(2, 2)
 	add_child(_spr)
@@ -73,6 +73,8 @@ func _check_hits() -> void:
 		var z := n as Node2D
 		if z == null or _hit.has(z) or z.is_queued_for_deletion():
 			continue
+		if ("dying" in z and bool(z.get("dying"))) or ("begging" in z and bool(z.get("begging"))):
+			continue
 		if absf(z.global_position.x - global_position.x) < 22.0 and global_position.y > z.global_position.y - 70.0 and global_position.y < z.global_position.y + 10.0:
 			_hit[z] = true
 			_pierce -= 1
@@ -82,7 +84,7 @@ func _check_hits() -> void:
 				z.take_damage(dmg)
 			if z.has_method("knock_down"):
 				z.knock_down(dir)
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx:
 				fx.shake(4.0, 0.1)
 			if _pierce <= 0:

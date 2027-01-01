@@ -19,7 +19,7 @@ func _ready() -> void:
 	elif item_type in ["iron_pipe", "tire", "trash_lid"]:
 		_setup_melee_weapon_visual()
 	# V3.1 枪械 / 手雷：像素图标 + 上下浮动 + 闪光 + 名字
-	if ResourceLoader.exists("res://assets/items/%s.png" % item_type):
+	if VisualAssets.has(VisualFrameRules.item_texture_path(item_type)):
 		_setup_icon_visual()
 
 
@@ -43,7 +43,7 @@ func _setup_icon_visual() -> void:
 	glow.color = Color(1.0, 0.85, 0.2, 0.35)
 	glow.position = Vector2(0, 6)
 	holder.add_child(glow)
-	var tex := load("res://assets/items/%s.png" % item_type) as Texture2D
+	var tex := VisualAssets.texture(VisualFrameRules.item_texture_path(item_type))
 	var spr := Sprite2D.new()
 	spr.texture = tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

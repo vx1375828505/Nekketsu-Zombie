@@ -89,12 +89,12 @@ func take_damage(_dmg: int) -> void:
 
 
 func _destroy() -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.spark(global_position, true, Color(1.0, 0.8, 0.3))
 		if fx.has_method("shockwave"):
 			fx.shockwave(global_position + Vector2(0, 16), 44.0, Color(0.95, 0.78, 0.4))
-	SoundKit.play("shockwave", -6.0, 0.18)
+	PresentationPort.play_sound("shockwave", -6.0, 0.18)
 	_spawn_drop()
 	queue_free()
 
@@ -125,8 +125,8 @@ func _setup_polished_art() -> void:
 		if old:
 			old.visible = false
 	var ppath := _pick_prop_path()
-	if ResourceLoader.exists(ppath):
-		var tex := load(ppath) as Texture2D
+	if VisualAssets.has(ppath):
+		var tex := VisualAssets.texture(ppath)
 		if tex:
 			var sh := Polygon2D.new()
 			var pts := PackedVector2Array()

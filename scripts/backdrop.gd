@@ -69,8 +69,8 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	var bname := base_name(name)
 	var is_pale := name.ends_with("_pale")
 	var cfg: Dictionary = SETS.get(bname, SETS["city1"])
-	var dir: String = String(cfg.get("dir", "res://assets/backgrounds/%s" % name))
-	var base_dir: String = "res://assets/backgrounds/%s" % bname
+	var dir: String = String(cfg.get("dir", VisualAssets.asset_path("backgrounds/%s" % name)))
+	var base_dir: String = VisualAssets.asset_path("backgrounds/%s" % bname)
 	var top := ground_y - float(cfg["feet"]) * ART_PX
 	var tile_w := IMG_W * ART_PX
 	var tile_h := IMG_H * ART_PX
@@ -82,10 +82,10 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 		var layer_defs: Array = cfg25.get("layers", [])
 		var loaded_25d := 0
 		for ld in layer_defs:
-			var lpath := dir25 + "/" + String(ld.get("file", ""))
-			if not ResourceLoader.exists(lpath):
+			var lpath := VisualAssets.join_path(dir25, String(ld.get("file", "")))
+			if not VisualAssets.has(lpath):
 				continue
-			var ltex := load(lpath) as Texture2D
+			var ltex := VisualAssets.texture(lpath)
 			if ltex == null:
 				continue
 			var lp := Parallax2D.new()
@@ -110,11 +110,11 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 		if loaded_25d > 0:
 			used_hd = true
 
-	var hd_path := dir + "/bg_hd.png"
-	if not ResourceLoader.exists(hd_path) and base_dir != dir:
-		hd_path = base_dir + "/bg_hd.png"
-	if not used_hd and ResourceLoader.exists(hd_path):
-		var hd_tex := load(hd_path) as Texture2D
+	var hd_path := VisualAssets.join_path(dir, "bg_hd.png")
+	if not VisualAssets.has(hd_path) and base_dir != dir:
+		hd_path = VisualAssets.join_path(base_dir, "bg_hd.png")
+	if not used_hd and VisualAssets.has(hd_path):
+		var hd_tex := VisualAssets.texture(hd_path)
 		if hd_tex != null:
 			used_hd = true
 			var tw := maxf(1.0, float(hd_tex.get_width()))
@@ -146,7 +146,7 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 		if da == null:
 			push_warning("背景不存在：" + dir)
 			return
-		if ResourceLoader.exists(dir + "/bg_full.png"):
+		if VisualAssets.has(VisualAssets.join_path(dir, "bg_full.png")):
 			files.append("bg_full.png")
 		else:
 			for f in da.get_files():
@@ -156,7 +156,7 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 			files.sort()
 		var scrolls: Array = cfg["scroll"]
 		for i in files.size():
-			var tex := load(dir + "/" + files[i]) as Texture2D
+			var tex := VisualAssets.texture(VisualAssets.join_path(dir, String(files[i])))
 			if tex == null:
 				continue
 			var p := Parallax2D.new()
@@ -223,7 +223,7 @@ class AmbientMotes extends Node2D:
 			_motes.append([Vector2(randf_range(wl, wr), randf_range(gy - 190.0, gy - 8.0)), randf_range(6.0, 18.0), randf() * TAU, randf_range(1.5, 2.8)])
 
 	func _process(delta: float) -> void:
-		if String(GameProfile.setting("quality", "high")) == "low":
+		if String(ProfilePort.setting("quality", "high")) == "low":
 			visible = false
 			return
 		visible = true

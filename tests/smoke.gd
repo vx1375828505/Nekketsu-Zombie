@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_achievements()
 	_test_character_select()
 	_test_pause_ui()
+	load("res://tests/test_safe_area.gd").run_suite(self)
 	_test_enemy_defs()
 	_test_lifesteal()
 	_test_ability_tiers()
@@ -39,6 +40,7 @@ func _run() -> void:
 	_test_weapons_external()
 	_test_dlc_registry()
 	_test_save_version()
+	load("res://tests/test_save_hardening.gd").run_suite(self)
 	_test_v21_kick_combo()
 	_test_v21_melee_weapon()
 	_test_v21_gun_downgrade()
@@ -67,6 +69,10 @@ func _run() -> void:
 	_test_kid_polish()
 	_test_sprite_sheet()
 	_test_combat_bus()
+	load("res://tests/test_system_audit.gd").run_suite(self)
+	var combat_fixes: GDScript = load("res://tests/test_combat_fixes.gd") as GDScript
+	assert(combat_fixes != null, "tests/test_combat_fixes.gd 必须能加载")
+	combat_fixes.run_suite(self)
 	print("== 全部通过 ==")
 	quit(0)
 
@@ -1138,6 +1144,7 @@ func _test_save_version() -> void:
 	var f := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	assert(f != null, "存档文件可读")
 	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
 	assert(parsed is Dictionary, "存档 JSON 解析为字典")
 	assert(parsed.has("version"), "存档含 version 字段")
 	assert(int(parsed.get("version")) == 2, "存档 version = 2")
@@ -1147,7 +1154,7 @@ func _test_save_version() -> void:
 	var v1_data := {"unlocked": {"hundred_kills": true}, "stats": {"kills_total": 100}}
 	var f2 := FileAccess.open(ach.SAVE_PATH, FileAccess.WRITE)
 	f2.store_string(JSON.stringify(v1_data))
-	f2 = null  # 释放写文件句柄，确保数据落盘后再读取
+	f2.close()  # 必须显式关闭，否则原子写回无法替换仍被占用的存档文件
 	# 重新加载（应触发 v1→v2 迁移）
 	ach.unlocked.clear()
 	ach.stats.clear()
@@ -1158,12 +1165,14 @@ func _test_save_version() -> void:
 	# 迁移后存档已写回 v2 格式
 	var f3 := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	var migrated = JSON.parse_string(f3.get_as_text())
+	f3.close()
 	assert(migrated.has("version"), "迁移后存档含 version 字段")
 	assert(int(migrated.get("version")) == 2, "迁移后存档 version=2")
 	# reset_save 后存档也含 version
 	ach.reset_save()
 	var f4 := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	var reset_data = JSON.parse_string(f4.get_as_text())
+	f4.close()
 	assert(reset_data.has("version"), "reset_save 后存档含 version 字段")
 	assert(int(reset_data.get("version")) == 2, "reset_save 后存档 version=2")
 	ach.queue_free()
@@ -1480,9 +1489,12 @@ func _test_v22_combo_attack() -> void:
 
 # ---- V2.2 书店必杀书 ----
 func _test_v22_shop_skill_books() -> void:
+	var save_store := preload("res://scripts/save_store.gd")
 	var economy_script := load("res://scripts/economy.gd")
 	var economy = economy_script.new()
 	root.add_child(economy)
+	save_store.remove_save_files(economy.SPECIALS_SAVE_PATH)
+	economy.unlocked_specials.clear()
 	var books := ["book_mach_kick", "book_mach_punch", "book_earthquake",
 		"book_tornado_kick", "book_human_torpedo", "book_fake_beam"]
 	for bid in books:
@@ -1500,6 +1512,7 @@ func _test_v22_shop_skill_books() -> void:
 	assert(economy.buy_item("book_mach_kick", p), "购买雷鸣踢之书成功")
 	assert(economy.is_special_learned("mach_kick"), "购买后 mach_kick 已习得")
 	assert(economy.has_special_unlocked("pompadour"), "pompadour 已解锁个人武技")
+	save_store.remove_save_files(economy.SPECIALS_SAVE_PATH)
 	p.queue_free()
 	economy.queue_free()
 	print("v22 shop skill books ok")
