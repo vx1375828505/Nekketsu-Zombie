@@ -166,7 +166,10 @@ func _run() -> void:
 					for idx in 3:
 						body.frame = idx
 						var tex := sf.get_frame_texture(action, idx)
-						if action == "walk" or idx == 1:
+						if not tex is AtlasTexture or not tex.has_meta("contact"):
+							_fail("legacy cell in reviewed sequence")
+							return
+						if action in ["walk", "kick"]:
 							var contact: Vector3 = tex.get_meta("contact", Vector3.ZERO)
 							if contact.z <= 0 or body.offset != tex.get_size() / 2.0 - Vector2(contact.x, contact.y):
 								_fail("motion anchor %s %s %d" % [actor, action, idx])

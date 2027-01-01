@@ -30,7 +30,13 @@ static func install(id: String, original: SpriteFrames) -> SpriteFrames:
 		copy.add_frame("walk", at)
 	copy.set_animation_speed("walk", 6.0)
 	if id == "thunder_crow" and copy.has_animation("kick") and copy.get_frame_count("kick") == 3:
+		# Knee lift -> contact -> guarded recovery. Never mix the legacy grey
+		# fighter into a kick; retain the original timing and hit index.
+		var lift := _frame(id, ["kick_mid", 508, 1935, 1742])
 		var hit := _frame(id, ["kick_mid2_v2", 449, 1769, 1550])
-		if hit != null:
+		var guard := _frame(id, ["idle_breath2", 578, 1985, 1879])
+		if lift != null and hit != null and guard != null:
+			copy.set_frame("kick", 0, lift)
 			copy.set_frame("kick", 1, hit)
+			copy.set_frame("kick", 2, guard)
 	return copy
