@@ -68,7 +68,12 @@ func _drive(p: Node2D, tick: int) -> void:
 		Input.action_press("shoot")
 	if nearest < 100 and tick % 9 == 0:
 		Input.action_press("melee")
-	if tick > 3100 and nearest < 330 and tick % 300 == 0:
+	# On the DLC route, react to early damage instead of saving every
+	# grenade until tick 3100. Use the same limited ammo as a player.
+	var pressured := OS.get_environment("ZQA_ROUTE") == "chapter2" and int(p.get("hp")) < 90
+	if pressured and nearest < 95 and tick % 75 == 0:
+		Input.action_press("jump")
+	if (tick > 3100 or pressured) and nearest < 330 and tick % 300 == 0:
 		Input.action_press("grenade")
 	if nearest < 230 and tick % 20 == 0:
 		Input.action_press("special")
