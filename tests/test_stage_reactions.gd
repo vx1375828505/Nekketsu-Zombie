@@ -20,6 +20,29 @@ func _shot(k: int, phase: String) -> void:
 	if image == null or image.is_empty() or image.save_png(capture.path_join("%02d_%s.png" % [k+1, phase])) != OK:
 		_fail("capture " + phase)
 
+# AnimatedSprite2D queues a redraw when the cell changes. A forced draw
+# inside the same physics tick can still use the previous canvas command.
+func _visible_motion(body: AnimatedSprite2D) -> bool:
+	if capture.is_empty():
+		return true
+	await process_frame
+	await process_frame
+	RenderingServer.force_draw(false)
+	var drawn := root.get_texture().get_image()
+	body.hide()
+	RenderingServer.force_draw(false)
+	var hidden := root.get_texture().get_image()
+	body.show()
+	if drawn == null or hidden == null:
+		return false
+	var changed := 0
+	for y in range(0, drawn.get_height(), 4):
+		for x in range(0, drawn.get_width(), 4):
+			if drawn.get_pixel(x, y) != hidden.get_pixel(x, y):
+				changed += 1
+	print("ZQA_VISIBLE ", body.animation, " ", body.frame, " sampled pixels=", changed)
+	return changed > 30
+
 func _run() -> void:
 	if not capture.is_empty():
 		RenderingServer.render_loop_enabled = false
@@ -127,6 +150,7 @@ func _run() -> void:
 				return
 			print("ZQA_WALKER impact, repeat and restore OK")
 		if k == 0:
+			paused = true
 			for actor in ["thunder_crow", "thunder_courier"]:
 				p.apply_character(actor)
 				var home_scale := body.scale
@@ -147,12 +171,16 @@ func _run() -> void:
 							if contact.z <= 0 or body.offset != tex.get_size() / 2.0 - Vector2(contact.x, contact.y):
 								_fail("motion anchor %s %s %d" % [actor, action, idx])
 								return
+						if not await _visible_motion(body):
+							_fail("motion not rendered " + actor)
+							return
 						_shot(k, "%s_%s_%d" % [actor, action, idx])
 				body.play("idle")
 				if body.offset != home_offset or not body.scale.is_equal_approx(home_scale):
 					_fail("motion restoration")
 					return
 				print("ZQA_MOTION ", actor, " verified")
+			paused = false
 		current_scene = null
 		game.queue_free()
 		await process_frame
