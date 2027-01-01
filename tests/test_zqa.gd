@@ -68,7 +68,11 @@ func _single_cell(p: Node2D) -> bool:
 	if current == null or current.atlas == null:
 		return false
 	var cell := Vector2(64, 64)
-	if current.atlas.resource_path.begins_with("res://assets/reactions/"):
+	if current.atlas.resource_path.begins_with("res://assets/motion30/"):
+		if not current.has_meta("contact") or not sheet.animation in [&"walk", &"kick"]:
+			return false
+		cell = current.atlas.get_size()
+	elif current.atlas.resource_path.begins_with("res://assets/reactions/"):
 		if sheet.animation != "hurt" or current.get_size() != CombatReaction.CELL:
 			return false
 		cell = current.atlas.get_size()

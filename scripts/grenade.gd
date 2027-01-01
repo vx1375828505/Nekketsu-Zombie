@@ -20,9 +20,10 @@ var _spr: Sprite2D
 
 func _ready() -> void:
 	# V3.1 用像素手雷图代替绿色方块
-	if ResourceLoader.exists("res://assets/items/weapon_grenade.png"):
+	var tex_path := VisualFrameRules.item_texture_path("weapon_grenade")
+	if VisualAssets.has(tex_path):
 		_spr = Sprite2D.new()
-		_spr.texture = load("res://assets/items/weapon_grenade.png")
+		_spr.texture = VisualAssets.texture(tex_path)
 		_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_spr.scale = Vector2(1.6, 1.6)
 		add_child(_spr)

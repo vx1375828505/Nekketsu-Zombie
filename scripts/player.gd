@@ -261,8 +261,8 @@ func apply_character(char_id: String) -> void:
 		visual.modulate = Color.WHITE
 		var tex_path: String = String(data.get("sprite", ""))
 		var chara := visual.get_node_or_null("CharaTex") as Sprite2D
-		if chara != null and tex_path != "" and ResourceLoader.exists(tex_path):
-			chara.texture = load(tex_path)
+		if chara != null and tex_path != "" and VisualAssets.has(tex_path):
+			chara.texture = VisualAssets.texture(tex_path)
 			_pose_dir = tex_path.get_base_dir()
 			_pose_cache.clear()
 		# 借用别人贴图的角色（小侠）用色调区分；不动 visual.modulate，受伤闪红照旧
@@ -746,10 +746,8 @@ func _pose_tex(idx: int) -> Texture2D:
 	if _pose_dir == "":
 		return null
 	if not _pose_cache.has(idx):
-		var path := "%s/%03d.png" % [_pose_dir, idx]
-		if idx >= 900:
-			path = "%s/aim_%02d.png" % [_pose_dir, idx - 900]
-		_pose_cache[idx] = load(path) if ResourceLoader.exists(path) else null
+		var path := VisualFrameRules.pose_frame_path(_pose_dir, idx)
+		_pose_cache[idx] = VisualAssets.texture(path) if VisualAssets.has(path) else null
 	return _pose_cache[idx]
 
 
@@ -772,11 +770,13 @@ func _setup_sheet(dir: String) -> void:
 		visual.add_child(_sheet_spr)
 		if chara:
 			visual.move_child(_sheet_spr, chara.get_index())
-	var installed := CombatReaction.install(character_id, frames, HURT_DURATION)
+	var installed := ReviewedMotion.install(character_id, CombatReaction.install(character_id, frames, HURT_DURATION))
 	_reaction_enabled = installed != frames
 	_sheet_spr.sprite_frames = installed
-	var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
-	var feet := SpriteSheet._vec(_sheet_info.get("feet", [32, 60]))
+	if not _sheet_spr.frame_changed.is_connected(_align_reviewed_frame):
+		_sheet_spr.frame_changed.connect(_align_reviewed_frame)
+	var cell := SpriteSheet.vec(_sheet_info.get("cell", [64, 64]))
+	var feet := SpriteSheet.vec(_sheet_info.get("feet", [32, 60]))
 	var s := SHEET_SCREEN_HEIGHT * char_height_scale / float(_sheet_info.get("body_height", 52))
 	_sheet_spr.scale = Vector2(s, s)
 	# 脚底点对到旧贴图的脚底（CharaTex 中心 + 半个帧高 × 缩放）
@@ -791,6 +791,26 @@ func _setup_sheet(dir: String) -> void:
 
 
 # 旧的帧号 → 新帧表的动作名
+func _align_reviewed_frame() -> void:
+	if _sheet_spr == null or _sheet_spr.sprite_frames == null:
+		return
+	var sf := _sheet_spr.sprite_frames
+	var anim := _sheet_spr.animation
+	if not sf.has_animation(anim) or _sheet_spr.frame >= sf.get_frame_count(anim):
+		return
+	var frame := sf.get_frame_texture(anim, _sheet_spr.frame)
+	if frame != null and frame.has_meta("contact"):
+		var anchor: Vector3 = frame.get_meta("contact")
+		_sheet_spr.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / anchor.z
+		_sheet_spr.offset = frame.get_size() / 2.0 - Vector2(anchor.x, anchor.y)
+	elif _reaction_enabled and anim == "hurt" and frame != null and frame.get_size() == CombatReaction.CELL:
+		_sheet_spr.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / CombatReaction.HEIGHT
+		_sheet_spr.offset = CombatReaction.CELL / 2.0 - CombatReaction.FEET
+	else:
+		_sheet_spr.scale = _standard_scale
+		_sheet_spr.offset = _standard_offset
+
+
 func _pose_to_anim(idx: int) -> String:
 	return PlayerAnimRules.pose_to_anim(idx, _anim_state, is_on_floor())
 
@@ -818,11 +838,8 @@ func _update_pose_frame(delta: float) -> void:
 		_pose_frame_shown = -1
 		var anim := SpriteSheet.resolve(_sheet_info, _pose_to_anim(idx))
 		if _sheet_spr.animation != anim:
-			if _reaction_enabled:
-				var hit := anim == "hurt"
-				_sheet_spr.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / CombatReaction.HEIGHT if hit else _standard_scale
-				_sheet_spr.offset = CombatReaction.CELL / 2.0 - CombatReaction.FEET if hit else _standard_offset
 			_sheet_spr.play(anim)
+			_align_reviewed_frame()
 		return
 	var tex := _pose_tex(idx)
 	_pose_frame_shown = idx if tex else -1
@@ -1036,8 +1053,8 @@ func carry(item: String) -> void:
 		_carry_spr.scale = Vector2(2, 2)
 		_carry_spr.z_index = 5
 		add_child(_carry_spr)
-	var path := "res://assets/items/%s.png" % item
-	_carry_spr.texture = load(path) if ResourceLoader.exists(path) else null
+	var path := VisualFrameRules.item_texture_path(item)
+	_carry_spr.texture = VisualAssets.texture(path) if VisualAssets.has(path) else null
 	_carry_spr.position = Vector2(0, -45)
 	_carry_spr.visible = true
 
@@ -1096,7 +1113,7 @@ func get_muzzle_pos() -> Vector2:
 		var hp_pt = SpriteSheet.hand_point(_sheet_info, String(_sheet_spr.animation), _sheet_spr.frame)
 		if hp_pt != null:
 			# 握枪点往前 12 px 当枪口（枪的 weapons.json 到了再按 grip / muzzle 算）
-			var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
+			var cell := SpriteSheet.vec(_sheet_info.get("cell", [64, 64]))
 			var local: Vector2 = hp_pt + Vector2(12.0, 0.0) - cell / 2.0 + _sheet_spr.offset
 			return _sheet_spr.to_global(local)
 	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
@@ -2291,8 +2308,8 @@ func _update_melee_spr(_delta: float) -> void:
 		add_child(_melee_spr)
 	if _melee_spr_id != equipped_melee_weapon:
 		_melee_spr_id = equipped_melee_weapon
-		var path := "res://assets/items/%s.png" % equipped_melee_weapon
-		_melee_spr.texture = load(path) if ResourceLoader.exists(path) else null
+		var path := VisualFrameRules.item_texture_path(equipped_melee_weapon)
+		_melee_spr.texture = VisualAssets.texture(path) if VisualAssets.has(path) else null
 	_melee_spr.visible = true
 	_melee_spr.flip_h = facing < 0
 	var base := Vector2(11.0 * facing, -2.0)

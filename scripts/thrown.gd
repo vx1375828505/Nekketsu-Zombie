@@ -41,9 +41,9 @@ func setup(id: String, from: Vector2, facing: float, floor_y: float) -> void:
 func _ready() -> void:
 	z_index = 40
 	_spr = Sprite2D.new()
-	var path := "res://assets/items/%s.png" % item
-	if ResourceLoader.exists(path):
-		_spr.texture = load(path)
+	var path := VisualFrameRules.item_texture_path(item)
+	if VisualAssets.has(path):
+		_spr.texture = VisualAssets.texture(path)
 	_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_spr.scale = Vector2(2, 2)
 	add_child(_spr)

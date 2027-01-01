@@ -105,6 +105,32 @@ func _run() -> void:
 				_fail("walker restore")
 				return
 			print("ZQA_WALKER impact, repeat and restore OK")
+		if k == 0:
+			for actor in ["thunder_crow", "thunder_courier"]:
+				p.apply_character(actor)
+				var home_scale := body.scale
+				var home_offset := body.offset
+				var sf := body.sprite_frames
+				if sf.get_frame_count("walk") != 3:
+					_fail("walk fallback " + actor)
+					return
+				for action in ["walk", "kick"]:
+					if actor == "thunder_courier" and action == "kick":
+						continue
+					body.play(action)
+					for idx in 3:
+						body.frame = idx
+						var tex := sf.get_frame_texture(action, idx)
+						if action == "walk" or idx == 1:
+							if not tex.has_meta("contact") or body.offset == offset:
+								_fail("motion anchor " + actor)
+								return
+						_shot(k, "%s_%s_%d" % [actor, action, idx])
+				body.play("idle")
+				if body.offset != home_offset or not body.scale.is_equal_approx(home_scale):
+					_fail("motion restoration")
+					return
+				print("ZQA_MOTION ", actor, " verified")
 		current_scene = null
 		game.queue_free()
 		await process_frame

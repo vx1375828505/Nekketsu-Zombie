@@ -167,17 +167,17 @@ static func _skin_frames(skin_name: String) -> SpriteFrames:
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	for anim in ["walk", "attack"]:
-		var tex := load("res://assets/zombies/%s_%s.png" % [skin_name, anim]) as Texture2D
+		var tex := VisualAssets.texture(VisualFrameRules.zombie_skin_path(skin_name, anim))
 		if tex == null:
 			continue
 		sf.add_animation(anim)
 		sf.set_animation_speed(anim, 7.0 if anim == "walk" else 9.0)
 		sf.set_animation_loop(anim, true)
-		var n := int(tex.get_width() / SKIN_FRAME.x)
+		var n := VisualFrameRules.sheet_frame_count(tex.get_width(), SKIN_FRAME.x)
 		for i in n:
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(i * SKIN_FRAME.x, 0, SKIN_FRAME.x, SKIN_FRAME.y)
+			at.region = VisualFrameRules.sheet_frame_region(i, SKIN_FRAME)
 			sf.add_frame(anim, at)
 	_skin_frames_cache[skin_name] = sf
 	return sf
