@@ -12,7 +12,7 @@ var world_right := 1280.0
 
 var _time := 0.0
 var _lights: Array = []          # [{pos: Vector2, radius: float, color: Color, phase: float, speed: float}]
-var _fg_layer: Parallax2D = null
+var _fg_layer: Node2D = null
 var _fg_canvas: _ForegroundSilhouettes = null
 var _bloom_enabled := true
 var _lighting_enabled := true
@@ -97,11 +97,16 @@ func _build_foreground_parallax() -> void:
 	if _fg_layer and is_instance_valid(_fg_layer):
 		_fg_layer.queue_free()
 	var pal: Dictionary = THEME_PALETTES[theme_name]
-	_fg_layer = Parallax2D.new()
+	if theme_name in ["subway", "harbor"]:
+		_fg_layer = Node2D.new()
+	else:
+		var scroll := Parallax2D.new()
+		scroll.scroll_scale = Vector2(1.18, 1.0)
+		scroll.repeat_size = Vector2(960.0, 0.0)
+		scroll.repeat_times = 4
+		_fg_layer = scroll
 	_fg_layer.name = "ForegroundParallax"
-	_fg_layer.scroll_scale = Vector2(1.18, 1.0)
-	_fg_layer.repeat_size = Vector2(960.0, 0.0)
-	_fg_layer.repeat_times = 4
+	_fg_layer.z_as_relative = theme_name not in ["subway", "harbor"]
 	_fg_layer.z_index = 45
 	_fg_canvas = _ForegroundSilhouettes.new()
 	_fg_canvas.setup(String(pal["fg_style"]), pal["fg_col"], ground_y, theme_name)
@@ -123,6 +128,9 @@ func _process(delta: float) -> void:
 	if not _lighting_enabled:
 		return
 	if is_instance_valid(_fg_canvas):
+		if not _fg_canvas.props.is_empty():
+			var left := get_canvas_transform().affine_inverse().origin.x
+			_fg_canvas.position.x = left - fposmod(left * 1.18, 960.0)
 		_fg_canvas.update_cover(get_tree().get_nodes_in_group("players"), delta)
 	_time += delta
 	queue_redraw()
@@ -194,7 +202,9 @@ class _ForegroundSilhouettes extends Node2D:
 				var foot := Vector2(578, 1726) if cargo else (Vector2(554, 1902) if i == 0 else Vector2(591, 1788))
 				var ratio := 146.0 / 1339.0 if cargo else (304.0 / 1726.0 if i == 0 else 276.0 / 1519.0)
 				var origin := Vector2(_columns[i], _gy + 58.0) - foot * ratio
-				draw_texture_rect(props[i], Rect2(origin, props[i].get_size() * ratio), false, Color(1, 1, 1, _opacity[i]))
+				for repeat_idx in 3:
+					var at := origin + Vector2(960 * repeat_idx, 0)
+					draw_texture_rect(props[i], Rect2(at, props[i].get_size() * ratio), false, Color(1, 1, 1, _opacity[i]))
 			return
 		var bottom_y := _gy + 160.0
 		var top_y := _gy - 340.0

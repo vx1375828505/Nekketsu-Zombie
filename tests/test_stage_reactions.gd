@@ -147,6 +147,30 @@ func _run() -> void:
 			_fail("stage %d frames=%s hp=%d->%d now=%d scale=%s/%s offset=%s/%s wave=%d enemies=%d" % [k+1, seen, before, after, p.hp, body.scale, normal, body.offset, offset, game.wave, game.zombies.get_child_count()])
 			return
 		_shot(k, "spawn")
+		if k in [5, 7] and not capture.is_empty():
+			# Wait for the level cross-fade to finish before measuring pixels.
+			for settle in 55:
+				await physics_frame
+			var cover: Node2D = back.hd2d_lighting._fg_canvas
+			paused = true
+			await process_frame
+			await process_frame
+			_shot(k, "foreground")
+			var visible_image := root.get_texture().get_image()
+			cover.hide()
+			_shot(k, "background")
+			var base_image := root.get_texture().get_image()
+			cover.show()
+			paused = false
+			var pixels_changed := 0
+			for y in range(0, base_image.get_height(), 4):
+				for x in range(0, base_image.get_width(), 4):
+					if base_image.get_pixel(x,y) != visible_image.get_pixel(x,y):
+						pixels_changed += 1
+			print("ZQA_PROP_PIXELS ", MAPS[k], " changed=", pixels_changed, " origin=", cover.get_global_transform_with_canvas().origin, " alpha=", back.modulate.a)
+			if pixels_changed < 100:
+				_fail("missing rendered foreground " + MAPS[k])
+				return
 		print("ZQA_STAGE ", k+1, " ", back.set_name, " layers=", paths, " hero=", hero, " frames=", seen, " hp=", before, "->", after, " current=", p.hp, " spawned=", game.zombies.get_child_count())
 		if k == 0:
 			# A separate green walker fixture checks repeat hits and restoration.
