@@ -37,7 +37,7 @@ func _drive(p: Node2D, tick: int) -> void:
 	var nearest := INF
 	# Match the actual wave barrier, including enemies not in the targeting group.
 	for z in current_scene.zombies.get_children():
-		if not (z is Zombie) or z.is_queued_for_deletion() or z.hp <= 0 or z.get("dying") == true or z.get("begging") == true:
+		if not (z is Zombie or z is Boss) or z.is_queued_for_deletion() or z.hp <= 0 or (z is Zombie and (z.get("dying") == true or z.get("begging") == true)):
 			continue
 		var dist := absf(z.global_position.x - p.global_position.x)
 		if dist < nearest:
@@ -128,6 +128,10 @@ func _capture() -> void:
 	samples += 1
 
 func _run() -> void:
+	var route := OS.get_environment("ZQA_ROUTE")
+	if route != "":
+		await _campaign(route)
+		return
 	if not capture_dir.is_empty():
 		RenderingServer.render_loop_enabled = false
 	seed(4242042)
@@ -187,4 +191,65 @@ func _run() -> void:
 		print("ZQA remaining ", z.name, " ", z.position, " hp=", z.get("hp"), " begging=", z.get("begging"))
 	print("ZQA driver end ", p.position, " tick state ", game.game_over, " pending=", game.alive_needed)
 	print("ZQA incomplete ", sequence, " hp=", p.hp, " score=", game.score, " paused=", paused)
+	quit(1)
+
+# Start one campaign per clean profile. No level jumps or combat state writes.
+func _campaign(route: String) -> void:
+	seed(4242042)
+	var maps := ["city4", "city2", "city1", "factory", "city3"]
+	ProfilePort.set_mode("story")
+	if route == "chapter2":
+		maps = ["subway", "hospital", "harbor"]
+		if not PackLoader.activate_pack(route):
+			quit(1)
+			return
+	elif route != "story":
+		quit(1)
+		return
+	var game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	current_scene = game
+	var before := ProfilePort.ng_plus()
+	var stage := 0
+	var wave := 0
+	var p = game.player
+	for tick in range(180000):
+		await physics_frame
+		if game.game_over:
+			break
+		if paused or game.level_transitioning:
+			_release()
+			if tick % 15 == 0:
+				_pulse("ui_accept")
+			continue
+		if game.wave < 1:
+			continue
+		if game.current_level != stage:
+			if game.current_level != stage + 1 or stage >= maps.size():
+				push_error("Unexpected stage transition")
+				quit(1)
+				return
+			stage += 1
+			wave = 0
+			var back = game.get_node("World/Level").backdrop
+			print("ROUTE ", route, " stage=", stage, " map=", back.set_name)
+			if back.set_name != maps[stage - 1]:
+				quit(1)
+				return
+		if game.wave != wave:
+			if game.wave != wave + 1:
+				quit(1)
+				return
+			wave += 1
+			print("ROUTE tick=", tick, " wave=", wave, " hp=", p.hp, " score=", game.score)
+		if game.score != last_score:
+			last_progress = tick
+			last_score = game.score
+		_drive(p, tick)
+	_release()
+	print("ROUTE END ", route, " stage=", stage, " wave=", wave, " hp=", p.hp, " inputs=", input_ticks, " ng=", before, "->", ProfilePort.ng_plus(), " game_over=", game.game_over)
+	if game.game_over and stage == maps.size() and input_ticks > 0 and ProfilePort.ng_plus() == before + 1:
+		print("ROUTE CLEAR ", route)
+		quit(0)
+		return
 	quit(1)

@@ -207,6 +207,43 @@ jobs:
           timeout 90 godot --headless --script check_review_poses.gd | tee result.log
           grep -Eq '^POSE_CHECKED (10|11)$' result.log
 
+  zqa-route:
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    needs: prepare-assets
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [story, chapter2]
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
+      - name: Drive campaign through normal combat and results
+        shell: bash
+        env:
+          ZQA_ROUTE: ${{ matrix.route }}
+        run: |
+          set -euo pipefail
+          godot --headless --import > /tmp/import.log 2>&1
+          export XDG_DATA_HOME=/tmp/fresh-profile
+          timeout 900 godot --headless --fixed-fps 60 --script res://tests/test_zqa.gd 2>&1 | tee /tmp/route.log
+          grep -Fq "ROUTE CLEAR $ZQA_ROUTE" /tmp/route.log
+          ! grep -Eq 'SCRIPT ERROR|Parse Error' /tmp/route.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zqa-route-${{ matrix.route }}
+          path: /tmp/route.log
+
   zqa-visual:
     name: Z-QA-01 剧情实走与截图（独立 CI 存档）
     if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
