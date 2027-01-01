@@ -1,0 +1,634 @@
+{
+ "space1": [
+  {
+   "name": "thunder_crow_kick_mid2_v2",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, woman long black ponytail, dark purple long coat both long sleeves to wrists, black pants, black boots, wooden sword strapped on back, high side kick, right leg fully extended, COMPLETE right boot toe fully visible far from edge, left leg planted, coat flaring, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_courier_walk_opp",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, courier brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, walk cycle OPPOSITE contact: left foot forward heel planted, right foot back toe-off, left arm back right arm forward counter-swing, feet on same ground line, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_courier_walk_cross",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, courier brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, walk cycle CROSSOVER passing pose: right leg swinging past left supporting leg, knees close, arms mid counter-swing, feet on same ground line, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_crow_walk_opp",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, woman long black ponytail, dark purple long coat both long sleeves to wrists, black pants, black boots, wooden sword strapped on back, walk cycle OPPOSITE contact: left foot forward heel planted, right foot back toe-off, left arm back right arm forward counter-swing, feet on same ground line, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_crow_walk_cross",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, woman long black ponytail, dark purple long coat both long sleeves to wrists, black pants, black boots, wooden sword strapped on back, walk cycle CROSSOVER passing pose: right leg swinging past left supporting leg, knees close, arms mid counter-swing, feet on same ground line, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "fighter_walkseq1",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, martial artist, short dark hair NO headband, red gi top both long sleeves, black belt, white hand wraps, black pants, barefoot, walk seq frame1 left foot forward heel contact, right toe-off, arms counter-swing, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "fighter_walkseq2",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, martial artist, short dark hair NO headband, red gi top both long sleeves, black belt, white hand wraps, black pants, barefoot, walk seq frame2 crossover, right leg passing left support leg, body lowest, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "fighter_walkseq3",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, martial artist, short dark hair NO headband, red gi top both long sleeves, black belt, white hand wraps, black pants, barefoot, walk seq frame3 right foot forward heel contact, left toe-off, arms counter-swing, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "fighter_walkseq4",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, martial artist, short dark hair NO headband, red gi top both long sleeves, black belt, white hand wraps, black pants, barefoot, walk seq frame4 crossover, left leg passing right support leg, body lowest, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "kid_walkseq1",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, small kid age 8, square cardboard box helmet, cardboard chest armor, plain red cape AND small brown backpack both visible, yellow shorts, brown sandals, walk seq frame1 left foot forward heel contact, right toe-off, arms counter-swing, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "kid_walkseq2",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, small kid age 8, square cardboard box helmet, cardboard chest armor, plain red cape AND small brown backpack both visible, yellow shorts, brown sandals, walk seq frame2 crossover, right leg passing left support leg, body lowest, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "kid_walkseq3",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, small kid age 8, square cardboard box helmet, cardboard chest armor, plain red cape AND small brown backpack both visible, yellow shorts, brown sandals, walk seq frame3 right foot forward heel contact, left toe-off, arms counter-swing, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "kid_walkseq4",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, small kid age 8, square cardboard box helmet, cardboard chest armor, plain red cape AND small brown backpack both visible, yellow shorts, brown sandals, walk seq frame4 crossover, left leg passing right support leg, body lowest, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_walkseq1",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, walk seq frame1 left foot forward heel contact, right toe-off, arms counter-swing, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_walkseq2",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, walk seq frame2 crossover, right leg passing left support leg, body lowest, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_walkseq3",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, walk seq frame3 right foot forward heel contact, left toe-off, arms counter-swing, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_walkseq4",
+   "category": "hero",
+   "groupName": "batch30A_charfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, walk seq frame4 crossover, left leg passing right support leg, body lowest, same identity every frame, feet bottom center, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  }
+ ],
+ "space2": [
+  {
+   "name": "pompadour_hurt_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, comic hurt chain frame1: recoiling back, face squashed, X dizzy eyes, tongue out, arms windmilling, sweat stars, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_knockdown_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, comic hurt chain frame2: lying flat on back near bottom head right feet left, limbs sprawled star shape, spiral eyes, stars circling, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "sprinter_hurt_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, athlete, messy dark brown hair NO headband, blue-white tracksuit jacket, long blue track pants, white shoes, comic hurt chain frame1: recoiling back, face squashed, X dizzy eyes, tongue out, arms windmilling, sweat stars, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "sprinter_knockdown_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, athlete, messy dark brown hair NO headband, blue-white tracksuit jacket, long blue track pants, white shoes, comic hurt chain frame2: lying flat on back near bottom head right feet left, limbs sprawled star shape, spiral eyes, stars circling, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "tank_hurt_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, huge burly bearded man NO hat, grey armor vest over dark shirt, dark grey armor pants, heavy black boots, comic hurt chain frame1: recoiling back, face squashed, X dizzy eyes, tongue out, arms windmilling, sweat stars, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "tank_knockdown_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, huge burly bearded man NO hat, grey armor vest over dark shirt, dark grey armor pants, heavy black boots, comic hurt chain frame2: lying flat on back near bottom head right feet left, limbs sprawled star shape, spiral eyes, stars circling, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "kid_hurt_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, small kid age 8, square cardboard box helmet, cardboard chest armor, plain red cape AND small brown backpack both visible, yellow shorts, brown sandals, comic hurt chain frame1: recoiling back, face squashed, X dizzy eyes, tongue out, arms windmilling, sweat stars, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "kid_knockdown_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, small kid age 8, square cardboard box helmet, cardboard chest armor, plain red cape AND small brown backpack both visible, yellow shorts, brown sandals, comic hurt chain frame2: lying flat on back near bottom head right feet left, limbs sprawled star shape, spiral eyes, stars circling, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_guard_hurt_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, construction worker, yellow safety helmet no goggles, orange reflective vest over grey shirt, dark blue work pants, brown boots, comic hurt chain frame1: recoiling back, face squashed, X dizzy eyes, tongue out, arms windmilling, sweat stars, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_guard_knockdown_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, construction worker, yellow safety helmet no goggles, orange reflective vest over grey shirt, dark blue work pants, brown boots, comic hurt chain frame2: lying flat on back near bottom head right feet left, limbs sprawled star shape, spiral eyes, stars circling, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_crow_hurt_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, woman long black ponytail, dark purple long coat both long sleeves to wrists, black pants, black boots, wooden sword strapped on back, comic hurt chain frame1: recoiling back, face squashed, X dizzy eyes, tongue out, arms windmilling, sweat stars, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "thunder_crow_knockdown_unify",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, woman long black ponytail, dark purple long coat both long sleeves to wrists, black pants, black boots, wooden sword strapped on back, comic hurt chain frame2: lying flat on back near bottom head right feet left, limbs sprawled star shape, spiral eyes, stars circling, empty hands, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_clutch_v2",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, hurt clutching stomach bent double, BLACK inner shirt visible under open jacket, face squashed wailing, knees buckling, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_fly_back_v2",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, flying backward horizontal in air, BLACK inner shirt, limbs flailing, X eyes tongue out, jacket flapping, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_spin_air_v2",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, spinning upside down in air, BLACK inner shirt, spiral eyes, limbs tucked comically, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_stumble_v2",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, stumbling forward tripping, NO ribbon NO scarf NO streamer anywhere, arms windmilling, one sneaker catching ground, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_land_flat_v2",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, landed flat on back fully horizontal squashed pancake pose, normal adult proportions same scale as standing, head right feet left, spiral eyes, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  },
+  {
+   "name": "pompadour_getup_dizzy_v2",
+   "category": "hero",
+   "groupName": "batch30B_hurtfix",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single full-body character, normal proportions NOT chibi, facing right side view, delinquent hero, short messy dark hair cropped sides NOT tall pompadour no scarf, blue-yellow varsity jacket red-white collar cuffs, BLACK inner shirt, dark navy pants, white sneakers, getting up dizzy kneeling, dark navy pants clearly visible, spiral eyes, wobbling, stars circling head, whole body inside frame with generous margin, nothing cropped, solid flat dark grey background, no shadow, no text"
+  }
+ ],
+ "space3": [
+  {
+   "name": "bomber_fb1_v2",
+   "category": "zombie",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "portrait",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single zombie, normal proportions NOT chibi, facing left, whole body inside frame generous margin nothing cropped, solid flat dark grey background, no shadow, no text, comic slapstick, fat bomber zombie in torn orange vest, hit stagger recoiling, BOTH complete arms and BOTH complete legs and feet visible, belly wobbling, X eyes"
+  },
+  {
+   "name": "bomber_fb4_v2",
+   "category": "zombie",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single zombie, normal proportions NOT chibi, facing left, whole body inside frame generous margin nothing cropped, solid flat dark grey background, no shadow, no text, comic slapstick, fat bomber zombie in torn orange vest, slapped flat lying on back horizontal head left feet right, complete hands and feet, squashed belly, spiral eyes"
+  },
+  {
+   "name": "bomber_fb5_v2",
+   "category": "zombie",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single zombie, normal proportions NOT chibi, facing left, whole body inside frame generous margin nothing cropped, solid flat dark grey background, no shadow, no text, comic slapstick, fat bomber zombie in torn orange vest, lying flat on back head left feet right lifting head only, complete hands feet, dizzy tongue out"
+  },
+  {
+   "name": "ordinary_fb4_v2",
+   "category": "zombie",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "landscape",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "single zombie, normal proportions NOT chibi, facing left, whole body inside frame generous margin nothing cropped, solid flat dark grey background, no shadow, no text, comic slapstick, ordinary green zombie torn shirt, slapped flat lying on back horizontal, NO disc NO plate NO round base under body, complete body far from left edge, spiral eyes"
+  },
+  {
+   "name": "road_skid_dust_01_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated skid mark dust puff only, curved black tire skid streak with dust cloud, single prop, phase 1 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "road_skid_dust_02_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated skid mark dust puff only, curved black tire skid streak with dust cloud, single prop, phase 2 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "road_skid_dust_03_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated skid mark dust puff only, curved black tire skid streak with dust cloud, single prop, phase 3 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "road_skid_dust_04_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated skid mark dust puff only, curved black tire skid streak with dust cloud, single prop, phase 4 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "signboard_drop_01_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated falling blank signboard only, tilted wooden sign no letters, motion arcs, single prop, phase 1 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "signboard_drop_02_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated falling blank signboard only, tilted wooden sign no letters, motion arcs, single prop, phase 2 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "signboard_drop_03_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated falling blank signboard only, tilted wooden sign no letters, motion arcs, single prop, phase 3 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "signboard_drop_04_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated falling blank signboard only, tilted wooden sign no letters, motion arcs, single prop, phase 4 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "weather_rain_leaf_01_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated rain streaks and falling leaves only, diagonal rain lines with green leaves, no ground no building, phase 1 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "weather_rain_leaf_02_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated rain streaks and falling leaves only, diagonal rain lines with green leaves, no ground no building, phase 2 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "weather_rain_leaf_03_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated rain streaks and falling leaves only, diagonal rain lines with green leaves, no ground no building, phase 3 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "weather_rain_leaf_04_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated rain streaks and falling leaves only, diagonal rain lines with green leaves, no ground no building, phase 4 of 4 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "tire_bounce_01_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated bouncing rubber tire only, black tire with dust puff, no background scenery no road, phase 1 of 3 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "tire_bounce_02_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated bouncing rubber tire only, black tire with dust puff, no background scenery no road, phase 2 of 3 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "tire_bounce_03_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated bouncing rubber tire only, black tire with dust puff, no background scenery no road, phase 3 of 3 continuous motion, centered single isolated object, solid flat dark grey background, generous margin, no shadow, no text, comic arcade style"
+  },
+  {
+   "name": "trash_lid_spin_02_v2",
+   "category": "scene",
+   "groupName": "batch30C_enemy_scene",
+   "orientation": "square",
+   "spec": "batch30 Codex951/953 fix",
+   "prompt": "isolated spinning round metal trash can lid only, ONE lid only no extra disc no second plate, motion arcs, centered, solid flat dark grey background, generous margin, no text"
+  }
+ ],
+ "space4": [
+  {
+   "name": "city2_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "white eagle high school street, school gate and classroom building, cherry trees, NEAR foreground occlusion layer only: dark foreground silhouettes of fence poles crates and awning edges at bottom and sides, center mostly empty flat dark grey for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "city2_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "white eagle high school street, school gate and classroom building, cherry trees, weather variant full backdrop: pale overcast rain mood, wet reflective road, muted colors, far mid road in one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "city1_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "bosozoku biker gang hangout street, parked motorcycles silhouettes, shutter shops, NEAR foreground occlusion layer only: dark foreground silhouettes of fence poles crates and awning edges at bottom and sides, center mostly empty flat dark grey for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "city1_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "bosozoku biker gang hangout street, parked motorcycles silhouettes, shutter shops, weather variant full backdrop: pale overcast rain mood, wet reflective road, muted colors, far mid road in one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "factory_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "pharmaceutical factory exterior, pipes tanks and loading dock, NEAR foreground occlusion layer only: dark foreground silhouettes of fence poles crates and awning edges at bottom and sides, center mostly empty flat dark grey for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "factory_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "pharmaceutical factory exterior, pipes tanks and loading dock, weather variant full backdrop: pale overcast rain mood, wet reflective road, muted colors, far mid road in one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "city3_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "final boss ruined city street, cracked buildings and dramatic sky, NEAR foreground occlusion layer only: dark foreground silhouettes of fence poles crates and awning edges at bottom and sides, center mostly empty flat dark grey for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "city3_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "final boss ruined city street, cracked buildings and dramatic sky, weather variant full backdrop: pale overcast rain mood, wet reflective road, muted colors, far mid road in one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "subway_far",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "underground subway station platform, tiled wall, pillars, train tunnel dark opening, FAR background layer only: distant skyline and upper scenery, lower half plain flat dark grey empty for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "subway_mid",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "underground subway station platform, tiled wall, pillars, train tunnel dark opening, MID layer only: main buildings and structures band across middle, foreground road area plain flat dark grey empty, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "subway_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "underground subway station platform, tiled wall, pillars, train tunnel dark opening, NEAR foreground occlusion layer only: dark silhouettes of pillars crates fences at edges bottom, center mostly empty flat dark grey, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "subway_road",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "underground subway station platform, tiled wall, pillars, train tunnel dark opening, ROAD ground layer only: empty street ground plane lower half, upper half plain flat dark grey, walkable lane markings, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "subway_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "underground subway station platform, tiled wall, pillars, train tunnel dark opening, weather variant full backdrop: pale overcast rain mood, wet reflective ground, muted colors, one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "hospital_far",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "hospital corridor exterior ward entrance, white green walls, ambulance bay, FAR background layer only: distant skyline and upper scenery, lower half plain flat dark grey empty for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "hospital_mid",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "hospital corridor exterior ward entrance, white green walls, ambulance bay, MID layer only: main buildings and structures band across middle, foreground road area plain flat dark grey empty, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "hospital_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "hospital corridor exterior ward entrance, white green walls, ambulance bay, NEAR foreground occlusion layer only: dark silhouettes of pillars crates fences at edges bottom, center mostly empty flat dark grey, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "hospital_road",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "hospital corridor exterior ward entrance, white green walls, ambulance bay, ROAD ground layer only: empty street ground plane lower half, upper half plain flat dark grey, walkable lane markings, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "hospital_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "hospital corridor exterior ward entrance, white green walls, ambulance bay, weather variant full backdrop: pale overcast rain mood, wet reflective ground, muted colors, one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "harbor_far",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "harbor dock, cranes containers and sea horizon, FAR background layer only: distant skyline and upper scenery, lower half plain flat dark grey empty for compositing, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "harbor_mid",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "harbor dock, cranes containers and sea horizon, MID layer only: main buildings and structures band across middle, foreground road area plain flat dark grey empty, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "harbor_near_occlusion",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "harbor dock, cranes containers and sea horizon, NEAR foreground occlusion layer only: dark silhouettes of pillars crates fences at edges bottom, center mostly empty flat dark grey, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "harbor_road",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "harbor dock, cranes containers and sea horizon, ROAD ground layer only: empty street ground plane lower half, upper half plain flat dark grey, walkable lane markings, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  },
+  {
+   "name": "harbor_weather_variant",
+   "category": "scene",
+   "groupName": "batch30D_levels",
+   "orientation": "landscape",
+   "spec": "batch30 Codex953 layers",
+   "prompt": "harbor dock, cranes containers and sea horizon, weather variant full backdrop: pale overcast rain mood, wet reflective ground, muted colors, one consistent scene, side-scrolling game background layer, same eye-level camera as dusk town street, no characters, no text, no watermark, clean HD-2D painted style"
+  }
+ ]
+}
