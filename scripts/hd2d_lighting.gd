@@ -104,7 +104,7 @@ func _build_foreground_parallax() -> void:
 	_fg_layer.repeat_times = 4
 	_fg_layer.z_index = 45
 	_fg_canvas = _ForegroundSilhouettes.new()
-	_fg_canvas.setup(String(pal["fg_style"]), pal["fg_col"], ground_y)
+	_fg_canvas.setup(String(pal["fg_style"]), pal["fg_col"], ground_y, theme_name)
 	_fg_layer.add_child(_fg_canvas)
 	add_child(_fg_layer)
 
@@ -145,6 +145,7 @@ func _draw() -> void:
 
 
 class _ForegroundSilhouettes extends Node2D:
+	var props: Array[Texture2D] = []
 	var _style := "poles"
 	var _col := Color(0.06, 0.05, 0.08, 0.82)
 	var _gy := 490.0
@@ -159,7 +160,8 @@ class _ForegroundSilhouettes extends Node2D:
 				if p is Node2D and p.is_visible_in_tree():
 					var dx := to_local(p.global_position).x - _columns[i]
 					distance = minf(distance, absf(wrapf(dx, -480.0, 480.0)))
-			var target := lerpf(0.18, 1.0, smoothstep(28.0, 58.0, distance))
+			var wide := not props.is_empty()
+			var target := lerpf(0.18, 1.0, smoothstep(80.0 if wide else 28.0, 118.0 if wide else 58.0, distance))
 			if not is_equal_approx(target, _opacity[i]):
 				_opacity[i] = move_toward(_opacity[i], target, delta * 9.0)
 				queue_redraw()
@@ -168,17 +170,32 @@ class _ForegroundSilhouettes extends Node2D:
 		var i := 0 if x < 480.0 else 1
 		return Color(_col, _col.a * _opacity[i])
 
-	func setup(style: String, col: Color, gy: float) -> void:
+	func setup(style: String, col: Color, gy: float, theme: String = "") -> void:
 		_style = style
 		match style:
 			"poles", "neon_poles": _columns = PackedFloat32Array([127, 627])
 			"truss": _columns = PackedFloat32Array([149, 649])
 			"beams": _columns = PackedFloat32Array([110, 590])
+		props.clear()
+		if theme == "subway":
+			props.assign([preload("res://assets/props32/subway_pillar_iso1.webp"), preload("res://assets/props32/subway_pillar_iso2.webp")])
+		elif theme == "harbor":
+			var cargo := preload("res://assets/props32/harbor_occluder_iso.webp")
+			props.assign([cargo, cargo])
 		_col = col
 		_gy = gy
 		queue_redraw()
 
 	func _draw() -> void:
+		if not props.is_empty():
+			for i in props.size():
+				# Muse alpha bounds: horizontal center and last solid row.
+				var cargo := _style == "truss"
+				var foot := Vector2(578, 1726) if cargo else (Vector2(554, 1902) if i == 0 else Vector2(591, 1788))
+				var ratio := 146.0 / 1339.0 if cargo else (304.0 / 1726.0 if i == 0 else 276.0 / 1519.0)
+				var origin := Vector2(_columns[i], _gy + 58.0) - foot * ratio
+				draw_texture_rect(props[i], Rect2(origin, props[i].get_size() * ratio), false, Color(1, 1, 1, _opacity[i]))
+			return
 		var bottom_y := _gy + 160.0
 		var top_y := _gy - 340.0
 		match _style:

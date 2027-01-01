@@ -87,6 +87,24 @@ func _run() -> void:
 		if back == null or back.set_name != MAPS[k] or game.current_level != index:
 			_fail("wrong stage %d" % k)
 			return
+		if k in [5, 7]:
+			var fg = back.hd2d_lighting._fg_canvas
+			if fg.props.size() != 2 or not fg.is_visible_in_tree():
+				_fail("missing batch32 foreground " + MAPS[k])
+				return
+			var cover_probe := Node2D.new()
+			root.add_child(cover_probe)
+			cover_probe.global_position = fg.to_global(Vector2(fg._columns[0] + 960, 490))
+			fg.update_cover([cover_probe], 0.2)
+			cover_probe.free()
+			if fg._opacity[0] > 0.2 or fg._opacity[1] != 1.0:
+				_fail("batch32 repeated cover " + MAPS[k])
+				return
+			fg.update_cover([], 0.2)
+			if fg._opacity[0] != 1.0:
+				_fail("batch32 restore")
+				return
+			print("ZQA_PROP32 ", MAPS[k], " fade and restore ", fg.props[0].resource_path)
 		var paths := []
 		for layer in back.get_children():
 			if layer is Parallax2D and layer.get_child_count() > 0:
