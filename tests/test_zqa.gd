@@ -5,13 +5,15 @@ extends SceneTree
 # for an actual OpenGL run (one frame every five fixed ticks, no sound).
 var capture_dir := OS.get_environment("ZQA_CAPTURE")
 var samples := 0
-var actions := ["move_left", "move_right", "shoot", "melee", "special", "grenade"]
+var actions := ["move_left", "move_right", "shoot", "melee", "special", "grenade", "jump", "holster"]
 var seen := {}
 var checked := 0
 var wave6_start := -1
 var spawned := 0
 var sequence: Array[int] = []
 var input_ticks := 0
+var last_score := -1
+var last_progress := 0
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -33,8 +35,9 @@ func _drive(p: Node2D, tick: int) -> void:
 	_release()
 	var target: Node2D
 	var nearest := INF
-	for z in get_nodes_in_group("zombies"):
-		if not is_instance_valid(z) or z.get("dying") == true or z.get("begging") == true:
+	# Match the actual wave barrier, including enemies not in the targeting group.
+	for z in current_scene.zombies.get_children():
+		if not (z is Zombie) or z.is_queued_for_deletion() or z.hp <= 0 or z.get("dying") == true or z.get("begging") == true:
 			continue
 		var dist := absf(z.global_position.x - p.global_position.x)
 		if dist < nearest:
@@ -45,7 +48,19 @@ func _drive(p: Node2D, tick: int) -> void:
 			Input.action_press("move_right" if p.global_position.x < 610 else "move_left")
 		return
 	var direction := signf(target.global_position.x - p.global_position.x)
-	if nearest < 100 and tick % 45 < 18:
+	if tick - last_progress > 360:
+		# Pursue the last straggler, jump obstructions and switch to close combat.
+		if tick % 180 == 0:
+			print("ZQA pursuit ", p.position, " target=", target.position, " hp=", target.get("hp"))
+		if nearest > 32 or direction != p.get("facing"):
+			Input.action_press("move_right" if direction > 0 else "move_left")
+		if nearest > 85 and tick % 85 == 0:
+			Input.action_press("jump")
+		if nearest < 85 and tick % 15 == 0:
+			Input.action_press("melee")
+		if tick % 140 == 0:
+			Input.action_press("holster")
+	elif nearest < 100 and tick % 45 < 18:
 		Input.action_press("move_left" if direction > 0 else "move_right")
 	elif direction != p.get("facing") or nearest > 380:
 		Input.action_press("move_right" if direction > 0 else "move_left")
@@ -145,6 +160,9 @@ func _run() -> void:
 			if last == 6:
 				wave6_start = tick
 			print("ZQA wave=", last, " tick=", tick, " hp=", p.hp, " score=", game.score, " backdrop=", game.get_node("World/Level").backdrop.set_name)
+		if game.score != last_score:
+			last_progress = tick
+			last_score = game.score
 		_drive(p, tick)
 		if game.wave == 6 and spawned > 0 and tick - wave6_start >= 90:
 			var back = game.get_node("World/Level").backdrop
@@ -165,5 +183,8 @@ func _run() -> void:
 			quit(0)
 			return
 	_release()
+	for z in game.zombies.get_children():
+		print("ZQA remaining ", z.name, " ", z.position, " hp=", z.get("hp"), " begging=", z.get("begging"))
+	print("ZQA driver end ", p.position, " tick state ", game.game_over, " pending=", game.alive_needed)
 	print("ZQA incomplete ", sequence, " hp=", p.hp, " score=", game.score, " paused=", paused)
 	quit(1)
