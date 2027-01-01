@@ -13,7 +13,7 @@ var world_right := 1280.0
 var _time := 0.0
 var _lights: Array = []          # [{pos: Vector2, radius: float, color: Color, phase: float, speed: float}]
 var _fg_layer: Parallax2D = null
-var _fg_canvas: Node2D = null
+var _fg_canvas: _ForegroundSilhouettes = null
 var _bloom_enabled := true
 var _lighting_enabled := true
 
@@ -122,6 +122,8 @@ func apply_graphics_settings() -> void:
 func _process(delta: float) -> void:
 	if not _lighting_enabled:
 		return
+	if is_instance_valid(_fg_canvas):
+		_fg_canvas.update_cover(get_tree().get_nodes_in_group("players"), delta)
 	_time += delta
 	queue_redraw()
 
@@ -146,9 +148,32 @@ class _ForegroundSilhouettes extends Node2D:
 	var _style := "poles"
 	var _col := Color(0.06, 0.05, 0.08, 0.82)
 	var _gy := 490.0
+	var _columns := PackedFloat32Array()
+	var _opacity := PackedFloat32Array([1.0, 1.0])
+
+	# Only fade a column that crosses a player, including parallax repeats.
+	func update_cover(players: Array, delta: float) -> void:
+		for i in _columns.size():
+			var distance := INF
+			for p in players:
+				if p is Node2D and p.is_visible_in_tree():
+					var dx := to_local(p.global_position).x - _columns[i]
+					distance = minf(distance, absf(wrapf(dx, -480.0, 480.0)))
+			var target := lerpf(0.18, 1.0, smoothstep(28.0, 58.0, distance))
+			if not is_equal_approx(target, _opacity[i]):
+				_opacity[i] = move_toward(_opacity[i], target, delta * 9.0)
+				queue_redraw()
+
+	func _column_color(x: float) -> Color:
+		var i := 0 if x < 480.0 else 1
+		return Color(_col, _col.a * _opacity[i])
 
 	func setup(style: String, col: Color, gy: float) -> void:
 		_style = style
+		match style:
+			"poles", "neon_poles": _columns = PackedFloat32Array([127, 627])
+			"truss": _columns = PackedFloat32Array([149, 649])
+			"beams": _columns = PackedFloat32Array([110, 590])
 		_col = col
 		_gy = gy
 		queue_redraw()
@@ -159,7 +184,7 @@ class _ForegroundSilhouettes extends Node2D:
 		match _style:
 			"poles", "neon_poles":
 				for x in [120.0, 620.0]:
-					draw_rect(Rect2(x, top_y, 14.0, bottom_y - top_y), _col)
+					draw_rect(Rect2(x, top_y, 14.0, bottom_y - top_y), _column_color(x))
 					draw_rect(Rect2(x - 16.0, top_y + 42.0, 46.0, 6.0), _col)
 				draw_line(Vector2(0.0, top_y + 45.0), Vector2(480.0, top_y + 72.0), _col, 2.0)
 				draw_line(Vector2(480.0, top_y + 72.0), Vector2(960.0, top_y + 45.0), _col, 2.0)
@@ -170,10 +195,10 @@ class _ForegroundSilhouettes extends Node2D:
 					draw_rect(Rect2(x, _gy + 32.0, 14.0, 90.0), _col)
 			"truss":
 				for x in [140.0, 640.0]:
-					draw_rect(Rect2(x, top_y, 18.0, bottom_y - top_y), _col)
+					draw_rect(Rect2(x, top_y, 18.0, bottom_y - top_y), _column_color(x))
 					draw_line(Vector2(x + 9.0, top_y + 20.0), Vector2(x + 150.0, top_y + 180.0), _col, 8.0)
 			"beams":
 				for x in [100.0, 580.0]:
-					draw_rect(Rect2(x, top_y, 20.0, bottom_y - top_y), _col)
+					draw_rect(Rect2(x, top_y, 20.0, bottom_y - top_y), _column_color(x))
 				draw_rect(Rect2(0.0, top_y, 960.0, 22.0), _col)
 				draw_rect(Rect2(0.0, _gy + 52.0, 960.0, 16.0), _col)

@@ -24,6 +24,27 @@ func _run() -> void:
 	if not capture.is_empty():
 		RenderingServer.render_loop_enabled = false
 	seed(4242042)
+	# A repeated pole must fade independently and restore after the player leaves.
+	var lighting := HD2DLighting.new()
+	root.add_child(lighting)
+	lighting.setup("city1", 490.0, 0.0, 1280.0)
+	var column = lighting._fg_canvas
+	var probe := Node2D.new()
+	root.add_child(probe)
+	probe.global_position = column.to_global(Vector2(1087, 490))
+	column.update_cover([probe], 0.2)
+	if column._opacity[0] > 0.2 or column._opacity[1] != 1.0:
+		_fail("repeated column opacity")
+		return
+	probe.position.x += 140
+	column.update_cover([probe], 0.2)
+	if column._opacity[0] != 1.0:
+		_fail("foreground restoration")
+		return
+	probe.free()
+	lighting.free()
+	print("ZQA_COVER repeated pole fade + restore OK")
+	seed(4242042)
 	ProfilePort.set_mode("story")
 	for k in 8:
 		if k == 5 and not PackLoader.activate_pack("chapter2"):
