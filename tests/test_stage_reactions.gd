@@ -201,6 +201,37 @@ func _run() -> void:
 					_fail("motion restoration")
 					return
 				print("ZQA_MOTION ", actor, " verified")
+			# Test-only candidate sequence, never replace the shipped walk.
+			p.apply_character("kid")
+			var preview := body.sprite_frames.duplicate(false) as SpriteFrames
+			preview.clear("walk")
+			var anchors := [Vector3(557,1808,1525), Vector3(538,1871,1631), Vector3(571,1758,1431), Vector3(561,1830,1591)]
+			for j in 4:
+				var frame := AtlasTexture.new()
+				frame.atlas = load("res://tests/fixtures/review33/kid%d.webp" % j)
+				if frame.atlas == null:
+					_fail("missing kid candidate")
+					return
+				frame.region = Rect2(Vector2.ZERO, frame.atlas.get_size())
+				frame.set_meta("contact", anchors[j])
+				preview.add_frame("walk", frame)
+			body.sprite_frames = preview
+			body.play("walk")
+			var height := 0.0
+			for j in 4:
+				body.frame = j
+				var ref: Vector3 = anchors[j]
+				var pixels := ref.z * body.scale.y
+				if j == 0:
+					height = pixels
+				if height <= 0 or absf(pixels - height) > 0.1 or body.offset != Vector2(576,1024) - Vector2(ref.x,ref.y):
+					_fail("kid alignment %d" % j)
+					return
+				if not await _visible_motion(body):
+					_fail("kid invisible")
+					return
+				_shot(k, "review_kid_%d" % j)
+				print("ZQA_KID_REVIEW frame=", j, " height=", pixels, " foot=", ref.y)
 			paused = false
 		current_scene = null
 		game.queue_free()
