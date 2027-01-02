@@ -75,6 +75,7 @@ func _run() -> void:
 	assert(combat_fixes != null, "tests/test_combat_fixes.gd 必须能加载")
 	combat_fixes.run_suite(self)
 	print("== 全部通过 ==")
+	await preload("res://tests/audio_teardown.gd").drain(self)
 	quit(0)
 
 

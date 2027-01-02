@@ -22,15 +22,7 @@ func _finish(game: Node) -> void:
 	game.queue_free()
 	for j in 5:
 		await process_frame
-	var audio := root.get_node_or_null("Sound") as SoundKit
-	if audio != null:
-		audio.release_audio()
-		audio.queue_free()
-	# Fixed-fps tests can finish before the audio mixer consumes stop commands.
-	var deadline := Time.get_ticks_msec() + 450
-	while Time.get_ticks_msec() < deadline:
-		OS.delay_msec(12)
-		await process_frame
+	await preload("res://tests/audio_teardown.gd").drain(self)
 	quit(0)
 
 func _initialize() -> void:
