@@ -1,0 +1,1127 @@
+{
+ "batch": "batch39_2027-01-02",
+ "count": 32,
+ "note": "自审：6人walk_opp/cross/pass_leftsupport/pass_rightsupport共24+8人run_opp。残余：sprinter多帧灰发、pass_leftsupport黑发不一致；tank_walk_opp整身发白灰须、pass帧白靴/浅裤；thunder_dash cross/pass_leftsupport白发发白；thunder_fist_pass_rightsupport白裤；thunder_guard cross/pass_leftsupport浅裤白靴。run_opp整体偏搞笑短比例，pompadour/tank灰发，tank/bosozoku串蓝黄外套，thunder_crow朝左持枪与朝右口径相反，接入须镜像或定点重生。步态左右脚以Codex逐帧验脚为准。",
+ "rows": [
+  {
+   "name": "bosozoku_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 243814,
+   "raw_sha256": "f584bb7d3d0c6655258e1c64145c86b172a7b824463ba91aef0061d3372640dd",
+   "alpha_coverage_pct": 23.6,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    25,
+    367,
+    1130,
+    1706
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1340,
+   "subject_w": 1106,
+   "foot_gap_px": 341,
+   "foot_y": 1706,
+   "anchor_x_ratio": 0.5013,
+   "anchor_y_ratio": 0.833
+  },
+  {
+   "name": "bosozoku_walk_cross",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 228716,
+   "raw_sha256": "052dbefbe8ce9eb63a6779e66e9d70c862dca6a81dcd8151dd47fc35b47faf35",
+   "alpha_coverage_pct": 25.38,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    62,
+    232,
+    1093,
+    1874
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1643,
+   "subject_w": 1032,
+   "foot_gap_px": 173,
+   "foot_y": 1874,
+   "anchor_x_ratio": 0.5013,
+   "anchor_y_ratio": 0.915
+  },
+  {
+   "name": "bosozoku_walk_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 254588,
+   "raw_sha256": "47e6862bf40117a0da75a6599c16abc3512aef5ef9561cc6652a52e9f26cf362",
+   "alpha_coverage_pct": 27.3,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    45,
+    301,
+    1126,
+    1785
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1485,
+   "subject_w": 1082,
+   "foot_gap_px": 262,
+   "foot_y": 1785,
+   "anchor_x_ratio": 0.5082,
+   "anchor_y_ratio": 0.8716
+  },
+  {
+   "name": "bosozoku_walk_pass_leftsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 233202,
+   "raw_sha256": "61756478bec41403a2b5dd879a40d01088ebb891cc89a36811819393a132099d",
+   "alpha_coverage_pct": 33.82,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    67,
+    158,
+    1088,
+    1915
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1758,
+   "subject_w": 1022,
+   "foot_gap_px": 132,
+   "foot_y": 1915,
+   "anchor_x_ratio": 0.5013,
+   "anchor_y_ratio": 0.9351
+  },
+  {
+   "name": "bosozoku_walk_pass_rightsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 260374,
+   "raw_sha256": "c7708f0b2878bf3a0b2fc31e31300d6cbb61bcf3a51bc9625106230d417e4ac6",
+   "alpha_coverage_pct": 28.9,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    69,
+    151,
+    1054,
+    1906
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1756,
+   "subject_w": 986,
+   "foot_gap_px": 141,
+   "foot_y": 1906,
+   "anchor_x_ratio": 0.4874,
+   "anchor_y_ratio": 0.9307
+  },
+  {
+   "name": "fighter_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 199462,
+   "raw_sha256": "6364b6c3796e68460ec975cf56209b77d2754ebf984750580c39eea433fcb382",
+   "alpha_coverage_pct": 21.52,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    20,
+    432,
+    1143,
+    1647
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1216,
+   "subject_w": 1124,
+   "foot_gap_px": 400,
+   "foot_y": 1647,
+   "anchor_x_ratio": 0.5048,
+   "anchor_y_ratio": 0.8042
+  },
+  {
+   "name": "pompadour_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 225052,
+   "raw_sha256": "f0aa0b8d6ebc4cf2e704377c1de84dc62c8f2f88f42d041a4cbd3408b217623d",
+   "alpha_coverage_pct": 15.98,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    39,
+    502,
+    1143,
+    1592
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1091,
+   "subject_w": 1105,
+   "foot_gap_px": 455,
+   "foot_y": 1592,
+   "anchor_x_ratio": 0.513,
+   "anchor_y_ratio": 0.7773
+  },
+  {
+   "name": "sprinter_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 196252,
+   "raw_sha256": "45874027a6d23831390f68b50567a2d39d41c3a85f085287893498202c447449",
+   "alpha_coverage_pct": 23.74,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    36,
+    386,
+    1118,
+    1755
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1370,
+   "subject_w": 1083,
+   "foot_gap_px": 292,
+   "foot_y": 1755,
+   "anchor_x_ratio": 0.5009,
+   "anchor_y_ratio": 0.8569
+  },
+  {
+   "name": "sprinter_walk_cross",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 235642,
+   "raw_sha256": "4cd35e518bc4145dc3f963f88a70d3ade63497f5d2bf4b326f3f1dbfd39445aa",
+   "alpha_coverage_pct": 29.18,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    130,
+    117,
+    1045,
+    1930
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1814,
+   "subject_w": 916,
+   "foot_gap_px": 117,
+   "foot_y": 1930,
+   "anchor_x_ratio": 0.51,
+   "anchor_y_ratio": 0.9424
+  },
+  {
+   "name": "sprinter_walk_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 255676,
+   "raw_sha256": "e1d33e46557b82d64184c3f8ee6ae99d4720afca8d90e7716292026a9192f356",
+   "alpha_coverage_pct": 30.43,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    57,
+    149,
+    1105,
+    1915
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1767,
+   "subject_w": 1049,
+   "foot_gap_px": 132,
+   "foot_y": 1915,
+   "anchor_x_ratio": 0.5043,
+   "anchor_y_ratio": 0.9351
+  },
+  {
+   "name": "sprinter_walk_pass_leftsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 201134,
+   "raw_sha256": "4c1ac9f7ac674514a0ce2d684cb35b09d1fc104424ecae38173d7396b37ef013",
+   "alpha_coverage_pct": 35.34,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    44,
+    132,
+    1127,
+    1920
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1789,
+   "subject_w": 1084,
+   "foot_gap_px": 127,
+   "foot_y": 1920,
+   "anchor_x_ratio": 0.5082,
+   "anchor_y_ratio": 0.9375
+  },
+  {
+   "name": "sprinter_walk_pass_rightsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 230892,
+   "raw_sha256": "b7c185b24cc487e784d25214f08fb43b5d533dbab2af96d62c6632c16ec652bf",
+   "alpha_coverage_pct": 26.64,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    147,
+    170,
+    1032,
+    1903
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1734,
+   "subject_w": 886,
+   "foot_gap_px": 144,
+   "foot_y": 1903,
+   "anchor_x_ratio": 0.5117,
+   "anchor_y_ratio": 0.9292
+  },
+  {
+   "name": "tank_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 279612,
+   "raw_sha256": "184ecb3a7e6f5ae1435c1dd39dfe1df94a3ae87139b33b8aac42f7c3bcb6d614",
+   "alpha_coverage_pct": 22.84,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    43,
+    395,
+    1131,
+    1725
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1331,
+   "subject_w": 1089,
+   "foot_gap_px": 322,
+   "foot_y": 1725,
+   "anchor_x_ratio": 0.5095,
+   "anchor_y_ratio": 0.8423
+  },
+  {
+   "name": "tank_walk_cross",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 237020,
+   "raw_sha256": "a521ca4cefb7a793bf3a0c997891ebee8c65db4ea7372d6e80a2e57b99de9e5f",
+   "alpha_coverage_pct": 40.73,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    109,
+    76,
+    979,
+    1980
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1905,
+   "subject_w": 871,
+   "foot_gap_px": 67,
+   "foot_y": 1980,
+   "anchor_x_ratio": 0.4722,
+   "anchor_y_ratio": 0.9668
+  },
+  {
+   "name": "tank_walk_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 297620,
+   "raw_sha256": "fba2b000b89a3655e516fe186d0523e230d1d6015bdf8cd32f0e84c910dff9a2",
+   "alpha_coverage_pct": 20.43,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    30,
+    346,
+    1132,
+    1762
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1417,
+   "subject_w": 1103,
+   "foot_gap_px": 285,
+   "foot_y": 1762,
+   "anchor_x_ratio": 0.5043,
+   "anchor_y_ratio": 0.8604
+  },
+  {
+   "name": "tank_walk_pass_leftsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 262590,
+   "raw_sha256": "b0bdc90f8e4636289fab17962f15f444b6134857abc534a52ece0ed90e6a4409",
+   "alpha_coverage_pct": 35.64,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    60,
+    195,
+    1107,
+    1863
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1669,
+   "subject_w": 1048,
+   "foot_gap_px": 184,
+   "foot_y": 1863,
+   "anchor_x_ratio": 0.5065,
+   "anchor_y_ratio": 0.9097
+  },
+  {
+   "name": "tank_walk_pass_rightsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 259490,
+   "raw_sha256": "15ebad1dda95433aae0b207d70f36fb4c81deeda222d5f88187f90b91593ee94",
+   "alpha_coverage_pct": 30.37,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    44,
+    195,
+    1120,
+    1891
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1697,
+   "subject_w": 1077,
+   "foot_gap_px": 156,
+   "foot_y": 1891,
+   "anchor_x_ratio": 0.5052,
+   "anchor_y_ratio": 0.9233
+  },
+  {
+   "name": "thunder_courier_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 221322,
+   "raw_sha256": "8caed825a25df2868cdc7d1a1da2ed72f900b48b6b930bff7014d44e32733480",
+   "alpha_coverage_pct": 21.54,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    33,
+    404,
+    1126,
+    1709
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1306,
+   "subject_w": 1094,
+   "foot_gap_px": 338,
+   "foot_y": 1709,
+   "anchor_x_ratio": 0.503,
+   "anchor_y_ratio": 0.8345
+  },
+  {
+   "name": "thunder_crow_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 226536,
+   "raw_sha256": "8696ec590d2c0f2f3da15735c40761fdc257837614e87577c1b280a591ce2bab",
+   "alpha_coverage_pct": 19.65,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    18,
+    451,
+    1130,
+    1670
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1220,
+   "subject_w": 1113,
+   "foot_gap_px": 377,
+   "foot_y": 1670,
+   "anchor_x_ratio": 0.4983,
+   "anchor_y_ratio": 0.8154
+  },
+  {
+   "name": "thunder_dash_run_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 220608,
+   "raw_sha256": "5a085e67f06f28e2f1f8049491f02fa80c63a4f51a9fa9cf61ff633df3faf5cb",
+   "alpha_coverage_pct": 30.39,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    30,
+    293,
+    1129,
+    1806
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1514,
+   "subject_w": 1100,
+   "foot_gap_px": 241,
+   "foot_y": 1806,
+   "anchor_x_ratio": 0.503,
+   "anchor_y_ratio": 0.8818
+  },
+  {
+   "name": "thunder_dash_walk_cross",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 202264,
+   "raw_sha256": "aadbcf934a22c0a54687ad105093d016a7f52223a63faf28546ef51c975a6865",
+   "alpha_coverage_pct": 21.57,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    256,
+    109,
+    878,
+    1939
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1831,
+   "subject_w": 623,
+   "foot_gap_px": 108,
+   "foot_y": 1939,
+   "anchor_x_ratio": 0.4922,
+   "anchor_y_ratio": 0.9468
+  },
+  {
+   "name": "thunder_dash_walk_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 237034,
+   "raw_sha256": "9028c6c28670896d71c9fec035e487ef85b1aee9564fa7c9306aa2ab8485093b",
+   "alpha_coverage_pct": 31.16,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    78,
+    198,
+    1063,
+    1887
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1690,
+   "subject_w": 986,
+   "foot_gap_px": 160,
+   "foot_y": 1887,
+   "anchor_x_ratio": 0.4952,
+   "anchor_y_ratio": 0.9214
+  },
+  {
+   "name": "thunder_dash_walk_pass_leftsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 241428,
+   "raw_sha256": "2c771a123c6e9b91e112f41b15018d63a308870b728627bd81589dbb20bc4a50",
+   "alpha_coverage_pct": 23.35,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    166,
+    123,
+    1007,
+    1935
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1813,
+   "subject_w": 842,
+   "foot_gap_px": 112,
+   "foot_y": 1935,
+   "anchor_x_ratio": 0.5091,
+   "anchor_y_ratio": 0.9448
+  },
+  {
+   "name": "thunder_dash_walk_pass_rightsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 247250,
+   "raw_sha256": "f8638b9a17a9e7dee9f13520042ae61cf516eb09bf9b61bda4e00bb61a10cb4f",
+   "alpha_coverage_pct": 31.61,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    80,
+    109,
+    1078,
+    1930
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1822,
+   "subject_w": 999,
+   "foot_gap_px": 117,
+   "foot_y": 1930,
+   "anchor_x_ratio": 0.5026,
+   "anchor_y_ratio": 0.9424
+  },
+  {
+   "name": "thunder_fist_walk_cross",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 260150,
+   "raw_sha256": "494772556eb1e355051caa9237a1c35ca824060e5c34eed6fe4f303f9c479310",
+   "alpha_coverage_pct": 38.94,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    36,
+    75,
+    1129,
+    1979
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1905,
+   "subject_w": 1094,
+   "foot_gap_px": 68,
+   "foot_y": 1979,
+   "anchor_x_ratio": 0.5056,
+   "anchor_y_ratio": 0.9663
+  },
+  {
+   "name": "thunder_fist_walk_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 221726,
+   "raw_sha256": "c45f23362c5e3c55f45e17bcdff8c1c172eacb61b8c32216cfec7d7f17a09aca",
+   "alpha_coverage_pct": 31.2,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    104,
+    194,
+    1070,
+    1883
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1690,
+   "subject_w": 967,
+   "foot_gap_px": 164,
+   "foot_y": 1883,
+   "anchor_x_ratio": 0.5095,
+   "anchor_y_ratio": 0.9194
+  },
+  {
+   "name": "thunder_fist_walk_pass_leftsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 262994,
+   "raw_sha256": "6a77c82657424a50d560057708aba9a5930ce09b36519e8772b4b720098841ec",
+   "alpha_coverage_pct": 34.35,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    61,
+    174,
+    1097,
+    1905
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1732,
+   "subject_w": 1037,
+   "foot_gap_px": 142,
+   "foot_y": 1905,
+   "anchor_x_ratio": 0.5026,
+   "anchor_y_ratio": 0.9302
+  },
+  {
+   "name": "thunder_fist_walk_pass_rightsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 252562,
+   "raw_sha256": "d52cc697f2b4e0215dbed796031c0fdcbcc238e103d2002faaff677dfeb9abb5",
+   "alpha_coverage_pct": 25.66,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    76,
+    188,
+    1093,
+    1892
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1705,
+   "subject_w": 1018,
+   "foot_gap_px": 155,
+   "foot_y": 1892,
+   "anchor_x_ratio": 0.5074,
+   "anchor_y_ratio": 0.9238
+  },
+  {
+   "name": "thunder_guard_walk_cross",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 231412,
+   "raw_sha256": "939a53c571658320041f7a8ddae9a72f22084cabeb3d57e285fa238511eb32bc",
+   "alpha_coverage_pct": 23.73,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    219,
+    109,
+    915,
+    1959
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1851,
+   "subject_w": 697,
+   "foot_gap_px": 88,
+   "foot_y": 1959,
+   "anchor_x_ratio": 0.4922,
+   "anchor_y_ratio": 0.9565
+  },
+  {
+   "name": "thunder_guard_walk_opp",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 267300,
+   "raw_sha256": "c1472afbd4c186afb7b13aeaa0746b94fa33820f7893fd2b8d8e3276ef9c8782",
+   "alpha_coverage_pct": 28.1,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    73,
+    251,
+    1078,
+    1873
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1623,
+   "subject_w": 1006,
+   "foot_gap_px": 174,
+   "foot_y": 1873,
+   "anchor_x_ratio": 0.4996,
+   "anchor_y_ratio": 0.9146
+  },
+  {
+   "name": "thunder_guard_walk_pass_leftsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 236770,
+   "raw_sha256": "42823a7e7737a763682963cff5ce380ad5278f132638b19eb3d65b9e89abea35",
+   "alpha_coverage_pct": 26.82,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    56,
+    146,
+    1110,
+    1918
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1773,
+   "subject_w": 1055,
+   "foot_gap_px": 129,
+   "foot_y": 1918,
+   "anchor_x_ratio": 0.5061,
+   "anchor_y_ratio": 0.9365
+  },
+  {
+   "name": "thunder_guard_walk_pass_rightsupport",
+   "project": "zombie",
+   "size": [
+    1152,
+    2048
+   ],
+   "raw_bytes": 261704,
+   "raw_sha256": "c0674ba827cb8ef4f80f54ae94b968c92d0be9f663bc59ad39f1d2b605c073fd",
+   "alpha_coverage_pct": 33.63,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    49,
+    188,
+    1111,
+    1889
+   ],
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "subject_h": 1702,
+   "subject_w": 1063,
+   "foot_gap_px": 158,
+   "foot_y": 1889,
+   "anchor_x_ratio": 0.5035,
+   "anchor_y_ratio": 0.9224
+  }
+ ]
+}
