@@ -419,7 +419,7 @@ func _apply_segment_tint() -> void:
 		lv.use_backdrop(bd2, GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
 		return
 	if lv:
-		var tw := create_tween()
+		var tw := lv.create_tween()
 		tw.tween_property(lv, "modulate", Color(0.92, 0.88, 1.0), 1.0)
 
 
@@ -722,6 +722,9 @@ func load_level(index: int, with_story: bool = true) -> void:
 
 # ---- V1.2 本关所有波次清完：推进下一关或通关 ----
 func _on_level_cleared() -> void:
+	for actor in [player, player2]:
+		if is_instance_valid(actor) and actor.visible:
+			actor.celebrate_clear()
 	level_transitioning = true
 	spawn_timer.stop()
 	next_wave_timer.stop()
@@ -783,7 +786,7 @@ func _show_transition_banner(text: String) -> void:
 	_transition_label.text = text
 	_transition_label.visible = true
 	_transition_label.modulate = Color(1, 1, 1, 1)
-	var tw := create_tween()
+	var tw := _transition_label.create_tween()
 	tw.tween_interval(1.8)
 	tw.tween_property(_transition_label, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(func() -> void:
@@ -1204,7 +1207,7 @@ func _spawn_default_assist(caster: Player) -> void:
 			b.take_damage(10)
 	)
 	# 从左冲入，跑过屏幕后消失
-	var tw := create_tween()
+	var tw := assist.create_tween()
 	tw.tween_property(assist, "position:x", 1420.0, 1.6).set_trans(Tween.TRANS_LINEAR)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(assist):
@@ -1265,7 +1268,7 @@ func _spawn_captured_assist(unit_data: Dictionary, caster: Player) -> void:
 		if _is_alive_hostile(b) and not (b is Zombie and (b as Zombie).begging):
 			b.take_damage(dmg)
 	)
-	var tw := create_tween()
+	var tw := assist.create_tween()
 	tw.tween_property(assist, "position:x", end_x, dur).set_trans(Tween.TRANS_LINEAR)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(assist):

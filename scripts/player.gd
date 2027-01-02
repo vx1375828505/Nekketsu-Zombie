@@ -223,6 +223,10 @@ func _ready() -> void:
 
 # ---- V1.2 角色属性注入：仅做乘法，不推翻 V1.0 数值基线常量 ----
 func apply_character(char_id: String) -> void:
+	_clear_clip()
+	_clear_time = 0.0
+	_stride_time = 0.0
+	_clip_assets.clear()
 	char_id = ProfilePort.canonical_char_id(char_id)
 	character_id = char_id
 	var data: Dictionary = {}
@@ -822,6 +826,100 @@ func _show_pose(idx: int, dur: float) -> void:
 	_pose_timer = dur
 
 
+# Render only reviewed sequences, keeping gameplay, legacy aim and the
+# character's regular atlas untouched. Pixel anchors are in source coordinates.
+const CLIPS := {
+	"fighter": {
+		"impact": [
+			["fighter_hurt_comic", 528, 1893, 1648],
+			["fighter_hurt_mid2", 553, 1887, 1677],
+			["fighter_fb_clutch_v2", 606, 1911, 1688]
+		]
+	},
+	"sprinter": {
+		"impact": [
+			["sprinter_hurt_comic", 544, 1878, 1693],
+			["sprinter_hurt_unify", 579, 1858, 1727],
+			["sprinter_hurt_mid2", 643, 1900, 1660]
+		]
+	},
+	"tank": {
+		"impact": [
+			["tank_hurt_mid2", 609, 1902, 1739],
+			["tank_fb_clutch_v2", 595, 1823, 1680]
+		]
+	},
+	"bosozoku": {
+		"impact": [
+			["bosozoku_hurt_comic", 567, 1900, 1725],
+			["bosozoku_hurt_mid2", 564, 1893, 1716],
+			["bosozoku_fb_clutch_v3", 578, 1910, 1735]
+		],
+		"stride": [
+			["bosozoku_walk_pass_rightsupport", 562, 1906, 1756],
+			["bosozoku_walk_opp", 586, 1785, 1580],
+			["bosozoku_walk_pass_leftsupport", 578, 1915, 1758],
+			["bosozoku_walk_cross", 578, 1874, 1643]
+		]
+	},
+	"kid": {
+		"victory": [
+			["kid_victory_start", 588, 1889, 1726],
+			["kid_victory_recover", 587, 1914, 1705]
+		]
+	},
+	"thunder_guard": {
+		"victory": [
+			["thunder_guard_victory_start", 591, 1874, 1593],
+			["thunder_guard_victory_recover", 602, 1927, 1763]
+		]
+	}
+}
+var _clip: Sprite2D
+var _clip_assets := {}
+var _clear_time := 0.0
+var _stride_time := 0.0
+
+func celebrate_clear() -> void:
+	if not dead and CLIPS.get(character_id, {}).has("victory"):
+		_clear_time = 1.2
+
+func _clear_clip() -> void:
+	if not is_instance_valid(_clip) or not _clip.visible:
+		return
+	_clip.hide()
+	_clip.texture = null
+	if is_instance_valid(_sheet_spr):
+		_sheet_spr.show()
+	else:
+		visual.get_node("CharaTex").show()
+
+func _play_clip(key: String, progress: float) -> bool:
+	var sequence: Array = CLIPS.get(character_id, {}).get(key, [])
+	if sequence.is_empty():
+		return false
+	var spec: Array = sequence[clampi(int(progress * sequence.size()), 0, sequence.size()-1)]
+	var path := "res://assets/motion40/%s.webp" % spec[0]
+	if not _clip_assets.has(path):
+		_clip_assets[path] = VisualAssets.texture(path)
+	var source := _clip_assets[path] as Texture2D
+	if source == null:
+		return false
+	if not is_instance_valid(_clip):
+		_clip = Sprite2D.new()
+		_clip.name = "ReviewedPose"
+		_clip.centered = false
+		_clip.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		visual.add_child(_clip)
+	_clip.texture = source
+	_clip.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / float(spec[3])
+	_clip.position = Vector2(0, FEET_Y) - Vector2(spec[1],spec[2]) * _clip.scale
+	visual.get_node("CharaTex").hide()
+	if is_instance_valid(_sheet_spr):
+		_sheet_spr.hide()
+	_clip.show()
+	return true
+
 func _update_pose_frame(delta: float) -> void:
 	if _pose_timer > 0.0:
 		_pose_timer = maxf(_pose_timer - delta, 0.0)
@@ -836,6 +934,17 @@ func _update_pose_frame(delta: float) -> void:
 		"on_floor": is_on_floor(), "crouch_held": _is_crouch_held(),
 		"is_bot": is_bot, "anim_time": _anim_time, "carry_item": carry_item,
 		"aiming": gun_drawn and not half_zombie and not in_vehicle and carry_item == "", "current_weapon": current_weapon})
+	var walking := not dead and character_id == "bosozoku" and _pose_to_anim(idx) == "walk"
+	_stride_time = fposmod(_stride_time + delta, 0.58) if walking else 0.0
+	_clear_time = maxf(0.0, _clear_time - delta)
+	if not dead and not in_vehicle:
+		if _hurt_time > 0 and _play_clip("impact", 1.0 - _hurt_time/HURT_DURATION):
+			return
+		if _clear_time > 0 and _play_clip("victory", 1.0 - _clear_time/1.2):
+			return
+		if walking and _play_clip("stride", _stride_time/0.58):
+			return
+	_clear_clip()
 	if _sheet_spr != null:
 		_pose_frame_shown = -1
 		var anim := SpriteSheet.resolve(_sheet_info, _pose_to_anim(idx))

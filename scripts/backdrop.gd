@@ -76,6 +76,8 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	var tile_h := IMG_H * ART_PX
 
 	var used_hd := false
+	if bname in ["subway", "hospital", "harbor"]:
+		used_hd = _build_chapter(bname, ground_y, tile_w)
 	if SETS_25D.has(bname):
 		var cfg25: Dictionary = SETS_25D[bname]
 		var dir25: String = String(cfg25.get("dir", ""))
@@ -113,7 +115,8 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	var hd_path := VisualAssets.join_path(dir, "bg_hd.png")
 	if not VisualAssets.has(hd_path) and base_dir != dir:
 		hd_path = VisualAssets.join_path(base_dir, "bg_hd.png")
-	if not used_hd and VisualAssets.has(hd_path):
+	var native_street := not is_pale and ((bname == "city2" and VisualAssets.has(VisualAssets.join_path(dir, "05_road_lamps.png"))) or (bname == "city3" and VisualAssets.has(VisualAssets.join_path(dir, "05_crosswalk.png"))))
+	if not used_hd and not native_street and VisualAssets.has(hd_path):
 		var hd_tex := VisualAssets.texture(hd_path)
 		if hd_tex != null:
 			used_hd = true
@@ -196,6 +199,44 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	amb.z_index = -2
 	add_child(amb)
 
+
+# Each plane comes from a separate source. Crop the empty margins of the raw
+# far plates and anchor the road surface below the midground's foundation.
+func _build_chapter(key: String, gy: float, width: float) -> bool:
+	var cuts := {
+		"subway": [[0,1152,-263,336,0.22], [646,506,-60,150,1.0], [267,624,-207,164,0.78]],
+		"hospital": [[0,560,-255,149,0.18], [453,480,-137,108,0.62], [692,460,-32,122,1.0]],
+		"harbor": [[0,470,-253,147,0.16], [378,511,-133,108,0.59], [656,496,-28,120,1.0]]
+	}
+	var parts := ["far","road","mid"] if key == "subway" else ["far","mid","road"]
+	var textures: Array[Texture2D] = []
+	for part in parts:
+		var tex := VisualAssets.texture("res://assets/depth/%s_%s.webp" % [key, part])
+		if tex == null or tex.get_size() != Vector2(2048,1152):
+			return false
+		textures.append(tex)
+	for i in 3:
+		var spec: Array = cuts[key][i]
+		var plane := Parallax2D.new()
+		plane.name = "Scene_" + String(parts[i])
+		plane.scroll_scale = Vector2(float(spec[4]),1)
+		plane.repeat_size = Vector2(width * 2,0)
+		plane.repeat_times = 4
+		plane.z_index = -24 + i
+		for j in 2:
+			var part := Sprite2D.new()
+			part.texture = textures[i]
+			part.region_enabled = true
+			part.region_rect = Rect2(0,spec[0],2048,spec[1])
+			part.region_filter_clip_enabled = true
+			part.centered = false
+			part.flip_h = j == 1
+			part.position = Vector2(width * j, gy + float(spec[2]))
+			part.scale = Vector2(width/2048.0,float(spec[3])/float(spec[1]))
+			plane.add_child(part)
+		add_child(plane)
+		_layers.append(plane)
+	return true
 
 func apply_graphics_settings() -> void:
 	if hd2d_lighting and is_instance_valid(hd2d_lighting):

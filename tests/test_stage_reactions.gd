@@ -116,7 +116,7 @@ func _run() -> void:
 					_fail("invisible backdrop")
 					return
 				paths.append(sprite.texture.resource_path)
-		if paths.is_empty():
+		if paths.size() < 3:
 			_fail("no layers")
 			return
 		var hero := "thunder_courier" if k % 2 == 0 else "thunder_fist"
@@ -150,6 +150,17 @@ func _run() -> void:
 			_fail("stage %d frames=%s hp=%d->%d now=%d scale=%s/%s offset=%s/%s wave=%d enemies=%d" % [k+1, seen, before, after, p.hp, body.scale, normal, body.offset, offset, game.wave, game.zombies.get_child_count()])
 			return
 		_shot(k, "spawn")
+		if not capture.is_empty():
+			# Synchronous render cost, separate from simulated fixed physics FPS.
+			var costs: Array[int] = []
+			for sample in 13:
+				var began := Time.get_ticks_usec()
+				RenderingServer.force_draw(false)
+				RenderingServer.force_sync()
+				if sample > 0:
+					costs.append(Time.get_ticks_usec() - began)
+			costs.sort()
+			print("ZQA_RENDER ", MAPS[k], " gl_us p50=", costs[5], " max=", costs[11], " n=12")
 		if k in [5, 6, 7] and not capture.is_empty():
 			# Wait for the level cross-fade to finish before measuring pixels.
 			for settle in 55:
@@ -259,6 +270,18 @@ func _run() -> void:
 					return
 				_shot(k, "review_kid_%d" % j)
 				print("ZQA_KID_REVIEW frame=", j, " height=", pixels, " foot=", ref.y)
+			# Recheck Muse's two passing poses separately from the original four.
+			for side in ["right", "left"]:
+				var frame := AtlasTexture.new()
+				frame.atlas = load("res://tests/fixtures/review33/kid_pass_%s.webp" % side)
+				frame.region = Rect2(Vector2.ZERO, frame.atlas.get_size())
+				frame.set_meta("contact", Vector3(566,1794,1524) if side == "right" else Vector3(568,1817,1529))
+				preview.add_frame("walk", frame)
+				body.frame = preview.get_frame_count("walk") - 1
+				if not await _visible_motion(body):
+					_fail("passing frame " + side)
+					return
+				_shot(k, "kid_pass_" + side)
 			for id in ["pompadour","fighter","sprinter","tank","bosozoku","kid","thunder_courier","thunder_fist","thunder_dash","thunder_guard","thunder_crow"]:
 				p.apply_character(id)
 				await process_frame
@@ -276,6 +299,21 @@ func _run() -> void:
 				await process_frame
 				print("ZQA_ROSTER ", id, " actual=", p.character_id, " frames=", counts)
 				_shot(k, "roster_" + id)
+				var sequences: Dictionary = Player.CLIPS.get(id, {})
+				for clip_name in sequences:
+					var total: int = sequences[clip_name].size()
+					for step in total:
+						if not p._play_clip(clip_name, (step + 0.5) / total):
+							_fail("missing clip " + id)
+							return
+						await process_frame
+						await process_frame
+						if not p._clip.is_visible_in_tree() or p.get_node("Visual/CharaTex").is_visible_in_tree() or (is_instance_valid(active) and active.visible):
+							_fail("body overlap " + id)
+							return
+						_shot(k, "%s_%s_%d" % [id,clip_name,step])
+					p._clear_clip()
+					print("ZQA_CLIP ", id, " ", clip_name, " count=", total)
 			paused = false
 		current_scene = null
 		game.queue_free()
