@@ -260,6 +260,6 @@ func _spawn_single_drop(drop_item: String, offset_x: float) -> void:
 	drop.add_child(vr)
 
 	# 弹出动画：上抛后落地
-	var tw := get_tree().create_tween()
+	var tw := get_tree().create_tween().bind_node(drop)
 	tw.tween_property(drop, "position:y", drop.position.y - 44.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(drop, "position:y", drop.position.y - 4.0, 0.24).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_IN)

@@ -160,7 +160,7 @@ func _run() -> void:
 				if sample > 0:
 					costs.append(Time.get_ticks_usec() - began)
 			costs.sort()
-			print("ZQA_RENDER ", MAPS[k], " gl_us p50=", costs[5], " max=", costs[11], " n=12")
+			print("ZQA_RENDER ", MAPS[k], " gl_us p50=", costs[5], " max=", costs[11], " n=12 sync_draws_per_sec=", 12000000.0 / costs.reduce(func(a, b): return a + b))
 		if k in [5, 6, 7] and not capture.is_empty():
 			# Wait for the level cross-fade to finish before measuring pixels.
 			for settle in 55:
@@ -303,15 +303,24 @@ func _run() -> void:
 				for clip_name in sequences:
 					var total: int = sequences[clip_name].size()
 					for step in total:
-						if not p._play_clip(clip_name, (step + 0.5) / total):
+						var phase := (step + 0.5) / total
+						if clip_name == "impact":
+							p._hurt_time = Player.HURT_DURATION * (1.0 - phase)
+							p._update_pose_frame(0.0)
+						elif clip_name == "victory":
+							p.celebrate_clear()
+							p._update_pose_frame(1.2 * phase)
+						elif not p._play_clip(clip_name, phase):
 							_fail("missing clip " + id)
 							return
 						await process_frame
 						await process_frame
-						if not p._clip.is_visible_in_tree() or p.get_node("Visual/CharaTex").is_visible_in_tree() or (is_instance_valid(active) and active.visible):
+						if not is_instance_valid(p._clip) or not p._clip.is_visible_in_tree() or p.get_node("Visual/CharaTex").is_visible_in_tree() or (is_instance_valid(active) and active.visible):
 							_fail("body overlap " + id)
 							return
 						_shot(k, "%s_%s_%d" % [id,clip_name,step])
+					p._hurt_time = 0.0
+					p._clear_time = 0.0
 					p._clear_clip()
 					print("ZQA_CLIP ", id, " ", clip_name, " count=", total)
 			paused = false
