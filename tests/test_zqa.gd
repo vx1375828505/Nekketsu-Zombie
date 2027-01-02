@@ -66,6 +66,11 @@ func _drive(p: Node2D, tick: int) -> void:
 			Input.action_press("move_right" if p.global_position.x < 610 else "move_left")
 		return
 	var direction := signf(target.global_position.x - p.global_position.x)
+	var dlc := OS.get_environment("ZQA_ROUTE") == "chapter2"
+	# Picking up a melee item holsters the gun. Re-draw at range instead
+	# of spending several seconds kicking air or toggling a working gun.
+	if dlc and not p.get("gun_drawn") and not p.get("half_zombie") and nearest > 80 and tick % 12 == 0:
+		Input.action_press("holster")
 	if tick - last_progress > 360:
 		# Pursue the last straggler, jump obstructions and switch to close combat.
 		if tick % 180 == 0:
@@ -76,19 +81,21 @@ func _drive(p: Node2D, tick: int) -> void:
 			Input.action_press("jump")
 		if nearest < 85 and tick % 15 == 0:
 			Input.action_press("melee")
-		if tick % 140 == 0:
+		if not dlc and tick % 140 == 0:
 			Input.action_press("holster")
-	elif nearest < 100 and tick % 45 < 18:
+	elif dlc and nearest < 155 and tick % 32 < 9 and p.global_position.x > 110 and p.global_position.x < 1170:
+		Input.action_press("move_left" if direction > 0 else "move_right")
+	elif not dlc and nearest < 100 and tick % 45 < 18:
 		Input.action_press("move_left" if direction > 0 else "move_right")
 	elif direction != p.get("facing") or nearest > 380:
 		Input.action_press("move_right" if direction > 0 else "move_left")
-	if tick % 4 == 0:
+	if tick % (2 if dlc else 4) == 0:
 		Input.action_press("shoot")
 	if nearest < 100 and tick % 9 == 0:
 		Input.action_press("melee")
 	# On the DLC route, react to early damage instead of saving every
 	# grenade until tick 3100. Use the same limited ammo as a player.
-	var pressured := OS.get_environment("ZQA_ROUTE") == "chapter2" and int(p.get("hp")) < 90
+	var pressured := dlc and int(p.get("hp")) < 90
 	if pressured and nearest < 95 and tick % 75 == 0:
 		Input.action_press("jump")
 	if (tick > 3100 or pressured) and nearest < 330 and tick % 300 == 0:

@@ -237,7 +237,7 @@ jobs:
           export XDG_DATA_HOME=/tmp/fresh-profile
           timeout 900 godot --headless --verbose --fixed-fps 60 --script res://tests/test_zqa.gd 2>&1 | tee /tmp/route.log
           grep -Fq "ROUTE CLEAR $ZQA_ROUTE" /tmp/route.log
-          ! grep -Eq 'SCRIPT ERROR|Parse Error' /tmp/route.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|resources? still in use at exit|ObjectDB instances leaked' /tmp/route.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
