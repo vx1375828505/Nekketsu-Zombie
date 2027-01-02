@@ -282,4 +282,13 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 	print("ZQA 八关入口与战斗受击全部通过")
+	var audio := root.get_node_or_null("Sound") as SoundKit
+	if audio != null:
+		audio.release_audio()
+		audio.queue_free()
+	# Fixed-fps tests can finish before the audio mixer consumes stop commands.
+	var deadline := Time.get_ticks_msec() + 450
+	while Time.get_ticks_msec() < deadline:
+		OS.delay_msec(12)
+		await process_frame
 	quit(0)

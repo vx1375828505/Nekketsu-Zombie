@@ -28,6 +28,8 @@ const LOOP_MODE_LABELS := {
 	"single": "单曲循环",
 }
 
+# Audio throttling uses wall time. Never let skipped sounds change combat RNG.
+var _audio_rng := RandomNumberGenerator.new()
 var _voices: Array = []
 var _next := 0
 var _cache: Dictionary = {}
@@ -46,6 +48,18 @@ var _playlist_idx := 0
 var _loop_mode := "list"
 var _using_playlist := false
 
+
+func release_audio() -> void:
+	_using_playlist = false
+	for voice in get_children():
+		if voice is AudioStreamPlayer:
+			voice.stop()
+			voice.stream = null
+	_cache.clear()
+	_last.clear()
+
+func _exit_tree() -> void:
+	release_audio()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -152,7 +166,7 @@ static func play_any(prefix: String, count: int, vol_db: float = 0.0) -> void:
 		return
 	if not me._gap_ok(prefix):
 		return
-	me._play("%s%d" % [prefix, randi_range(1, count)], vol_db, 0.1, true)
+	me._play("%s%d" % [prefix, me._audio_rng.randi_range(1, count)], vol_db, 0.1, true)
 
 
 func _gap_ok(key: String) -> bool:
@@ -176,7 +190,7 @@ func _play(name: String, vol_db: float, pitch_var: float, skip_gap: bool = false
 	_next = (_next + 1) % _voices.size()
 	p.stream = s
 	p.volume_db = vol_db + _lin_db(sfx_volume)
-	p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
+	p.pitch_scale = 1.0 + _audio_rng.randf_range(-pitch_var, pitch_var)
 	p.play()
 
 
@@ -199,7 +213,7 @@ static func next_track() -> void:
 	if me:
 		var nxt := (me._playlist_idx + 1) % PLAYLIST_TRACKS.size()
 		if me._loop_mode == "shuffle" and PLAYLIST_TRACKS.size() > 1:
-			nxt = (me._playlist_idx + randi_range(1, PLAYLIST_TRACKS.size() - 1)) % PLAYLIST_TRACKS.size()
+			nxt = (me._playlist_idx + me._audio_rng.randi_range(1, PLAYLIST_TRACKS.size() - 1)) % PLAYLIST_TRACKS.size()
 		me._play_playlist_track(nxt, true)
 
 
@@ -287,7 +301,7 @@ func _on_music_finished() -> void:
 	if _loop_mode == "single":
 		_play_playlist_track(_playlist_idx, false)
 	elif _loop_mode == "shuffle" and PLAYLIST_TRACKS.size() > 1:
-		var nxt := (_playlist_idx + randi_range(1, PLAYLIST_TRACKS.size() - 1)) % PLAYLIST_TRACKS.size()
+		var nxt := (_playlist_idx + _audio_rng.randi_range(1, PLAYLIST_TRACKS.size() - 1)) % PLAYLIST_TRACKS.size()
 		_play_playlist_track(nxt, false)
 	else:
 		_play_playlist_track((_playlist_idx + 1) % PLAYLIST_TRACKS.size(), false)
