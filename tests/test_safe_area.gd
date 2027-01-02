@@ -20,6 +20,7 @@ func _init() -> void:
 func _run_standalone() -> void:
 	run_suite(self)
 	print("== 安全区测试全部通过 ==")
+	await preload("res://tests/audio_teardown.gd").drain(self)
 	quit(0)
 
 

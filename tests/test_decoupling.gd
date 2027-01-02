@@ -51,6 +51,7 @@ func _run() -> void:
 	_test_phase3()
 	print("decoupling ok")
 	print("== 分层解耦回归全部通过 ==")
+	await preload("res://tests/audio_teardown.gd").drain(self)
 	quit(0)
 
 

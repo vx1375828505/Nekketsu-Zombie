@@ -127,9 +127,14 @@ jobs:
             echo "===== $t"
             code=0
             opts=()
+            if [[ "$t" == test_system_audit ]]; then opts+=(--verbose); fi
             if [[ "$t" == test_stage_reactions ]]; then opts+=(--fixed-fps 60); fi
             timeout 600 godot --headless "${opts[@]}" --path . --script "res://tests/$t.gd" > "/tmp/$t.log" 2>&1 || code=$?
             tail -25 "/tmp/$t.log"
+            if grep -E 'ObjectDB instances leaked|resources? still in use at exit' "/tmp/$t.log"; then
+              grep -E 'Leaked instance:|Resource still in use:' "/tmp/$t.log" || true
+              exit 1
+            fi
             if [[ "$code" != 0 ]]; then exit "$code"; fi
             if grep -nE "SCRIPT ERROR|Parse Error" -A1 "/tmp/$t.log"; then
               echo "::error::$t 有脚本错误或断言失败（见上面）"
