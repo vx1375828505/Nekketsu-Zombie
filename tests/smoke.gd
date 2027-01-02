@@ -4,7 +4,7 @@ extends SceneTree
 
 func _init() -> void:
 	print("== 热血僵尸 冒烟测试 ==")
-	process_frame.connect(_run)
+	process_frame.connect(_run, CONNECT_ONE_SHOT)
 
 func _run() -> void:
 	_test_zombie()

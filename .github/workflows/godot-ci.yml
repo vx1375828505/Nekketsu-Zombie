@@ -103,9 +103,10 @@ jobs:
           rm -rf "$HOME/.local/share/godot/app_userdata"
           # GDScript 的 assert 失败只打印 SCRIPT ERROR、不会让进程退出非零，
           # 而且最后照样打印「全部通过」，所以这里靠扫日志判断。
-          timeout 900 godot --headless --path . --script res://tests/smoke.gd > /tmp/smoke.log 2>&1
-          code=$?
+          code=0
+          timeout 900 godot --headless --verbose --path . --script res://tests/smoke.gd > /tmp/smoke.log 2>&1 || code=$?
           tail -60 /tmp/smoke.log
+          if [[ "$code" != 0 ]]; then exit "$code"; fi
           if grep -nE "SCRIPT ERROR|Parse Error" -A1 /tmp/smoke.log; then
             echo "::error::冒烟测试有脚本错误或断言失败（见上面，at: 后面是文件和行号）"
             exit 1
