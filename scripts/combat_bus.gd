@@ -18,6 +18,21 @@ signal boss_enter(boss_id: String, boss_name: String)
 signal boss_charge(pos: Vector2, style: String)
 ## 天气切换后（找不到的名字会被改成 "clear"，这里传改过之后的）
 signal weather_changed(weather_id: String)
+## ---- 以下 7 个为后端接力（PR #38 / 群 seq817）新增，共 14 信号 ----
+## 角色应用到玩家（选人/换人），char_id 用 11 个 canonical ID
+signal character_applied(char_id: String)
+## 近战挥击触发（拳/踢/武器），kind: "punch"/"kick"/武器 id
+signal melee_triggered(kind: String, pos: Vector2, dir: int)
+## 技能释放
+signal skill_cast(skill_id: String, pos: Vector2)
+## 玩家受击（最终扣血后）
+signal player_hurt(dmg: int, pos: Vector2)
+## 玩家倒地起身完成
+signal player_stood_up()
+## 玩家死亡
+signal player_died()
+## 敌人死亡，kind: 击杀类型 melee/bullet/explosion/electric 等
+signal enemy_died(enemy_id: String, kind: String, pos: Vector2)
 
 
 ## 暴击规则：和 fx.gd 里的一样，前后端共用这一条

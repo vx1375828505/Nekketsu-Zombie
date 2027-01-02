@@ -1,0 +1,603 @@
+{
+ "batch": "batch29_2027-01-01",
+ "source": "热血生图空间1 re-xie-sang-shi-sheng-tu-kong-jian id734-765 group=batch29_场景分层道具UI",
+ "count": 32,
+ "scene_layers16": "city2/city1/factory/city3 各sky/far/mid/road 2048x1152",
+ "props_broken8": "crate/barrel/vending/cone/trashbin/barricade/sandbag/neonsign 1600x1600 原图+透明",
+ "ui_buttons8": "attack/jump/skill/dodge normal+pressed 1600x1600 原图+透明",
+ "visual_qa": "场景16张为整幅生成图非真透明分层单件:far/mid含天空/建筑整幅,sky部分含建筑剪影(city1_sky含街道建筑、city2_sky含城市剪影),road为俯视路面纹理;无缝横向拼接未验证,交Codex/Dot判断裁切/抠图/整幅使用。cone_broken背景未抠净(整幅巷景)。按钮normal/pressed风格不完全成对(pressed偏暗/徽章化)。无文字、无人物误入。",
+ "files": [
+  {
+   "name": "batch29_barrel_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_barrel_broken.webp",
+   "raw_bytes": 332420,
+   "raw_sha256": "ecb3c93e291f10ba7e273ea7e2a2d5c4d23c78498e4b8c010c81bec21e19829f",
+   "transparent": "transparent/batch29_barrel_broken.webp",
+   "alpha_coverage_pct": 32.76,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    74,
+    419,
+    1535,
+    1287
+   ],
+   "transparent_sha256": "87366f06d03cd62d2b9af3af9e14964ab614b183681d378c5c1d9102b409f229"
+  },
+  {
+   "name": "batch29_barricade_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_barricade_broken.webp",
+   "raw_bytes": 306062,
+   "raw_sha256": "7d339df50c5813e01292bde99b17213dfb1fecd2be8f741d944438fc9b928d05",
+   "transparent": "transparent/batch29_barricade_broken.webp",
+   "alpha_coverage_pct": 34.86,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    150,
+    246,
+    1472,
+    1338
+   ],
+   "transparent_sha256": "2bd1d3a406bee98dc422f57cee70b6e530b08bed35d7da777afc71bb2274b2c7"
+  },
+  {
+   "name": "batch29_btn_attack",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_attack.webp",
+   "raw_bytes": 197064,
+   "raw_sha256": "ca8018e5679b00979408537d85897a48fcad8a6d14046712e8a96d3d6bd41e00",
+   "transparent": "transparent/batch29_btn_attack.webp",
+   "alpha_coverage_pct": 51.03,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    154,
+    159,
+    1445,
+    1456
+   ],
+   "transparent_sha256": "6d7cbd78d646d4a10bceb4ce6228ff8aebf3b0313cb8871f6b7048d2ddc88ae7"
+  },
+  {
+   "name": "batch29_btn_attack_pressed",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_attack_pressed.webp",
+   "raw_bytes": 162112,
+   "raw_sha256": "91dd9d3d2bd0d7b5f700a6b90eb001ca6bff7819e76b83a453065305d0bb6775",
+   "transparent": "transparent/batch29_btn_attack_pressed.webp",
+   "alpha_coverage_pct": 41.0,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    202,
+    223,
+    1383,
+    1384
+   ],
+   "transparent_sha256": "0bafa686c122339f463a803f0c4768dda2d9d61110783f4e372eb4c40270ed75"
+  },
+  {
+   "name": "batch29_btn_dodge",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_dodge.webp",
+   "raw_bytes": 214508,
+   "raw_sha256": "ee415b6afebda70bbcb592f8009d024c948a2228596b03aec02427b6f008046e",
+   "transparent": "transparent/batch29_btn_dodge.webp",
+   "alpha_coverage_pct": 47.41,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    191,
+    205,
+    1408,
+    1458
+   ],
+   "transparent_sha256": "e7f751b3358a29ffefc6f929384aa029cdefc81ced46338f35e92bfe15e1725c"
+  },
+  {
+   "name": "batch29_btn_dodge_pressed",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_dodge_pressed.webp",
+   "raw_bytes": 277520,
+   "raw_sha256": "7361fd86c83ea6cd64f32695c24406a5fb780ec009a91863fc3c9f9b0b9f3b66",
+   "transparent": "transparent/batch29_btn_dodge_pressed.webp",
+   "alpha_coverage_pct": 52.74,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    147,
+    150,
+    1452,
+    1465
+   ],
+   "transparent_sha256": "9523c7aa398a95c3dbc343b7fb3b73b76350a015c2a21c622a0fe3a470e3feea"
+  },
+  {
+   "name": "batch29_btn_jump",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_jump.webp",
+   "raw_bytes": 161372,
+   "raw_sha256": "e2e1d7d2fa6059584afdc4c50a8e44138efe8fca4665d856022ec8133e71f456",
+   "transparent": "transparent/batch29_btn_jump.webp",
+   "alpha_coverage_pct": 47.73,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    176,
+    183,
+    1423,
+    1433
+   ],
+   "transparent_sha256": "2d4747e6e4857175366ea3a647c8c7a56f5ffc71c62c4ecfc7ad677a2f5a73c3"
+  },
+  {
+   "name": "batch29_btn_jump_pressed",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_jump_pressed.webp",
+   "raw_bytes": 256018,
+   "raw_sha256": "20aef109671adb2a0b4bc5ad109b3897cc871a441d5b85b35a4c0fd6c82aa382",
+   "transparent": "transparent/batch29_btn_jump_pressed.webp",
+   "alpha_coverage_pct": 43.23,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    207,
+    211,
+    1394,
+    1399
+   ],
+   "transparent_sha256": "087c1e4939cfc6dac84afe3e3ed2df0185b80871e0d9ef785b46ee3631b7aef8"
+  },
+  {
+   "name": "batch29_btn_skill",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_skill.webp",
+   "raw_bytes": 196696,
+   "raw_sha256": "e6eb97ae86468caa650bd12605b563c1d35f36105ab98d08719dd60601c317bb",
+   "transparent": "transparent/batch29_btn_skill.webp",
+   "alpha_coverage_pct": 42.88,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    219,
+    230,
+    1380,
+    1426
+   ],
+   "transparent_sha256": "e0cc246e32d306e34270aa9f78577808ddbd6e8077962c99831cbd45d9860164"
+  },
+  {
+   "name": "batch29_btn_skill_pressed",
+   "cat": "ui",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_btn_skill_pressed.webp",
+   "raw_bytes": 227726,
+   "raw_sha256": "9904541f0685bd72b92ca4a1f34827795017a9a54b0a5f722bb2ca5c888c01cf",
+   "transparent": "transparent/batch29_btn_skill_pressed.webp",
+   "alpha_coverage_pct": 31.54,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    221,
+    236,
+    1365,
+    1386
+   ],
+   "transparent_sha256": "d66c9ff235b253b45526f716367632995cd8dc05630c3e2d82f5736bb2434f5e"
+  },
+  {
+   "name": "batch29_city1_far",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city1_far.webp",
+   "raw_bytes": 435856,
+   "raw_sha256": "ba32b16487ded8195a013db3f0525d080c132dfafe0328a9ee98b2765d46b042"
+  },
+  {
+   "name": "batch29_city1_mid",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city1_mid.webp",
+   "raw_bytes": 505668,
+   "raw_sha256": "461e04779693d17652790c55f35c08349148ee20a77b27ba1d499a20a99ce42e"
+  },
+  {
+   "name": "batch29_city1_road",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city1_road.webp",
+   "raw_bytes": 606540,
+   "raw_sha256": "d6fc3588ecccf1698cdcad45e180ba60db105026ebe0e33a92c6fa979e3e3967"
+  },
+  {
+   "name": "batch29_city1_sky",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city1_sky.webp",
+   "raw_bytes": 427296,
+   "raw_sha256": "b7483b8cfc3b04164ebad530b5a1eca5a7da440e0114f0d079f4fefc18ae1dcd"
+  },
+  {
+   "name": "batch29_city2_far",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city2_far.webp",
+   "raw_bytes": 167636,
+   "raw_sha256": "5de0344ff567556e137f1643a6b6bfb58401ffe1788ed461a5494883c1360d9f"
+  },
+  {
+   "name": "batch29_city2_mid",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city2_mid.webp",
+   "raw_bytes": 564072,
+   "raw_sha256": "3e4aeba42ccc634b3e3247bb7f6adedcc621cebca39e00ec5241b6c8d000ecce"
+  },
+  {
+   "name": "batch29_city2_road",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city2_road.webp",
+   "raw_bytes": 707498,
+   "raw_sha256": "415a82a14b0d9afea9fae4d31c6db0e5b823e0911509370af171a54bc9b8b30e"
+  },
+  {
+   "name": "batch29_city2_sky",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city2_sky.webp",
+   "raw_bytes": 430348,
+   "raw_sha256": "621fe924e951d3fec47d84c8a4e72fd8169aadb9b48d73c8c79127e9ed9b5b96"
+  },
+  {
+   "name": "batch29_city3_far",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city3_far.webp",
+   "raw_bytes": 253614,
+   "raw_sha256": "c8b76a1c06dd28723910977ca4c923320a2f3ad8f974eac93281d3c66b535ca6"
+  },
+  {
+   "name": "batch29_city3_mid",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city3_mid.webp",
+   "raw_bytes": 697598,
+   "raw_sha256": "5fae728ba285e8e2023565758ed2ebe5033f4d8db538d4cc1b44e50bbe62afff"
+  },
+  {
+   "name": "batch29_city3_road",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city3_road.webp",
+   "raw_bytes": 714402,
+   "raw_sha256": "5708134f04defda5d7cbb36bcd54d8124bda902a78d4fda2c3980640f67d7112"
+  },
+  {
+   "name": "batch29_city3_sky",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_city3_sky.webp",
+   "raw_bytes": 310410,
+   "raw_sha256": "6bb50427f51288d8efc1deb6945ebf41f0b7f2284b3947132e879e8ee3d80ece"
+  },
+  {
+   "name": "batch29_cone_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_cone_broken.webp",
+   "raw_bytes": 566984,
+   "raw_sha256": "1587aca5339a2c25101e09f787f515c136e4e941bf5c7ddd36d4aaa3ea0b8e25",
+   "transparent": "transparent/batch29_cone_broken.webp",
+   "alpha_coverage_pct": 69.33,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    127,
+    127,
+    1472,
+    1472
+   ],
+   "transparent_sha256": "894d6b5e5a00ab99c5eaf7e73933a518e6310c5ee73972710753ef8684e1c9df"
+  },
+  {
+   "name": "batch29_crate_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_crate_broken.webp",
+   "raw_bytes": 351682,
+   "raw_sha256": "82ec7d92379b36d3b1be3457eee696545dccc7b6a68005c1b938a1fcaf96bcc3",
+   "transparent": "transparent/batch29_crate_broken.webp",
+   "alpha_coverage_pct": 31.14,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    128,
+    364,
+    1469,
+    1284
+   ],
+   "transparent_sha256": "d130a484fde3eb149b090f67858d1023894f9bf6506dfc28554c293924cedee4"
+  },
+  {
+   "name": "batch29_factory_far",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_factory_far.webp",
+   "raw_bytes": 209838,
+   "raw_sha256": "5f4c1558df1d1630124096636b8bf8b02bc6957c37f9607e0e026d4caa878e28"
+  },
+  {
+   "name": "batch29_factory_mid",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_factory_mid.webp",
+   "raw_bytes": 581508,
+   "raw_sha256": "53fc4c2855dab968fa32ff9fe484c4127f0c41badbb96da0f569ae3edc74591a"
+  },
+  {
+   "name": "batch29_factory_road",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_factory_road.webp",
+   "raw_bytes": 631174,
+   "raw_sha256": "b6a9e2b37c187efe1d6919f7cd7554dd130cfaaa8ce0b89f13983db41ed229f2"
+  },
+  {
+   "name": "batch29_factory_sky",
+   "cat": "scene",
+   "size": [
+    2048,
+    1152
+   ],
+   "raw": "raw/batch29_factory_sky.webp",
+   "raw_bytes": 358110,
+   "raw_sha256": "d3a917665ee398ae8007fe6c35943617ed014bbcad37d5d32d3257f334b20061"
+  },
+  {
+   "name": "batch29_neonsign_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_neonsign_broken.webp",
+   "raw_bytes": 225906,
+   "raw_sha256": "113b174c61ee3af709710ed5da34f4791318bd5aea90f2a44130727182a7c53e",
+   "transparent": "transparent/batch29_neonsign_broken.webp",
+   "alpha_coverage_pct": 19.55,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    396,
+    57,
+    1236,
+    1532
+   ],
+   "transparent_sha256": "c077cad461b020c6ce06be3c60767a6749df812d1de5ed3d9ec8d1ea9b729ec7"
+  },
+  {
+   "name": "batch29_sandbag_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_sandbag_broken.webp",
+   "raw_bytes": 443764,
+   "raw_sha256": "c6b65e7bcc874354f6fad885caaba4c415eac2264ccb82b7e4505e3892dbcd46",
+   "transparent": "transparent/batch29_sandbag_broken.webp",
+   "alpha_coverage_pct": 40.48,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    39,
+    256,
+    1570,
+    1370
+   ],
+   "transparent_sha256": "bb6737a0f00a21c59a9193fb7c94308289abfa9f46efd21763e142618f1b0bf4"
+  },
+  {
+   "name": "batch29_trashbin_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_trashbin_broken.webp",
+   "raw_bytes": 400870,
+   "raw_sha256": "1ca05f5214073dc803defe1dbd8fd4afa0e6ac6c61c02a5e0b5ee3d72c689677",
+   "transparent": "transparent/batch29_trashbin_broken.webp",
+   "alpha_coverage_pct": 28.93,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    60,
+    407,
+    1556,
+    1219
+   ],
+   "transparent_sha256": "3ea97c401a31e7ce5c7a0212362d83a94629b1c499ee3bd27fe397e24125f066"
+  },
+  {
+   "name": "batch29_vending_broken",
+   "cat": "prop",
+   "size": [
+    1600,
+    1600
+   ],
+   "raw": "raw/batch29_vending_broken.webp",
+   "raw_bytes": 374756,
+   "raw_sha256": "e6a60cd9caa9bfa2a3d1f35cd14010a472a0cf8483ff6763be2248a0655cedf7",
+   "transparent": "transparent/batch29_vending_broken.webp",
+   "alpha_coverage_pct": 44.61,
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "alpha_bbox": [
+    192,
+    147,
+    1405,
+    1470
+   ],
+   "transparent_sha256": "b3e1f09f4bbaf1260436147b25bb1e372a3027191839796f6250849490a0d25d"
+  }
+ ]
+}

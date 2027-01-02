@@ -170,6 +170,16 @@ const RECOIL_DURATION := 0.08
 const HURT_DURATION := 0.2
 var _anim_tweens: Array[Tween] = []
 
+# ---- Hero3D 实时 3D 主角（仅 pompadour；其他角色仍用 2D Visual）----
+const Hero3DScript := preload("res://scripts/hero3d.gd")
+# Hero3D 的 display_height 是整个 SubViewport 的显示高，角色本体只占其中
+# 约 2.71/3.90（本体高 / 正交相机高）；乘 1.44 后本体高 ≈ SHEET_SCREEN_HEIGHT。
+const HERO3D_HEIGHT_FACTOR := 1.44
+var _hero3d: Hero3D = null
+var _codex_anim = null  # 路线A：pompadour 用二维精灵帧表
+var _hero3d_hurt_seen := false   # 本次 _hurt_time 是否已触发过 HURT（边沿触发）
+var _hero3d_death_rot := 0.0     # 倒地时锁定的倾倒方向（转身不翻回去）
+
 # ---- 夸张表情系统 ----
 var current_expression := "normal"
 var _expr_tween: Tween
@@ -230,6 +240,8 @@ func apply_character(char_id: String) -> void:
 		char_hp_mult = 1.0
 		char_jump_mult = 1.0
 		char_melee_range_mult = 1.0
+		char_height_scale = 1.0
+		_refresh_hero3d()
 		return
 	char_speed_mult = float(data.get("speed_mult", 1.0))
 	char_atk_mult = float(data.get("atk_mult", 1.0))
@@ -261,6 +273,8 @@ func apply_character(char_id: String) -> void:
 		_apply_height_scale()
 		# 原创帧表（docs/CHARACTER_SPRITE_SPEC.md）：有 frames.json 就用新图，没有就继续用上面的旧单帧贴图
 		_setup_sheet(String(data.get("sheet_dir", "")))
+	# pompadour 换成实时 3D Hero3D（隐藏整个 2D Visual）；其他角色恢复 2D
+	_refresh_hero3d()
 
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----
@@ -766,6 +780,7 @@ func _setup_sheet(dir: String) -> void:
 		if chara:
 			visual.move_child(_sheet_spr, chara.get_index())
 	_sheet_spr.sprite_frames = frames
+	_sheet_spr.visible = _codex_anim == null
 	var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
 	var feet := SpriteSheet._vec(_sheet_info.get("feet", [32, 60]))
 	var s := SHEET_SCREEN_HEIGHT * char_height_scale / float(_sheet_info.get("body_height", 52))
@@ -810,9 +825,107 @@ func _pose_to_anim(idx: int) -> String:
 	return "idle"
 
 
+# ---- Hero3D 接入（仅 pompadour）：创建/移除 + 每帧同步脚底、景深、朝向与状态 ----
+func _refresh_hero3d() -> void:
+	var vis := visual if visual != null else get_node_or_null("Visual") as Node2D
+	# 路线A（Dot seq842）：正式关卡用二维精灵，不用实时3D
+	if character_id == "pompadour" and vis != null:
+		if _hero3d != null:
+			_hero3d.queue_free()
+			_hero3d = null
+		vis.visible = true
+		if _codex_anim == null:
+			_codex_anim = preload("res://scripts/codex_motion_anim.gd").new("hero")
+			_codex_anim.name = "CodexMotion"
+			vis.add_child(_codex_anim)
+		_codex_anim.set_display_height(SHEET_SCREEN_HEIGHT * char_height_scale)
+		_codex_anim.position = Vector2(0.0, FEET_Y)
+		_codex_anim.play("idle")
+		var ch := vis.get_node_or_null("CharaTex") as CanvasItem
+		if ch: ch.visible = false
+		if _sheet_spr: _sheet_spr.visible = false
+		return
+	if _codex_anim != null:
+		_codex_anim.queue_free()
+		_codex_anim = null
+	if character_id != "pompadour":
+		if _hero3d != null:
+			_hero3d.queue_free()
+			_hero3d = null
+		if vis != null:
+			vis.visible = true
+		return
+	if _hero3d == null:
+		_hero3d = Hero3DScript.new() as Hero3D
+		_hero3d.name = "Hero3D"
+		add_child(_hero3d)
+		# 战斗里已有贴地地面阴影（_ground_fx，随离地高度缩小）；
+		# Hero3D 自带的接触阴影会随节点一起跳起，关掉避免双重阴影/空中黑盘。
+		var contact := _hero3d.get_node_or_null("HeroViewport/ContactShadow") as Node3D
+		if contact != null:
+			contact.visible = false
+	if vis != null:
+		vis.visible = false
+	_hero3d.set_display_height(SHEET_SCREEN_HEIGHT * char_height_scale * HERO3D_HEIGHT_FACTOR)
+	_sync_hero3d()
+
+
+# 先播移动状态再播一次性动作：Hero3D.play(IDLE/RUN) 会记下动作结束后的归宿
+func _hero3d_play_locomotion() -> void:
+	if _anim_state == "run" or (_anim_state == "jump" and velocity.x != 0.0):
+		_hero3d.play(Hero3D.State.RUN)
+	else:
+		_hero3d.play(Hero3D.State.IDLE)
+
+
+func _hero3d_play_once(s: Hero3D.State) -> void:
+	_hero3d_play_locomotion()
+	_hero3d.play(s)
+
+
+# delta<=0 时直接落位（apply_character/reset）；平时按帧推进倒地倾倒
+func _sync_hero3d(delta: float = 0.0) -> void:
+	if _hero3d == null:
+		return
+	# 脚底点与 2D 贴图一致：FEET_Y + 景深偏移；x 带上射击后坐（同 visual）
+	_hero3d.position = Vector2(-4.0 * facing * (_recoil / RECOIL_DURATION), FEET_Y + depth_y)
+	# 与 2D 相同的景深排序：玩家 z = 20 + depth_y，Hero3D 相对 0 继承之
+	z_index = 20 + int(depth_y)
+	_hero3d.z_index = 0
+	_hero3d.set_facing(facing)
+	var target_rot := _hero3d_death_rot if (dead or _anim_state == "death") else 0.0
+	if delta > 0.0:
+		_hero3d.rotation = rotate_toward(_hero3d.rotation, target_rot, delta * PI)
+	else:
+		_hero3d.rotation = target_rot
+	if dead or _anim_state == "death":
+		return
+	# 受击：_hurt_time 上升沿触发一次；出拳/出脚 pose 期间不打断（同 2D 帧优先级，
+	# pose 结束时若还在受伤窗口内再补播）
+	if _hurt_time > 0.0:
+		if not _hero3d_hurt_seen and _pose_timer <= 0.0 and _hero3d.state != Hero3D.State.HURT:
+			_hero3d_hurt_seen = true
+			_hero3d_play_once(Hero3D.State.HURT)
+	else:
+		_hero3d_hurt_seen = false
+	# 一次性动作（拳/脚/跳/受击）播完后，回到真实的 idle/run
+	if not _hero3d.is_busy() and _hurt_time <= 0.0:
+		_hero3d_play_locomotion()
+
+
 func _show_pose(idx: int, dur: float) -> void:
 	_pose_frame = idx
 	_pose_timer = dur
+	if _hero3d == null or dead:
+		return
+	if idx in POSE_PUNCH:
+		_hero3d_play_once(Hero3D.State.PUNCH)
+	elif idx == POSE_KICK:
+		_hero3d_play_once(Hero3D.State.KICK)
+	elif idx == POSE_HURT:
+		_hero3d_play_once(Hero3D.State.HURT)
+	elif idx == POSE_JUMP:
+		_hero3d_play_once(Hero3D.State.JUMP)
 
 
 func _update_pose_frame(delta: float) -> void:
@@ -857,6 +970,13 @@ func _update_pose_frame(delta: float) -> void:
 			"rocket": gi = 4
 			"laser": gi = 5
 		idx = 900 + base * 10 + gi
+	if _codex_anim != null:
+		var act := _pose_to_anim(idx).replace("walk_shoot", "walkshoot").replace("jump_shoot", "jumpshoot").replace("crouch_shoot", "crouchshoot").replace("jump_kick", "kick").replace("uppercut", "punch").replace("crouch", "crouchshoot").replace("carry", "idle").replace("special", "punch")
+		if act == "walk" and _anim_state == "run":
+			act = "run"
+		if _codex_anim.action != act:
+			_codex_anim.play(act)
+		return
 	if _sheet_spr != null:
 		_pose_frame_shown = -1
 		var anim := SpriteSheet.resolve(_sheet_info, _pose_to_anim(idx))
@@ -880,6 +1000,18 @@ func _set_anim(n: String) -> void:
 	if n == _anim_state:
 		return
 	_anim_state = n
+	if _hero3d != null:
+		match n:
+			"idle", "run":
+				# 拳/脚/跳/受击播完后由 _sync_hero3d 回到真实移动状态，不打断
+				if not _hero3d.is_busy():
+					_hero3d_play_locomotion()
+			"jump":
+				if not _hero3d.is_busy() or _hero3d.state == Hero3D.State.HURT:
+					_hero3d_play_once(Hero3D.State.JUMP)
+			"death":
+				_hero3d_death_rot = PI / 2.0 * float(facing)
+				_hero3d_play_once(Hero3D.State.HURT)
 	if n == "death":
 		_start_death_anim()
 
@@ -903,6 +1035,8 @@ func _update_anim(delta: float) -> void:
 		_hurt_time = maxf(_hurt_time - delta, 0.0)
 	if _recoil > 0.0:
 		_recoil = maxf(_recoil - delta, 0.0)
+
+	_sync_hero3d(delta)
 
 	if _anim_state == "death":
 		return

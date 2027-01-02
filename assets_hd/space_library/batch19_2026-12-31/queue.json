@@ -1,0 +1,354 @@
+[
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "pompadour_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "pompadour_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "pompadour_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "pompadour_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "fighter_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "fighter_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "fighter_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "fighter_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "sprinter_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "sprinter_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "sprinter_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "sprinter_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "tank_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "tank_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "tank_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "tank_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "kid_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "kid_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "kid_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "kid_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "bosozoku_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "bosozoku_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "bosozoku_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "bosozoku_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_fist_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_fist_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_fist_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_fist_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_dash_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_dash_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_dash_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_dash_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_guard_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_guard_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_guard_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_guard_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_crow_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_crow_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_crow_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_crow_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_courier_shoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second shooting in-between, recoil recovery: braced back foot, leaning back, chunky arcade rifle held right slightly lowered after shot, small muzzle smoke, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_courier_walkshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second walk-shooting in-between, opposite stride: left foot forward planted, right leg trailing, firing chunky arcade rifle right, small muzzle flash, shell casing flying, cheerful grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_courier_reload_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second reloading in-between: chunky arcade rifle tilted up, one hand inserting fresh magazine, spare magazine in teeth, looking down at rifle, knees bent, funny concentrated face, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch19_角色第二中间帧射击跳跃",
+  "name": "thunder_courier_jump_mid2",
+  "orientation": "portrait",
+  "spec": "batch19第二中间帧加密 shoot/walkshoot/reload/jump;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second jumping in-between, descending phase: body dropping, knees bent preparing to land, arms windmilling up, clothes and hair flying up, panicked funny face, feet above bottom, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ }
+]

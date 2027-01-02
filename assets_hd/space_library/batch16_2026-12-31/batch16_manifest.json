@@ -1,0 +1,690 @@
+{
+ "batch": "batch16_2026-12-31",
+ "source": "生图空间 id630-645 单图直出(敌人hurt/death高清重生,替代batch4 hurt/death;butcher_death/vampire_death放宽措辞重生:木勺替代砍刀/无血措辞)",
+ "count": 16,
+ "composition": "enemy 8变种(bomber/spitter/armored/screamer/leaper/vampire/giant/butcher)各hurt/death 16张;与batch15 walk/attack合齐每变种四姿势",
+ "anchor": "hurt脚底/图底中心、death身体沿图底中心横躺头朝左(实测例外见visual_qa);透明版保留原尺寸勿裁切;拼装按bbox归一化",
+ "substitution": "butcher_death:大砍刀→木勺、围裙无血污(放宽措辞重生);vampire_death:无血措辞重生,形象对版",
+ "visual_qa": "逐格目检(contact_batch16.jpg,4列x4行,队列序)并与batch15 contact对照:16张正常比例非Q版、无坏图、hurt均朝左后仰、标志物对版(bomber红裂纹大肚+棕破布赤脚/spitter黑长外套+棕靴+绿喉囊/armored铆钉钢盔胸甲+橄榄军裤/screamer大嘴鼓腮掐喉+灰衫黑裤赤脚/leaper长臂长爪+棕短裤狂发/vampire黑发尖耳獠牙黑西装红披风/giant巨肌小头深色短裤无背心/butcher白围裙)。残余如实记:①替代:substitution——butcher_death/vampire_death为放宽措辞重生版:butcher_death大砍刀被木勺替代(掉在手边)、围裙近乎干净白(无血污措辞),且姿势偏坐地摊开非完全平躺;vampire_death无血措辞、红披风摊开如毯、螺旋眼吐舌,形象本身对版。②朝向:leaper_death头朝右(狂发在右、脚在左)、giant_death头在右下脚在左上斜躺,两张不满足death头朝左;其余6张death头朝左。③贴边:armored_hurt alpha_bbox x_max=1151贴右缘;leaper_death y_max=1151贴底边且y_min=5近顶边;其余不贴边。④与batch15接续漂移:batch16按文字锁定形象,反而修正batch15漂移——spitter黑长外套+棕靴(batch15 walk/attack棕破布赤脚)、screamer灰衫黑裤(batch15白袍式)、armored橄榄军裤(batch15棕破裤)、giant深色短裤无背心(batch15棕长破裤+破背心)、butcher深色衬衫(batch15棕衫);即walk/attack与hurt/death跨批服装不连续,哪套为正典待Dot定版,可能需重生batch15对应walk/attack或接受。另spitter_hurt绿喉囊被手捧在胸前如球、非颌下喉囊位置;butcher_hurt砍刀在手下垂对版。⑤尺度/锚点:hurt bbox底边y在1797-1942浮动;death中spitter/screamer/vampire主体偏小(alpha 23.2%/26.4%/28.9%,身体在横图上中部未贴图底锚线),Codex拼装须按bbox归一化尺度与脚底/身体锚点。⑥抠图残余:leaper_death青色描边光晕明显、vampire/spitter带绿青轮廓光;leaper_death肢体间、butcher_hurt手臂与围裙间有封闭深灰底残块(连通域只删边缘连通背景)。待Dot定版:leaper/giant death头向、butcher木勺、跨批服装正典。",
+ "pending_codex_dot": [
+  "Dot定版:leaper_death/giant_death头朝右、butcher_death木勺替代、跨批服装正典(batch16文字锁定 vs batch15 walk/attack实际图)接受或单张重生",
+  "Codex拼装:敌人hurt/death引用切换自batch4到本批高清版(旧版保留不删),与batch15 walk/attack合齐四姿势;按alpha_bbox归一化尺度与锚点(death偏小3张);贴边2张注意裁切;青边光晕与封闭灰底残块游戏内检查",
+  "真机帧率/实机视觉未验;敌人中间帧加密未做"
+ ],
+ "inventory_remaining": "敌人8变种walk/attack(batch15)+hurt/death(本批)四姿势高清版合齐;加密中间帧仍差约200-400张,热血完整能玩总差约600-900张、终版几百真帧差约1500-1900张(盘点口径),本批只清hurt/death高清重生16张",
+ "residual": "只美术不拼装不合main不发版;中间帧加密为后续批次",
+ "files": [
+  {
+   "src": "batch16_2026-12-31/enemy/bomber_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/bomber_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 249510,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 40.28,
+   "alpha_bbox": [
+    147,
+    122,
+    1046,
+    1942
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_hurt",
+   "category": "enemy",
+   "raw": "enemy/bomber_hurt.webp",
+   "transparent": "transparent/enemy/bomber_hurt.webp",
+   "raw_bytes": 355534,
+   "transparent_bytes": 249510,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "4f4eec799de8a458606c0201c748c30a7059b0bfc15c14058d85c4f884a014ff",
+   "transparent_sha256": "93f5e296ff25bfe8af38267df1b62a8585950cade78b3a50c1fd824e6116b517"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/bomber_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/bomber_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 235748,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 38.21,
+   "alpha_bbox": [
+    37,
+    215,
+    2020,
+    1101
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_death",
+   "category": "enemy",
+   "raw": "enemy/bomber_death.webp",
+   "transparent": "transparent/enemy/bomber_death.webp",
+   "raw_bytes": 343754,
+   "transparent_bytes": 235748,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "6af41e3f06c7cb4d1a71e5bd78aad1a33180162ba3065711aa6811f093e32016",
+   "transparent_sha256": "a24d458f7792435358306c9e14053521b8e922be354e185fbfe8eac57298da96"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/spitter_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/spitter_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 264612,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 43.47,
+   "alpha_bbox": [
+    34,
+    263,
+    1133,
+    1797
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_hurt",
+   "category": "enemy",
+   "raw": "enemy/spitter_hurt.webp",
+   "transparent": "transparent/enemy/spitter_hurt.webp",
+   "raw_bytes": 366592,
+   "transparent_bytes": 264612,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "1edb0d60c87cf47dc84db859d4f25e29e534a3b70feef073497ac17c7b4a60a8",
+   "transparent_sha256": "73409e2bfc8ca7dcbc23c5c9a6224b91beda12d9409332eb86a66158afc43823"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/spitter_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/spitter_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 147250,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 23.21,
+   "alpha_bbox": [
+    117,
+    431,
+    1970,
+    1045
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_death",
+   "category": "enemy",
+   "raw": "enemy/spitter_death.webp",
+   "transparent": "transparent/enemy/spitter_death.webp",
+   "raw_bytes": 309988,
+   "transparent_bytes": 147250,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "2129dd95a590508f00f84bfa5f19a4ac14f5efbeb2b157f731b37bd231a55be2",
+   "transparent_sha256": "d55ee2eb4a0c86f2a1bbebde812b9992e87781ed64f010251a850352f72c1160"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/armored_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/armored_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 251512,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 40.67,
+   "alpha_bbox": [
+    35,
+    224,
+    1151,
+    1846
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_hurt",
+   "category": "enemy",
+   "raw": "enemy/armored_hurt.webp",
+   "transparent": "transparent/enemy/armored_hurt.webp",
+   "raw_bytes": 368172,
+   "transparent_bytes": 251512,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "raw_sha256": "c4ad7531bbe4c6b5d3df317e3c1fbd35596a4669bad41680de61c8db07feebba",
+   "transparent_sha256": "13c36518d6b3e3828d6f868a63f72122ce9ef5ecb008afd2865b9ca9459d5e5b"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/armored_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/armored_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 245208,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 45.77,
+   "alpha_bbox": [
+    35,
+    63,
+    2013,
+    1106
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_death",
+   "category": "enemy",
+   "raw": "enemy/armored_death.webp",
+   "transparent": "transparent/enemy/armored_death.webp",
+   "raw_bytes": 375144,
+   "transparent_bytes": 245208,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "20a0dfaedc4e27cbe406bdbd263cc075e8ffdd6153437c419a4b7f12aa1ec234",
+   "transparent_sha256": "6f021784a8b7bef470ea1f72c6a7a8e6884c5819a4b05ddd359d427b2ee32a6a"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/screamer_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/screamer_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 205202,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 36.41,
+   "alpha_bbox": [
+    109,
+    113,
+    1011,
+    1940
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_hurt",
+   "category": "enemy",
+   "raw": "enemy/screamer_hurt.webp",
+   "transparent": "transparent/enemy/screamer_hurt.webp",
+   "raw_bytes": 300142,
+   "transparent_bytes": 205202,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "0d922dee38f213f58d0dc1164d68966b130b0bb229f9c327c1e57b6947fe6143",
+   "transparent_sha256": "ea0c225c4dfd8630f145c51856444f2e168c8eae35b61c91fbe1902fb853fa40"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/screamer_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/screamer_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 180092,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 26.44,
+   "alpha_bbox": [
+    35,
+    272,
+    1999,
+    1078
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_death",
+   "category": "enemy",
+   "raw": "enemy/screamer_death.webp",
+   "transparent": "transparent/enemy/screamer_death.webp",
+   "raw_bytes": 327984,
+   "transparent_bytes": 180092,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "3e47b51891246a1cb42fa623c1061e2f9fd5b0b1b3d28f14b387b31ef3e2db5b",
+   "transparent_sha256": "272a3e19f306db1fe6bf26f3204b429010f0ed30762763a1396614768266bfa2"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/leaper_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/leaper_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 239704,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 33.59,
+   "alpha_bbox": [
+    70,
+    182,
+    1085,
+    1874
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_hurt",
+   "category": "enemy",
+   "raw": "enemy/leaper_hurt.webp",
+   "transparent": "transparent/enemy/leaper_hurt.webp",
+   "raw_bytes": 327102,
+   "transparent_bytes": 239704,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "8da84e05047862186a73740d497e824d9edc090277a3087f91b1032df2530902",
+   "transparent_sha256": "7db4a19ba4b14477d66c08f8fdbd018ecf8c2af67f4e8ab0767225acf0d6923f"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/leaper_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/leaper_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 253458,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 38.98,
+   "alpha_bbox": [
+    28,
+    5,
+    2036,
+    1151
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_death",
+   "category": "enemy",
+   "raw": "enemy/leaper_death.webp",
+   "transparent": "transparent/enemy/leaper_death.webp",
+   "raw_bytes": 348208,
+   "transparent_bytes": 253458,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": true
+   },
+   "raw_sha256": "0fdde11b65b73bea91efb406f9a7b9096c0256582181372c22e9bb0207fc8be4",
+   "transparent_sha256": "08f8ec12cb7e75d4319298e06f441f92b9122503c29d14a24c3d170b2d0772dd"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/vampire_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/vampire_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 241174,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 38.76,
+   "alpha_bbox": [
+    73,
+    264,
+    1129,
+    1824
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_hurt",
+   "category": "enemy",
+   "raw": "enemy/vampire_hurt.webp",
+   "transparent": "transparent/enemy/vampire_hurt.webp",
+   "raw_bytes": 337622,
+   "transparent_bytes": 241174,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "a1ae5980e72803956774fa99d6bbb052f2a037ca1d564a911268d0de82c91fcc",
+   "transparent_sha256": "f7afaf1d4794263c41a8482dad827a8afbb56b7322ccc4ba2a0f15f670109fc5"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/vampire_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/vampire_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 137126,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 28.92,
+   "alpha_bbox": [
+    52,
+    401,
+    2004,
+    1057
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_death",
+   "category": "enemy",
+   "raw": "enemy/vampire_death.webp",
+   "transparent": "transparent/enemy/vampire_death.webp",
+   "raw_bytes": 283690,
+   "transparent_bytes": 137126,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "92549ce7e0aba522b1214f65fca73aa230f187825136b0d08d41f7d6566edd20",
+   "transparent_sha256": "4377421992b845ff24a32cac0ac9b8c2d621ac53356c12f82aea5d237aa36942"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/giant_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/giant_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 229344,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 42.61,
+   "alpha_bbox": [
+    109,
+    274,
+    1065,
+    1846
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_hurt",
+   "category": "enemy",
+   "raw": "enemy/giant_hurt.webp",
+   "transparent": "transparent/enemy/giant_hurt.webp",
+   "raw_bytes": 334218,
+   "transparent_bytes": 229344,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "5a1a6c48e96b2795a668363d724d21a32fc170ac483b0b2807628f47c4411329",
+   "transparent_sha256": "46d142c4541a9220c92b603df2c51482558ae826e558bf9881c2bc242d34990c"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/giant_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/giant_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 210780,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 35.99,
+   "alpha_bbox": [
+    8,
+    207,
+    1997,
+    1107
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_death",
+   "category": "enemy",
+   "raw": "enemy/giant_death.webp",
+   "transparent": "transparent/enemy/giant_death.webp",
+   "raw_bytes": 310470,
+   "transparent_bytes": 210780,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "b851558e8723eecdd4aeca0889c5a24c152e9f9f39b9fdcb2b7212f2776f40a6",
+   "transparent_sha256": "d057f80ac60b8442177a80dfa432791fae7406ea12a6b22d526f7c3eaa6d6f8c"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/butcher_hurt.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/butcher_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 250896,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 46.97,
+   "alpha_bbox": [
+    54,
+    213,
+    1097,
+    1885
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_hurt",
+   "category": "enemy",
+   "raw": "enemy/butcher_hurt.webp",
+   "transparent": "transparent/enemy/butcher_hurt.webp",
+   "raw_bytes": 360590,
+   "transparent_bytes": 250896,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "d8e6f678990fb185bf243352bef6df5e57e0cdccb75853d1d3b444bb8e4ee3aa",
+   "transparent_sha256": "edcea999e1ed272afe8a55d8fe75685ac2fb5fbf329fdf69460cb3388c439b98"
+  },
+  {
+   "src": "batch16_2026-12-31/enemy/butcher_death.webp",
+   "dst": "batch16_2026-12-31/transparent/enemy/butcher_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 190466,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 39.1,
+   "alpha_bbox": [
+    20,
+    102,
+    1912,
+    1066
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_death",
+   "category": "enemy",
+   "raw": "enemy/butcher_death.webp",
+   "transparent": "transparent/enemy/butcher_death.webp",
+   "raw_bytes": 273036,
+   "transparent_bytes": 190466,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "a95f3456e9d7b4b508cfccef08fca163004960d1f1c940e02dd9950f350bacde",
+   "transparent_sha256": "5b98335723c624f8cfdeae69b2e1c1705f921828bf65fbcef78aa747fe3259c7"
+  }
+ ]
+}

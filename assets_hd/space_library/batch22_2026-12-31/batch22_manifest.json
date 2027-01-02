@@ -1,0 +1,729 @@
+{
+ "batch": "batch22_2026-12-31",
+ "source": "生图空间 re-xie-sang-shi-sheng-tu-kong-jian id710-725 group=batch22_夸张搞笑反馈主角丧尸",
+ "count": 16,
+ "style_note": "用户2026-12-31纠正:现有图一本正经不像FC热血;本批夸张搞笑不正经超出正常人行为(脸变形/拍扁/飞出旋转/X眼星星/夸张后仰/滑倒),正常比例非Q版,原图直出不压缩",
+ "gun_note": "枪为主(粗犷街机步枪,recoil_comic/slip_fall/victory_comic);若生成被拦改玩具水枪,须在本清单visual_qa逐张注明,Codex拼装换枪叠加图",
+ "anchor": "主角朝右/丧尸朝左,竖图1152x2048深灰底全身留边无文字;flyaway/slip_fall/knockdown等离地/倒地帧脚底非图底为正常;透明版保留原尺寸勿裁切,拼装按alpha_bbox/foot_line_y归一化",
+ "visual_qa": {
+  "ids": "710-725",
+  "audit": "16张逐格目检:夸张搞笑不正经到位(脸拍扁变形/拍扁/X眼星星鸟/飞出旋转/滑倒/咬空倒栽/吸血陶醉爱心),非一本正经,正常比例非Q版,主角朝右丧尸朝左,蓝黄外套短碎发白鞋与绿皮破衫棕裤赤脚对版,bad=[] dup_hashes={}",
+  "residuals": [
+   "pompadour_leanback/victory_comic外套蓝黄面板互换(黄身蓝袖),与其余帧不一致待Dot定版或单张重生",
+   "pompadour_recoil_comic左右贴边(bbox x 0-1151)拼装注意裁切",
+   "pompadour_victory_comic枪为橙色玩具感且悬空,slip_fall枪蓝黄玩具感,拼装换枪械叠加图",
+   "丧尸多张青边光晕(flatten/head_spin/knockdown较明显),游戏内查",
+   "脚底锚点浮动,Codex按alpha_bbox归一",
+   "真机未测,未拼装未合main未发版"
+  ]
+ },
+ "bad": [],
+ "dup_hashes": {},
+ "residual": "夸张反馈先行组(调查报告回来再补其余角色/动作);拼装归Codex;只美术不合main不发版",
+ "files": [
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_hurt_face_squash.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_hurt_face_squash.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 257224,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 41.35,
+   "alpha_bbox": [
+    22,
+    159,
+    1132,
+    1917
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "hurt_face_squash",
+   "name": "pompadour_hurt_face_squash",
+   "raw": "hero/pompadour_hurt_face_squash.webp",
+   "transparent": "transparent/hero/pompadour_hurt_face_squash.webp",
+   "raw_bytes": 350038,
+   "foot_line_y": 1917,
+   "subject_height": 1759,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "874b38006bb43eb26191a16421b78a2540ee7b44822b8ec06748efefaa888cda",
+   "transparent_sha256": "fee3765099513584ea618b39ce2848b317691a1070f56910db586a8010082a22"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_flatten.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_flatten.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 155004,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 22.8,
+   "alpha_bbox": [
+    5,
+    746,
+    1145,
+    1587
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "flatten",
+   "name": "pompadour_flatten",
+   "raw": "hero/pompadour_flatten.webp",
+   "transparent": "transparent/hero/pompadour_flatten.webp",
+   "raw_bytes": 340322,
+   "foot_line_y": 1587,
+   "subject_height": 842,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "c892c06b6e155e45fd69b971f291ea49ba55ae627b020ff2e483e476adfffae8",
+   "transparent_sha256": "ed234b5e3ae5ca3e2f955bc3aa27592a0a4a2ebeb9cedfb11fad8727cd62a974"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_flyaway_spin.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_flyaway_spin.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 213240,
+   "bg_median": [
+    43,
+    43,
+    43
+   ],
+   "alpha_coverage_pct": 31.26,
+   "alpha_bbox": [
+    37,
+    296,
+    1093,
+    1805
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "flyaway_spin",
+   "name": "pompadour_flyaway_spin",
+   "raw": "hero/pompadour_flyaway_spin.webp",
+   "transparent": "transparent/hero/pompadour_flyaway_spin.webp",
+   "raw_bytes": 285710,
+   "foot_line_y": 1805,
+   "subject_height": 1510,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "481badce84abf016d5d5c7aebe861b7fbad4231eb230c43ce2de0f8c82d6484e",
+   "transparent_sha256": "2f5e667a5f4a985db542a02af64eced703925197aa343a90001dedf6f15567a7"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_xeyes_stars.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_xeyes_stars.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 156872,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 38.49,
+   "alpha_bbox": [
+    193,
+    113,
+    976,
+    1968
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "xeyes_stars",
+   "name": "pompadour_xeyes_stars",
+   "raw": "hero/pompadour_xeyes_stars.webp",
+   "transparent": "transparent/hero/pompadour_xeyes_stars.webp",
+   "raw_bytes": 231314,
+   "foot_line_y": 1968,
+   "subject_height": 1856,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "5c0f3d1c692fe84dec6f1eea2e483ad1b9ed5308e0ba2e65fcbbf7a72e1af7a3",
+   "transparent_sha256": "60c6c69ecc56b74e8054b85a09eb4bd7f808aa34d83420f01309049772b2cc5c"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_leanback.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_leanback.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 213772,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 32.17,
+   "alpha_bbox": [
+    52,
+    155,
+    1098,
+    1943
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "leanback",
+   "name": "pompadour_leanback",
+   "raw": "hero/pompadour_leanback.webp",
+   "transparent": "transparent/hero/pompadour_leanback.webp",
+   "raw_bytes": 284444,
+   "foot_line_y": 1943,
+   "subject_height": 1789,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "574e1205b9f235da428313365ad37f53e23f45e710230493fa888a4c0a5b714c",
+   "transparent_sha256": "c76d5b5cb093fb1325afc62b20c3473ecd63f8fd7973d51c0148b8c87721bbee"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_slip_fall.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_slip_fall.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 181206,
+   "bg_median": [
+    64,
+    64,
+    64
+   ],
+   "alpha_coverage_pct": 22.85,
+   "alpha_bbox": [
+    36,
+    406,
+    1113,
+    1411
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "slip_fall",
+   "name": "pompadour_slip_fall",
+   "raw": "hero/pompadour_slip_fall.webp",
+   "transparent": "transparent/hero/pompadour_slip_fall.webp",
+   "raw_bytes": 261462,
+   "foot_line_y": 1411,
+   "subject_height": 1006,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "bf3c9451bee428f4135d42f16b4f81a2e4430d9d8c556fb46a400b88bbe49cea",
+   "transparent_sha256": "f11450889a44f95f9e84a24c204431b718bfd880be24c45971acd5f655c725ab"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_recoil_comic.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_recoil_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 210654,
+   "bg_median": [
+    71,
+    71,
+    71
+   ],
+   "alpha_coverage_pct": 31.85,
+   "alpha_bbox": [
+    0,
+    463,
+    1151,
+    1703
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "recoil_comic",
+   "name": "pompadour_recoil_comic",
+   "raw": "hero/pompadour_recoil_comic.webp",
+   "transparent": "transparent/hero/pompadour_recoil_comic.webp",
+   "raw_bytes": 305206,
+   "foot_line_y": 1703,
+   "subject_height": 1241,
+   "edge_contact": {
+    "left": true,
+    "right": true,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "4c47475eb1076a26189ee8cdaae1949873032cf4aa34334f0ff774ba290d30d2",
+   "transparent_sha256": "00e72eaf4571cf9531d43d94724297f8c25642b64cdada51488a23147f3da471"
+  },
+  {
+   "src": "batch22_2026-12-31/hero/pompadour_victory_comic.webp",
+   "dst": "batch22_2026-12-31/transparent/hero/pompadour_victory_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 215936,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 33.09,
+   "alpha_bbox": [
+    72,
+    128,
+    1104,
+    1720
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "hero",
+   "action": "victory_comic",
+   "name": "pompadour_victory_comic",
+   "raw": "hero/pompadour_victory_comic.webp",
+   "transparent": "transparent/hero/pompadour_victory_comic.webp",
+   "raw_bytes": 300282,
+   "foot_line_y": 1720,
+   "subject_height": 1593,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "86eb22a54888d4a9ce51e525752860fbbf0c94d3e39aff666292d648c81180dc",
+   "transparent_sha256": "5ea39d57f02dee9c11a8466cdc99ead38ef9b0dc016bb49580f37691fcb22eb1"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_hurt_recoil.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_hurt_recoil.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 231594,
+   "bg_median": [
+    77,
+    77,
+    77
+   ],
+   "alpha_coverage_pct": 33.15,
+   "alpha_bbox": [
+    138,
+    366,
+    1107,
+    1886
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "hurt_recoil",
+   "name": "zombie_hurt_recoil",
+   "raw": "zombie/zombie_hurt_recoil.webp",
+   "transparent": "transparent/zombie/zombie_hurt_recoil.webp",
+   "raw_bytes": 329852,
+   "foot_line_y": 1886,
+   "subject_height": 1521,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "c265ad21692714186e1ed6503367dec6b3dfa7a7ca67f5aa0317a1212e5c261b",
+   "transparent_sha256": "74f74267d19a117a6ea97c77dfd88bcba5e1d9f993ad4803c4d9cc0672860389"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_flatten.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_flatten.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 129964,
+   "bg_median": [
+    61,
+    61,
+    61
+   ],
+   "alpha_coverage_pct": 30.29,
+   "alpha_bbox": [
+    6,
+    763,
+    1144,
+    1864
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "flatten",
+   "name": "zombie_flatten",
+   "raw": "zombie/zombie_flatten.webp",
+   "transparent": "transparent/zombie/zombie_flatten.webp",
+   "raw_bytes": 259476,
+   "foot_line_y": 1864,
+   "subject_height": 1102,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "69042fad5135dacd120390d4a7d9edfd24c517ec2cf8b7e211db69708c693ce5",
+   "transparent_sha256": "0a26a5255e73caf2c8c2344efe94586cd1d84cf267efad2e8ba28b13a7e0e0c9"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_flyaway.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_flyaway.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 208270,
+   "bg_median": [
+    69,
+    69,
+    69
+   ],
+   "alpha_coverage_pct": 25.14,
+   "alpha_bbox": [
+    36,
+    456,
+    1147,
+    1608
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "flyaway",
+   "name": "zombie_flyaway",
+   "raw": "zombie/zombie_flyaway.webp",
+   "transparent": "transparent/zombie/zombie_flyaway.webp",
+   "raw_bytes": 277010,
+   "foot_line_y": 1608,
+   "subject_height": 1153,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "e676dd5fb505b16b75d70443699fdf8e65ff04eb101ac783786b20a2f87dcdb5",
+   "transparent_sha256": "860d695424c3592bf722275282a8147ef0a809ac716538d670f24c0cf2567b53"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_head_spin.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_head_spin.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 201398,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 39.67,
+   "alpha_bbox": [
+    76,
+    149,
+    1078,
+    1936
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "head_spin",
+   "name": "zombie_head_spin",
+   "raw": "zombie/zombie_head_spin.webp",
+   "transparent": "transparent/zombie/zombie_head_spin.webp",
+   "raw_bytes": 282670,
+   "foot_line_y": 1936,
+   "subject_height": 1788,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "c2d7445f1a50755c40ddb99363b690123fe5faf81def87f8598dd382a5e655ed",
+   "transparent_sha256": "6982ec6cc2b06d7ebda8d8f164ea98d5adfbb5ec9e3ae91e65409e3f8e1397d3"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_slip_fall.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_slip_fall.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 136688,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 16.19,
+   "alpha_bbox": [
+    24,
+    592,
+    1131,
+    1397
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "slip_fall",
+   "name": "zombie_slip_fall",
+   "raw": "zombie/zombie_slip_fall.webp",
+   "transparent": "transparent/zombie/zombie_slip_fall.webp",
+   "raw_bytes": 265566,
+   "foot_line_y": 1397,
+   "subject_height": 806,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "c88cbbf805086503de0bfed79c7dde8a75cbfd4034e4f07aae420c8c3073a923",
+   "transparent_sha256": "bcfc670c5617fcc773b50a3b666323786d0d6da31ef1c0ce4c0d9ee43856b9cf"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_bite_miss.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_bite_miss.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 239318,
+   "bg_median": [
+    61,
+    61,
+    59
+   ],
+   "alpha_coverage_pct": 33.36,
+   "alpha_bbox": [
+    53,
+    258,
+    1094,
+    1809
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "bite_miss",
+   "name": "zombie_bite_miss",
+   "raw": "zombie/zombie_bite_miss.webp",
+   "transparent": "transparent/zombie/zombie_bite_miss.webp",
+   "raw_bytes": 332334,
+   "foot_line_y": 1809,
+   "subject_height": 1552,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "829ffdcf351644e7eab3d86953328e1e79d9a82a08527f5c2ed8a3a08d88de28",
+   "transparent_sha256": "108400c05c76720e8d67d4decf1a76645e65042df608ebf7c7db41c660058b6f"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_lifesteal_comic.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_lifesteal_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 152582,
+   "bg_median": [
+    66,
+    67,
+    66
+   ],
+   "alpha_coverage_pct": 27.6,
+   "alpha_bbox": [
+    126,
+    130,
+    996,
+    1944
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "lifesteal_comic",
+   "name": "zombie_lifesteal_comic",
+   "raw": "zombie/zombie_lifesteal_comic.webp",
+   "transparent": "transparent/zombie/zombie_lifesteal_comic.webp",
+   "raw_bytes": 233506,
+   "foot_line_y": 1944,
+   "subject_height": 1815,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "0ed4c10488d5ca8af471d7672b7f1ab26d9d23eb0daa9f68b781f8cbfad4af8a",
+   "transparent_sha256": "33f320f25dc86bb79af8d447fbfe655ebafadca991d06ab9d7b00dc00bb07993"
+  },
+  {
+   "src": "batch22_2026-12-31/zombie/zombie_knockdown_comic.webp",
+   "dst": "batch22_2026-12-31/transparent/zombie/zombie_knockdown_comic.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 178540,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 26.95,
+   "alpha_bbox": [
+    18,
+    364,
+    1136,
+    1552
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "zombie",
+   "action": "knockdown_comic",
+   "name": "zombie_knockdown_comic",
+   "raw": "zombie/zombie_knockdown_comic.webp",
+   "transparent": "transparent/zombie/zombie_knockdown_comic.webp",
+   "raw_bytes": 267390,
+   "foot_line_y": 1552,
+   "subject_height": 1189,
+   "edge_contact": {
+    "left": false,
+    "right": false,
+    "top": false,
+    "bottom": false
+   },
+   "raw_sha256": "9d4b9bab61b4a14b231c8b246480eba7327aff32a1c9e91c7090774752ffcedb",
+   "transparent_sha256": "9cab02b4afb41d76ccb5f0ffe87886c40d67a11b5b5a000b00d94230e847c510"
+  }
+ ]
+}

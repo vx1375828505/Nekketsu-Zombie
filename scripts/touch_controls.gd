@@ -73,6 +73,7 @@ func _ready() -> void:
 	_add_extra_buttons()
 	_apply_button_text()
 	_apply_layout()
+	_apply_safe_area()
 	# 等布局算完再记录摇杆原位
 	_capture_joy_home.call_deferred()
 	apply_button_scale.call_deferred()
@@ -144,6 +145,41 @@ func _apply_layout() -> void:
 			lbl.offset_top = 0
 			lbl.offset_right = 0
 			lbl.offset_bottom = 0
+
+
+# 刘海/挖孔安全区：把贴边控件按安全区内缩（expand 拉伸下 20:9 等比例同样生效）
+func _apply_safe_area() -> void:
+	var win := DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0:
+		return
+	var safe := DisplayServer.get_display_safe_area()
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var sx := vp.x / float(win.x)
+	var sy := vp.y / float(win.y)
+	var inset_l := float(safe.position.x) * sx
+	var inset_t := float(safe.position.y) * sy
+	var inset_r := float(win.x - safe.end.x) * sx
+	var inset_b := float(win.y - safe.end.y) * sy
+	if inset_l + inset_t + inset_r + inset_b <= 0.0:
+		return
+	for child in get_children():
+		var c := child as Control
+		if c == null:
+			continue
+		if c.anchor_left >= 1.0:
+			c.offset_left -= inset_r
+			c.offset_right -= inset_r
+		elif c.anchor_left <= 0.0:
+			c.offset_left += inset_l
+			c.offset_right += inset_l
+		if c.anchor_top >= 1.0:
+			c.offset_top -= inset_b
+			c.offset_bottom -= inset_b
+		elif c.anchor_top <= 0.0:
+			c.offset_top += inset_t
+			c.offset_bottom += inset_t
 
 
 func _process(_delta: float) -> void:
@@ -325,22 +361,38 @@ func _in_joy_zone(pos: Vector2) -> bool:
 	return pos.x <= vp.x * JOY_ZONE_WIDTH and pos.y >= JOY_ZONE_TOP
 
 
+# 判定圈重叠时取中心最近者（冲/震技能键与跳/觉醒相邻，注册顺序优先会误触）
+func _nearest_hit(pos: Vector2) -> Array:
+	var best: Array = []
+	var best_d := INF
+	for b in buttons:
+		if buttons[b]["index"] == -1 and _hit(b, pos):
+			var d := pos.distance_to((b as Control).get_global_rect().get_center())
+			if d < best_d:
+				best_d = d
+				best = ["button", buttons[b]]
+	for b in custom_buttons:
+		if custom_buttons[b]["index"] == -1 and _hit(b, pos):
+			var d := pos.distance_to((b as Control).get_global_rect().get_center())
+			if d < best_d:
+				best_d = d
+				best = ["custom", custom_buttons[b]]
+	return best
+
+
 func _touch(ev: InputEventScreenTouch) -> void:
 	if ev.pressed:
-		# 先看是不是按在按钮上（按钮优先，避免左上角小按钮被摇杆抢走）
-		for b in buttons:
-			var info: Dictionary = buttons[b]
-			if info["index"] == -1 and _hit(b, ev.position):
+		var hit := _nearest_hit(ev.position)
+		if not hit.is_empty():
+			var info: Dictionary = hit[1]
+			if hit[0] == "button":
 				_press_button(info, ev.index)
-				return
-		for b in custom_buttons:
-			var info: Dictionary = custom_buttons[b]
-			if info["index"] == -1 and _hit(b, ev.position):
+			else:
 				info["index"] = ev.index
 				if info["style"]:
 					info["style"].bg_color = info["pressed"]
 				_on_custom_button_pressed(info["kind"])
-				return
+			return
 		# 左半屏：浮动摇杆（或设置里选「固定摇杆」则留在左下角原位）
 		if joy_index == -1 and _in_joy_zone(ev.position):
 			joy_index = ev.index
@@ -382,12 +434,18 @@ func _drag(ev: InputEventScreenDrag) -> void:
 			break
 	if held.is_empty():
 		return
+	var best: Dictionary = {}
+	var best_d := INF
 	for b in buttons:
 		var info: Dictionary = buttons[b]
 		if info["index"] == -1 and info["action"] != "restart" and _hit(b, ev.position):
-			_release_button(held)
-			_press_button(info, ev.index)
-			return
+			var d := ev.position.distance_to((b as Control).get_global_rect().get_center())
+			if d < best_d:
+				best_d = d
+				best = info
+	if not best.is_empty():
+		_release_button(held)
+		_press_button(best, ev.index)
 
 
 func _press_button(info: Dictionary, index: int) -> void:

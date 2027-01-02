@@ -1,0 +1,354 @@
+[
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "pompadour_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "pompadour_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "pompadour_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "pompadour_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "fighter_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "fighter_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "fighter_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "fighter_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "sprinter_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "sprinter_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "sprinter_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "sprinter_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "tank_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "tank_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "tank_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "tank_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "kid_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "kid_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "kid_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "kid_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "bosozoku_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "bosozoku_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "bosozoku_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "bosozoku_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_fist_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_fist_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_fist_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_fist_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_dash_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_dash_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_dash_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_dash_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_guard_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_guard_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_guard_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_guard_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_crow_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_crow_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_crow_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_crow_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_courier_jumpshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second jump-shooting in-between, descending: legs split wide scissor, firing chunky arcade rifle up-right, small muzzle flash, shell casing flying, yelling funny face, feet off ground, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_courier_crouchshoot_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second crouch-shooting in-between, rising from deep crouch: left knee down, right foot pushing up, firing chunky arcade rifle right, small muzzle flash, shell casing flying, squinting grin, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_courier_hurt_mid2",
+  "orientation": "portrait",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second hurt in-between, stumbling forward clutching shoulder, other arm flailing back, one foot dragging, head snapped sideways, cartoon stars circling head, pained funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch20_角色第二中间帧跳蹲射受击倒地",
+  "name": "thunder_courier_knockdown_mid2",
+  "orientation": "landscape",
+  "spec": "batch20第二中间帧加密 jumpshoot/crouchshoot/hurt/knockdown;枪为主,被拦改玩具水枪并清单注明换叠加图",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second knockdown in-between, sliding rolling on side along bottom, head toward left, legs trailing bent right, arm sprawled overhead, dizzy spiral eyes, tongue out, body horizontal, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ }
+]

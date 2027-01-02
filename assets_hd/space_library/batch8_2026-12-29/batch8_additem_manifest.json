@@ -1,0 +1,356 @@
+{
+ "items": [
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "pompadour_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, delinquent hero with tall black pompadour hair, blue and yellow varsity jacket, short cropped sides, white sneakers, dark pants, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "pompadour_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, delinquent hero with tall black pompadour hair, blue and yellow varsity jacket, short cropped sides, white sneakers, dark pants, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "pompadour_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, delinquent hero with tall black pompadour hair, blue and yellow varsity jacket, short cropped sides, white sneakers, dark pants, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "pompadour_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, delinquent hero with tall black pompadour hair, blue and yellow varsity jacket, short cropped sides, white sneakers, dark pants, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "fighter_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, white hand wraps, dark pants, barefoot, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "fighter_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, white hand wraps, dark pants, barefoot, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "fighter_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, white hand wraps, dark pants, barefoot, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "fighter_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, white hand wraps, dark pants, barefoot, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "sprinter_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit, long blue pants, white shoes, messy dark hair, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "sprinter_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit, long blue pants, white shoes, messy dark hair, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "sprinter_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit, long blue pants, white shoes, messy dark hair, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "sprinter_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit, long blue pants, white shoes, messy dark hair, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "tank_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest, heavy boots, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "tank_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest, heavy boots, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "tank_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest, heavy boots, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "tank_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest, heavy boots, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "bosozoku_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, biker delinquent in long purple-black coat holding a wooden sword, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "bosozoku_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, biker delinquent in long purple-black coat holding a wooden sword, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "bosozoku_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, biker delinquent in long purple-black coat holding a wooden sword, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "bosozoku_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, biker delinquent in long purple-black coat holding a wooden sword, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "kid_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, small kid wearing cardboard box helmet and cardboard armor, towel cape, yellow shorts, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "kid_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, small kid wearing cardboard box helmet and cardboard armor, towel cape, yellow shorts, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "kid_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, small kid wearing cardboard box helmet and cardboard armor, towel cape, yellow shorts, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "kid_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, small kid wearing cardboard box helmet and cardboard armor, towel cape, yellow shorts, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_courier_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, courier in orange-yellow jacket, teal scarf, delivery backpack, orange shoes, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_courier_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, courier in orange-yellow jacket, teal scarf, delivery backpack, orange shoes, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_courier_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, courier in orange-yellow jacket, teal scarf, delivery backpack, orange shoes, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_courier_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, courier in orange-yellow jacket, teal scarf, delivery backpack, orange shoes, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_fist_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, black pants, barefoot, spiky hair, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_fist_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, black pants, barefoot, spiky hair, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_fist_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, black pants, barefoot, spiky hair, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_fist_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, martial artist in red gi with black belt, black pants, barefoot, spiky hair, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_dash_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, youth in teal-blue hoodie, white shorts, blue shoes, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_dash_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, youth in teal-blue hoodie, white shorts, blue shoes, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_dash_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, youth in teal-blue hoodie, white shorts, blue shoes, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_dash_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, youth in teal-blue hoodie, white shorts, blue shoes, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_guard_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, construction worker in orange vest, yellow safety helmet, holding rebar, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_guard_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, construction worker in orange vest, yellow safety helmet, holding rebar, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_guard_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, construction worker in orange vest, yellow safety helmet, holding rebar, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_guard_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, construction worker in orange vest, yellow safety helmet, holding rebar, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_crow_shoot_recoil",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple coat, holding a wooden sword, mid-recoil pose right after firing a rifle to the right, shoulders kicked back, funny exaggerated surprised face, spent shell casing flying, muzzle smoke puff, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_crow_kick_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple coat, holding a wooden sword, mid high-kick in-between pose, leg halfway up toward the right, body leaning back comically, arms windmilling for balance, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_crow_knockdown_mid",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple coat, holding a wooden sword, mid knockdown in-between pose, body falling backward diagonally, legs kicking up, dizzy spiral eyes, funny exaggerated comedy fall, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  },
+  {
+   "category": "hero",
+   "groupName": "batch8_加密组",
+   "name": "thunder_crow_idle_breath",
+   "orientation": "portrait",
+   "prompt": "2D game sprite, single full-body character, normal human proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple coat, holding a wooden sword, idle breathing in-between pose, chest puffed, shoulders raised mid-breath, confident smirk, slight bounce, funny exaggerated arcade brawler style, clean cel shading, plain solid dark grey background, feet near bottom center, no text, no watermark",
+   "spec": "batch8加密中间姿势"
+  }
+ ]
+}

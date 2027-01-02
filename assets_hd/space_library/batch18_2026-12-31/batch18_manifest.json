@@ -1,0 +1,1002 @@
+{
+ "batch": "batch18_2026-12-31",
+ "ids": "646-665",
+ "id_from": 646,
+ "id_to": 665,
+ "source": "生图空间 id646-665 单图直出(敌人/Boss加密 run+knockdown,形象锁batch15/16文字正典;space_id按space_queue addItem顺序646+i推定;export stream为乱序(完成序)不作id序证据,文件名以空间名batch18_*为准)",
+ "count": 20,
+ "bad": [],
+ "dup_hash": [],
+ "composition": "enemy 8变种(bomber/spitter/armored/screamer/leaper/vampire/giant/butcher)+street_boss/final_boss 各run/knockdown=20张;与batch15 walk/attack、batch16 hurt/death合齐加密",
+ "anchor": "run脚底/图底中心朝左;knockdown身体沿图底中心横躺头朝左;透明版保留原尺寸勿裁切;拼装按alpha_bbox归一化(foot_gap_px/subject_h见files)",
+ "visual_qa": "逐格目检(contact_batch18.jpg,4列x5行,队列序=id646-665)20张:正常比例非Q版、无坏图、bad=[]/dup_hash=[]、四角alpha=0;run10张均朝左(或左前),knockdown10张均头朝左横躺,满足锚点方向。标志物对版:bomber红裂纹大肚+吐舌/spitter绿喉囊+黑长外套+棕靴/armored钢盔铆钉甲+橄榄军裤/screamer大嘴+灰衫黑裤赤脚+声波纹/leaper长臂长爪+棕短裤狂发/vampire尖耳黑西装红披风/giant巨肌小头深色短裤/butcher白围裙带血污+大砍刀(run举刀、knockdown刀落手边,本批无木勺替代)/final_boss白长发金红重甲红披风。残余如实记:①贴右缘(alpha_bbox x_max=1151):bomber_run/screamer_run/vampire_run/final_boss_run(速度线/披风/爪尖),拼装注意裁切,其余不贴边。②尺度/锚点浮动:run foot_gap 181-533px、subject_h 902-1675px(leaper_run四肢着地式俯冲、主体最小且悬空;giant/final_boss/spitter/street_boss run主体偏小偏高),knockdown foot_gap 18-237px(giant_knockdown近图底),Codex须按alpha_bbox归一化尺度与脚底/身体锚点,勿按原图等比直贴。③漂移/待Dot定版:giant肤色明显亮绿、与其余敌人及batch15/16色调不一致;street_boss紫色莫西干发+钉棒+金链(黑长外套黑裤黑靴对版),发色/武器与batch15正典是否一致待对照定版;screamer_run双臂高举更像跳跃尖叫、final_boss_run更像蓄势站姿,跑动步态弱于其余8张。④抠图:多张带青绿描边光晕(armored/screamer_knockdown/leaper/street_boss_knockdown较明显),接触表尺度未见大块封闭灰底残块,vampire_knockdown红披风摊开如毯;游戏内查光晕。真机帧率/实机视觉未验。",
+ "pending_codex_dot": [
+  "Dot定版:目检漂移/贴边/替代接受或单张重生",
+  "Codex拼装:run/knockdown引用接入,按alpha_bbox归一化尺度与脚底锚点;贴边张注意裁切;青边光晕与封闭灰底残块游戏内检查",
+  "真机帧率/实机视觉未验;敌人中间帧加密仍未做完"
+ ],
+ "inventory_remaining": "敌人/Boss加密仍差约200-400张口径(batch15/16盘点),本批只清run+knockdown 20张;热血完整能玩总差约600-900张、终版几百真帧差约1500-1900张(盘点口径)",
+ "residual": "只本地stage不上传分支不拼装不合main不发版;中间帧加密为后续批次",
+ "files": [
+  {
+   "src": "batch18_2026-12-31/enemy/bomber_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/bomber_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 233678,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 34.47,
+   "alpha_bbox": [
+    20,
+    318,
+    1151,
+    1757
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/bomber_run.webp",
+   "transparent": "transparent/enemy/bomber_run.webp",
+   "raw_bytes": 335520,
+   "transparent_bytes": 233678,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1757,
+   "foot_gap_px": 290,
+   "subject_h": 1440,
+   "subject_w": 1132,
+   "raw_sha256": "242de6f8b18265099d03a5473e8b91b89e453111200a30006c00d0dfa332d9b7",
+   "transparent_sha256": "accbd037ea936c448061e18fe0fbd5f1e5417efddbad968f9ec5243f21af0c34",
+   "space_id": 646,
+   "space_name": "batch18_bomber_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/bomber_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/bomber_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 241192,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 39.23,
+   "alpha_bbox": [
+    49,
+    87,
+    1975,
+    1035
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/bomber_knockdown.webp",
+   "transparent": "transparent/enemy/bomber_knockdown.webp",
+   "raw_bytes": 343510,
+   "transparent_bytes": 241192,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1035,
+   "foot_gap_px": 116,
+   "subject_h": 949,
+   "subject_w": 1927,
+   "raw_sha256": "ee316b602ffe1de87891aa93f1cd13815bf9a77d3e061612b9064c735798e8f5",
+   "transparent_sha256": "355826eaf2412cc051a6d48db64f353ccf7ee1a3130853f16a31e04423121e2c",
+   "space_id": 647,
+   "space_name": "batch18_bomber_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/spitter_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/spitter_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 159976,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 22.47,
+   "alpha_bbox": [
+    34,
+    462,
+    1117,
+    1625
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/spitter_run.webp",
+   "transparent": "transparent/enemy/spitter_run.webp",
+   "raw_bytes": 227198,
+   "transparent_bytes": 159976,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1625,
+   "foot_gap_px": 422,
+   "subject_h": 1164,
+   "subject_w": 1084,
+   "raw_sha256": "f9152c9bff89eb0a08d94c36f9780edad3f4097a9ec5315d766ab98f675a1651",
+   "transparent_sha256": "289d002264b422dbea6c9c0adc9a6379633f9d15f50be33bf8ea69fa231ad2bf",
+   "space_id": 648,
+   "space_name": "batch18_spitter_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/spitter_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/spitter_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 173242,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 32.07,
+   "alpha_bbox": [
+    47,
+    304,
+    1983,
+    914
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/spitter_knockdown.webp",
+   "transparent": "transparent/enemy/spitter_knockdown.webp",
+   "raw_bytes": 357238,
+   "transparent_bytes": 173242,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 914,
+   "foot_gap_px": 237,
+   "subject_h": 611,
+   "subject_w": 1937,
+   "raw_sha256": "b2b69c41b3238b54cabeb5dd13b974afbfd7ad94ea8c2c727db11218037edf6c",
+   "transparent_sha256": "1858041f91a64bc78502024ebf8a7a535b37bd1a7ed133f42f077f0668e31e9a",
+   "space_id": 649,
+   "space_name": "batch18_spitter_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/armored_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/armored_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 230046,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 36.08,
+   "alpha_bbox": [
+    11,
+    290,
+    1131,
+    1788
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/armored_run.webp",
+   "transparent": "transparent/enemy/armored_run.webp",
+   "raw_bytes": 355044,
+   "transparent_bytes": 230046,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1788,
+   "foot_gap_px": 259,
+   "subject_h": 1499,
+   "subject_w": 1121,
+   "raw_sha256": "395e6dc5cb6531a9bd75afd89189e814be405bd711220f6a4ff67e2a5f32897e",
+   "transparent_sha256": "5f8f78b11f4a2afdb169d748441dafe5894c6db1cebf740e24bc709589046ba9",
+   "space_id": 650,
+   "space_name": "batch18_armored_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/armored_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/armored_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 274408,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 42.93,
+   "alpha_bbox": [
+    106,
+    82,
+    1944,
+    1067
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/armored_knockdown.webp",
+   "transparent": "transparent/enemy/armored_knockdown.webp",
+   "raw_bytes": 398974,
+   "transparent_bytes": 274408,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1067,
+   "foot_gap_px": 84,
+   "subject_h": 986,
+   "subject_w": 1839,
+   "raw_sha256": "2fec5496adb21d3eae857ef930d7b064459dbd604f970008ff9111205df5a1b7",
+   "transparent_sha256": "65f7da9d14f043138e706a78e9ab9c44e272b19e5d6ef463d1d5063f1300155d",
+   "space_id": 651,
+   "space_name": "batch18_armored_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/screamer_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/screamer_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 246040,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 25.91,
+   "alpha_bbox": [
+    43,
+    192,
+    1151,
+    1866
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/screamer_run.webp",
+   "transparent": "transparent/enemy/screamer_run.webp",
+   "raw_bytes": 302964,
+   "transparent_bytes": 246040,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1866,
+   "foot_gap_px": 181,
+   "subject_h": 1675,
+   "subject_w": 1109,
+   "raw_sha256": "61b5255c525c20dcf799fe7257e403a37bad42fa79c7712edf5d77cf00ed3f04",
+   "transparent_sha256": "d8c9b56d6f77431fe10de8701446cb2f70990209793b72d4cfe621ed788ce088",
+   "space_id": 652,
+   "space_name": "batch18_screamer_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/screamer_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/screamer_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 163522,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 28.19,
+   "alpha_bbox": [
+    43,
+    241,
+    1979,
+    1047
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/screamer_knockdown.webp",
+   "transparent": "transparent/enemy/screamer_knockdown.webp",
+   "raw_bytes": 254134,
+   "transparent_bytes": 163522,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1047,
+   "foot_gap_px": 104,
+   "subject_h": 807,
+   "subject_w": 1937,
+   "raw_sha256": "3b588662e65aed288364d221843d824b841be5cbe01221f0c90497c1af868cac",
+   "transparent_sha256": "32d79ac75b8bf787a7e0afb851d07af1589f4a50cc26af96925289704004682b",
+   "space_id": 653,
+   "space_name": "batch18_screamer_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/leaper_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/leaper_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 163812,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 16.83,
+   "alpha_bbox": [
+    18,
+    613,
+    1123,
+    1514
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/leaper_run.webp",
+   "transparent": "transparent/enemy/leaper_run.webp",
+   "raw_bytes": 322792,
+   "transparent_bytes": 163812,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1514,
+   "foot_gap_px": 533,
+   "subject_h": 902,
+   "subject_w": 1106,
+   "raw_sha256": "5e9dc97cf679ecc852e128e49c79ad5fbf686baff034c4eb0f4faee8775d62ff",
+   "transparent_sha256": "83c6c863586939abbd045c7566834f8078d34fc9bc38d833bf92099ff29bdca6",
+   "space_id": 654,
+   "space_name": "batch18_leaper_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/leaper_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/leaper_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 194178,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 23.91,
+   "alpha_bbox": [
+    71,
+    52,
+    1879,
+    1001
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/leaper_knockdown.webp",
+   "transparent": "transparent/enemy/leaper_knockdown.webp",
+   "raw_bytes": 286616,
+   "transparent_bytes": 194178,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1001,
+   "foot_gap_px": 150,
+   "subject_h": 950,
+   "subject_w": 1809,
+   "raw_sha256": "2b0311b97714fc4edfb972b78d114faffb9844d0538c2f1b235b6676af9ca1b4",
+   "transparent_sha256": "33b880a8a08006c9aa3328158c73eb58e357df7427c1314001d3defdf94e3f4a",
+   "space_id": 655,
+   "space_name": "batch18_leaper_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/vampire_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/vampire_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 147778,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 24.72,
+   "alpha_bbox": [
+    36,
+    393,
+    1151,
+    1678
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/vampire_run.webp",
+   "transparent": "transparent/enemy/vampire_run.webp",
+   "raw_bytes": 208088,
+   "transparent_bytes": 147778,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1678,
+   "foot_gap_px": 369,
+   "subject_h": 1286,
+   "subject_w": 1116,
+   "raw_sha256": "1f2e74e3f0428c7e9875313e08d01df9c03d54c4244997156beffdd9b422d5fc",
+   "transparent_sha256": "829094e11f82e901b327cd49695ab3933a0645c678ad8f1cdf91ef354e6319da",
+   "space_id": 656,
+   "space_name": "batch18_vampire_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/vampire_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/vampire_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 174608,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 38.27,
+   "alpha_bbox": [
+    28,
+    309,
+    2003,
+    1049
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/vampire_knockdown.webp",
+   "transparent": "transparent/enemy/vampire_knockdown.webp",
+   "raw_bytes": 359226,
+   "transparent_bytes": 174608,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1049,
+   "foot_gap_px": 102,
+   "subject_h": 741,
+   "subject_w": 1976,
+   "raw_sha256": "63a71e30274faa18f825ab269a1083ab9ef74c41bfe1dd1c6c82c83f314c5ab5",
+   "transparent_sha256": "ce71a5e312908fd484547a8aff2b30d21f52bc2a5dc69475ec79d9e2a60bbe7e",
+   "space_id": 657,
+   "space_name": "batch18_vampire_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/giant_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/giant_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 161280,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 24.24,
+   "alpha_bbox": [
+    15,
+    548,
+    1126,
+    1600
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/giant_run.webp",
+   "transparent": "transparent/enemy/giant_run.webp",
+   "raw_bytes": 349658,
+   "transparent_bytes": 161280,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1600,
+   "foot_gap_px": 447,
+   "subject_h": 1053,
+   "subject_w": 1112,
+   "raw_sha256": "6c2695eaee3b9dbcc1a07aee91325588eede495d9b4cf4bd07d8d77935269983",
+   "transparent_sha256": "d19d8d959e8b8e4e83f9b366134b92822c3ae2e2f7b284d4d06e0bc22219d911",
+   "space_id": 658,
+   "space_name": "batch18_giant_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/giant_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/giant_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 266756,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 41.83,
+   "alpha_bbox": [
+    29,
+    19,
+    2016,
+    1133
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/giant_knockdown.webp",
+   "transparent": "transparent/enemy/giant_knockdown.webp",
+   "raw_bytes": 377140,
+   "transparent_bytes": 266756,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1133,
+   "foot_gap_px": 18,
+   "subject_h": 1115,
+   "subject_w": 1988,
+   "raw_sha256": "ca4e5b5935552cd4f26ec58b2b5a2560189174f8f49bda0e031bbaf5958944ff",
+   "transparent_sha256": "4927b6682bc8d1e16dcf4e8c0b97ccbe1676dbbba305ae929f14bd57633f93ad",
+   "space_id": 659,
+   "space_name": "batch18_giant_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/butcher_run.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/butcher_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 228574,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 39.2,
+   "alpha_bbox": [
+    24,
+    190,
+    1135,
+    1847
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_run",
+   "category": "enemy",
+   "orientation": "portrait",
+   "raw": "enemy/butcher_run.webp",
+   "transparent": "transparent/enemy/butcher_run.webp",
+   "raw_bytes": 336804,
+   "transparent_bytes": 228574,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1847,
+   "foot_gap_px": 200,
+   "subject_h": 1658,
+   "subject_w": 1112,
+   "raw_sha256": "d58fbef13d830ac1ffd6e14f684227ef0faf275b31b77bde8c489f91bca5ece5",
+   "transparent_sha256": "2c0377b03778a62378dda5100c0752c159a7b7c739301606fe5a237695a1900f",
+   "space_id": 660,
+   "space_name": "batch18_butcher_run"
+  },
+  {
+   "src": "batch18_2026-12-31/enemy/butcher_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/enemy/butcher_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 192774,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 38.69,
+   "alpha_bbox": [
+    60,
+    164,
+    1987,
+    1045
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_knockdown",
+   "category": "enemy",
+   "orientation": "landscape",
+   "raw": "enemy/butcher_knockdown.webp",
+   "transparent": "transparent/enemy/butcher_knockdown.webp",
+   "raw_bytes": 271814,
+   "transparent_bytes": 192774,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1045,
+   "foot_gap_px": 106,
+   "subject_h": 882,
+   "subject_w": 1928,
+   "raw_sha256": "16ed6895269cc98be6adfbfeba51f7ed214e7edd7db7a446664d122fb0802dc5",
+   "transparent_sha256": "09277d8b30fdea15724b4d08f82e5ad592a04c378e72f28e36cd49cbb6485047",
+   "space_id": 661,
+   "space_name": "batch18_butcher_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/boss/street_boss_run.webp",
+   "dst": "batch18_2026-12-31/transparent/boss/street_boss_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 189892,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 22.88,
+   "alpha_bbox": [
+    33,
+    466,
+    1130,
+    1614
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_run",
+   "category": "boss",
+   "orientation": "portrait",
+   "raw": "boss/street_boss_run.webp",
+   "transparent": "transparent/boss/street_boss_run.webp",
+   "raw_bytes": 267660,
+   "transparent_bytes": 189892,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1614,
+   "foot_gap_px": 433,
+   "subject_h": 1149,
+   "subject_w": 1098,
+   "raw_sha256": "db78d6110b8f064b738850de60156037ba3838b596a52c57053d6677c137f3da",
+   "transparent_sha256": "c7fdd808ad511b4f4ce4f96cc82066c31131688620a458c9eaa09d821dfc626c",
+   "space_id": 662,
+   "space_name": "batch18_street_boss_run"
+  },
+  {
+   "src": "batch18_2026-12-31/boss/street_boss_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/boss/street_boss_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 277662,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 38.78,
+   "alpha_bbox": [
+    146,
+    186,
+    1905,
+    1058
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_knockdown",
+   "category": "boss",
+   "orientation": "landscape",
+   "raw": "boss/street_boss_knockdown.webp",
+   "transparent": "transparent/boss/street_boss_knockdown.webp",
+   "raw_bytes": 389984,
+   "transparent_bytes": 277662,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1058,
+   "foot_gap_px": 93,
+   "subject_h": 873,
+   "subject_w": 1760,
+   "raw_sha256": "53ac808548bd328ce4739d7eb7ca59d52b82238f57bd6a54f1591cc3589e0775",
+   "transparent_sha256": "a448898a5720454176cf730454abb70a00ed572118864fa351d6ceecae90e95b",
+   "space_id": 663,
+   "space_name": "batch18_street_boss_knockdown"
+  },
+  {
+   "src": "batch18_2026-12-31/boss/final_boss_run.webp",
+   "dst": "batch18_2026-12-31/transparent/boss/final_boss_run.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 207302,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 24.81,
+   "alpha_bbox": [
+    13,
+    507,
+    1151,
+    1562
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_run",
+   "category": "boss",
+   "orientation": "portrait",
+   "raw": "boss/final_boss_run.webp",
+   "transparent": "transparent/boss/final_boss_run.webp",
+   "raw_bytes": 382190,
+   "transparent_bytes": 207302,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1562,
+   "foot_gap_px": 485,
+   "subject_h": 1056,
+   "subject_w": 1139,
+   "raw_sha256": "15bc411c855aeb1c87f4687d29c1eabd70ea773f0d02d4738c432ba794419353",
+   "transparent_sha256": "9adb338e495429346a8c32a4591e7c85c610ad2dd6fad0feb9f7955f96d606c4",
+   "space_id": 664,
+   "space_name": "batch18_final_boss_run"
+  },
+  {
+   "src": "batch18_2026-12-31/boss/final_boss_knockdown.webp",
+   "dst": "batch18_2026-12-31/transparent/boss/final_boss_knockdown.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 340470,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 46.8,
+   "alpha_bbox": [
+    34,
+    116,
+    1985,
+    1103
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_knockdown",
+   "category": "boss",
+   "orientation": "landscape",
+   "raw": "boss/final_boss_knockdown.webp",
+   "transparent": "transparent/boss/final_boss_knockdown.webp",
+   "raw_bytes": 463044,
+   "transparent_bytes": 340470,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "bbox_bottom_y": 1103,
+   "foot_gap_px": 48,
+   "subject_h": 988,
+   "subject_w": 1952,
+   "raw_sha256": "59bf9b4f15320854b0ba9665bc9294f576ae4482e24e4af377b19767f438ca54",
+   "transparent_sha256": "c30b01f59362f6c756e8bbf87912dba0bed139c91f0b3d4e825205c886a69f44",
+   "space_id": 665,
+   "space_name": "batch18_final_boss_knockdown"
+  }
+ ]
+}

@@ -1,0 +1,1536 @@
+{
+ "batch": "batch10_2026-12-29",
+ "chars": [
+  "bosozoku",
+  "fighter",
+  "kid",
+  "pompadour",
+  "sprinter",
+  "tank",
+  "thunder_courier",
+  "thunder_crow",
+  "thunder_dash",
+  "thunder_fist",
+  "thunder_guard"
+ ],
+ "actions": [
+  "turn_mid",
+  "reload_mid",
+  "jump_mid",
+  "getup_mid"
+ ],
+ "raw_count": 44,
+ "transparent_count": 44,
+ "canvas": [
+  1152,
+  2048
+ ],
+ "method": "逐张解码校验1152x2048 RGB;matte.py:border-median深灰底,中性色候选,连通域去底,2px羽化,原尺寸RGBA WebP q90;四角alpha=0逐张校验",
+ "bad": [],
+ "animation_spec": {
+  "turn": {
+   "frames": 8,
+   "fps": 24,
+   "this_batch": "turn_mid 中间关键帧1张/角色"
+  },
+  "reload": {
+   "frames": 16,
+   "fps": 24,
+   "this_batch": "reload_mid 中间关键帧1张/角色"
+  },
+  "jump": {
+   "frames": 16,
+   "fps": 24,
+   "this_batch": "jump_mid 中间关键帧1张/角色(腾空,脚离地为正常)"
+  },
+  "getup": {
+   "frames": 16,
+   "fps": 24,
+   "this_batch": "getup_mid 中间关键帧1张/角色(单膝撑地起身中段)"
+  }
+ },
+ "anchor": {
+  "description": "锚点脚底/图底中心;透明版保留原画布勿裁切,整画布等比缩放后按锚点对齐,勿按alpha_bbox对齐(jump腾空脚高为动作本身)",
+  "logical_cell": [
+   112,
+   96
+  ],
+  "anchor_in_cell": [
+   48,
+   80
+  ]
+ },
+ "visual_qa": {
+  "pompadour": "蓝黄外套+深裤+白鞋四张对版;但飞机头不明显,发型在棕/深蓝乱发间漂移,turn多红围巾,脸型年龄感不一",
+  "fighter": "赤脚+红道服+黑裤+无头巾四张全对版;turn长袖+缠手,reload/getup单侧无袖,getup脚踝有灰色绑带状物",
+  "sprinter": "蓝长裤+蓝白运动服+白鞋四张对版;turn头偏大偏Q且上衣以白为主,jump多蓝头巾,getup发色转深蓝",
+  "tank": "灰甲+大胡子+无帽四张对版;turn/getup后脚鞋底发白,jump甲胄简化为背心式",
+  "kid": "纸箱盔+黄短裤四张对版,儿童大头比例;披风米白/橙/白蓝毛巾漂移,鞋凉鞋与棕鞋交替,getup纸箱盔变圆顶罗马式且内搭转深色",
+  "bosozoku": "紫飞机头+紫长大衣四张一致;turn/jump/getup持木刀,reload持左轮+背刀;getup腿后残留深色地面阴影块",
+  "thunder_fist": "黑裤+赤脚+红道服四张对版;turn/reload/getup有红头巾而jump无,getup发色转棕",
+  "thunder_dash": "青卫衣+白短裤+蓝鞋四张对版;发色蓝/黑/棕漂移,reload兜帽戴起持水枪,getup体型偏小偏Q",
+  "thunder_guard": "黄安全帽+橙反光背心四张对版;turn持管,reload持手枪,jump盔上加护目镜,getup加墨镜且无袖,身后残留深色阴影块",
+  "thunder_crow": "黑长马尾+紫长外套四张对版;turn/jump/getup持木刀,reload持手枪+背刀;turn内搭露红",
+  "thunder_courier": "黄外套+青围巾+背包+橙鞋四张对版;裤色黄/黑/灰/棕逐张漂移,发色棕与金黄交替,jump围巾夸张放大"
+ },
+ "files": [
+  {
+   "src": "batch10_2026-12-29/hero/pompadour_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/pompadour_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 204296,
+   "bg_median": [
+    56,
+    56,
+    56
+   ],
+   "alpha_coverage_pct": 34.89,
+   "alpha_bbox": [
+    104,
+    110,
+    1017,
+    1945
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "turn_mid",
+   "raw": "hero/pompadour_turn_mid.webp",
+   "transparent": "transparent/hero/pompadour_turn_mid.webp",
+   "raw_bytes": 292952
+  },
+  {
+   "src": "batch10_2026-12-29/hero/pompadour_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/pompadour_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 182018,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 31.08,
+   "alpha_bbox": [
+    187,
+    183,
+    1076,
+    1948
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "reload_mid",
+   "raw": "hero/pompadour_reload_mid.webp",
+   "transparent": "transparent/hero/pompadour_reload_mid.webp",
+   "raw_bytes": 261692
+  },
+  {
+   "src": "batch10_2026-12-29/hero/pompadour_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/pompadour_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 184954,
+   "bg_median": [
+    73,
+    73,
+    73
+   ],
+   "alpha_coverage_pct": 31.6,
+   "alpha_bbox": [
+    155,
+    155,
+    1081,
+    1727
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "jump_mid",
+   "raw": "hero/pompadour_jump_mid.webp",
+   "transparent": "transparent/hero/pompadour_jump_mid.webp",
+   "raw_bytes": 265870
+  },
+  {
+   "src": "batch10_2026-12-29/hero/pompadour_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/pompadour_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 234738,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 46.59,
+   "alpha_bbox": [
+    81,
+    206,
+    1102,
+    1884
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "pompadour",
+   "action": "getup_mid",
+   "raw": "hero/pompadour_getup_mid.webp",
+   "transparent": "transparent/hero/pompadour_getup_mid.webp",
+   "raw_bytes": 346972
+  },
+  {
+   "src": "batch10_2026-12-29/hero/fighter_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/fighter_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 165834,
+   "bg_median": [
+    42,
+    42,
+    42
+   ],
+   "alpha_coverage_pct": 37.4,
+   "alpha_bbox": [
+    80,
+    199,
+    1097,
+    1898
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "turn_mid",
+   "raw": "hero/fighter_turn_mid.webp",
+   "transparent": "transparent/hero/fighter_turn_mid.webp",
+   "raw_bytes": 258662
+  },
+  {
+   "src": "batch10_2026-12-29/hero/fighter_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/fighter_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 146622,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 26.86,
+   "alpha_bbox": [
+    206,
+    316,
+    1096,
+    1960
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "reload_mid",
+   "raw": "hero/fighter_reload_mid.webp",
+   "transparent": "transparent/hero/fighter_reload_mid.webp",
+   "raw_bytes": 218262
+  },
+  {
+   "src": "batch10_2026-12-29/hero/fighter_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/fighter_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 128906,
+   "bg_median": [
+    43,
+    43,
+    43
+   ],
+   "alpha_coverage_pct": 30.44,
+   "alpha_bbox": [
+    148,
+    293,
+    1086,
+    1695
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "jump_mid",
+   "raw": "hero/fighter_jump_mid.webp",
+   "transparent": "transparent/hero/fighter_jump_mid.webp",
+   "raw_bytes": 194088
+  },
+  {
+   "src": "batch10_2026-12-29/hero/fighter_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/fighter_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 133478,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 34.29,
+   "alpha_bbox": [
+    48,
+    339,
+    1143,
+    1765
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "fighter",
+   "action": "getup_mid",
+   "raw": "hero/fighter_getup_mid.webp",
+   "transparent": "transparent/hero/fighter_getup_mid.webp",
+   "raw_bytes": 201554
+  },
+  {
+   "src": "batch10_2026-12-29/hero/sprinter_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/sprinter_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 181072,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 41.84,
+   "alpha_bbox": [
+    41,
+    100,
+    1109,
+    1961
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "turn_mid",
+   "raw": "hero/sprinter_turn_mid.webp",
+   "transparent": "transparent/hero/sprinter_turn_mid.webp",
+   "raw_bytes": 277534
+  },
+  {
+   "src": "batch10_2026-12-29/hero/sprinter_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/sprinter_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 139344,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 30.95,
+   "alpha_bbox": [
+    176,
+    162,
+    1086,
+    1922
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "reload_mid",
+   "raw": "hero/sprinter_reload_mid.webp",
+   "transparent": "transparent/hero/sprinter_reload_mid.webp",
+   "raw_bytes": 217364
+  },
+  {
+   "src": "batch10_2026-12-29/hero/sprinter_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/sprinter_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 182024,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 27.61,
+   "alpha_bbox": [
+    70,
+    325,
+    1086,
+    1559
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "jump_mid",
+   "raw": "hero/sprinter_jump_mid.webp",
+   "transparent": "transparent/hero/sprinter_jump_mid.webp",
+   "raw_bytes": 256834
+  },
+  {
+   "src": "batch10_2026-12-29/hero/sprinter_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/sprinter_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 269434,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 50.08,
+   "alpha_bbox": [
+    20,
+    169,
+    1135,
+    1894
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "sprinter",
+   "action": "getup_mid",
+   "raw": "hero/sprinter_getup_mid.webp",
+   "transparent": "transparent/hero/sprinter_getup_mid.webp",
+   "raw_bytes": 384634
+  },
+  {
+   "src": "batch10_2026-12-29/hero/tank_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/tank_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 217292,
+   "bg_median": [
+    44,
+    44,
+    44
+   ],
+   "alpha_coverage_pct": 37.21,
+   "alpha_bbox": [
+    26,
+    211,
+    1123,
+    1868
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "turn_mid",
+   "raw": "hero/tank_turn_mid.webp",
+   "transparent": "transparent/hero/tank_turn_mid.webp",
+   "raw_bytes": 306746
+  },
+  {
+   "src": "batch10_2026-12-29/hero/tank_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/tank_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 239516,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 41.98,
+   "alpha_bbox": [
+    74,
+    189,
+    1127,
+    1909
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "reload_mid",
+   "raw": "hero/tank_reload_mid.webp",
+   "transparent": "transparent/hero/tank_reload_mid.webp",
+   "raw_bytes": 336374
+  },
+  {
+   "src": "batch10_2026-12-29/hero/tank_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/tank_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 205786,
+   "bg_median": [
+    45,
+    45,
+    45
+   ],
+   "alpha_coverage_pct": 36.1,
+   "alpha_bbox": [
+    49,
+    296,
+    1114,
+    1746
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "jump_mid",
+   "raw": "hero/tank_jump_mid.webp",
+   "transparent": "transparent/hero/tank_jump_mid.webp",
+   "raw_bytes": 285564
+  },
+  {
+   "src": "batch10_2026-12-29/hero/tank_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/tank_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 295014,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 50.73,
+   "alpha_bbox": [
+    31,
+    269,
+    1127,
+    1880
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "tank",
+   "action": "getup_mid",
+   "raw": "hero/tank_getup_mid.webp",
+   "transparent": "transparent/hero/tank_getup_mid.webp",
+   "raw_bytes": 410502
+  },
+  {
+   "src": "batch10_2026-12-29/hero/kid_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/kid_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 238510,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 34.83,
+   "alpha_bbox": [
+    46,
+    243,
+    1129,
+    1836
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "turn_mid",
+   "raw": "hero/kid_turn_mid.webp",
+   "transparent": "transparent/hero/kid_turn_mid.webp",
+   "raw_bytes": 336950
+  },
+  {
+   "src": "batch10_2026-12-29/hero/kid_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/kid_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 242448,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 39.57,
+   "alpha_bbox": [
+    41,
+    244,
+    1117,
+    1856
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "reload_mid",
+   "raw": "hero/kid_reload_mid.webp",
+   "transparent": "transparent/hero/kid_reload_mid.webp",
+   "raw_bytes": 358334
+  },
+  {
+   "src": "batch10_2026-12-29/hero/kid_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/kid_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 221404,
+   "bg_median": [
+    49,
+    49,
+    49
+   ],
+   "alpha_coverage_pct": 30.56,
+   "alpha_bbox": [
+    51,
+    274,
+    1120,
+    1639
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "jump_mid",
+   "raw": "hero/kid_jump_mid.webp",
+   "transparent": "transparent/hero/kid_jump_mid.webp",
+   "raw_bytes": 315172
+  },
+  {
+   "src": "batch10_2026-12-29/hero/kid_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/kid_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 278952,
+   "bg_median": [
+    76,
+    76,
+    76
+   ],
+   "alpha_coverage_pct": 45.92,
+   "alpha_bbox": [
+    24,
+    179,
+    1110,
+    1871
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "kid",
+   "action": "getup_mid",
+   "raw": "hero/kid_getup_mid.webp",
+   "transparent": "transparent/hero/kid_getup_mid.webp",
+   "raw_bytes": 409084
+  },
+  {
+   "src": "batch10_2026-12-29/hero/bosozoku_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/bosozoku_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 186990,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 40.61,
+   "alpha_bbox": [
+    55,
+    115,
+    1088,
+    1965
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "turn_mid",
+   "raw": "hero/bosozoku_turn_mid.webp",
+   "transparent": "transparent/hero/bosozoku_turn_mid.webp",
+   "raw_bytes": 272818
+  },
+  {
+   "src": "batch10_2026-12-29/hero/bosozoku_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/bosozoku_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 212962,
+   "bg_median": [
+    66,
+    67,
+    66
+   ],
+   "alpha_coverage_pct": 41.54,
+   "alpha_bbox": [
+    98,
+    131,
+    1103,
+    1960
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "reload_mid",
+   "raw": "hero/bosozoku_reload_mid.webp",
+   "transparent": "transparent/hero/bosozoku_reload_mid.webp",
+   "raw_bytes": 309314
+  },
+  {
+   "src": "batch10_2026-12-29/hero/bosozoku_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/bosozoku_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 164604,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 27.72,
+   "alpha_bbox": [
+    39,
+    378,
+    1122,
+    1688
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "jump_mid",
+   "raw": "hero/bosozoku_jump_mid.webp",
+   "transparent": "transparent/hero/bosozoku_jump_mid.webp",
+   "raw_bytes": 238130
+  },
+  {
+   "src": "batch10_2026-12-29/hero/bosozoku_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/bosozoku_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 202126,
+   "bg_median": [
+    59,
+    59,
+    59
+   ],
+   "alpha_coverage_pct": 38.78,
+   "alpha_bbox": [
+    19,
+    312,
+    1134,
+    1739
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "bosozoku",
+   "action": "getup_mid",
+   "raw": "hero/bosozoku_getup_mid.webp",
+   "transparent": "transparent/hero/bosozoku_getup_mid.webp",
+   "raw_bytes": 308346
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_fist_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_fist_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 203720,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 39.77,
+   "alpha_bbox": [
+    49,
+    165,
+    1114,
+    1917
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "turn_mid",
+   "raw": "hero/thunder_fist_turn_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_turn_mid.webp",
+   "raw_bytes": 287624
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_fist_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_fist_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 170340,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 36.84,
+   "alpha_bbox": [
+    99,
+    197,
+    1095,
+    1922
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "reload_mid",
+   "raw": "hero/thunder_fist_reload_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_reload_mid.webp",
+   "raw_bytes": 252002
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_fist_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_fist_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 152924,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 30.48,
+   "alpha_bbox": [
+    58,
+    341,
+    1119,
+    1622
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "jump_mid",
+   "raw": "hero/thunder_fist_jump_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_jump_mid.webp",
+   "raw_bytes": 239370
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_fist_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_fist_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 208754,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 47.71,
+   "alpha_bbox": [
+    0,
+    292,
+    1151,
+    1808
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_fist",
+   "action": "getup_mid",
+   "raw": "hero/thunder_fist_getup_mid.webp",
+   "transparent": "transparent/hero/thunder_fist_getup_mid.webp",
+   "raw_bytes": 311808
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_dash_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_dash_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 188210,
+   "bg_median": [
+    66,
+    66,
+    66
+   ],
+   "alpha_coverage_pct": 35.26,
+   "alpha_bbox": [
+    78,
+    135,
+    1071,
+    1927
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "turn_mid",
+   "raw": "hero/thunder_dash_turn_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_turn_mid.webp",
+   "raw_bytes": 277466
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_dash_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_dash_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 195902,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 35.27,
+   "alpha_bbox": [
+    190,
+    151,
+    1063,
+    1968
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "reload_mid",
+   "raw": "hero/thunder_dash_reload_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_reload_mid.webp",
+   "raw_bytes": 286552
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_dash_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_dash_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 199138,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 32.58,
+   "alpha_bbox": [
+    96,
+    243,
+    1052,
+    1674
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "jump_mid",
+   "raw": "hero/thunder_dash_jump_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_jump_mid.webp",
+   "raw_bytes": 293332
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_dash_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_dash_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 143014,
+   "bg_median": [
+    61,
+    61,
+    61
+   ],
+   "alpha_coverage_pct": 33.56,
+   "alpha_bbox": [
+    66,
+    496,
+    1065,
+    1850
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_dash",
+   "action": "getup_mid",
+   "raw": "hero/thunder_dash_getup_mid.webp",
+   "transparent": "transparent/hero/thunder_dash_getup_mid.webp",
+   "raw_bytes": 253842
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_guard_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_guard_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 190426,
+   "bg_median": [
+    48,
+    48,
+    48
+   ],
+   "alpha_coverage_pct": 35.96,
+   "alpha_bbox": [
+    101,
+    131,
+    1151,
+    1929
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "turn_mid",
+   "raw": "hero/thunder_guard_turn_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_turn_mid.webp",
+   "raw_bytes": 268622
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_guard_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_guard_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 170228,
+   "bg_median": [
+    50,
+    50,
+    50
+   ],
+   "alpha_coverage_pct": 33.12,
+   "alpha_bbox": [
+    177,
+    169,
+    1077,
+    1933
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "reload_mid",
+   "raw": "hero/thunder_guard_reload_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_reload_mid.webp",
+   "raw_bytes": 255022
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_guard_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_guard_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 175662,
+   "bg_median": [
+    50,
+    50,
+    50
+   ],
+   "alpha_coverage_pct": 31.65,
+   "alpha_bbox": [
+    63,
+    278,
+    1096,
+    1761
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "jump_mid",
+   "raw": "hero/thunder_guard_jump_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_jump_mid.webp",
+   "raw_bytes": 240430
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_guard_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_guard_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 201596,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 46.27,
+   "alpha_bbox": [
+    38,
+    354,
+    1112,
+    1786
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_guard",
+   "action": "getup_mid",
+   "raw": "hero/thunder_guard_getup_mid.webp",
+   "transparent": "transparent/hero/thunder_guard_getup_mid.webp",
+   "raw_bytes": 313956
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_crow_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_crow_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 215942,
+   "bg_median": [
+    42,
+    42,
+    42
+   ],
+   "alpha_coverage_pct": 34.54,
+   "alpha_bbox": [
+    60,
+    202,
+    1151,
+    1881
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "turn_mid",
+   "raw": "hero/thunder_crow_turn_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_turn_mid.webp",
+   "raw_bytes": 291936
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_crow_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_crow_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 197908,
+   "bg_median": [
+    57,
+    57,
+    57
+   ],
+   "alpha_coverage_pct": 41.74,
+   "alpha_bbox": [
+    83,
+    224,
+    1102,
+    1894
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "reload_mid",
+   "raw": "hero/thunder_crow_reload_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_reload_mid.webp",
+   "raw_bytes": 289660
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_crow_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_crow_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 206532,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 32.36,
+   "alpha_bbox": [
+    38,
+    220,
+    1123,
+    1826
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "jump_mid",
+   "raw": "hero/thunder_crow_jump_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_jump_mid.webp",
+   "raw_bytes": 268750
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_crow_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_crow_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 198742,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 38.71,
+   "alpha_bbox": [
+    40,
+    435,
+    1151,
+    1741
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_crow",
+   "action": "getup_mid",
+   "raw": "hero/thunder_crow_getup_mid.webp",
+   "transparent": "transparent/hero/thunder_crow_getup_mid.webp",
+   "raw_bytes": 296420
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_courier_turn_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_courier_turn_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 219284,
+   "bg_median": [
+    58,
+    58,
+    58
+   ],
+   "alpha_coverage_pct": 34.78,
+   "alpha_bbox": [
+    95,
+    233,
+    1103,
+    1875
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "turn_mid",
+   "raw": "hero/thunder_courier_turn_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_turn_mid.webp",
+   "raw_bytes": 301318
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_courier_reload_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_courier_reload_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 240536,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 41.02,
+   "alpha_bbox": [
+    52,
+    137,
+    1100,
+    1956
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "reload_mid",
+   "raw": "hero/thunder_courier_reload_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_reload_mid.webp",
+   "raw_bytes": 347422
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_courier_jump_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_courier_jump_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 166586,
+   "bg_median": [
+    47,
+    47,
+    47
+   ],
+   "alpha_coverage_pct": 25.55,
+   "alpha_bbox": [
+    31,
+    359,
+    1128,
+    1697
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "jump_mid",
+   "raw": "hero/thunder_courier_jump_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_jump_mid.webp",
+   "raw_bytes": 230724
+  },
+  {
+   "src": "batch10_2026-12-29/hero/thunder_courier_getup_mid.webp",
+   "dst": "batch10_2026-12-29/transparent/hero/thunder_courier_getup_mid.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 228642,
+   "bg_median": [
+    57,
+    57,
+    56
+   ],
+   "alpha_coverage_pct": 48.95,
+   "alpha_bbox": [
+    39,
+    184,
+    1112,
+    1897
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "char": "thunder_courier",
+   "action": "getup_mid",
+   "raw": "hero/thunder_courier_getup_mid.webp",
+   "transparent": "transparent/hero/thunder_courier_getup_mid.webp",
+   "raw_bytes": 326240
+  }
+ ],
+ "residual": [
+  "thunder_fist_getup_mid alpha_bbox x 0..1151 双边贴边;thunder_guard_turn_mid/thunder_crow_turn_mid/thunder_crow_getup_mid x_max=1151 武器尖贴/出画布右缘(原图即如此)",
+  "部分getup残留原图地面阴影块(bosozoku/sprinter/thunder_guard/thunder_crow/thunder_fist),抠图按连通域保留,组装时如需纯角色需再清阴影",
+  "形象漂移见visual_qa:最明显thunder_courier裤色/发色、kid披风鞋盔形、pompadour发型、thunder_dash发色、thunder_fist头巾有无;待Dot判断重生或接受",
+  "本批每动作仅mid中间帧,turn8/reload16/jump16/getup16全帧需与既有起止帧插值/补帧,由Codex组装侧处理"
+ ]
+}

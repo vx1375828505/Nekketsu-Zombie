@@ -1,0 +1,535 @@
+{
+ "logical_cell": [
+  112,
+  96
+ ],
+ "logical_anchor": [
+  48,
+  80
+ ],
+ "scale": 4,
+ "cell": [
+  448,
+  384
+ ],
+ "anchor": [
+  192,
+  320
+ ],
+ "filter": "nearest",
+ "alpha": "hard 0/255",
+ "facing": "right (mirror around anchor for left)",
+ "transition_frames": "integer-pixel offset resampling between generated keyframes; keyframe_count recorded per action",
+ "characters": {
+  "hero": {
+   "idle": {
+    "frames": 12,
+    "fps": 12,
+    "loop": true,
+    "keyframes": 4,
+    "files": [
+     "hero/idle/idle_00.png",
+     "hero/idle/idle_01.png",
+     "hero/idle/idle_02.png",
+     "hero/idle/idle_03.png",
+     "hero/idle/idle_04.png",
+     "hero/idle/idle_05.png",
+     "hero/idle/idle_06.png",
+     "hero/idle/idle_07.png",
+     "hero/idle/idle_08.png",
+     "hero/idle/idle_09.png",
+     "hero/idle/idle_10.png",
+     "hero/idle/idle_11.png"
+    ]
+   },
+   "walk": {
+    "frames": 12,
+    "fps": 18,
+    "loop": true,
+    "keyframes": 8,
+    "files": [
+     "hero/walk/walk_00.png",
+     "hero/walk/walk_01.png",
+     "hero/walk/walk_02.png",
+     "hero/walk/walk_03.png",
+     "hero/walk/walk_04.png",
+     "hero/walk/walk_05.png",
+     "hero/walk/walk_06.png",
+     "hero/walk/walk_07.png",
+     "hero/walk/walk_08.png",
+     "hero/walk/walk_09.png",
+     "hero/walk/walk_10.png",
+     "hero/walk/walk_11.png"
+    ]
+   },
+   "run": {
+    "frames": 16,
+    "fps": 24,
+    "loop": true,
+    "keyframes": 8,
+    "files": [
+     "hero/run/run_00.png",
+     "hero/run/run_01.png",
+     "hero/run/run_02.png",
+     "hero/run/run_03.png",
+     "hero/run/run_04.png",
+     "hero/run/run_05.png",
+     "hero/run/run_06.png",
+     "hero/run/run_07.png",
+     "hero/run/run_08.png",
+     "hero/run/run_09.png",
+     "hero/run/run_10.png",
+     "hero/run/run_11.png",
+     "hero/run/run_12.png",
+     "hero/run/run_13.png",
+     "hero/run/run_14.png",
+     "hero/run/run_15.png"
+    ]
+   },
+   "turn": {
+    "frames": 8,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/turn/turn_00.png",
+     "hero/turn/turn_01.png",
+     "hero/turn/turn_02.png",
+     "hero/turn/turn_03.png",
+     "hero/turn/turn_04.png",
+     "hero/turn/turn_05.png",
+     "hero/turn/turn_06.png",
+     "hero/turn/turn_07.png"
+    ]
+   },
+   "shoot": {
+    "frames": 6,
+    "fps": 30,
+    "loop": false,
+    "keyframes": 4,
+    "files": [
+     "hero/shoot/shoot_00.png",
+     "hero/shoot/shoot_01.png",
+     "hero/shoot/shoot_02.png",
+     "hero/shoot/shoot_03.png",
+     "hero/shoot/shoot_04.png",
+     "hero/shoot/shoot_05.png"
+    ]
+   },
+   "walkshoot": {
+    "frames": 16,
+    "fps": 24,
+    "loop": true,
+    "keyframes": 8,
+    "files": [
+     "hero/walkshoot/walkshoot_00.png",
+     "hero/walkshoot/walkshoot_01.png",
+     "hero/walkshoot/walkshoot_02.png",
+     "hero/walkshoot/walkshoot_03.png",
+     "hero/walkshoot/walkshoot_04.png",
+     "hero/walkshoot/walkshoot_05.png",
+     "hero/walkshoot/walkshoot_06.png",
+     "hero/walkshoot/walkshoot_07.png",
+     "hero/walkshoot/walkshoot_08.png",
+     "hero/walkshoot/walkshoot_09.png",
+     "hero/walkshoot/walkshoot_10.png",
+     "hero/walkshoot/walkshoot_11.png",
+     "hero/walkshoot/walkshoot_12.png",
+     "hero/walkshoot/walkshoot_13.png",
+     "hero/walkshoot/walkshoot_14.png",
+     "hero/walkshoot/walkshoot_15.png"
+    ]
+   },
+   "reload": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/reload/reload_00.png",
+     "hero/reload/reload_01.png",
+     "hero/reload/reload_02.png",
+     "hero/reload/reload_03.png",
+     "hero/reload/reload_04.png",
+     "hero/reload/reload_05.png",
+     "hero/reload/reload_06.png",
+     "hero/reload/reload_07.png",
+     "hero/reload/reload_08.png",
+     "hero/reload/reload_09.png",
+     "hero/reload/reload_10.png",
+     "hero/reload/reload_11.png",
+     "hero/reload/reload_12.png",
+     "hero/reload/reload_13.png",
+     "hero/reload/reload_14.png",
+     "hero/reload/reload_15.png"
+    ]
+   },
+   "jump": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/jump/jump_00.png",
+     "hero/jump/jump_01.png",
+     "hero/jump/jump_02.png",
+     "hero/jump/jump_03.png",
+     "hero/jump/jump_04.png",
+     "hero/jump/jump_05.png",
+     "hero/jump/jump_06.png",
+     "hero/jump/jump_07.png",
+     "hero/jump/jump_08.png",
+     "hero/jump/jump_09.png",
+     "hero/jump/jump_10.png",
+     "hero/jump/jump_11.png",
+     "hero/jump/jump_12.png",
+     "hero/jump/jump_13.png",
+     "hero/jump/jump_14.png",
+     "hero/jump/jump_15.png"
+    ]
+   },
+   "jumpshoot": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/jumpshoot/jumpshoot_00.png",
+     "hero/jumpshoot/jumpshoot_01.png",
+     "hero/jumpshoot/jumpshoot_02.png",
+     "hero/jumpshoot/jumpshoot_03.png",
+     "hero/jumpshoot/jumpshoot_04.png",
+     "hero/jumpshoot/jumpshoot_05.png",
+     "hero/jumpshoot/jumpshoot_06.png",
+     "hero/jumpshoot/jumpshoot_07.png",
+     "hero/jumpshoot/jumpshoot_08.png",
+     "hero/jumpshoot/jumpshoot_09.png",
+     "hero/jumpshoot/jumpshoot_10.png",
+     "hero/jumpshoot/jumpshoot_11.png",
+     "hero/jumpshoot/jumpshoot_12.png",
+     "hero/jumpshoot/jumpshoot_13.png",
+     "hero/jumpshoot/jumpshoot_14.png",
+     "hero/jumpshoot/jumpshoot_15.png"
+    ]
+   },
+   "crouchshoot": {
+    "frames": 8,
+    "fps": 24,
+    "loop": true,
+    "keyframes": 8,
+    "files": [
+     "hero/crouchshoot/crouchshoot_00.png",
+     "hero/crouchshoot/crouchshoot_01.png",
+     "hero/crouchshoot/crouchshoot_02.png",
+     "hero/crouchshoot/crouchshoot_03.png",
+     "hero/crouchshoot/crouchshoot_04.png",
+     "hero/crouchshoot/crouchshoot_05.png",
+     "hero/crouchshoot/crouchshoot_06.png",
+     "hero/crouchshoot/crouchshoot_07.png"
+    ]
+   },
+   "punch": {
+    "frames": 10,
+    "fps": 30,
+    "loop": false,
+    "keyframes": 4,
+    "files": [
+     "hero/punch/punch_00.png",
+     "hero/punch/punch_01.png",
+     "hero/punch/punch_02.png",
+     "hero/punch/punch_03.png",
+     "hero/punch/punch_04.png",
+     "hero/punch/punch_05.png",
+     "hero/punch/punch_06.png",
+     "hero/punch/punch_07.png",
+     "hero/punch/punch_08.png",
+     "hero/punch/punch_09.png"
+    ]
+   },
+   "kick": {
+    "frames": 14,
+    "fps": 30,
+    "loop": false,
+    "keyframes": 4,
+    "files": [
+     "hero/kick/kick_00.png",
+     "hero/kick/kick_01.png",
+     "hero/kick/kick_02.png",
+     "hero/kick/kick_03.png",
+     "hero/kick/kick_04.png",
+     "hero/kick/kick_05.png",
+     "hero/kick/kick_06.png",
+     "hero/kick/kick_07.png",
+     "hero/kick/kick_08.png",
+     "hero/kick/kick_09.png",
+     "hero/kick/kick_10.png",
+     "hero/kick/kick_11.png",
+     "hero/kick/kick_12.png",
+     "hero/kick/kick_13.png"
+    ]
+   },
+   "hurt": {
+    "frames": 10,
+    "fps": 30,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/hurt/hurt_00.png",
+     "hero/hurt/hurt_01.png",
+     "hero/hurt/hurt_02.png",
+     "hero/hurt/hurt_03.png",
+     "hero/hurt/hurt_04.png",
+     "hero/hurt/hurt_05.png",
+     "hero/hurt/hurt_06.png",
+     "hero/hurt/hurt_07.png",
+     "hero/hurt/hurt_08.png",
+     "hero/hurt/hurt_09.png"
+    ]
+   },
+   "knockdown": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/knockdown/knockdown_00.png",
+     "hero/knockdown/knockdown_01.png",
+     "hero/knockdown/knockdown_02.png",
+     "hero/knockdown/knockdown_03.png",
+     "hero/knockdown/knockdown_04.png",
+     "hero/knockdown/knockdown_05.png",
+     "hero/knockdown/knockdown_06.png",
+     "hero/knockdown/knockdown_07.png",
+     "hero/knockdown/knockdown_08.png",
+     "hero/knockdown/knockdown_09.png",
+     "hero/knockdown/knockdown_10.png",
+     "hero/knockdown/knockdown_11.png",
+     "hero/knockdown/knockdown_12.png",
+     "hero/knockdown/knockdown_13.png",
+     "hero/knockdown/knockdown_14.png",
+     "hero/knockdown/knockdown_15.png"
+    ]
+   },
+   "getup": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "hero/getup/getup_00.png",
+     "hero/getup/getup_01.png",
+     "hero/getup/getup_02.png",
+     "hero/getup/getup_03.png",
+     "hero/getup/getup_04.png",
+     "hero/getup/getup_05.png",
+     "hero/getup/getup_06.png",
+     "hero/getup/getup_07.png",
+     "hero/getup/getup_08.png",
+     "hero/getup/getup_09.png",
+     "hero/getup/getup_10.png",
+     "hero/getup/getup_11.png",
+     "hero/getup/getup_12.png",
+     "hero/getup/getup_13.png",
+     "hero/getup/getup_14.png",
+     "hero/getup/getup_15.png"
+    ]
+   }
+  },
+  "zombie": {
+   "walk": {
+    "frames": 16,
+    "fps": 20,
+    "loop": true,
+    "keyframes": 8,
+    "files": [
+     "zombie/walk/walk_00.png",
+     "zombie/walk/walk_01.png",
+     "zombie/walk/walk_02.png",
+     "zombie/walk/walk_03.png",
+     "zombie/walk/walk_04.png",
+     "zombie/walk/walk_05.png",
+     "zombie/walk/walk_06.png",
+     "zombie/walk/walk_07.png",
+     "zombie/walk/walk_08.png",
+     "zombie/walk/walk_09.png",
+     "zombie/walk/walk_10.png",
+     "zombie/walk/walk_11.png",
+     "zombie/walk/walk_12.png",
+     "zombie/walk/walk_13.png",
+     "zombie/walk/walk_14.png",
+     "zombie/walk/walk_15.png"
+    ]
+   },
+   "run": {
+    "frames": 16,
+    "fps": 24,
+    "loop": true,
+    "keyframes": 8,
+    "files": [
+     "zombie/run/run_00.png",
+     "zombie/run/run_01.png",
+     "zombie/run/run_02.png",
+     "zombie/run/run_03.png",
+     "zombie/run/run_04.png",
+     "zombie/run/run_05.png",
+     "zombie/run/run_06.png",
+     "zombie/run/run_07.png",
+     "zombie/run/run_08.png",
+     "zombie/run/run_09.png",
+     "zombie/run/run_10.png",
+     "zombie/run/run_11.png",
+     "zombie/run/run_12.png",
+     "zombie/run/run_13.png",
+     "zombie/run/run_14.png",
+     "zombie/run/run_15.png"
+    ]
+   },
+   "lunge": {
+    "frames": 14,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 4,
+    "files": [
+     "zombie/lunge/lunge_00.png",
+     "zombie/lunge/lunge_01.png",
+     "zombie/lunge/lunge_02.png",
+     "zombie/lunge/lunge_03.png",
+     "zombie/lunge/lunge_04.png",
+     "zombie/lunge/lunge_05.png",
+     "zombie/lunge/lunge_06.png",
+     "zombie/lunge/lunge_07.png",
+     "zombie/lunge/lunge_08.png",
+     "zombie/lunge/lunge_09.png",
+     "zombie/lunge/lunge_10.png",
+     "zombie/lunge/lunge_11.png",
+     "zombie/lunge/lunge_12.png",
+     "zombie/lunge/lunge_13.png"
+    ]
+   },
+   "bite": {
+    "frames": 10,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 4,
+    "files": [
+     "zombie/bite/bite_00.png",
+     "zombie/bite/bite_01.png",
+     "zombie/bite/bite_02.png",
+     "zombie/bite/bite_03.png",
+     "zombie/bite/bite_04.png",
+     "zombie/bite/bite_05.png",
+     "zombie/bite/bite_06.png",
+     "zombie/bite/bite_07.png",
+     "zombie/bite/bite_08.png",
+     "zombie/bite/bite_09.png"
+    ]
+   },
+   "hurt": {
+    "frames": 10,
+    "fps": 30,
+    "loop": false,
+    "keyframes": 4,
+    "files": [
+     "zombie/hurt/hurt_00.png",
+     "zombie/hurt/hurt_01.png",
+     "zombie/hurt/hurt_02.png",
+     "zombie/hurt/hurt_03.png",
+     "zombie/hurt/hurt_04.png",
+     "zombie/hurt/hurt_05.png",
+     "zombie/hurt/hurt_06.png",
+     "zombie/hurt/hurt_07.png",
+     "zombie/hurt/hurt_08.png",
+     "zombie/hurt/hurt_09.png"
+    ]
+   },
+   "dodge": {
+    "frames": 10,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "zombie/dodge/dodge_00.png",
+     "zombie/dodge/dodge_01.png",
+     "zombie/dodge/dodge_02.png",
+     "zombie/dodge/dodge_03.png",
+     "zombie/dodge/dodge_04.png",
+     "zombie/dodge/dodge_05.png",
+     "zombie/dodge/dodge_06.png",
+     "zombie/dodge/dodge_07.png",
+     "zombie/dodge/dodge_08.png",
+     "zombie/dodge/dodge_09.png"
+    ]
+   },
+   "knockdown": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 3,
+    "files": [
+     "zombie/knockdown/knockdown_00.png",
+     "zombie/knockdown/knockdown_01.png",
+     "zombie/knockdown/knockdown_02.png",
+     "zombie/knockdown/knockdown_03.png",
+     "zombie/knockdown/knockdown_04.png",
+     "zombie/knockdown/knockdown_05.png",
+     "zombie/knockdown/knockdown_06.png",
+     "zombie/knockdown/knockdown_07.png",
+     "zombie/knockdown/knockdown_08.png",
+     "zombie/knockdown/knockdown_09.png",
+     "zombie/knockdown/knockdown_10.png",
+     "zombie/knockdown/knockdown_11.png",
+     "zombie/knockdown/knockdown_12.png",
+     "zombie/knockdown/knockdown_13.png",
+     "zombie/knockdown/knockdown_14.png",
+     "zombie/knockdown/knockdown_15.png"
+    ]
+   },
+   "getup": {
+    "frames": 16,
+    "fps": 24,
+    "loop": false,
+    "keyframes": 8,
+    "files": [
+     "zombie/getup/getup_00.png",
+     "zombie/getup/getup_01.png",
+     "zombie/getup/getup_02.png",
+     "zombie/getup/getup_03.png",
+     "zombie/getup/getup_04.png",
+     "zombie/getup/getup_05.png",
+     "zombie/getup/getup_06.png",
+     "zombie/getup/getup_07.png",
+     "zombie/getup/getup_08.png",
+     "zombie/getup/getup_09.png",
+     "zombie/getup/getup_10.png",
+     "zombie/getup/getup_11.png",
+     "zombie/getup/getup_12.png",
+     "zombie/getup/getup_13.png",
+     "zombie/getup/getup_14.png",
+     "zombie/getup/getup_15.png"
+    ]
+   },
+   "death": {
+    "frames": 14,
+    "fps": 18,
+    "loop": false,
+    "keyframes": 7,
+    "files": [
+     "zombie/death/death_00.png",
+     "zombie/death/death_01.png",
+     "zombie/death/death_02.png",
+     "zombie/death/death_03.png",
+     "zombie/death/death_04.png",
+     "zombie/death/death_05.png",
+     "zombie/death/death_06.png",
+     "zombie/death/death_07.png",
+     "zombie/death/death_08.png",
+     "zombie/death/death_09.png",
+     "zombie/death/death_10.png",
+     "zombie/death/death_11.png",
+     "zombie/death/death_12.png",
+     "zombie/death/death_13.png"
+    ]
+   }
+  }
+ }
+}

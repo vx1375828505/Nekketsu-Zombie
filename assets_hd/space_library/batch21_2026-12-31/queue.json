@@ -1,0 +1,354 @@
+[
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "pompadour_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "pompadour_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "pompadour_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "pompadour_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, delinquent hero, short messy dark hair with cropped sides (NOT tall pompadour, no scarf), blue and yellow varsity jacket with red and white collar and cuffs, dark pants, white sneakers, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "fighter_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "fighter_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "fighter_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "fighter_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, white hand wraps, black pants, barefoot, short dark hair, NO headband, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "sprinter_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "sprinter_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "sprinter_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "sprinter_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, athlete in blue and white tracksuit jacket, long blue track pants, white shoes, messy dark hair, NO headband, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "tank_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "tank_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "tank_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "tank_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, huge burly bearded man in grey armor vest over shirt, dark pants, heavy boots, NO hat, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "kid_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "kid_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "kid_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "kid_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, small kid wearing square cardboard box helmet and cardboard armor, plain red cape, yellow shorts, brown sandals, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "bosozoku_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "bosozoku_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "bosozoku_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "bosozoku_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, biker delinquent with purple pompadour hair, long purple-black coat, wooden sword strapped on back, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_fist_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_fist_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_fist_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_fist_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, martial artist in red gi top with both long sleeves, black belt, black pants, barefoot, spiky dark hair with red headband in every pose, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_dash_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_dash_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_dash_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_dash_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, youth with short black hair, teal-blue hoodie with hood down, white shorts, blue shoes, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_guard_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_guard_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_guard_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_guard_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, construction worker in orange reflective vest over shirt, yellow safety helmet (no goggles, no sunglasses), work pants, boots, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_crow_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_crow_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_crow_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_crow_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, woman with long black ponytail, dark purple long coat, wooden sword strapped on back, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_courier_getup_mid2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second get-up in-between, almost standing: left knee still bent low, right leg straightening, one hand pushing off ground, other fist raised, head up grinning, clothes swinging, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_courier_turn_mid3",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, turn completion in-between, pivoting on left toe finishing the turn, body three-quarter front twisting right, head facing right, arms swinging opposite, clothes swinging, determined funny face, empty hands, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_courier_idle_breath2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second idle breathing in-between, deep inhale: chest puffed up, shoulders raised, weight on right leg, left toe tapping, fists at chest, head up, smug funny face, empty hands, feet planted, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ },
+ {
+  "category": "hero",
+  "groupName": "batch21_角色第二中间帧组3",
+  "name": "thunder_courier_awakening_charge2",
+  "orientation": "portrait",
+  "spec": "batch21组3第二中间帧 getup_mid2/turn_mid3/idle_breath2/awakening_charge2",
+  "prompt": "single full-body character, normal proportions, NOT chibi, facing right, side view, courier with brown hair, orange-yellow jacket, teal scarf, delivery backpack, black pants, orange shoes, second awakening charge in-between, crouched low gathering power, both fists pulled back at waist, knees deeply bent, glaring right, hair blown up, yelling face, empty hands, no effects, no aura, whole body with margin, funny exaggerated arcade, solid dark grey background, feet bottom center, no shadow, no text"
+ }
+]

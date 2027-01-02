@@ -1,0 +1,999 @@
+{
+ "batch": "batch28_feedback_fx",
+ "ids": "1-16",
+ "id_from": 1,
+ "id_to": 16,
+ "source": "生图空间4 re-xie-sang-shi-sheng-tu-kong-jian-san-hao id1-16 单图直出(共享搞笑叠加件+接触特效8种x2帧;category=effect,提示词覆盖空间effect前缀的像素/黑底为平滑漫画/#333深灰底;space_id按space_queue入队顺序lo+i推定;export stream为完成序不作id序证据,文件名以空间名batch28_*为准)",
+ "count": 16,
+ "bad": [],
+ "dup_hash": [],
+ "pair_delta": {
+  "starburst": {
+   "subject_w": [
+    1460,
+    1530
+   ],
+   "subject_h": [
+    1452,
+    1530
+   ],
+   "coverage_pct": [
+    29.48,
+    36.34
+   ]
+  },
+  "impact_ring": {
+   "subject_w": [
+    1478,
+    1461
+   ],
+   "subject_h": [
+    1474,
+    1320
+   ],
+   "coverage_pct": [
+    27.87,
+    26.35
+   ]
+  },
+  "sweat_fly": {
+   "subject_w": [
+    1580,
+    1410
+   ],
+   "subject_h": [
+    1578,
+    1371
+   ],
+   "coverage_pct": [
+    32.67,
+    30.28
+   ]
+  },
+  "spiral_eyes": {
+   "subject_w": [
+    1371,
+    1508
+   ],
+   "subject_h": [
+    923,
+    1195
+   ],
+   "coverage_pct": [
+    29.28,
+    48.19
+   ]
+  },
+  "x_eyes": {
+   "subject_w": [
+    1390,
+    1419
+   ],
+   "subject_h": [
+    1256,
+    1329
+   ],
+   "coverage_pct": [
+    47.68,
+    54.43
+   ]
+  },
+  "sfx_frame": {
+   "subject_w": [
+    1448,
+    1534
+   ],
+   "subject_h": [
+    1320,
+    1504
+   ],
+   "coverage_pct": [
+    26.39,
+    28.86
+   ]
+  },
+  "drain_particles": {
+   "subject_w": [
+    1488,
+    1504
+   ],
+   "subject_h": [
+    1426,
+    1487
+   ],
+   "coverage_pct": [
+    27.34,
+    39.71
+   ]
+  },
+  "squash_smoke": {
+   "subject_w": [
+    1331,
+    1600
+   ],
+   "subject_h": [
+    1166,
+    898
+   ],
+   "coverage_pct": [
+    36.93,
+    34.11
+   ]
+  }
+ },
+ "composition": "星爆starburst/冲击圈impact_ring/汗滴飞sweat_fly/蚊香眼spiral_eyes/X眼x_eyes/拟声框sfx_frame(空框无字)/吸血光粒drain_particles/爆炸拍扁烟尘squash_smoke 各2帧=16张方图;帧1 onset紧凑,帧2展开/衰减,成对连续播放",
+ "anchor": "全中心锚点(center_x/center_y与center_offset见files,叠加时对齐角色受击点/头顶/脸部中心);蚊香眼/X眼为眼对叠加件对齐脸部;sfx_frame空心框内由引擎叠拟声字;impact_ring/sfx_frame空心中心已清封闭灰底(enclosed_bg_removed_px);透明版保留原尺寸勿裁切,拼装按alpha_bbox归一化",
+ "visual_qa": "逐格目检 contact_batch28.jpg(4x4,透明版棋盘底),16张全1600x1600方图,四角alpha=0,bad=[] dup_hash=[]。总体:8种一眼可辨,但整体偏像素/魔法特效风而非平滑粗描边搞笑漫画风(effect前缀像素+黑底未被完全override),多格带魔法光晕/星尘;无角色无身体(除x_eyes带黑云团)、拟声框无字。透明版已做封闭底清除:impact_ring/sfx_frame空心中心透明,starburst_1/sweat_fly_1牌匾内深灰底已清(1353698/1607382px),spiral_eyes_1纯黑矩形底已按最大近黑连通域清除(合计1394484px,螺旋线保留);但装饰框线本身仍残留在透明版中,见各格。\n- starburst_1:黄星爆居中可辨,帧1较紧凑;残余:四周一圈细金装饰框线未抠净+像素星尘,叠加时会带框,建议Dot判重生或裁框。\n- starburst_2:大星爆展开旋转感有,帧2大于帧1(1530>1460)连续性成立;残余:背后棕色半调网点影+像素碎屑,边缘有极细框线痕。\n- impact_ring_1:金色冲击圈空心透明成立,圈粗;残余:魔法光晕非搞笑风,四周极细矩形框线痕。\n- impact_ring_2:圈变大变薄(高1320<1474)扩圈衰减成立,空心透明;残余:同框线痕+金色星尘。\n- sweat_fly_1:蓝汗滴簇居中可辨;残余最重:完整深色装饰边框整圈保留在透明版(内底已清),像素风明显,叠加必带框,建议重生。\n- sweat_fly_2:汗滴向外飞散展开,连续性成立(主体变小为飞散衰减);残余:中心是蓝色水花爆炸而非单纯汗滴,像素星尘。\n- spiral_eyes_1:蚊香眼对可辨,黑矩形底已清,无脸;残余:眼周蓝青魔法光晕,眼盘偏小,中心偏移y=-24。\n- spiral_eyes_2:蚊香眼放大(宽1508>1371)成立;残余:明显像素化(螺旋呈锯齿像素),眼周蓝紫光晕成框,非干净眼对。\n- x_eyes_1:X眼对可辨但嵌在黑色云团/岩块+蓝魔法漩涡里,不是可叠脸的干净眼对;残余:整团黑云会遮脸,建议重生或只作眩晕云团用。\n- x_eyes_2:X眼变大成立,同样嵌黑云团+彩色星尘;残余同上,两帧云团形态差异大、连续性弱。\n- sfx_frame_1:拟声框空心无字、中心透明成立,蓝冰晶尖刺框;残余:偏魔法冰晶风非漫画拟声框。\n- sfx_frame_2:框扩张(1534x1504>1448x1320)成立,空心无字;残余:蓝金紫多色星尘,风格与帧1不完全一致。\n- drain_particles_1:绿色漩涡光粒可辨为吸取感;残余:是整团星系漩涡而非离散光粒,像素星尘重。\n- drain_particles_2:漩涡变大变密,与设计向中心汇聚变小相反(coverage27.34->39.71),连续性方向不符;残余同上。\n- squash_smoke_1:奶油白烟团浅色成立,未与深灰底混抠,居中;残余:带金色星尘/水滴碎屑。\n- squash_smoke_2:烟尘横向拍扁摊开成立(高1166->898);残余:左右贴边裁切(edge_touch left+right,主体宽=1600满幅),叠加时两端会被切,建议重生留边。\n结论:16张可作叠加特效素材入库待Dot/Codex定版;优先重生候选:sweat_fly_1(整框)、x_eyes_1/2(黑云遮脸)、squash_smoke_2(贴边)、spiral_eyes_2(像素化)、drain_particles_2(汇聚方向反)。每种仅2帧,加密待后续;真机/游戏内未验。",
+ "pending_codex_dot": [
+  "Dot定版:搞笑夸张度/帧1-帧2连续性(pair_delta)/贴边/黑底或像素风残留/单张重生",
+  "Codex拼装:transparent/16张叠加接入受击/眩晕/吸血/拍扁反馈,中心锚点对齐,拟声框叠字;封闭灰底与羽化边游戏内检查",
+  "真机帧率/实机视觉未验"
+ ],
+ "residual": "只美术不拼装不合main不发版;每种仅2帧,加密中间帧为后续批次",
+ "files": [
+  {
+   "src": "batch28_feedback_fx/starburst_1.webp",
+   "dst": "batch28_feedback_fx/transparent/starburst_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 197404,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 29.48,
+   "alpha_bbox": [
+    70,
+    73,
+    1529,
+    1524
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "starburst_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "starburst",
+   "frame": 1,
+   "raw": "starburst_1.webp",
+   "transparent": "transparent/starburst_1.webp",
+   "raw_bytes": 309004,
+   "transparent_bytes": 197404,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 1353698,
+   "subject_h": 1452,
+   "subject_w": 1460,
+   "center_x": 799,
+   "center_y": 798,
+   "center_offset_x": -1,
+   "center_offset_y": -2,
+   "raw_sha256": "0553b99cae09ebfb3b7a885bb41c328c9b608c625143a36e10ce23e1d6f1b5fd",
+   "transparent_sha256": "1f2d911cd4a7b85795f9b50d336a450bb46f8808882d3f9b16515a730ed3872b",
+   "space_id": 1,
+   "space_name": "batch28_starburst_1"
+  },
+  {
+   "src": "batch28_feedback_fx/starburst_2.webp",
+   "dst": "batch28_feedback_fx/transparent/starburst_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 242226,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 36.34,
+   "alpha_bbox": [
+    35,
+    35,
+    1564,
+    1564
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "starburst_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "starburst",
+   "frame": 2,
+   "raw": "starburst_2.webp",
+   "transparent": "transparent/starburst_2.webp",
+   "raw_bytes": 299904,
+   "transparent_bytes": 242226,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1530,
+   "subject_w": 1530,
+   "center_x": 799,
+   "center_y": 799,
+   "center_offset_x": -1,
+   "center_offset_y": -1,
+   "raw_sha256": "4deaa153193edc648d426d4f4e55cb753963c5a4971abb83b25ab9e095a3d57b",
+   "transparent_sha256": "4805f69769629b5a4017d23533d7f953fcc61d6e6b55b15ea11662f0b753d76e",
+   "space_id": 2,
+   "space_name": "batch28_starburst_2"
+  },
+  {
+   "src": "batch28_feedback_fx/impact_ring_1.webp",
+   "dst": "batch28_feedback_fx/transparent/impact_ring_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 160790,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 27.87,
+   "alpha_bbox": [
+    61,
+    63,
+    1538,
+    1536
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "impact_ring_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "impact_ring",
+   "frame": 1,
+   "raw": "impact_ring_1.webp",
+   "transparent": "transparent/impact_ring_1.webp",
+   "raw_bytes": 233768,
+   "transparent_bytes": 160790,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 213829,
+   "subject_h": 1474,
+   "subject_w": 1478,
+   "center_x": 799,
+   "center_y": 799,
+   "center_offset_x": -1,
+   "center_offset_y": -1,
+   "raw_sha256": "7a3379f3d24c9a95d6b0ee21d2854b6a3288716e13e845f8d834dfcfa1e18d91",
+   "transparent_sha256": "c9a252632bfdea162af0b80d91075e7fb3eda684b1508afa010c95f4ed42f4c4",
+   "space_id": 3,
+   "space_name": "batch28_impact_ring_1"
+  },
+  {
+   "src": "batch28_feedback_fx/impact_ring_2.webp",
+   "dst": "batch28_feedback_fx/transparent/impact_ring_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 221552,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 26.35,
+   "alpha_bbox": [
+    78,
+    155,
+    1538,
+    1474
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "impact_ring_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "impact_ring",
+   "frame": 2,
+   "raw": "impact_ring_2.webp",
+   "transparent": "transparent/impact_ring_2.webp",
+   "raw_bytes": 315296,
+   "transparent_bytes": 221552,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 445807,
+   "subject_h": 1320,
+   "subject_w": 1461,
+   "center_x": 808,
+   "center_y": 814,
+   "center_offset_x": 8,
+   "center_offset_y": 14,
+   "raw_sha256": "0168998fb5213014ec0a8a6e0365628b16e89ddc57ed0e77e25c849b987ebb4e",
+   "transparent_sha256": "e3c94d97fceaec70d6b6e22d60cce537a217f5610f62482c545b6c3daa26b867",
+   "space_id": 4,
+   "space_name": "batch28_impact_ring_2"
+  },
+  {
+   "src": "batch28_feedback_fx/sweat_fly_1.webp",
+   "dst": "batch28_feedback_fx/transparent/sweat_fly_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 173068,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 32.67,
+   "alpha_bbox": [
+    10,
+    11,
+    1589,
+    1588
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "sweat_fly_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "sweat_fly",
+   "frame": 1,
+   "raw": "sweat_fly_1.webp",
+   "transparent": "transparent/sweat_fly_1.webp",
+   "raw_bytes": 274730,
+   "transparent_bytes": 173068,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 1607382,
+   "subject_h": 1578,
+   "subject_w": 1580,
+   "center_x": 799,
+   "center_y": 799,
+   "center_offset_x": -1,
+   "center_offset_y": -1,
+   "raw_sha256": "9e2b3f0310ad26baaba603d2dc95fe6a60287c149ffd523f34fb9dc3e2d227e6",
+   "transparent_sha256": "1b45ed652cad8eed59900c62d6979738d2f96c41d5ce9a467979901cdef5684d",
+   "space_id": 5,
+   "space_name": "batch28_sweat_fly_1"
+  },
+  {
+   "src": "batch28_feedback_fx/sweat_fly_2.webp",
+   "dst": "batch28_feedback_fx/transparent/sweat_fly_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 375838,
+   "bg_median": [
+    54,
+    53,
+    54
+   ],
+   "alpha_coverage_pct": 30.28,
+   "alpha_bbox": [
+    102,
+    113,
+    1511,
+    1483
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "sweat_fly_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "sweat_fly",
+   "frame": 2,
+   "raw": "sweat_fly_2.webp",
+   "transparent": "transparent/sweat_fly_2.webp",
+   "raw_bytes": 421760,
+   "transparent_bytes": 375838,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1371,
+   "subject_w": 1410,
+   "center_x": 806,
+   "center_y": 798,
+   "center_offset_x": 6,
+   "center_offset_y": -2,
+   "raw_sha256": "00e804d3a9c5bf4e1ec09ea4aae18165238d93c33975ea18a0474c48f06712fd",
+   "transparent_sha256": "cccead0cede6feac9d8b40a182064cdb98a75adc6ee3a9dbee1ef340f2b11ebb",
+   "space_id": 6,
+   "space_name": "batch28_sweat_fly_2"
+  },
+  {
+   "src": "batch28_feedback_fx/spiral_eyes_1.webp",
+   "dst": "batch28_feedback_fx/transparent/spiral_eyes_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 192962,
+   "bg_median": [
+    50,
+    50,
+    50
+   ],
+   "alpha_coverage_pct": 29.28,
+   "alpha_bbox": [
+    120,
+    315,
+    1490,
+    1237
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spiral_eyes_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "spiral_eyes",
+   "frame": 1,
+   "raw": "spiral_eyes_1.webp",
+   "transparent": "transparent/spiral_eyes_1.webp",
+   "raw_bytes": 310724,
+   "transparent_bytes": 192962,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 1394484,
+   "subject_h": 923,
+   "subject_w": 1371,
+   "center_x": 805,
+   "center_y": 776,
+   "center_offset_x": 5,
+   "center_offset_y": -24,
+   "raw_sha256": "4aa4fcf8b291ea9a8e1624b6671787e49760ceb656c6bf174714969d8cf2b28e",
+   "transparent_sha256": "127a56a46f2a551027988b58c20aa8d22e62c15be73b1a0dfc39a1f77c3cd646",
+   "space_id": 7,
+   "space_name": "batch28_spiral_eyes_1"
+  },
+  {
+   "src": "batch28_feedback_fx/spiral_eyes_2.webp",
+   "dst": "batch28_feedback_fx/transparent/spiral_eyes_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 244364,
+   "bg_median": [
+    0,
+    0,
+    0
+   ],
+   "alpha_coverage_pct": 48.19,
+   "alpha_bbox": [
+    40,
+    210,
+    1547,
+    1404
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spiral_eyes_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "spiral_eyes",
+   "frame": 2,
+   "raw": "spiral_eyes_2.webp",
+   "transparent": "transparent/spiral_eyes_2.webp",
+   "raw_bytes": 324828,
+   "transparent_bytes": 244364,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1195,
+   "subject_w": 1508,
+   "center_x": 793,
+   "center_y": 807,
+   "center_offset_x": -7,
+   "center_offset_y": 7,
+   "raw_sha256": "e574bc5ddb2ac559b00254d89f2139cd820791752c84e8be0be2010b4430d9dc",
+   "transparent_sha256": "9e5cdd5f9d27f350e5f60c2a4b8016b2c19df60c9ec760c4ec35772d2f91ae02",
+   "space_id": 8,
+   "space_name": "batch28_spiral_eyes_2"
+  },
+  {
+   "src": "batch28_feedback_fx/x_eyes_1.webp",
+   "dst": "batch28_feedback_fx/transparent/x_eyes_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 231786,
+   "bg_median": [
+    0,
+    0,
+    0
+   ],
+   "alpha_coverage_pct": 47.68,
+   "alpha_bbox": [
+    117,
+    179,
+    1506,
+    1434
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "x_eyes_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "x_eyes",
+   "frame": 1,
+   "raw": "x_eyes_1.webp",
+   "transparent": "transparent/x_eyes_1.webp",
+   "raw_bytes": 344328,
+   "transparent_bytes": 231786,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1256,
+   "subject_w": 1390,
+   "center_x": 811,
+   "center_y": 806,
+   "center_offset_x": 11,
+   "center_offset_y": 6,
+   "raw_sha256": "6adee8d5df8b6e9637c5a159dafd3541ad51d4a651a847e087cc8ff56684dfe8",
+   "transparent_sha256": "2be3f4ba6296f2de5652679ac74681661304a5b5e4f9746a71f2876aa9f9d4db",
+   "space_id": 9,
+   "space_name": "batch28_x_eyes_1"
+  },
+  {
+   "src": "batch28_feedback_fx/x_eyes_2.webp",
+   "dst": "batch28_feedback_fx/transparent/x_eyes_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 185316,
+   "bg_median": [
+    0,
+    0,
+    0
+   ],
+   "alpha_coverage_pct": 54.43,
+   "alpha_bbox": [
+    96,
+    129,
+    1514,
+    1457
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "x_eyes_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "x_eyes",
+   "frame": 2,
+   "raw": "x_eyes_2.webp",
+   "transparent": "transparent/x_eyes_2.webp",
+   "raw_bytes": 278920,
+   "transparent_bytes": 185316,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1329,
+   "subject_w": 1419,
+   "center_x": 805,
+   "center_y": 793,
+   "center_offset_x": 5,
+   "center_offset_y": -7,
+   "raw_sha256": "9d79c5c0255458563f51636b2146cbb198f02909ca3fbd73b5f99a9e56567e85",
+   "transparent_sha256": "54042a7c641824f05273036de7d03bdadc6bdc7c27f5150e83f4212be74b2fb3",
+   "space_id": 10,
+   "space_name": "batch28_x_eyes_2"
+  },
+  {
+   "src": "batch28_feedback_fx/sfx_frame_1.webp",
+   "dst": "batch28_feedback_fx/transparent/sfx_frame_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 258654,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 26.39,
+   "alpha_bbox": [
+    76,
+    135,
+    1523,
+    1454
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "sfx_frame_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "sfx_frame",
+   "frame": 1,
+   "raw": "sfx_frame_1.webp",
+   "transparent": "transparent/sfx_frame_1.webp",
+   "raw_bytes": 328584,
+   "transparent_bytes": 258654,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 359894,
+   "subject_h": 1320,
+   "subject_w": 1448,
+   "center_x": 799,
+   "center_y": 794,
+   "center_offset_x": -1,
+   "center_offset_y": -6,
+   "raw_sha256": "23ef6a0026f96590ce5f8c4759e1abcb212094688c32a9fe2a6038214ad406b1",
+   "transparent_sha256": "5e6aa3687551216a7661df0e2355a0dd36bf2c51e982f56f0d5ded3411b547f4",
+   "space_id": 11,
+   "space_name": "batch28_sfx_frame_1"
+  },
+  {
+   "src": "batch28_feedback_fx/sfx_frame_2.webp",
+   "dst": "batch28_feedback_fx/transparent/sfx_frame_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 343036,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 28.86,
+   "alpha_bbox": [
+    29,
+    36,
+    1562,
+    1539
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "sfx_frame_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "sfx_frame",
+   "frame": 2,
+   "raw": "sfx_frame_2.webp",
+   "transparent": "transparent/sfx_frame_2.webp",
+   "raw_bytes": 402304,
+   "transparent_bytes": 343036,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 382538,
+   "subject_h": 1504,
+   "subject_w": 1534,
+   "center_x": 795,
+   "center_y": 787,
+   "center_offset_x": -5,
+   "center_offset_y": -13,
+   "raw_sha256": "9d5d2fefb00cb39a3f351971f1c47e18c0c33aa92c30fa952d4bb984567bf685",
+   "transparent_sha256": "0dad005fc7b8ebf8039920c19688deecf4664beaafcce8f40a3710660b3e7147",
+   "space_id": 12,
+   "space_name": "batch28_sfx_frame_2"
+  },
+  {
+   "src": "batch28_feedback_fx/drain_particles_1.webp",
+   "dst": "batch28_feedback_fx/transparent/drain_particles_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 303410,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 27.34,
+   "alpha_bbox": [
+    62,
+    73,
+    1549,
+    1498
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "drain_particles_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "drain_particles",
+   "frame": 1,
+   "raw": "drain_particles_1.webp",
+   "transparent": "transparent/drain_particles_1.webp",
+   "raw_bytes": 340790,
+   "transparent_bytes": 303410,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1426,
+   "subject_w": 1488,
+   "center_x": 805,
+   "center_y": 785,
+   "center_offset_x": 5,
+   "center_offset_y": -15,
+   "raw_sha256": "f4a88082d2fa2a7dc4cbd865096c8f17cfe43b44ee3acd56a2c3fa8349ceab80",
+   "transparent_sha256": "fba6b4ca34f4bd768f5d7ab9214e5e31ef7417d721d7dcb14d8301b4dfcedffc",
+   "space_id": 13,
+   "space_name": "batch28_drain_particles_1"
+  },
+  {
+   "src": "batch28_feedback_fx/drain_particles_2.webp",
+   "dst": "batch28_feedback_fx/transparent/drain_particles_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 434824,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 39.71,
+   "alpha_bbox": [
+    45,
+    59,
+    1548,
+    1545
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "drain_particles_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "drain_particles",
+   "frame": 2,
+   "raw": "drain_particles_2.webp",
+   "transparent": "transparent/drain_particles_2.webp",
+   "raw_bytes": 482508,
+   "transparent_bytes": 434824,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1487,
+   "subject_w": 1504,
+   "center_x": 796,
+   "center_y": 802,
+   "center_offset_x": -4,
+   "center_offset_y": 2,
+   "raw_sha256": "6a0d2b30d109e73564c1b3cd7a4bdddf90639743adc8c9f3813d90bfc869bf6f",
+   "transparent_sha256": "3069035e21956769a6eb8cc904f0955fae8de4938038d3df0842fc3ae612718a",
+   "space_id": 14,
+   "space_name": "batch28_drain_particles_2"
+  },
+  {
+   "src": "batch28_feedback_fx/squash_smoke_1.webp",
+   "dst": "batch28_feedback_fx/transparent/squash_smoke_1.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 181310,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 36.93,
+   "alpha_bbox": [
+    154,
+    233,
+    1484,
+    1398
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "squash_smoke_1",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "squash_smoke",
+   "frame": 1,
+   "raw": "squash_smoke_1.webp",
+   "transparent": "transparent/squash_smoke_1.webp",
+   "raw_bytes": 232416,
+   "transparent_bytes": 181310,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 1166,
+   "subject_w": 1331,
+   "center_x": 819,
+   "center_y": 815,
+   "center_offset_x": 19,
+   "center_offset_y": 15,
+   "raw_sha256": "d5cf3ba71aeb6fb9f86cb4040002b05db1b45245d4c42c9b6a22b0a41cfbd96e",
+   "transparent_sha256": "3a8c2b31fe8ecb1346c4f6da4af34e7378239300949b64dfecc38855719c550f",
+   "space_id": 15,
+   "space_name": "batch28_squash_smoke_1"
+  },
+  {
+   "src": "batch28_feedback_fx/squash_smoke_2.webp",
+   "dst": "batch28_feedback_fx/transparent/squash_smoke_2.webp",
+   "size": [
+    1600,
+    1600
+   ],
+   "mode": "RGBA",
+   "bytes": 227544,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 34.11,
+   "alpha_bbox": [
+    0,
+    352,
+    1599,
+    1249
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "squash_smoke_2",
+   "category": "effect",
+   "orientation": "square",
+   "fx": "squash_smoke",
+   "frame": 2,
+   "raw": "squash_smoke_2.webp",
+   "transparent": "transparent/squash_smoke_2.webp",
+   "raw_bytes": 333654,
+   "transparent_bytes": 227544,
+   "edge_touch": {
+    "left": true,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "enclosed_bg_removed_px": 0,
+   "subject_h": 898,
+   "subject_w": 1600,
+   "center_x": 799,
+   "center_y": 800,
+   "center_offset_x": -1,
+   "center_offset_y": 0,
+   "raw_sha256": "facc6719ee8c4e7845ca46550cff7c92ba6c7ad20c7051c5114b51d91a027446",
+   "transparent_sha256": "f2e1119582756d6bbb69b22232d974abb8a46985fa4ab98d22346573c0bdbf04",
+   "space_id": 16,
+   "space_name": "batch28_squash_smoke_2"
+  }
+ ]
+}

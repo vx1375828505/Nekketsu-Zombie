@@ -1,0 +1,162 @@
+[
+ {
+  "name": "bomber_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;bomber run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: hunched green zombie with a huge glowing red cracked spherical belly, torn brown rag vest and torn brown pants, bare feet, sunken eyes, open snarling mouth, run pose sprinting toward the left at full speed, body leaning far forward, huge red belly bouncing and wobbling wildly, arms windmilling, legs in a wide running stride one foot off the ground, tongue flapping, comically desperate face, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "bomber_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;bomber knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: hunched green zombie with a huge glowing red cracked spherical belly, torn brown rag vest and torn brown pants, bare feet, sunken eyes, open snarling mouth, knockdown pose knocked flat onto his back, huge red belly pointing up and wobbling like jelly, arms and legs sprawled and kicking in the air, cartoon yellow stars circling his head, dizzy spiral eyes, tongue out, struggling to roll back up, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "spitter_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;spitter run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: gaunt green zombie with a glowing translucent green throat sac under the chin, torn black long coat, dark torn pants, worn brown boots, long clawed fingers, NOT brown rags, NOT bare feet, run pose sprinting toward the left, black long coat flapping behind, green throat sac bouncing under his chin, long arms pumping, legs in a wide running stride, cheeks puffed holding acid in, eyes bulging, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "spitter_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;spitter knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: gaunt green zombie with a glowing translucent green throat sac under the chin, torn black long coat, dark torn pants, worn brown boots, long clawed fingers, NOT brown rags, NOT bare feet, knockdown pose knocked flat onto his back, black long coat spread under him, green throat sac deflated and wobbling, one small glowing green acid blob splashed beside his head, arms sprawled, cartoon yellow stars circling his head, dizzy spiral eyes, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "armored_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;armored run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: bulky green zombie in riveted steel helmet, riveted steel chest plate, shoulder pads and gauntlets, olive military pants, heavy brown boots, NOT brown rag pants, run pose charging toward the left like a runaway tank, riveted steel helmet tilted, shoulder pads bouncing, steel gauntlet fists pumping, heavy boots in a wide stomping running stride, roaring face, unstoppable momentum, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "armored_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;armored knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: bulky green zombie in riveted steel helmet, riveted steel chest plate, shoulder pads and gauntlets, olive military pants, heavy brown boots, NOT brown rag pants, knockdown pose knocked flat onto his back in riveted steel armor like an overturned turtle, arms and legs waving helplessly in the air, riveted steel helmet tilted over his eyes, cartoon yellow stars ringing the helmet, dizzy spiral eyes, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "screamer_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;screamer run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: skinny pale-green zombie with an oversized wide-open screaming mouth, torn dirty grey shirt, torn black pants, bare feet, bulging eyes, NOT a white robe, run pose sprinting toward the left on tiptoe, oversized mouth wide open screaming while running, small sound-wave rings trailing from his mouth, long arms flailing, knees high in an exaggerated running stride, hair blown back, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "screamer_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;screamer knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: skinny pale-green zombie with an oversized wide-open screaming mouth, torn dirty grey shirt, torn black pants, bare feet, bulging eyes, NOT a white robe, knockdown pose knocked flat onto his back, oversized mouth hanging wide open with one tiny squeak puff escaping, arms and legs sprawled, cartoon yellow stars circling his head, dizzy spiral eyes, torn grey shirt and black pants, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "leaper_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;leaper run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: wiry bright-green zombie with very long arms and long clawed fingers, torn brown shorts, bare feet, hunched knuckle-walking build, wild dark hair, run pose galloping toward the left on all fours like a beast, very long arms reaching far forward knuckles down, legs driving behind, hips high, wild dark hair streaming, grinning mouth open, fast and feral, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "leaper_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;leaper knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: wiry bright-green zombie with very long arms and long clawed fingers, torn brown shorts, bare feet, hunched knuckle-walking build, wild dark hair, knockdown pose knocked flat onto his back, both very long arms sprawled wide with long clawed fingers curled up, legs bent frog-like kicking, wild dark hair spread around his head on the left, cartoon yellow stars circling, dizzy spiral eyes, tongue out, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "vampire_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;vampire run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: pale-green vampire zombie with slicked-back black hair, pointed ears, visible fangs, black suit, long tattered deep-red cape, run pose sprinting elegantly toward the left, long tattered deep-red cape streaming far behind to the right, slicked-back black hair staying perfect, one clawed hand raised theatrically, legs in a dramatic fencing running stride, smug fanged grin, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "vampire_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;vampire knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: pale-green vampire zombie with slicked-back black hair, pointed ears, visible fangs, black suit, long tattered deep-red cape, knockdown pose knocked flat onto his back, long tattered deep-red cape spread under him like a carpet, slicked-back black hair messed up and spread around his head on the left, arms sprawled, cartoon yellow stars circling, dizzy spiral eyes, tongue out beside one fang, black suit, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "giant_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;giant run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: enormous hugely muscular bright-green zombie, small head on massive shoulders, torn dark shorts, bare feet, huge fists, NO vest, NOT long pants, run pose lumbering sprint toward the left, massive arms swinging like wrecking balls, huge fists pumping, enormous legs in a wide running stride, small head glaring forward, ground-shaking momentum, comically strained face, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "giant_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;giant knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: enormous hugely muscular bright-green zombie, small head on massive shoulders, torn dark shorts, bare feet, huge fists, NO vest, NOT long pants, knockdown pose knocked flat onto his back like a felled mountain, massive arms sprawled with huge fists open, huge legs sprawled and kicking weakly, small head lolled to the left with cartoon yellow stars circling it, dizzy spiral eyes, torn dark shorts, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "butcher_run",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;butcher run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: bulky green zombie butcher in a blood-stained white apron over a dark shirt, dark pants, black boots, holding one big meat cleaver, run pose charging toward the left waddling at full speed, big meat cleaver raised high in one hand, blood-stained white apron flapping, free arm pumping, legs in a wide running stride, yelling grumpy face, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "butcher_knockdown",
+  "category": "enemy",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;butcher knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: bulky green zombie butcher in a blood-stained white apron over a dark shirt, dark pants, black boots, holding one big meat cleaver, knockdown pose knocked flat onto his back, big blood-stained white apron spread over his belly, big meat cleaver dropped flat beside his limp hand still within frame, arms and legs sprawled, cartoon yellow stars circling his head, dizzy spiral eyes, tongue out, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "street_boss_run",
+  "category": "boss",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;street_boss run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: muscular green zombie street boss with a tall purple pompadour, black leather long coat, gold dollar-sign chain necklace, purple belt with hanging chain, black pants, black boots, holding a spiked baseball bat, NOT purple coat, NOT purple pants, NOT sneakers, run pose sprinting toward the left with swagger, black leather long coat flaring behind, gold dollar-sign chain bouncing, spiked baseball bat carried over one shoulder, tall purple pompadour bouncing, legs in a wide running stride, cocky yelling face, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "street_boss_knockdown",
+  "category": "boss",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;street_boss knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: muscular green zombie street boss with a tall purple pompadour, black leather long coat, gold dollar-sign chain necklace, purple belt with hanging chain, black pants, black boots, holding a spiked baseball bat, NOT purple coat, NOT purple pants, NOT sneakers, knockdown pose knocked flat onto his back, black leather long coat spread under him, spiked baseball bat dropped beside him, tall purple pompadour squashed flat, gold dollar-sign chain tangled, arms and legs sprawled, cartoon yellow stars circling his head, dizzy spiral eyes, tongue out, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "final_boss_run",
+  "category": "boss",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "portrait",
+  "spec": "batch18敌人/Boss加密单图;final_boss run;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: pale final-boss zombie lord with long flowing white hair, pointed ears, ornate black red and gold armor, long tattered deep-red cape, clawed gauntlets, run pose charging toward the left at terrifying speed, long white hair and tattered deep-red cape streaming far behind to the right, clawed gauntlets pumping, armored legs in a wide running stride, cold furious glare, fangs bared, feet anchor at bottom center of the image, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ },
+ {
+  "name": "final_boss_knockdown",
+  "category": "boss",
+  "group": "batch18_敌人run_knockdown",
+  "orientation": "landscape",
+  "spec": "batch18敌人/Boss加密单图;final_boss knockdown;形象锁batch15/16文字正典;与walk/attack/hurt/death合齐加密",
+  "prompt": "identity lock, same character as batch15/batch16: pale final-boss zombie lord with long flowing white hair, pointed ears, ornate black red and gold armor, long tattered deep-red cape, clawed gauntlets, knockdown pose knocked flat onto his back, long white hair spread around his head on the left, tattered deep-red cape spread under the ornate black red and gold armor like a carpet, clawed gauntlets sprawled limp, cartoon yellow stars circling his head, dizzy spiral eyes, shocked furious face, lying along the bottom of the image with head on the LEFT side and feet on the right, body anchor at bottom center, single character only, one sprite not a sheet, full body, normal adult proportions, NOT chibi, NOT Q-version, facing left in side profile, whole body fully inside frame with generous margin on all sides, nothing touching or cropped by any edge, solid flat dark grey background (#333333), no shadow, no ground, no text, no watermark, funny exaggerated over-the-top arcade expression and pose, high-detail crisp game sprite, original single-image resolution, no blur"
+ }
+]

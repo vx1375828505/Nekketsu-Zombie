@@ -1,0 +1,1026 @@
+{
+ "batch": "batch15_2026-12-31",
+ "source": "生图空间 id606-629 单图直出高清重生(替代batch12网格切分低清版)",
+ "count": 24,
+ "composition": "enemy 8变种(bomber/spitter/armored/screamer/leaper/vampire/giant/butcher)各walk/attack 16张 + boss street_boss/final_boss各walk/attack/hurt/death 8张",
+ "anchor": "脚底/图底中心(death身体沿图底中心横躺,头朝左);透明版保留原尺寸勿裁切;实测bbox底边浮动见visual_qa,拼装按bbox归一化",
+ "batch4_alignment": "enemy每变种与batch4_2026-12-28/zombie/已有hurt+death(8变种16张)合齐为walk/attack/hurt/death四姿势,其中walk/attack为本批高清单图版;boss hurt/death本批一并高清重生,不依赖batch12切分版。注意vampire以batch12红披风黑西装为锁定形象,batch4 hurt/death偏棕色外套,接续一致性待Dot定版",
+ "visual_qa": "逐格目检(contact_batch15.jpg,4列x6行,队列序):24张全部朝左(death头朝左横躺)、正常比例非Q版、无坏图、标志物基本对版(bomber红裂纹大肚/spitter绿喉囊/armored铆钉钢盔胸甲/screamer大嘴+音波环/leaper长臂长爪/vampire黑发尖耳红披风黑西装/giant巨肌/butcher血围裙大砍刀/street_boss紫飞机头金美元链钉棒/final_boss白长发黑红金甲红披风爪甲)。残余如实记:①贴边:bomber_attack/leaper_attack(速度弧)/vampire_walk(披风)/final_boss_walk(披风)alpha_bbox x_max=1151贴右缘,final_boss_attack左右双贴(0..1151,红色斩击弧疑似被裁);其余四边不贴边。②形象漂移:spitter_walk黑长外套变棕色破布、无靴赤脚、喉囊过大遮下巴且头上仰(attack版喉囊较小);screamer两张灰衫黑裤变白色长袍式;armored裤变棕色破裤(非橄榄军裤);giant深色短裤变棕色长破裤、walk多破背心;butcher_attack砍刀单手举(非双手)、围裙偏小;vampire_attack带绿色火花特效非纯爪击;street_boss四张黑皮长外套全漂移成紫色外套+紫裤+紫运动鞋(非黑裤黑靴),hurt钉棒掉落在地(非手中下垂)、无星星环绕,death身体在画面中部偏下未贴图底锚线;final_boss_attack红色能量球/斩击弧、hurt单膝跪地头后仰。③尺度/锚点不一致:leaper_attack主体明显偏小(alpha覆盖17.2% vs walk41.0%),两张death主体在横图内偏小;各张alpha_bbox底边y在1614-2001间浮动(leaper_attack腾空为设计),脚底并非统一贴图底,Codex拼装须按bbox归一化锚点。④抠图残余:多张带青色描边光晕(giant/leaper/screamer/armored明显,系原图轮廓光+羽化保留);leaper_walk两腿间、street_boss_hurt两腿间有封闭深灰底残块(连通域抠图只删与边缘连通背景)。待Dot定版:接受/单张重生,尤其street_boss紫装与spitter_walk。",
+ "pending_codex_dot": [
+  "Dot定版:street_boss紫装/spitter_walk/screamer白袍等漂移接受或单张重生;vampire与batch4 hurt/death形象接续",
+  "Codex拼装:切换敌人/Boss引用自batch12切分版到本批高清版(旧版保留不删);按alpha_bbox归一化尺度与脚底锚点(leaper_attack/death偏小);贴边5张注意裁切;青边光晕与封闭灰底残块游戏内检查",
+  "真机帧率/实机视觉未验;敌人中间帧加密未做"
+ ],
+ "inventory_remaining": "盘点(落地盘点-2026-12-31)敌人/Boss项:24张高清重生本批已交付,加密仍差约200-400张(walk/attack等中间帧,每敌人完整约9动作多帧);热血完整能玩总差约600-900张、终版几百真帧差约1500-1900张,本批只清高清重生24张这一项",
+ "residual": "只美术不拼装不合main不发版;中间帧加密为后续批次",
+ "files": [
+  {
+   "src": "batch15_2026-12-31/enemy/bomber_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/bomber_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 214446,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 42.13,
+   "alpha_bbox": [
+    69,
+    142,
+    1094,
+    1911
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_walk",
+   "category": "enemy",
+   "raw": "enemy/bomber_walk.webp",
+   "transparent": "transparent/enemy/bomber_walk.webp",
+   "raw_bytes": 300982,
+   "transparent_bytes": 214446,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "faf8f038d51bea0b4d9e164beb4b613b1388e996de3127489d58692314d909f2",
+   "transparent_sha256": "2b1d1fe5de3c4ac9eb0c388e11c88a33c879043d0f3aac499b9b1bbdabd8aab3"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/bomber_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/bomber_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 287638,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 47.35,
+   "alpha_bbox": [
+    41,
+    204,
+    1151,
+    1887
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "bomber_attack",
+   "category": "enemy",
+   "raw": "enemy/bomber_attack.webp",
+   "transparent": "transparent/enemy/bomber_attack.webp",
+   "raw_bytes": 429874,
+   "transparent_bytes": 287638,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "raw_sha256": "55460177a4126de9675af95aa916d8b9f30a1c799367b54e999c0571afbcce0f",
+   "transparent_sha256": "f57f917167d0c9b24246c341f6dc9f3b3f14c10b37b2bd1d8a6efac14eaced56"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/spitter_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/spitter_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 210704,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 30.17,
+   "alpha_bbox": [
+    257,
+    91,
+    907,
+    1967
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_walk",
+   "category": "enemy",
+   "raw": "enemy/spitter_walk.webp",
+   "transparent": "transparent/enemy/spitter_walk.webp",
+   "raw_bytes": 300346,
+   "transparent_bytes": 210704,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "0d77fa3aaf9de85f69a5b7cc059a274bf78801fe01ba239c314038865448b5c2",
+   "transparent_sha256": "2c12b702695b72c393a5fe859022bea5fd99101164cd2c7356600b87108fa0c9"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/spitter_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/spitter_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 216896,
+   "bg_median": [
+    51,
+    51,
+    51
+   ],
+   "alpha_coverage_pct": 32.95,
+   "alpha_bbox": [
+    31,
+    182,
+    1129,
+    1921
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "spitter_attack",
+   "category": "enemy",
+   "raw": "enemy/spitter_attack.webp",
+   "transparent": "transparent/enemy/spitter_attack.webp",
+   "raw_bytes": 297272,
+   "transparent_bytes": 216896,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "82d5e5cecf47ba6ae6a784689bfb8ce739897736ddd676cd6dd5cdd598e22a9e",
+   "transparent_sha256": "fe67b1b0187de55a285578c5c9257e95828500c983d3c51cd005a3aab9fc4d20"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/armored_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/armored_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 248234,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 43.55,
+   "alpha_bbox": [
+    74,
+    159,
+    1097,
+    1906
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_walk",
+   "category": "enemy",
+   "raw": "enemy/armored_walk.webp",
+   "transparent": "transparent/enemy/armored_walk.webp",
+   "raw_bytes": 378242,
+   "transparent_bytes": 248234,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "0faac2c2776caca466b626bf6d6a5af96392324fdd73f466e548b7ea5de79708",
+   "transparent_sha256": "e75eb9b56cf03cf0ffcce803d12198b75d7c384f70eba4efb753d512e90e8272"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/armored_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/armored_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 238072,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 35.62,
+   "alpha_bbox": [
+    16,
+    416,
+    1135,
+    1750
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "armored_attack",
+   "category": "enemy",
+   "raw": "enemy/armored_attack.webp",
+   "transparent": "transparent/enemy/armored_attack.webp",
+   "raw_bytes": 345816,
+   "transparent_bytes": 238072,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "e9e208827d3984c0640cf66b52d1b07fb6c5655a301af890efa050074167402b",
+   "transparent_sha256": "8904e46ee2b6420f32307c50c1133b9c834f4f305ff9e1cdee299e5514c51887"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/screamer_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/screamer_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 268942,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 37.5,
+   "alpha_bbox": [
+    134,
+    94,
+    1099,
+    1951
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_walk",
+   "category": "enemy",
+   "raw": "enemy/screamer_walk.webp",
+   "transparent": "transparent/enemy/screamer_walk.webp",
+   "raw_bytes": 378492,
+   "transparent_bytes": 268942,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "5088667a671d2d43dee75536cc4387753012926dd57397c2472ca99fd19b962d",
+   "transparent_sha256": "d2323b30fb1714b1132a915f9210344c178d72e853d21ffa8c2f5fe33299f3c3"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/screamer_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/screamer_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 229778,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 33.93,
+   "alpha_bbox": [
+    54,
+    213,
+    1092,
+    1922
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "screamer_attack",
+   "category": "enemy",
+   "raw": "enemy/screamer_attack.webp",
+   "transparent": "transparent/enemy/screamer_attack.webp",
+   "raw_bytes": 310892,
+   "transparent_bytes": 229778,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "8f05b4ca5350433eba240387f273417f8a1fe1e9311fd77ec7159eba0447ea28",
+   "transparent_sha256": "b56882498fec0e1db80b0544ffc9ac05d1762e854324fe5709f78ce83b500e6e"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/leaper_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/leaper_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 244790,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 40.96,
+   "alpha_bbox": [
+    35,
+    343,
+    1131,
+    1763
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_walk",
+   "category": "enemy",
+   "raw": "enemy/leaper_walk.webp",
+   "transparent": "transparent/enemy/leaper_walk.webp",
+   "raw_bytes": 347960,
+   "transparent_bytes": 244790,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "53cc8a0ec19200a5598e4977b4521111abe65d9b4b2fe24546a4f46b067d89bc",
+   "transparent_sha256": "922121b3dafe79a9cb295d516bbb6f45d52d0ed103c66a1ac22a5271dd8fff5e"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/leaper_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/leaper_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 162992,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 17.23,
+   "alpha_bbox": [
+    14,
+    462,
+    1151,
+    1614
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "leaper_attack",
+   "category": "enemy",
+   "raw": "enemy/leaper_attack.webp",
+   "transparent": "transparent/enemy/leaper_attack.webp",
+   "raw_bytes": 228212,
+   "transparent_bytes": 162992,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "raw_sha256": "ebf5694b5a35f8064bb8d3453a86e7e2eb6913b25b634bef8691c09b7ec275c4",
+   "transparent_sha256": "c2832837ca406521393a27d91b53dde2b168a0670f67b78b81c16edd96b9fc13"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/vampire_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/vampire_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 168866,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 32.32,
+   "alpha_bbox": [
+    69,
+    252,
+    1151,
+    1842
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_walk",
+   "category": "enemy",
+   "raw": "enemy/vampire_walk.webp",
+   "transparent": "transparent/enemy/vampire_walk.webp",
+   "raw_bytes": 229018,
+   "transparent_bytes": 168866,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "raw_sha256": "ef24d8f6900bbeadc2cdadfd0e56ed93a30b0cf3c92f5ec47da61cddc6d744ba",
+   "transparent_sha256": "74e5e4a70892fc6fb067d5058daf2578b96c95d8d3da2d6e6238af030f9ce38f"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/vampire_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/vampire_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 184148,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 33.25,
+   "alpha_bbox": [
+    18,
+    440,
+    1134,
+    1693
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "vampire_attack",
+   "category": "enemy",
+   "raw": "enemy/vampire_attack.webp",
+   "transparent": "transparent/enemy/vampire_attack.webp",
+   "raw_bytes": 256050,
+   "transparent_bytes": 184148,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "07ed057cc4ef0922bdb77a1fde95d24fc2bbadeb1fa26bbe367d864cdee35b83",
+   "transparent_sha256": "74aacf567d6e38c6c7e47a84e859dd8e55f19af23698430fdf88adab602b86bd"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/giant_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/giant_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 287594,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 55.09,
+   "alpha_bbox": [
+    13,
+    186,
+    1135,
+    1905
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_walk",
+   "category": "enemy",
+   "raw": "enemy/giant_walk.webp",
+   "transparent": "transparent/enemy/giant_walk.webp",
+   "raw_bytes": 415138,
+   "transparent_bytes": 287594,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "9b37ae8a5e1b1c281ae0cd48f8b0c7bb4825d877f2a0d8c4749f089f4507db33",
+   "transparent_sha256": "629d97a7b4aab073fd8657d8c3cadbcbf147a56f62c3c4a12bfe26b6439c1cbb"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/giant_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/giant_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 199064,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 43.44,
+   "alpha_bbox": [
+    47,
+    47,
+    1114,
+    2001
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "giant_attack",
+   "category": "enemy",
+   "raw": "enemy/giant_attack.webp",
+   "transparent": "transparent/enemy/giant_attack.webp",
+   "raw_bytes": 282414,
+   "transparent_bytes": 199064,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "563a577b4351fd7f4c82de437840ddb8b61458fb90b2871a04af6af209d9ca33",
+   "transparent_sha256": "481e6f221e0e3b3056446b3b850c35b06bb19de61ae82d04111049029f10fd81"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/butcher_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/butcher_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 259120,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 45.64,
+   "alpha_bbox": [
+    29,
+    181,
+    1112,
+    1893
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_walk",
+   "category": "enemy",
+   "raw": "enemy/butcher_walk.webp",
+   "transparent": "transparent/enemy/butcher_walk.webp",
+   "raw_bytes": 371454,
+   "transparent_bytes": 259120,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "155f40655d7b0c72a265a457e1893465de3b917567507634420f53c5dac09c93",
+   "transparent_sha256": "760f53e8d4067e190f60ef22843edee9cd69a1a5bd757a5de2022669c01dc4e0"
+  },
+  {
+   "src": "batch15_2026-12-31/enemy/butcher_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/enemy/butcher_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 256968,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 38.01,
+   "alpha_bbox": [
+    25,
+    170,
+    1135,
+    1908
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "butcher_attack",
+   "category": "enemy",
+   "raw": "enemy/butcher_attack.webp",
+   "transparent": "transparent/enemy/butcher_attack.webp",
+   "raw_bytes": 356748,
+   "transparent_bytes": 256968,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "604143468cdda12a4bd17ace5cf3548dd78ebe9a672d1440e78eedd2c577cb8d",
+   "transparent_sha256": "c646d050c8fb1ca790fc54d2ab3b20cf648075fee3c3fa6bfaf144df64bf8662"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/street_boss_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/street_boss_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 241264,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 37.43,
+   "alpha_bbox": [
+    85,
+    95,
+    1093,
+    1951
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_walk",
+   "category": "boss",
+   "raw": "boss/street_boss_walk.webp",
+   "transparent": "transparent/boss/street_boss_walk.webp",
+   "raw_bytes": 353260,
+   "transparent_bytes": 241264,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "94c0773f027e28aa56013af22ac19d4398e868b2fda7885c70f7ac0bb2afb0c0",
+   "transparent_sha256": "515fc768d0155a9c4357e3a82608f6c243c50dd3042a09cbfb2ef1d7777f55eb"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/street_boss_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/street_boss_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 264542,
+   "bg_median": [
+    52,
+    52,
+    52
+   ],
+   "alpha_coverage_pct": 31.74,
+   "alpha_bbox": [
+    20,
+    180,
+    1125,
+    1855
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_attack",
+   "category": "boss",
+   "raw": "boss/street_boss_attack.webp",
+   "transparent": "transparent/boss/street_boss_attack.webp",
+   "raw_bytes": 351710,
+   "transparent_bytes": 264542,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "e13b76b45955dc0f42a536b0dead3dfcad489eec2579cbac29e495fd8eb7a0b4",
+   "transparent_sha256": "c009df8ff84f725852485bf7fc145c162fc9690667e7773df292fb5b7fe82672"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/street_boss_hurt.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/street_boss_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 255660,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 41.8,
+   "alpha_bbox": [
+    9,
+    201,
+    1141,
+    1900
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_hurt",
+   "category": "boss",
+   "raw": "boss/street_boss_hurt.webp",
+   "transparent": "transparent/boss/street_boss_hurt.webp",
+   "raw_bytes": 353186,
+   "transparent_bytes": 255660,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "c2bdc3a8f303a18c47e43fba78d7e825da6ff6568961d193c022de51ca33e4a8",
+   "transparent_sha256": "4fb762513758370e5ee0a43f2f38fb608fb5830ba69abcf3537f8fb6d8cb1fe2"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/street_boss_death.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/street_boss_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 201510,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 31.61,
+   "alpha_bbox": [
+    29,
+    301,
+    1957,
+    993
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "street_boss_death",
+   "category": "boss",
+   "raw": "boss/street_boss_death.webp",
+   "transparent": "transparent/boss/street_boss_death.webp",
+   "raw_bytes": 398280,
+   "transparent_bytes": 201510,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "6b78d41de11591f8b4ab176c0e3d508eab6297ecf166b3cbe2fe4f2ecf0e2e18",
+   "transparent_sha256": "e3e1a8500fa1a4023b2975efed592fb38a082416aca8bbe14b033a6eb14e1ec5"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/final_boss_walk.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/final_boss_walk.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 308816,
+   "bg_median": [
+    50,
+    50,
+    50
+   ],
+   "alpha_coverage_pct": 41.1,
+   "alpha_bbox": [
+    48,
+    206,
+    1151,
+    1878
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_walk",
+   "category": "boss",
+   "raw": "boss/final_boss_walk.webp",
+   "transparent": "transparent/boss/final_boss_walk.webp",
+   "raw_bytes": 426452,
+   "transparent_bytes": 308816,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "raw_sha256": "227b57c8f8c09351e3d1b00254626318c3135237c9ee17163355c394be21951f",
+   "transparent_sha256": "26352256c389869b5c084075e6cbf7afe803d7d498e1961381404fc2100a5cbf"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/final_boss_attack.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/final_boss_attack.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 251788,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 30.87,
+   "alpha_bbox": [
+    0,
+    453,
+    1151,
+    1647
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_attack",
+   "category": "boss",
+   "raw": "boss/final_boss_attack.webp",
+   "transparent": "transparent/boss/final_boss_attack.webp",
+   "raw_bytes": 360166,
+   "transparent_bytes": 251788,
+   "edge_touch": {
+    "left": true,
+    "top": false,
+    "right": true,
+    "bottom": false
+   },
+   "raw_sha256": "52c7b4ae8fbcdd7c9a8e9635fb00d6a64d17d295bda0dde61e49f8582be18de8",
+   "transparent_sha256": "eee05b8e50051dad4fdddf65dac839cb5780239d02c03ea3cc9cffd115bd693b"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/final_boss_hurt.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/final_boss_hurt.webp",
+   "size": [
+    1152,
+    2048
+   ],
+   "mode": "RGBA",
+   "bytes": 308852,
+   "bg_median": [
+    54,
+    54,
+    54
+   ],
+   "alpha_coverage_pct": 40.26,
+   "alpha_bbox": [
+    19,
+    281,
+    1132,
+    1775
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_hurt",
+   "category": "boss",
+   "raw": "boss/final_boss_hurt.webp",
+   "transparent": "transparent/boss/final_boss_hurt.webp",
+   "raw_bytes": 421360,
+   "transparent_bytes": 308852,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "715534e849ce3911ae4644ebdae81e681a2cb6dd63cf97f1f1b3bd6e3fdde84b",
+   "transparent_sha256": "5f625f4500d9806309c29c227014ab4c0566bee0401111174d170f546bb7f857"
+  },
+  {
+   "src": "batch15_2026-12-31/boss/final_boss_death.webp",
+   "dst": "batch15_2026-12-31/transparent/boss/final_boss_death.webp",
+   "size": [
+    2048,
+    1152
+   ],
+   "mode": "RGBA",
+   "bytes": 253462,
+   "bg_median": [
+    55,
+    55,
+    55
+   ],
+   "alpha_coverage_pct": 38.98,
+   "alpha_bbox": [
+    44,
+    163,
+    2012,
+    1008
+   ],
+   "corner_alpha": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "final_boss_death",
+   "category": "boss",
+   "raw": "boss/final_boss_death.webp",
+   "transparent": "transparent/boss/final_boss_death.webp",
+   "raw_bytes": 348998,
+   "transparent_bytes": 253462,
+   "edge_touch": {
+    "left": false,
+    "top": false,
+    "right": false,
+    "bottom": false
+   },
+   "raw_sha256": "95dad8395079de3000b38da22cdd4a74dbbdd4d43e1c483c9e83cc54b713dcbb",
+   "transparent_sha256": "52cc0347409023ee9cded4c2d03cc4980444f47b837afbec76d9f809a13dde7b"
+  }
+ ]
+}
