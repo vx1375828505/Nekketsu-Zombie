@@ -188,6 +188,7 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(g)
 
+	_add_landmark(bname, ground_y)
 	hd2d_lighting = HD2DLighting.new()
 	hd2d_lighting.name = "HD2DLighting"
 	hd2d_lighting.z_index = -5
@@ -202,6 +203,27 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 
 # Each plane comes from a separate source. Crop the empty margins of the raw
 # far plates and anchor the road surface below the midground's foundation.
+# Muse 44. A non-colliding plane just behind the walking lane.
+func _add_landmark(key: String, gy: float) -> void:
+	var heights := {"city4": 56, "city1": 83, "city2": 87, "city3": 74, "factory": 49, "subway": 62, "hospital": 76, "harbor": 69}
+	if not heights.has(key):
+		return
+	var tex := load("res://assets/depth/detail/%s.webp" % key) as Texture2D
+	if tex == null:
+		return
+	var plane := Parallax2D.new()
+	plane.name = "StreetDetail"
+	plane.z_index = -9
+	plane.scroll_scale = Vector2(0.91, 1)
+	plane.repeat_size = Vector2(790, 0)
+	var prop := Sprite2D.new()
+	prop.texture = tex
+	prop.scale = Vector2.ONE * (float(heights[key]) / tex.get_height())
+	prop.position = Vector2(323, gy - (71 if key == "city4" else 9) - float(heights[key]) * 0.5)
+	prop.modulate = Color(0.79, 0.78, 0.75, 0.94)
+	plane.add_child(prop)
+	add_child(plane)
+
 func _build_chapter(key: String, gy: float, width: float) -> bool:
 	var cuts := {
 		"subway": [[0,1152,-263,336,0.22], [646,506,-60,150,1.0], [267,624,-207,164,0.78]],

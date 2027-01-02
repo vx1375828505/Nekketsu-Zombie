@@ -116,7 +116,10 @@ func _run() -> void:
 					_fail("invisible backdrop")
 					return
 				paths.append(sprite.texture.resource_path)
-		if paths.size() < 3:
+		if not paths.has("res://assets/depth/detail/%s.webp" % MAPS[k]):
+			_fail("missing landmark " + MAPS[k])
+			return
+		if paths.size() < 4:
 			_fail("no layers")
 			return
 		var hero := "thunder_courier" if k % 2 == 0 else "thunder_fist"
@@ -150,6 +153,22 @@ func _run() -> void:
 			_fail("stage %d frames=%s hp=%d->%d now=%d scale=%s/%s offset=%s/%s wave=%d enemies=%d" % [k+1, seen, before, after, p.hp, body.scale, normal, body.offset, offset, game.wave, game.zombies.get_child_count()])
 			return
 		_shot(k, "spawn")
+		if not capture.is_empty():
+			var detail: Node2D = back.get_node("StreetDetail")
+			var with_detail := root.get_texture().get_image()
+			detail.hide()
+			_shot(k, "without_detail")
+			var without_detail := root.get_texture().get_image()
+			detail.show()
+			var changed := 0
+			for y in range(0, with_detail.get_height(), 4):
+				for x in range(0, with_detail.get_width(), 4):
+					if with_detail.get_pixel(x,y) != without_detail.get_pixel(x,y):
+						changed += 1
+			print("ZQA_DETAIL ", MAPS[k], " pixels_sampled_changed=", changed)
+			if changed < 15:
+				_fail("landmark offscreen " + MAPS[k])
+				return
 		if not capture.is_empty():
 			# Synchronous render cost, separate from simulated fixed physics FPS.
 			var costs: Array[int] = []
