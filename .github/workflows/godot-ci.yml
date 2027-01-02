@@ -235,7 +235,7 @@ jobs:
           set -euo pipefail
           godot --headless --import > /tmp/import.log 2>&1
           export XDG_DATA_HOME=/tmp/fresh-profile
-          timeout 900 godot --headless --fixed-fps 60 --script res://tests/test_zqa.gd 2>&1 | tee /tmp/route.log
+          timeout 900 godot --headless --verbose --fixed-fps 60 --script res://tests/test_zqa.gd 2>&1 | tee /tmp/route.log
           grep -Fq "ROUTE CLEAR $ZQA_ROUTE" /tmp/route.log
           ! grep -Eq 'SCRIPT ERROR|Parse Error' /tmp/route.log
       - uses: actions/upload-artifact@v4

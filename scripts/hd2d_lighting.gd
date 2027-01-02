@@ -12,6 +12,7 @@ var world_right := 1280.0
 
 var _time := 0.0
 var _lights: Array = []          # [{pos: Vector2, radius: float, color: Color, phase: float, speed: float}]
+var subway_mid: Node2D
 var _fg_layer: Node2D = null
 var _fg_canvas: _ForegroundSilhouettes = null
 var _bloom_enabled := true
@@ -97,7 +98,7 @@ func _build_foreground_parallax() -> void:
 	if _fg_layer and is_instance_valid(_fg_layer):
 		_fg_layer.queue_free()
 	var pal: Dictionary = THEME_PALETTES[theme_name]
-	if theme_name in ["subway", "harbor"]:
+	if theme_name in ["subway", "hospital", "harbor"]:
 		_fg_layer = Node2D.new()
 	else:
 		var scroll := Parallax2D.new()
@@ -105,8 +106,29 @@ func _build_foreground_parallax() -> void:
 		scroll.repeat_size = Vector2(960.0, 0.0)
 		scroll.repeat_times = 4
 		_fg_layer = scroll
+	if is_instance_valid(subway_mid):
+		subway_mid.queue_free()
+	if theme_name == "subway":
+		subway_mid = Node2D.new()
+		subway_mid.name = "StationFurniture"
+		subway_mid.z_index = 2
+		add_child(subway_mid)
+		# World space furniture behind actors and ahead of the scrolling panorama.
+		for n in range(3):
+			var bench := Sprite2D.new()
+			bench.texture = preload("res://assets/props34/subway_bench_iso_v2.webp")
+			bench.centered = false
+			bench.scale = Vector2.ONE * 85.0 / 1243.0
+			bench.position = Vector2(298 + 540*n, ground_y - 10) - Vector2(592,1718) * bench.scale
+			subway_mid.add_child(bench)
+			var sign_board := Sprite2D.new()
+			sign_board.texture = preload("res://assets/props34/subway_sign_iso_v2.webp")
+			sign_board.centered = false
+			sign_board.scale = Vector2.ONE * 70.0 / 981.0
+			sign_board.position = Vector2(390 + 540*n, ground_y - 122) - Vector2(586,1344) * sign_board.scale
+			subway_mid.add_child(sign_board)
 	_fg_layer.name = "ForegroundParallax"
-	_fg_layer.z_as_relative = theme_name not in ["subway", "harbor"]
+	_fg_layer.z_as_relative = theme_name not in ["subway", "hospital", "harbor"]
 	_fg_layer.z_index = 45
 	_fg_canvas = _ForegroundSilhouettes.new()
 	_fg_canvas.setup(String(pal["fg_style"]), pal["fg_col"], ground_y, theme_name)
@@ -187,6 +209,9 @@ class _ForegroundSilhouettes extends Node2D:
 		props.clear()
 		if theme == "subway":
 			props.assign([preload("res://assets/props32/subway_pillar_iso1.webp"), preload("res://assets/props32/subway_pillar_iso2.webp")])
+		elif theme == "hospital":
+			var chair := preload("res://assets/props34/hospital_occluder_iso_v2.webp")
+			props.assign([chair, chair])
 		elif theme == "harbor":
 			var cargo := preload("res://assets/props32/harbor_occluder_iso.webp")
 			props.assign([cargo, cargo])
@@ -201,6 +226,9 @@ class _ForegroundSilhouettes extends Node2D:
 				var cargo := _style == "truss"
 				var foot := Vector2(578, 1726) if cargo else (Vector2(554, 1902) if i == 0 else Vector2(591, 1788))
 				var ratio := 146.0 / 1339.0 if cargo else (304.0 / 1726.0 if i == 0 else 276.0 / 1519.0)
+				if _style == "poles":
+					foot = Vector2(575, 1545)
+					ratio = 103.0 / 1030.0
 				var origin := Vector2(_columns[i], _gy + 58.0) - foot * ratio
 				for repeat_idx in 3:
 					var at := origin + Vector2(960 * repeat_idx, 0)

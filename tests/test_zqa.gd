@@ -15,6 +15,15 @@ var input_ticks := 0
 var last_score := -1
 var last_progress := 0
 
+func _finish(game: Node) -> void:
+	_release()
+	paused = false
+	current_scene = null
+	game.queue_free()
+	for j in 5:
+		await process_frame
+	quit(0)
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -116,6 +125,15 @@ func _touch_pair(tc: Node) -> bool:
 				return false
 			if Input.is_action_pressed("jump" if spec[1] == "special" else "special"):
 				return false
+	for pair in [[2, "BtnJump", true, true, false], [3, "BtnSpecial", true, true, true], [2, "BtnJump", false, false, true], [3, "BtnSpecial", false, false, false]]:
+		var e := InputEventScreenTouch.new()
+		e.index = pair[0]
+		e.position = (tc.get_node(pair[1]) as Control).get_global_rect().get_center()
+		e.pressed = pair[2]
+		root.push_input(e, true)
+		if Input.is_action_pressed("jump") != pair[3] or Input.is_action_pressed("special") != pair[4]:
+			return false
+	print("ZQA dual touch independent release OK")
 	print("ZQA touch jump/special pressed and released at ", root.get_visible_rect().size)
 	return true
 
@@ -189,7 +207,7 @@ func _run() -> void:
 				quit(1)
 				return
 			print("ZQA reached wave 6 ", sequence, " input_ticks=", input_ticks, " hp=", p.hp, " samples=", samples)
-			quit(0)
+			await _finish(game)
 			return
 	_release()
 	for z in game.zombies.get_children():
@@ -255,6 +273,6 @@ func _campaign(route: String) -> void:
 	print("ROUTE END ", route, " stage=", stage, " wave=", wave, " hp=", p.hp, " inputs=", input_ticks, " ng=", before, "->", ProfilePort.ng_plus(), " game_over=", game.game_over)
 	if game.game_over and stage == maps.size() and input_ticks > 0 and ProfilePort.ng_plus() == before + 1:
 		print("ROUTE CLEAR ", route)
-		quit(0)
+		await _finish(game)
 		return
 	quit(1)

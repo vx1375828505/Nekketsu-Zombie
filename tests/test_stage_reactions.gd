@@ -87,10 +87,13 @@ func _run() -> void:
 		if back == null or back.set_name != MAPS[k] or game.current_level != index:
 			_fail("wrong stage %d" % k)
 			return
-		if k in [5, 7]:
+		if k in [5, 6, 7]:
 			var fg = back.hd2d_lighting._fg_canvas
 			if fg.props.size() != 2 or not fg.is_visible_in_tree():
 				_fail("missing batch32 foreground " + MAPS[k])
+				return
+			if k == 5 and back.hd2d_lighting.subway_mid.get_child_count() != 6:
+				_fail("station furniture")
 				return
 			var cover_probe := Node2D.new()
 			root.add_child(cover_probe)
@@ -147,7 +150,7 @@ func _run() -> void:
 			_fail("stage %d frames=%s hp=%d->%d now=%d scale=%s/%s offset=%s/%s wave=%d enemies=%d" % [k+1, seen, before, after, p.hp, body.scale, normal, body.offset, offset, game.wave, game.zombies.get_child_count()])
 			return
 		_shot(k, "spawn")
-		if k in [5, 7] and not capture.is_empty():
+		if k in [5, 6, 7] and not capture.is_empty():
 			# Wait for the level cross-fade to finish before measuring pixels.
 			for settle in 55:
 				await physics_frame
@@ -256,6 +259,23 @@ func _run() -> void:
 					return
 				_shot(k, "review_kid_%d" % j)
 				print("ZQA_KID_REVIEW frame=", j, " height=", pixels, " foot=", ref.y)
+			for id in ["pompadour","fighter","sprinter","tank","bosozoku","kid","thunder_courier","thunder_fist","thunder_dash","thunder_guard","thunder_crow"]:
+				p.apply_character(id)
+				await process_frame
+				var active: AnimatedSprite2D = p._sheet_spr
+				var counts := {}
+				if is_instance_valid(active):
+					for move in ["walk","hurt","kick","jump"]:
+						counts[move] = active.sprite_frames.get_frame_count(move) if active.sprite_frames.has_animation(move) else 0
+					if counts["walk"] > 0:
+						active.play("walk")
+				elif not p.get_node("Visual/CharaTex").is_visible_in_tree():
+					_fail("no body for " + id)
+					return
+				await process_frame
+				await process_frame
+				print("ZQA_ROSTER ", id, " actual=", p.character_id, " frames=", counts)
+				_shot(k, "roster_" + id)
 			paused = false
 		current_scene = null
 		game.queue_free()
