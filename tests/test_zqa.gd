@@ -206,7 +206,7 @@ func _run() -> void:
 				if layer is Parallax2D and layer.get_child_count() > 0:
 					layers.append(layer.get_child(0).texture.resource_path)
 			print("ZQA layers=", layers, " checked=", checked, " actions=", seen.keys(), " wave6_spawns=", spawned)
-			if sequence != [1, 2, 3, 4, 5, 6] or back.set_name != "city1" or layers.size() != 3 or not layers.has("res://assets/backgrounds/city1_25d/layer_2_mid.png") or input_ticks == 0:
+			if sequence != [1, 2, 3, 4, 5, 6] or back.set_name != "city1" or layers.size() != 4 or not layers.has("res://assets/depth/detail/city1.webp") or not layers.has("res://assets/backgrounds/city1_25d/layer_0_sky.png") or not layers.has("res://assets/backgrounds/city1_25d/layer_4_fg.png") or not layers.has("res://assets/backgrounds/city1_25d/layer_2_mid.png") or input_ticks == 0:
 				quit(1)
 				return
 			_release()

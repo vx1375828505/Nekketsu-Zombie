@@ -222,6 +222,16 @@ func _show_impact() -> void:
 	skin.scale = Vector2.ONE * (125.0 * SKIN_BASE_SCALE / height)
 	skin.position = Vector2(0, 20) - Vector2(tex.get_width() - foot.x, foot.y) * skin.scale
 
+func _impact_follow() -> void:
+	if not _impact_active or not is_instance_valid(skin) or dying:
+		return
+	var follow := preload("res://assets/reactions/ordinary_hurt_mid2.webp")
+	var next := SpriteFrames.new()
+	next.add_frame("default", follow)
+	skin.sprite_frames = next
+	skin.scale = Vector2.ONE * (125.0 * SKIN_BASE_SCALE / 1494.0)
+	skin.position = Vector2(0,20) - Vector2(follow.get_width()-812,1548) * skin.scale
+
 func _apply_skin() -> void:
 	_restore_impact()
 	var skin_name := "green"
@@ -738,6 +748,7 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 		_hurt_tween = create_tween()
 		_hurt_tween.tween_interval(0.07)
 		_hurt_tween.tween_property(visual, "modulate", Color(1.0, 0.6, 0.6, 1.0), 0.0)
+		_hurt_tween.tween_callback(_impact_follow)
 		_hurt_tween.tween_interval(0.06)
 		_hurt_tween.tween_callback(func() -> void:
 			if is_instance_valid(self):

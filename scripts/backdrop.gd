@@ -105,6 +105,8 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 			lspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			if is_pale:
 				lspr.modulate = Color(0.80, 0.84, 0.92, 1.0)
+			if not is_pale and bname in ["city1", "factory"]:
+				lspr.modulate = Color(1.23, 1.19, 1.14)
 			lp.add_child(lspr)
 			add_child(lp)
 			_layers.append(lp)
@@ -218,8 +220,12 @@ func _add_landmark(key: String, gy: float) -> void:
 	plane.repeat_size = Vector2(790, 0)
 	var prop := Sprite2D.new()
 	prop.texture = tex
-	prop.scale = Vector2.ONE * (float(heights[key]) / tex.get_height())
-	prop.position = Vector2(323, gy - (71 if key == "city4" else 9) - float(heights[key]) * 0.5)
+	# Transparent margins differ across the eight 1600px canvases.
+	var bounds := {"city4": Vector2(892,1187), "city1": Vector2(1322,1474), "city2": Vector2(1246,1431), "city3": Vector2(1050,1333), "factory": Vector2(677,1149), "subway": Vector2(996,1303), "hospital": Vector2(1337,1488), "harbor": Vector2(1334,1474)}
+	var box: Vector2 = bounds[key]
+	prop.scale = Vector2.ONE * (float(heights[key]) / box.x)
+	prop.offset.y = tex.get_height() * 0.5 - box.y
+	prop.position = Vector2(153 if key == "subway" else 278, gy - (71 if key == "city4" else 9))
 	prop.modulate = Color(0.79, 0.78, 0.75, 0.94)
 	plane.add_child(prop)
 	add_child(plane)

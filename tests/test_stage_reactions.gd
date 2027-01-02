@@ -210,6 +210,7 @@ func _run() -> void:
 			var walker: Zombie = load("res://scenes/zombie.tscn").instantiate()
 			game.add_child(walker)
 			walker.setup(Zombie.Type.WALKER, p)
+			walker.position = p.position + Vector2(84, 0)
 			walker.skin.sprite_frames = Zombie._skin_frames("green")
 			var base := walker.skin.transform
 			for phase in ["fb1", "fb2"]:
@@ -218,8 +219,15 @@ func _run() -> void:
 				if not walker.skin.flip_h or not art.resource_path.contains(phase):
 					_fail("walker " + phase)
 					return
+			var saw_follow := false
 			for step in 20:
 				await physics_frame
+				if not saw_follow and walker._impact_active and walker.skin.sprite_frames.get_frame_texture("default",0).resource_path.ends_with("ordinary_hurt_mid2.webp"):
+					saw_follow = true
+					_shot(k, "walker_follow")
+			if not saw_follow:
+				_fail("walker follow missing")
+				return
 			if walker.skin.flip_h or walker.skin.sprite_frames != Zombie._skin_frames("green") or not walker.skin.transform.is_equal_approx(base):
 				_fail("walker restore")
 				return
