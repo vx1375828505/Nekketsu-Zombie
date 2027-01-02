@@ -167,17 +167,17 @@ static func _skin_frames(skin_name: String) -> SpriteFrames:
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	for anim in ["walk", "attack"]:
-		var tex := load("res://assets/zombies/%s_%s.png" % [skin_name, anim]) as Texture2D
+		var tex := VisualAssets.texture(VisualFrameRules.zombie_skin_path(skin_name, anim))
 		if tex == null:
 			continue
 		sf.add_animation(anim)
 		sf.set_animation_speed(anim, 7.0 if anim == "walk" else 9.0)
 		sf.set_animation_loop(anim, true)
-		var n := int(tex.get_width() / SKIN_FRAME.x)
+		var n := VisualFrameRules.sheet_frame_count(tex.get_width(), SKIN_FRAME.x)
 		for i in n:
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(i * SKIN_FRAME.x, 0, SKIN_FRAME.x, SKIN_FRAME.y)
+			at.region = VisualFrameRules.sheet_frame_region(i, SKIN_FRAME)
 			sf.add_frame(anim, at)
 	_skin_frames_cache[skin_name] = sf
 	return sf
@@ -185,7 +185,55 @@ static func _skin_frames(skin_name: String) -> SpriteFrames:
 
 # 根据类型选皮肤：普通 = 绿皮 / 灰皮随机，疾跑 = 女高中生，胖子 = 放大的灰皮，
 # 不良少年 = 绿皮染深，暴走族 = 灰皮染红
+# Muse batch26: only unarmoured green walkers use this pair.
+# Reuse the active skin node. Its cached walk/attack frames remain unchanged.
+var _impact_active := false
+var _impact_home := Transform2D.IDENTITY
+var _impact_original: SpriteFrames
+
+func _restore_impact() -> void:
+	if not _impact_active:
+		return
+	_impact_active = false
+	skin.transform = _impact_home
+	skin.flip_h = false
+	skin.sprite_frames = _impact_original
+	skin.play("walk")
+
+func _show_impact() -> void:
+	if skin == null or ztype != Type.WALKER or mutant_id != "" or humanoid or _thrown_t >= 0.0:
+		return
+	var repeat := _impact_active
+	_restore_impact()
+	if skin.sprite_frames != _skin_frames("green"):
+		return
+	var tex: Texture2D = preload("res://assets/reactions/ordinary_fb2_multi_shake.webp") if repeat else preload("res://assets/reactions/ordinary_fb1_hit_stagger.webp")
+	var foot := Vector2(577, 1940) if repeat else Vector2(551, 1957)
+	var height := 1803.0 if repeat else 1875.0
+	_impact_home = skin.transform
+	_impact_original = skin.sprite_frames
+	_impact_active = true
+	var frame := SpriteFrames.new()
+	frame.add_frame("default", tex)
+	skin.sprite_frames = frame
+	skin.play("default")
+	# Source art looks left; the walker's local forward axis is +X.
+	skin.flip_h = true
+	skin.scale = Vector2.ONE * (125.0 * SKIN_BASE_SCALE / height)
+	skin.position = Vector2(0, 20) - Vector2(tex.get_width() - foot.x, foot.y) * skin.scale
+
+func _impact_follow() -> void:
+	if not _impact_active or not is_instance_valid(skin) or dying:
+		return
+	var follow := preload("res://assets/reactions/ordinary_hurt_mid2.webp")
+	var next := SpriteFrames.new()
+	next.add_frame("default", follow)
+	skin.sprite_frames = next
+	skin.scale = Vector2.ONE * (125.0 * SKIN_BASE_SCALE / 1494.0)
+	skin.position = Vector2(0,20) - Vector2(follow.get_width()-812,1548) * skin.scale
+
 func _apply_skin() -> void:
+	_restore_impact()
 	var skin_name := "green"
 	var size_mult := 1.0
 	var tint := Color.WHITE
@@ -238,6 +286,8 @@ func _apply_skin() -> void:
 
 func _update_skin(delta: float, moving: bool) -> void:
 	if skin == null:
+		return
+	if _impact_active:
 		return
 	_attack_anim_timer = maxf(_attack_anim_timer - delta, 0.0)
 	var near := false
@@ -326,6 +376,7 @@ func setup(t: Type, target: Node2D) -> void:
 		Type.BOSOZOKU:
 			_type_name = "bosozoku"
 	var def: Dictionary = EnemyDefs.get_normal_def(_type_name)
+	contact_damage = int(def.get("damage", 10))
 	lifesteal_rate = float(def.get("lifesteal_rate", 0.05))
 	dodge_chance = float(def.get("dodge_chance", 0.40))
 	dodge_cooldown = float(def.get("dodge_cooldown", 1.5))
@@ -659,11 +710,11 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	if telegraph_timer > 0.0:
 		dmg = maxi(dmg + 1, int(ceil(float(dmg) * 1.35)))
 		telegraph_timer = 0.0
-		var fx_c := get_node_or_null("/root/Fx")
+		var fx_c := PresentationPort.fx(self)
 		if fx_c and fx_c.has_method("text"):
 			fx_c.text(global_position + Vector2(0, -64 + depth_y), "破招 COUNTER!", Color(1.0, 0.88, 0.22))
-		SoundKit.play("crit_hit", 0.0, 0.06)
-		var bus_c := get_node_or_null("/root/CombatBus")
+		PresentationPort.play_sound("crit_hit", 0.0, 0.06)
+		var bus_c := PresentationPort.bus(self)
 		if bus_c:
 			bus_c.counter.emit(global_position, player if is_instance_valid(player) else null, self)
 	_death_kind = last_hit_kind
@@ -671,17 +722,17 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	hp -= dmg
 	_refresh_hp_bar()
 	if champion_affix == "thunder" and hp > 0 and randf() < 0.25 and is_instance_valid(player) and global_position.distance_to(player.global_position) < 110.0:
-		var fx_t := get_node_or_null("/root/Fx")
+		var fx_t := PresentationPort.fx(self)
 		if fx_t and fx_t.has_method("zap"):
 			fx_t.zap(global_position + Vector2(0, -24), player.global_position + Vector2(0, -24))
 		if player.has_method("take_damage"):
 			player.take_damage(4)
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.hit(global_position + Vector2(0, -26), dmg, is_melee, hp <= 0)
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
-		bus.hit_landed.emit(global_position + Vector2(0, -26), dmg, is_melee, bus.is_crit(dmg, is_melee, hp <= 0), hp <= 0)
+		bus.hit_landed.emit(global_position + Vector2(0, -26), dmg, is_melee, DomainRules.is_crit(dmg, is_melee, hp <= 0), hp <= 0)
 	# V2.1 人形敌受击：15% 概率弹出短痛呼气泡
 	if humanoid and hp > 0 and randf() < 0.15:
 		var hurt_lines := ["痛！", "哇！", "该死！"]
@@ -692,12 +743,16 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 		visual.modulate = Color(3.0, 3.0, 3.0, 1.0)
 		if _hurt_tween and _hurt_tween.is_valid():
 			_hurt_tween.kill()
+		if hp > 0 and dmg > 0:
+			_show_impact()
 		_hurt_tween = create_tween()
 		_hurt_tween.tween_interval(0.07)
 		_hurt_tween.tween_property(visual, "modulate", Color(1.0, 0.6, 0.6, 1.0), 0.0)
+		_hurt_tween.tween_callback(_impact_follow)
 		_hurt_tween.tween_interval(0.06)
 		_hurt_tween.tween_callback(func() -> void:
 			if is_instance_valid(self):
+				_restore_impact()
 				visual.modulate = Color.WHITE
 		)
 	# V1.3 扛伤：受击轻微后撤（霸体/死血不后撤；fat 有硬直抗性×(1-stun_resist)）
@@ -728,6 +783,10 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 	elif ztype == Type.BOSOZOKU:
 		beg_threshold = 4
 	if hp <= 0:
+		if bus:
+			var ekind := "mutant" if mutant_id != "" else "zombie"
+			var eid := mutant_id if mutant_id != "" else _type_name
+			bus.enemy_died.emit(ekind, eid, global_position, _death_kind)
 		died.emit(self)
 		if mutation:
 			mutation.on_death()
@@ -743,6 +802,7 @@ func take_damage(dmg: int, is_melee: bool = false) -> void:
 
 # ---- V1.1 求饶状态 ----
 func _enter_begging() -> void:
+	_restore_impact()
 	begging = true
 	silly_state = "none"
 	if _silly_tween and _silly_tween.is_valid():
@@ -803,6 +863,7 @@ func capture() -> Dictionary:
 
 
 func _start_death_anim() -> void:
+	_restore_impact()
 	dying = true
 	silly_state = "none"
 	velocity = Vector2.ZERO
@@ -820,7 +881,7 @@ func _start_death_anim() -> void:
 
 # ---- V3.2 不同死法：枪打出血倒地 / 拳脚打飞 / 炸飞 / 雷劈成灰 / 烧焦 / 电抽搐 ----
 func _play_death_style(kind: String) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var f := signf(visual.scale.x)
 	if f == 0.0:
 		f = 1.0
@@ -901,7 +962,7 @@ func apply_status(kind: String) -> void:
 			if _ice_hits >= 3 and not super_armor:
 				_ice_hits = 0
 				_frozen_t = 1.5
-				var fx := get_node_or_null("/root/Fx")
+				var fx := PresentationPort.fx(self)
 				if fx:
 					fx.text(global_position + Vector2(0, -80), "冻住了!", Color(0.6, 0.9, 1.0))
 		"vine":
@@ -909,7 +970,7 @@ func apply_status(kind: String) -> void:
 			_slow_t = maxf(_slow_t, 2.2)
 			if not super_armor:
 				_frozen_t = maxf(_frozen_t, 0.7)
-			var fx_v := get_node_or_null("/root/Fx")
+			var fx_v := PresentationPort.fx(self)
 			if fx_v:
 				fx_v.text(global_position + Vector2(0, -80), "藤蔓缠绕!", Color(0.3, 0.95, 0.45))
 		"stun":
@@ -917,7 +978,7 @@ func apply_status(kind: String) -> void:
 			if not super_armor:
 				_frozen_t = maxf(_frozen_t, 1.0)
 			_slow_t = maxf(_slow_t, 1.5)
-			var fx_s := get_node_or_null("/root/Fx")
+			var fx_s := PresentationPort.fx(self)
 			if fx_s:
 				fx_s.text(global_position + Vector2(0, -80), "震晕!", Color(0.95, 0.75, 0.3))
 
@@ -937,7 +998,7 @@ func _tick_status(delta: float) -> void:
 		tint = Color(1.4, 0.8, 0.5) if fmod(_burn_t, 0.2) < 0.1 else Color(1.2, 0.6, 0.4)
 		if _burn_tick <= 0.0:
 			_burn_tick = 0.5
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx:
 				fx.spark(global_position + Vector2(randf_range(-8, 8), randf_range(-50, -10)), false, Color(1.0, 0.5, 0.1))
 			# 火会传给贴着的丧尸
@@ -976,6 +1037,7 @@ func can_be_grabbed() -> bool:
 
 
 func get_thrown(dir: float) -> void:
+	_restore_impact()
 	if not can_be_grabbed():
 		return
 	_thrown_t = 0.0
@@ -983,7 +1045,7 @@ func get_thrown(dir: float) -> void:
 	_thrown_start = global_position
 	_thrown_hit = {}
 	velocity = Vector2.ZERO
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("text"):
 		fx.text(global_position + Vector2(0, -84), "抓摔!", Color(1.0, 0.85, 0.2))
 
@@ -1008,7 +1070,7 @@ func _process_thrown(delta: float) -> void:
 		_thrown_t = -1.0
 		visual.rotation = 0.0
 		global_position.y = _thrown_start.y
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.shake(7.0, 0.18)
 			fx.spark(global_position + Vector2(0, -6), true, Color(0.9, 0.85, 0.7))
@@ -1420,7 +1482,7 @@ func _refresh_hp_bar() -> void:
 	if not _enraged and not dying and max_hp >= 12 and hp > 0 and float(hp) <= float(max_hp) * 0.35:
 		_enraged = true
 		speed *= 1.22
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx and fx.has_method("text"):
 			fx.text(global_position + Vector2(0, -68), "狂暴!", Color(1.0, 0.3, 0.25))
 
@@ -1467,7 +1529,7 @@ func _tick_25d_and_telegraph(delta: float) -> void:
 				if absf(player.global_position.x - global_position.x) <= 68.0 and absf(pdy - depth_y) <= 28.0:
 					if player.has_method("take_damage"):
 						player.take_damage(maxi(int(round(10.0 * current_ability)), 8))
-				var fx_s := get_node_or_null("/root/Fx")
+				var fx_s := PresentationPort.fx(self)
 				if fx_s and fx_s.has_method("shockwave"):
 					fx_s.shockwave(global_position + Vector2(0, 12 + depth_y), 58.0, Color(1.0, 0.25, 0.2))
 				if _telegraph_node and is_instance_valid(_telegraph_node):

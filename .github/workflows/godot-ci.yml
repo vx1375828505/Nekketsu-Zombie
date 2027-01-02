@@ -3,8 +3,8 @@ name: Godot CI 打包
 # 推送/PR 到 main 或 master 时自动执行：
 # 1) 无头导入检查（脚本/场景零错误）
 # 2) 冒烟测试（tests/smoke.gd 全部断言）
-# 3) 安卓 APK 导出（debug 签名，可直接安装验证）
-# 4) 打 tag（v*.*.*）时自动发布 GitHub Release 附带 APK
+# 3) 安卓 APK 导出（分支/PR 未配正式密钥时回退 debug 签名产物供验证；正式版本 tag 禁止回退）
+# 4) 仅显式版本 tag（refs/tags/vX.Y.Z）在正式签名与 --strict-release 门禁通过后才发布 GitHub Release
 #
 # 原理：使用官方 barichello/godot-ci:4.3 镜像，内置 Godot 4.3 headless、
 # Android SDK、JDK17 与导出模板，无需本地任何打包环境。
@@ -15,7 +15,7 @@ on:
     branches: [main, master]
     tags: ['v*']
   pull_request:
-    branches: [main, master]
+    branches: [main, master, 'ai/gemini/zombie-integration']
 
 permissions:
   contents: write
@@ -103,9 +103,10 @@ jobs:
           rm -rf "$HOME/.local/share/godot/app_userdata"
           # GDScript 的 assert 失败只打印 SCRIPT ERROR、不会让进程退出非零，
           # 而且最后照样打印「全部通过」，所以这里靠扫日志判断。
-          timeout 900 godot --headless --path . --script res://tests/smoke.gd > /tmp/smoke.log 2>&1
-          code=$?
+          code=0
+          timeout 900 godot --headless --verbose --path . --script res://tests/smoke.gd > /tmp/smoke.log 2>&1 || code=$?
           tail -60 /tmp/smoke.log
+          if [[ "$code" != 0 ]]; then exit "$code"; fi
           if grep -nE "SCRIPT ERROR|Parse Error" -A1 /tmp/smoke.log; then
             echo "::error::冒烟测试有脚本错误或断言失败（见上面，at: 后面是文件和行号）"
             exit 1
@@ -114,6 +115,185 @@ jobs:
             echo "::error::冒烟测试没跑完（退出码 $code）"
             exit 1
           fi
+
+      - name: 运行专项回归（解耦/战斗/存档/系统/安全区，独立运行逐个拦截）
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd "$GITHUB_WORKSPACE"
+          # 与冒烟同理：assert 失败只打印 SCRIPT ERROR 不退出非零，靠扫日志 + 通过标记判断。
+          for t in test_visual_decoupling test_stage_reactions test_decoupling test_combat_fixes test_save_hardening test_system_audit test_safe_area; do
+            rm -rf "$HOME/.local/share/godot/app_userdata"
+            echo "===== $t"
+            code=0
+            opts=()
+            if [[ "$t" == test_system_audit ]]; then opts+=(--verbose); fi
+            if [[ "$t" == test_stage_reactions ]]; then opts+=(--fixed-fps 60); fi
+            timeout 600 godot --headless "${opts[@]}" --path . --script "res://tests/$t.gd" > "/tmp/$t.log" 2>&1 || code=$?
+            tail -25 "/tmp/$t.log"
+            if grep -E 'ObjectDB instances leaked|resources? still in use at exit' "/tmp/$t.log"; then
+              grep -E 'Leaked instance:|Resource still in use:' "/tmp/$t.log" || true
+              exit 1
+            fi
+            if [[ "$code" != 0 ]]; then exit "$code"; fi
+            if grep -nE "SCRIPT ERROR|Parse Error" -A1 "/tmp/$t.log"; then
+              echo "::error::$t 有脚本错误或断言失败（见上面）"
+              exit 1
+            fi
+            if ! grep -q "全部通过" "/tmp/$t.log"; then
+              echo "::error::$t 没跑完（退出码 $code）"
+              exit 1
+            fi
+          done
+          grep -q "视觉解耦回归全部通过" /tmp/test_visual_decoupling.log
+          grep -q "分层解耦回归全部通过" /tmp/test_decoupling.log
+
+  zqa-poses:
+    name: Z-QA-01 11角色候选图集（仅审图）
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - uses: actions/checkout@v4
+        with:
+          ref: b2718a871050cc0ea9c86ac6547d294475a26a61
+          path: muse
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /assets_hd/space_library/**/transparent/**/pompadour_*
+            /assets_hd/space_library/**/transparent/**/fighter_*
+            /assets_hd/space_library/**/transparent/**/sprinter_*
+            /assets_hd/space_library/**/transparent/**/tank_*
+            /assets_hd/space_library/**/transparent/**/bosozoku_*
+            /assets_hd/space_library/**/transparent/**/kid_*
+            /assets_hd/space_library/**/transparent/**/thunder_courier_*
+            /assets_hd/space_library/**/transparent/**/thunder_crow_*
+            /assets_hd/space_library/**/transparent/**/thunder_guard_*
+            /assets_hd/space_library/**/transparent/**/thunder_dash_*
+            /assets_hd/space_library/**/transparent/**/thunder_fist_*
+      - run: |
+          python3 -m pip install pillow
+          python3 tools/zqa_poses.py muse/assets_hd/space_library /tmp/pose-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zqa-pose-review
+          path: /tmp/pose-review
+          if-no-files-found: error
+
+  zqa-pose-engine:
+    needs: zqa-poses
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: zqa-pose-review
+          path: /tmp/check-poses/poses
+      - shell: bash
+        run: |
+          set -eo pipefail
+          cp scripts/sprite_sheet.gd tools/check_review_poses.gd.txt /tmp/check-poses/
+          cd /tmp/check-poses
+          mv check_review_poses.gd.txt check_review_poses.gd
+          echo 'config_version=5' > project.godot
+          timeout 90 godot --headless --script check_review_poses.gd | tee result.log
+          grep -Eq '^POSE_CHECKED (10|11)$' result.log
+
+  zqa-route:
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    needs: prepare-assets
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [story, chapter2]
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
+      - name: Drive campaign through normal combat and results
+        shell: bash
+        env:
+          ZQA_ROUTE: ${{ matrix.route }}
+        run: |
+          set -euo pipefail
+          godot --headless --import > /tmp/import.log 2>&1
+          export XDG_DATA_HOME=/tmp/fresh-profile
+          timeout 900 godot --headless --verbose --fixed-fps 60 --script res://tests/test_zqa.gd 2>&1 | tee /tmp/route.log
+          grep -Fq "ROUTE CLEAR $ZQA_ROUTE" /tmp/route.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|resources? still in use at exit|ObjectDB instances leaked' /tmp/route.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zqa-route-${{ matrix.route }}
+          path: /tmp/route.log
+
+  zqa-visual:
+    name: Z-QA-01 剧情实走与截图（独立 CI 存档）
+    if: github.event_name == 'pull_request' && github.head_ref == 'ai/codex/z-qa-01-sheet-check'
+    needs: prepare-assets
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v40-assets
+          path: assets
+      - name: Run actual story waves with synthetic controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive LIBGL_ALWAYS_SOFTWARE=1
+          apt-get update -qq
+          apt-get install -y -qq xvfb xauth libgl1-mesa-dri ffmpeg
+          godot --headless --import > /tmp/zqa-import.log 2>&1
+          mkdir -p /tmp/zqa/frames
+          export XDG_DATA_HOME=/tmp/zqa/save ZQA_CAPTURE=/tmp/zqa/frames
+          mkdir -p /tmp/zqa/stages
+          ZQA_STAGE_CAPTURE=/tmp/zqa/stages XDG_DATA_HOME=/tmp/zqa/stage-save timeout 240 xvfb-run -a -s '-screen 0 1920x1080x24' godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/test_stage_reactions.gd 2>&1 | tee /tmp/zqa/stages/entry.log
+          grep -q 'ZQA 八关入口与战斗受击全部通过' /tmp/zqa/stages/entry.log
+          timeout 900 xvfb-run -a -s '-screen 0 1920x1080x24' godot --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/test_zqa.gd 2>&1 | tee /tmp/zqa/story.log
+          grep -q 'ZQA reached wave 6' /tmp/zqa/story.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Infinite loop detected' /tmp/zqa/story.log; then exit 1; fi
+          ffmpeg -hide_banner -loglevel error -framerate 12 -i '/tmp/zqa/frames/shot_%05d.png' -an -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart /tmp/zqa/wave5-6.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zqa-transition
+          path: |
+            /tmp/zqa/stages/
+            /tmp/zqa/story.log
+            /tmp/zqa/wave5-6.mp4
+            /tmp/zqa/frames/shot_00000.png
+          retention-days: 7
 
   export-android:
     name: 导出安卓 APK
@@ -181,7 +361,7 @@ jobs:
           echo "--- 覆盖后 settings 内容 ---"
           cat "$HOME/.config/godot/editor_settings-4.3.tres"
 
-      - name: 导出 APK（配置正式密钥则正式签名，否则回退 debug 签名）
+      - name: 导出 APK（正式版本 tag 必须正式签名，分支/PR 可回退 debug 产物）
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -191,6 +371,10 @@ jobs:
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
           mkdir -p build/android
+          IS_RELEASE_TAG=0
+          if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [[ "${GITHUB_REF:-}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            IS_RELEASE_TAG=1
+          fi
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_USER:-}" ] && [ -n "${ANDROID_KEYSTORE_PASS:-}" ]; then
             echo "检测到正式发布密钥，使用 Release 正式签名导出（支持覆盖更新安装）"
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$HOME/.android/release.keystore"
@@ -198,8 +382,11 @@ jobs:
             export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$ANDROID_KEYSTORE_USER"
             export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASS"
             godot --headless --export-release "Android" "build/android/hot-blood-zombie.apk" 2>&1 | tail -60
+          elif [ "$IS_RELEASE_TAG" -eq 1 ]; then
+            echo "::error::正式版本 tag 发布必须配置正式签名 Secrets，禁止回退 debug 签名"
+            exit 1
           else
-            echo "未配置 ANDROID_KEYSTORE_BASE64 等 Secrets，回退为 debug 签名导出（配置方法见 docs/发布签名指南.md）"
+            echo "未配置 ANDROID_KEYSTORE_BASE64 等 Secrets，分支/PR 构建回退为 debug 签名产物供验证（禁止用于正式发布，配置方法见 docs/发布签名指南.md）"
             export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
             export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
             export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
@@ -214,32 +401,72 @@ jobs:
           path: build/android/hot-blood-zombie.apk
           if-no-files-found: error
 
-  release:
-    name: 发布 Release（push 自动发布）
+  release-audit:
+    name: 发布检查脚本单测与产物审计
     needs: export-android
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
       - name: 下载 APK 产物
         uses: actions/download-artifact@v4
         with:
           name: android-apk
           path: build/android/
 
-      - name: 生成版本号
+      - name: 运行发布检查脚本单元测试
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools -p "test_*.py" -v
+
+      - name: 运行草稿期发布资产审查（不阻塞 PR/主线调试产物，仅拦 B/C/D/E 回退与解析错误）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/android_release_check.py --apk build/android/hot-blood-zombie.apk
+
+  release:
+    name: 发布 Release（仅正式版本 tag 门禁发布）
+    needs: [export-android, release-audit]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 下载 APK 产物
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: build/android/
+
+      - name: 校验正式版本号 tag
         id: ver
         shell: bash
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-          else
-            echo "tag=auto-$(date +%Y%m%d-%H%M%S)" >> $GITHUB_OUTPUT
+          set -euo pipefail
+          TAG="${GITHUB_REF#refs/tags/}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::非法发布 tag 格式: $TAG（仅允许 vX.Y.Z 或带预发布后缀的语义化版本）"
+            exit 1
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: 正式发布严格门禁检查（--strict-release）
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/android_release_check.py \
+            --apk build/android/hot-blood-zombie.apk \
+            --strict-release \
+            --format markdown
 
       - name: 创建 GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: 自动构建 ${{ steps.ver.outputs.tag }}
+          name: 正式发布 ${{ steps.ver.outputs.tag }}
           files: build/android/hot-blood-zombie.apk
           generate_release_notes: true

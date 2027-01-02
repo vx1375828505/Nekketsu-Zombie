@@ -105,6 +105,10 @@ func _process(_delta: float) -> void:
 	_update_camera()
 
 
+func _econ() -> Node:
+	return PresentationPort.economy(self)
+
+
 func _ready() -> void:
 	_setup_camera()
 	_setup_weather()
@@ -132,7 +136,7 @@ func _ready() -> void:
 	player.hp_changed.connect(hud.set_hp)
 	player.energy_changed.connect(hud.set_energy)
 	player.ammo_changed.connect(hud.set_ammo)
-	player.died.connect(_on_player_died)
+	player.died.connect(_on_player_died.bind(player))
 	# ---- V1.0 新信号 ----
 	player.weapon_changed.connect(hud.set_weapon)
 	player.grenade_changed.connect(hud.set_grenades)
@@ -161,7 +165,7 @@ func _ready() -> void:
 		_on_special_used(player2))
 	player2.grenade_requested.connect(func(pos: Vector2, dir: Vector2) -> void:
 		_on_grenade_requested(pos, dir, player2))
-	player2.died.connect(_on_player_died)
+	player2.died.connect(_on_player_died.bind(player2))
 	# ---- V1.1 半尸化状态同步 HUD ----
 	player.half_zombie_changed.connect(_on_half_zombie_changed)
 	player2.half_zombie_changed.connect(_on_half_zombie_changed)
@@ -173,7 +177,7 @@ func _ready() -> void:
 	_scan_for_pickups(self)
 	get_tree().node_added.connect(_on_node_added)
 
-	hud.set_hp(player.MAX_HP, player.MAX_HP)
+	hud.set_hp(player.hp, player.get_max_hp())
 	hud.set_energy(0.0, player.MAX_ENERGY)
 	hud.set_score(0)
 	hud.set_kills(0)
@@ -184,7 +188,7 @@ func _ready() -> void:
 	player._refresh_ammo_hud()
 	hud.set_items(player)
 	# ---- V1.1 P2 HUD 初始化 ----
-	hud.set_hp_p2(player2.MAX_HP, player2.MAX_HP)
+	hud.set_hp_p2(player2.hp, player2.get_max_hp())
 	hud.set_energy_p2(0.0, player2.MAX_ENERGY)
 	hud.set_weapon_p2(player2.current_weapon)
 	hud.set_grenades_p2(int(player2.weapon_ammo.get("grenade", 0)))
@@ -203,8 +207,8 @@ func _ready() -> void:
 	add_child(shop_inst)
 	shop_inst.visible = false
 	shop = shop_inst
-	Economy.coins_changed.connect(hud.set_coins)
-	hud.set_coins(Economy.coins)
+	PresentationPort.economy(self).coins_changed.connect(hud.set_coins)
+	hud.set_coins(PresentationPort.economy(self).coins)
 
 	# ---- V1.2 暂停菜单：实例化并隐藏，ESC 或触屏 BtnPause 开关 ----
 	var pm_inst: CanvasLayer = PAUSE_MENU_SCENE.instantiate()
@@ -236,7 +240,7 @@ func _physics_process(delta: float) -> void:
 	# ---- V2.2 合体技冷却倒计时 + 救援加速检测 ----
 	_combo_cooldown = maxf(_combo_cooldown - delta, 0.0)
 	_apply_rescue_haste()
-	if GameProfile.mode == "challenge":
+	if ProfilePort.mode() == "challenge":
 		_tick_challenge(delta)
 
 
@@ -255,11 +259,39 @@ func _get_nearest_alive_player(from_pos: Vector2) -> Player:
 	return player if d1 <= d2 else player2
 
 
+var _pending_boss_entrances: int = 0
+var _boss_entrance_gen: int = 0
+
+
+func _is_alive_hostile(n: Node) -> bool:
+	# 节点状态在此取好，判定本身委托 DomainRules 纯函数
+	if n == null or not is_instance_valid(n):
+		return DomainRules.is_alive_hostile_state({"valid": false})
+	var has_dying := "dying" in n
+	var has_hp := "hp" in n
+	return DomainRules.is_alive_hostile_state({
+		"valid": true,
+		"queued_for_deletion": n.is_queued_for_deletion(),
+		"is_node2d": n is Node2D,
+		"has_take_damage": n.has_method("take_damage"),
+		"has_dying": has_dying,
+		"dying": bool(n.get("dying")) if has_dying else false,
+		"has_hp": has_hp,
+		"hp": int(n.get("hp")) if has_hp else 0,
+		"is_zombie": n is Zombie,
+		"in_zombies": n.is_in_group("zombies"),
+		"in_elites": n.is_in_group("elites"),
+		"in_boss": n.is_in_group("boss"),
+	})
+
+
 func _update_zombie_targets() -> void:
 	for child in zombies.get_children():
-		if child is Zombie and not child.is_queued_for_deletion():
-			var z: Zombie = child
-			z.player = _get_nearest_alive_player(z.global_position)
+		if is_instance_valid(child) and not child.is_queued_for_deletion() and child is Node2D:
+			if "dying" in child and bool(child.get("dying")):
+				continue
+			if "player" in child:
+				child.set("player", _get_nearest_alive_player((child as Node2D).global_position))
 
 
 func _start_wave() -> void:
@@ -267,7 +299,7 @@ func _start_wave() -> void:
 		return
 	if level_transitioning:
 		return
-	# V2.4：Boss / 精英还活着就不进下一波（原来刷完小怪 3 秒就算过波，Boss 没打死也能过关）
+	# V2.4：Boss / 精英 / 存活丧尸未清场就不进下一波
 	if _blocking_enemy_alive():
 		next_wave_timer.start(1.0)
 		return
@@ -282,7 +314,7 @@ func _start_wave() -> void:
 	# V2.4 关卡第二段：横幅 + 画面换个色调 + 段落对话
 	var seg: String = String(wc.get("segment", ""))
 	if seg != "":
-		_show_transition_banner("第%d关·%s" % [current_level, seg])
+		_show_transition_banner(WaveRules.segment_banner_text(current_level, seg))
 		_apply_segment_tint()
 		var lvl_now := current_level
 		await _play_story(StoryData.get_story("segment", "%d:%s" % [current_level, seg]))
@@ -307,16 +339,24 @@ func _start_wave() -> void:
 # V2.4 Boss / 精英登场：等 1 秒 → 播登场台词 → 出现在 1P 前方；打倒时播倒下台词
 func _boss_entrance(id: String, is_boss: bool) -> void:
 	var lvl_now := current_level
+	var gen := _boss_entrance_gen
+	_pending_boss_entrances += 1
 	await get_tree().create_timer(1.0).timeout
-	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now:
+	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now or gen != _boss_entrance_gen:
+		if is_instance_valid(self) and gen == _boss_entrance_gen:
+			_pending_boss_entrances = maxi(_pending_boss_entrances - 1, 0)
 		return
 	await _play_story(StoryData.get_story("boss_intro", id))
-	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now:
+	if not is_instance_valid(self) or game_over or level_transitioning or current_level != lvl_now or gen != _boss_entrance_gen:
+		if is_instance_valid(self) and gen == _boss_entrance_gen:
+			_pending_boss_entrances = maxi(_pending_boss_entrances - 1, 0)
 		return
 	var x := clampf(player.global_position.x + 260.0 * player.facing, 120.0, 1160.0)
 	var node: Node = spawn_boss(Vector2(x, 420), id) if is_boss else spawn_elite(id, Vector2(x, 470))
+	if gen == _boss_entrance_gen:
+		_pending_boss_entrances = maxi(_pending_boss_entrances - 1, 0)
 	# V3.5 Boss 战换 Boss 音乐，打倒后换回本关音乐
-	SoundKit.music("boss")
+	PresentationPort.play_music("boss")
 	if node != null and node.has_signal("died"):
 		node.died.connect(func(_n: Node2D) -> void:
 			if is_instance_valid(self):
@@ -329,10 +369,15 @@ func _boss_entrance(id: String, is_boss: bool) -> void:
 
 
 func _blocking_enemy_alive() -> bool:
+	if _pending_boss_entrances > 0:
+		return true
 	for group in ["boss", "elites"]:
 		for n in get_tree().get_nodes_in_group(group):
-			if is_instance_valid(n) and not n.is_queued_for_deletion() and int(n.get("hp")) > 0:
+			if _is_alive_hostile(n):
 				return true
+	for c in zombies.get_children():
+		if c is Zombie and _is_alive_hostile(c) and not c.begging:
+			return true
 	return false
 
 
@@ -374,7 +419,7 @@ func _apply_segment_tint() -> void:
 		lv.use_backdrop(bd2, GROUND_Y - 30.0, WORLD_LEFT, WORLD_RIGHT)
 		return
 	if lv:
-		var tw := create_tween()
+		var tw := lv.create_tween()
 		tw.tween_property(lv, "modulate", Color(0.92, 0.88, 1.0), 1.0)
 
 
@@ -398,13 +443,13 @@ func _spawn_stage_hazards(cfg: Dictionary) -> void:
 func _begin_first_level() -> void:
 	_reset_level_stats()
 	_init_run_bounty()
-	if GameProfile.mode == "tutorial":
+	if ProfilePort.mode() == "tutorial":
 		_start_tutorial()
 		return
-	if GameProfile.mode == "pack":
+	if ProfilePort.mode() == "pack":
 		PackLoader.ensure_loaded()
-		if LevelConfig.pack_levels.is_empty() and GameProfile.pack_id != "":
-			PackLoader.activate_pack(GameProfile.pack_id)
+		if LevelConfig.pack_levels.is_empty() and ProfilePort.pack_id() != "":
+			PackLoader.activate_pack(ProfilePort.pack_id())
 		var lv1: Dictionary = LevelConfig.get_level(1)
 		var lv0 := $World.get_node_or_null("Level")
 		if lv0 and lv0.has_method("use_backdrop") and String(lv1.get("backdrop", "")) != "":
@@ -421,7 +466,7 @@ func _begin_first_level() -> void:
 		return
 	_play_level_music()
 	_spawn_stage_hazards(LevelConfig.get_level(current_level))
-	if GameProfile.mode != "story":
+	if ProfilePort.mode() != "story":
 		_start_mode()
 		return
 	if not StoryData.opening_seen:
@@ -448,40 +493,24 @@ func _play_story(lines: Array) -> void:
 
 # ---- V1.2 按 wave_config 构建本波丧尸类型队列并打散 ----
 func _build_spawn_queue(wc: Dictionary) -> void:
-	_spawn_queue.clear()
-	for i in int(wc.get("walkers", 0)):
-		_spawn_queue.append(Zombie.Type.WALKER)
-	for i in int(wc.get("runners", 0)):
-		_spawn_queue.append(Zombie.Type.RUNNER)
-	for i in int(wc.get("fat", 0)):
-		_spawn_queue.append(Zombie.Type.FAT)
-	# V3.2 一屏丧尸更多：普通丧尸数量 ×CROWD_MULT
-	var extra := int(ceil(float(_spawn_queue.size()) * (CROWD_MULT - 1.0)))
-	for i in extra:
-		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.7 else Zombie.Type.RUNNER)
-	# V3.4 难度：普通丧尸数量 ×count
-	var want := maxi(1, int(round(float(_spawn_queue.size()) * GameProfile.diff("count"))))
-	while _spawn_queue.size() < want:
-		_spawn_queue.append(Zombie.Type.WALKER if randf() < 0.6 else Zombie.Type.RUNNER)
-	while _spawn_queue.size() > want:
-		_spawn_queue.pop_back()
-	# V3.2 变异丧尸：wave_config 里写 "mutants": {"bomber": 1, "spitter": 2}
-	var mut: Dictionary = wc.get("mutants", {})
-	for mid in mut:
-		for i in int(mut[mid]):
-			_spawn_queue.append(String(mid))
-	_spawn_queue.shuffle()
+	# 队列构成委托 DomainRules 纯函数；randf / shuffle 仍走全局 RNG，
+	# 调用次数与顺序与原实现一致，刷怪序列不变
+	var randf_fn := func() -> float: return randf()
+	var shuffle_fn := func(q: Array) -> void: q.shuffle()
+	_spawn_queue = DomainRules.build_spawn_queue(wc, CROWD_MULT, ProfilePort.diff("count"),
+		Zombie.Type.WALKER, Zombie.Type.RUNNER, Zombie.Type.FAT, randf_fn, shuffle_fn)
 
 
 func _spawn_zombie() -> void:
-	if game_over or level_transitioning:
+	# 判定委托 WaveRules 纯函数；同屏计数/上限以 Callable 延迟取数，
+	# 短路顺序与原实现一致（V3.2 同屏上限：到上限先不刷，等打掉再补）
+	var action := WaveRules.spawn_tick_action(game_over, level_transitioning,
+		alive_needed, _alive_zombie_count, _max_alive)
+	if action == "ignore" or action == "wait_cap":
 		return
-	if alive_needed <= 0:
+	if action == "wave_done":
 		spawn_timer.stop()
 		next_wave_timer.start(WAVE_BREAK)
-		return
-	# V3.2 同屏上限：活着的丧尸到上限就先不刷，等打掉几只再补（手机保持流畅）
-	if _alive_zombie_count() >= _max_alive():
 		return
 	alive_needed -= 1
 	# ---- V1.2 从本波队列按配置类型生成（队列空时回退步行者，兼容旧逻辑）----
@@ -498,31 +527,35 @@ const MAX_ALIVE_DEFAULT := 12
 
 func _max_alive() -> int:
 	var cfg: Dictionary = LevelConfig.get_level(current_level)
-	var m := int(cfg.get("max_alive", MAX_ALIVE_DEFAULT))
-	if GameProfile.mode == "challenge" and _rules.has("max_alive"):
-		return int(_rules["max_alive"])
-	var wc: Dictionary = _wave_cfg(wave - 1)
-	if String(wc.get("boss_id", "")) != "" or wc.has("mutants") and int((wc["mutants"] as Dictionary).get("giant", 0)) > 0:
-		m += 3   # 大波
-	return m
+	var challenge_override := ProfilePort.mode() == "challenge" and _rules.has("max_alive")
+	# 挑战覆盖时与原实现一样不取波次配置
+	var wc: Dictionary = {}
+	if not challenge_override:
+		wc = _wave_cfg(wave - 1)
+	return DomainRules.max_alive(int(cfg.get("max_alive", MAX_ALIVE_DEFAULT)),
+		challenge_override, int(_rules.get("max_alive", 0)), wc)
 
 
 func _alive_zombie_count() -> int:
-	var n := 0
+	var states: Array = []
 	for c in zombies.get_children():
-		if c is Zombie and not c.dying and not c.is_queued_for_deletion():
-			n += 1
-	return n
+		var dying := false
+		var begging := false
+		if c is Zombie:
+			dying = c.dying
+			begging = c.begging
+		states.append({
+			"is_zombie": c is Zombie,
+			"dying": dying,
+			"begging": begging,
+			"queued_for_deletion": c.is_queued_for_deletion(),
+		})
+	return DomainRules.count_alive_zombies(states)
 
 
 # 出场方式：从两边走进来 / 从地下钻出来 / 从天上（楼上）掉下来
 func _pick_entrance() -> String:
-	var r := randf()
-	if r < 0.22:
-		return "rise"
-	if r < 0.34:
-		return "drop"
-	return "walk"
+	return WaveRules.pick_entrance(randf())
 
 
 const ZOMBIE_TYPE_IDS := ["walker", "runner", "fat", "delinquent", "bosozoku"]
@@ -550,24 +583,24 @@ func _make_zombie(t: Variant, entrance: String = "walk", near: Vector2 = Vector2
 	if t is String:
 		z.setup_mutant(String(t), target)
 		_introduce_mutant(String(t))
-		GameProfile.codex_add("mutants", String(t))
+		ProfilePort.codex_add("mutants", String(t))
 	else:
 		z.setup(int(t), target)
-		GameProfile.codex_add("zombies", ZOMBIE_TYPE_IDS[clampi(int(t), 0, ZOMBIE_TYPE_IDS.size() - 1)])
+		ProfilePort.codex_add("zombies", ZOMBIE_TYPE_IDS[clampi(int(t), 0, ZOMBIE_TYPE_IDS.size() - 1)])
 	# V4.0 丧尸耐打度渐进成长：基础耐打 2.0× + 每关 +35% + 每波 +8% + 续章 +30% + 周目倍率
 	var prog_hp := _zombie_toughness_mult()
-	var total_hp_mult := GameProfile.diff("hp") * prog_hp
-	z.max_hp = maxi(4, int(round(float(z.max_hp) * total_hp_mult)))
+	var total_hp_mult := ProfilePort.diff("hp") * prog_hp
+	z.max_hp = WaveRules.scaled_max_hp(z.max_hp, total_hp_mult)
 	z.hp = z.max_hp
-	z.speed *= GameProfile.diff("speed") * (1.0 + minf(float(maxi(current_level - 1, 0)) * 0.04, 0.20))
+	z.speed *= ProfilePort.diff("speed") * WaveRules.speed_level_mult(current_level)
 	# V4.0 冠军词缀野怪（第 2 波起刷出，耐打+高回报，提升反复刷图乐趣）
-	var champ_chance := (0.14 + float(current_level) * 0.03 + float(GameProfile.ng_plus()) * 0.06) if wave >= 2 else 0.0
-	if GameProfile.mode != "tutorial" and randf() < minf(champ_chance, 0.38):
+	var champ_chance := WaveRules.champion_chance(wave, current_level, ProfilePort.ng_plus())
+	if ProfilePort.mode() != "tutorial" and randf() < champ_chance:
 		var affixes := ["iron", "berserk", "vampire", "thunder", "golden"]
 		var pick: String = "golden" if randf() < 0.16 else affixes[randi() % 4]
 		z.apply_champion_affix(pick)
 	if randf() < 0.35:
-		SoundKit.play_any("zombie_groan", 3, -12.0)
+		PresentationPort.play_sound_any("zombie_groan", 3, -12.0)
 	z.add_to_group(BLAST_GROUP)
 	z.died.connect(_on_zombie_died)
 	if entrance == "rise":
@@ -586,14 +619,14 @@ func _introduce_mutant(mid: String) -> void:
 	var md := EnemyDefs.get_mutant_def(mid)
 	if md.is_empty():
 		return
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("banner"):
 		fx.banner(String(md.get("name", mid)), String(md.get("desc", "")))
 
 
 # 从地下钻出来：先冒土，身子从脚底一点点长出来，这段时间不动
 func _entrance_rise(z: Zombie) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("dirt"):
 		fx.dirt(z.global_position + Vector2(0, -2))
 	z.set_physics_process(false)
@@ -617,7 +650,7 @@ func _scatter_throwables() -> void:
 		if c is ItemPickup and String(c.item_type) in SCATTER_POOL:
 			have += 1
 	var cx := camera.get_screen_center_position().x if camera else 640.0
-	for i in maxi(0, mini(2, 3 - have)):
+	for i in WaveRules.scatter_throwable_count(have):
 		var x := clampf(cx + randf_range(-200.0, 200.0), float(WORLD_LEFT) + 30.0, float(WORLD_RIGHT) - 30.0)
 		_spawn_buff_drop(Vector2(x, GROUND_Y - 34.0 + randf_range(-6, 6)), SCATTER_POOL[randi() % SCATTER_POOL.size()])
 
@@ -625,18 +658,20 @@ func _scatter_throwables() -> void:
 # 尖叫丧尸叫来的同伴（不占本波计数，但受同屏上限 +3 约束）
 func spawn_extra_zombies(count: int, near: Vector2) -> void:
 	for i in count:
-		if _alive_zombie_count() >= _max_alive() + 3:
+		if WaveRules.extra_spawn_blocked(_alive_zombie_count(), _max_alive()):
 			return
 		_make_zombie(Zombie.Type.WALKER if randf() < 0.6 else Zombie.Type.RUNNER, "rise", near)
 
 
 # ---- V1.2 关卡切换：释放旧 Level 节点，从 LevelConfig 加载新场景并重置波次 ----
 func load_level(index: int, with_story: bool = true) -> void:
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.wipe()
 	current_level = index
 	level_transitioning = false
+	_pending_boss_entrances = 0
+	_boss_entrance_gen += 1
 	# 清空本关残留战斗丧尸（发呆演出丧尸随 Level 节点一起释放）
 	for child in zombies.get_children():
 		child.queue_free()
@@ -687,10 +722,13 @@ func load_level(index: int, with_story: bool = true) -> void:
 
 # ---- V1.2 本关所有波次清完：推进下一关或通关 ----
 func _on_level_cleared() -> void:
+	for actor in [player, player2]:
+		if is_instance_valid(actor) and actor.visible:
+			actor.celebrate_clear()
 	level_transitioning = true
 	spawn_timer.stop()
 	next_wave_timer.stop()
-	if GameProfile.mode == "challenge":
+	if ProfilePort.mode() == "challenge":
 		_challenge_end(true)
 		return
 	# V2.0 数据驱动：下一关存在则推进，否则进入最终胜利
@@ -718,10 +756,10 @@ func _on_level_cleared() -> void:
 		await _show_level_result()
 		if not is_instance_valid(self) or game_over:
 			return
-		if GameProfile.mode == "pack" and GameProfile.pack_id != "":
-			GameProfile.clear_pack(GameProfile.pack_id)
-		if GameProfile.mode in ["story", "pack"]:
-			var new_ng := GameProfile.advance_ng_plus()
+		if ProfilePort.mode() == "pack" and ProfilePort.pack_id() != "":
+			ProfilePort.clear_pack(ProfilePort.pack_id())
+		if ProfilePort.mode() in ["story", "pack"]:
+			var new_ng := ProfilePort.advance_ng_plus()
 			_show_transition_banner("已解锁第 %d 周目！野怪更耐打，奖励全面提升！" % (new_ng + 1))
 		# V2.4：结局剧情。搭档也活着打到最后 = 好结局，否则普通结局
 		var good := not player.dead and is_instance_valid(player2) and not player2.dead
@@ -748,7 +786,7 @@ func _show_transition_banner(text: String) -> void:
 	_transition_label.text = text
 	_transition_label.visible = true
 	_transition_label.modulate = Color(1, 1, 1, 1)
-	var tw := create_tween()
+	var tw := _transition_label.create_tween()
 	tw.tween_interval(1.8)
 	tw.tween_property(_transition_label, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(func() -> void:
@@ -765,7 +803,7 @@ func _on_shoot_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	var w: String = source_player.current_weapon
 	var base_dmg: int = int(Player.WEAPONS.get(w, {}).get("damage", 2))
 	var spd: float = float(Player.WEAPONS.get(w, {}).get("speed", 640.0))
-	var dmg := int(round(base_dmg * source_player.get_buff_multiplier("attack") * GameProfile.weapon_dmg_mult(w)))
+	var dmg := int(round(base_dmg * source_player.char_atk_mult * source_player.get_buff_multiplier("attack") * ProfilePort.weapon_dmg_mult(w)))
 	var eff := source_player.special_ammo if w != "flamer" else ""
 	var wname := weather.preset_name if weather != null else "clear"
 	var el := String(source_player.active_element)
@@ -774,30 +812,44 @@ func _on_shoot_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	if el != "":
 		dmg = ElementDefs.calc_damage(dmg, el, wname)
 	b.setup(dir, dmg, spd, w, eff, el, wname)
-	if GameProfile.weapon_maxed(w) and eff == "":
-		b.modulate = GameProfile.MAXED_TINT   # 满级：金色子弹
+	if ProfilePort.weapon_maxed(w) and eff == "":
+		b.modulate = ProfilePort.maxed_tint()   # 满级：金色子弹
 	# V1.1 记录子弹发射者（子弹 collision_mask=2 仅检测丧尸层，本就不命中玩家；
 	# 该属性供后续友军伤害/归属统计使用。bullet.gd 不可改，用 set 动态挂属性）
 	b.set("owner_player", source_player)
 	bullets.add_child(b)
 
 
-# V3.3 激光：一条直线瞬间打穿前方所有丧尸
+# V3.3 激光：一条直线瞬间打穿前方所有敌对目标
 func _on_laser_fired(pos: Vector2, dir: Vector2, source_player: Player = player) -> void:
-	var dmg := int(round(float(Player.WEAPONS["laser"]["damage"]) * source_player.get_buff_multiplier("attack") * GameProfile.weapon_dmg_mult("laser")))
+	var base_dmg := float(Player.WEAPONS["laser"]["damage"]) * source_player.char_atk_mult * source_player.get_buff_multiplier("attack") * ProfilePort.weapon_dmg_mult("laser")
+	var dmg := int(round(base_dmg))
+	var wname := weather.preset_name if weather != null else "clear"
+	var el := String(source_player.active_element)
+	if el == "" and weather != null:
+		el = weather.ambient_element()
+	if el != "":
+		dmg = ElementDefs.calc_damage(dmg, el, wname)
 	var end := pos + dir * 620.0
 	for n in get_tree().get_nodes_in_group("zombies"):
-		var z := n as Node2D
-		if z == null or z.is_queued_for_deletion() or not z.has_method("take_damage"):
+		if not _is_alive_hostile(n):
 			continue
+		var z := n as Node2D
 		var dx := (z.global_position.x - pos.x) * dir.x
-		if dx > -6.0 and dx < 620.0 and absf(z.global_position.y - source_player.global_position.y) < 40.0:
+		if dx > -6.0 and dx < 620.0 and absf(z.global_position.y - source_player.global_position.y) < 56.0:
 			if "last_hit_kind" in z:
 				z.last_hit_kind = "electric"
 			z.take_damage(dmg)
 			if source_player.special_ammo in ["fire", "ice"] and z.has_method("apply_status"):
 				z.apply_status(source_player.special_ammo)
-	var fx := get_node_or_null("/root/Fx")
+			if el != "":
+				ElementDefs.apply_hit(el, z, source_player, wname)
+	for hz in get_tree().get_nodes_in_group("stage_hazards"):
+		if is_instance_valid(hz) and hz is Node2D and hz.has_method("take_damage"):
+			var hdx := ((hz as Node2D).global_position.x - pos.x) * dir.x
+			if hdx > -6.0 and hdx < 620.0 and absf((hz as Node2D).global_position.y - pos.y) < 64.0:
+				hz.take_damage(1)
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("beam"):
 		fx.beam(pos, end)
 
@@ -817,7 +869,8 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 		_p2_melee_time = elapsed_time
 	_check_combo_attack()
 	var range_x := 60.0 * source_player.get_buff_multiplier("melee_range")
-	var dmg := int(round(source_player.current_melee_damage * source_player.get_buff_multiplier("attack")))
+	var combo_mult := float(_econ().combo_damage_mult) if _econ() != null and "combo_damage_mult" in _econ() else 1.0
+	var dmg := int(round(source_player.current_melee_damage * source_player.get_buff_multiplier("attack") * combo_mult))
 	# V3.1 收枪空手时拳脚更狠
 	if not source_player.gun_drawn and source_player.equipped_melee_weapon == "":
 		dmg = int(ceil(float(dmg) * Player.UNARMED_DMG_MULT))
@@ -826,7 +879,7 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 	var el := String(source_player.active_element)
 	if el == "" and weather != null:
 		el = weather.ambient_element()
-	var fx_m := get_node_or_null("/root/Fx")
+	var fx_m := PresentationPort.fx(self)
 	var slash_col: Color = ElementDefs.get_element(el).get("color", Color(1.0, 0.85, 0.25)) if el != "" else Color(1.0, 0.85, 0.25)
 	var is_air_kick := not source_player.is_on_floor()
 	var is_dash_hit := absf(source_player.velocity.x) > 120.0
@@ -868,20 +921,26 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 			source_player.add_energy(10.0)
 			return
 	for child in zombies.get_children():
-		if child is Zombie and not child.is_queued_for_deletion():
-			var z: Zombie = child
+		if _is_alive_hostile(child):
+			var z: Node2D = child as Node2D
 			var dx: float = z.global_position.x - source_player.global_position.x
 			var dy: float = absf(z.global_position.y - source_player.global_position.y)
-			if dx * float(source_player.facing) > 0.0 and absf(dx) < range_x and dy < 64.0:
-				if z.begging:
+			if dx * float(source_player.facing) > -8.0 and absf(dx) < range_x and dy < 72.0:
+				if z is Zombie and (z as Zombie).begging:
 					# 求饶丧尸：近战收服而非伤害
-					_capture_zombie(z, source_player)
+					_capture_zombie(z as Zombie, source_player)
 				else:
 					# 传入 is_melee=true，残血近战可触发求饶
 					z.take_damage(dmg, true)
 					if el != "":
 						ElementDefs.apply_hit(el, z, source_player, wname)
 				source_player.add_energy(8.0)
+	for hz in get_tree().get_nodes_in_group("stage_hazards"):
+		if is_instance_valid(hz) and hz is Node2D and hz.has_method("take_damage"):
+			var hdx := (hz as Node2D).global_position.x - source_player.global_position.x
+			var hdy := absf((hz as Node2D).global_position.y - source_player.global_position.y)
+			if hdx * float(source_player.facing) > -8.0 and absf(hdx) < range_x and hdy < 72.0:
+				hz.take_damage(1)
 	# ---- V1.1 友军伤害：近战范围内可命中另一名存活玩家 ----
 	if friendly_fire:
 		var other: Player = player2 if source_player == player else player
@@ -894,14 +953,17 @@ func _on_melee_requested(pos: Vector2, dir: Vector2, source_player: Player = pla
 
 # V3.3 必杀附加属性（商店技能书）：火焰 = 全场丧尸着火，雷电 = 闪电从主角劈向每只丧尸
 func apply_special_element(source_player: Player) -> void:
-	var el := String(Economy.special_element)
+	var econ := PresentationPort.economy(self)
+	var el := String(econ.special_element) if econ != null else ""
 	if el == "":
 		return
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var from := source_player.global_position + Vector2(0, -40)
 	for n in get_tree().get_nodes_in_group("zombies"):
+		if not _is_alive_hostile(n):
+			continue
 		var z := n as Node2D
-		if z == null or z.is_queued_for_deletion():
+		if z == null:
 			continue
 		if el == "fire" and z.has_method("apply_status"):
 			z.apply_status("fire")
@@ -924,13 +986,16 @@ func _on_special_used(source_player: Player = player) -> void:
 func _run_dnf_awakening(source_player: Player) -> void:
 	if not is_instance_valid(source_player):
 		return
+	var bus := PresentationPort.bus(self)
+	if bus:
+		bus.skill_cast.emit(source_player.player_index, source_player.character_id, "awakening", source_player.global_position, int(source_player.facing))
 	var cdata: Dictionary = CharacterData.get_character(source_player.character_id)
 	var title := String(cdata.get("awakening_name", "真·热血觉醒"))
 	var sub := String(cdata.get("awakening_sub", "AWAKENING · ULTIMATE"))
 	var col: Color = cdata.get("awakening_color", Color(1.0, 0.82, 0.18, 1.0))
 	var style := String(cdata.get("awakening_style", "meteor"))
 	var portrait := String(cdata.get("sprite", ""))
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	# 觉醒期间短暂无敌
 	var prev_inv := source_player.invincible
 	source_player.invincible = true
@@ -944,7 +1009,7 @@ func _run_dnf_awakening(source_player: Player) -> void:
 	await get_tree().create_timer(0.18).timeout
 	if not is_instance_valid(self) or not is_instance_valid(source_player):
 		return
-	SoundKit.play("awakening_slash", 1.0, 0.08)
+	PresentationPort.play_sound("awakening_slash", 1.0, 0.08)
 	if fx:
 		fx.afterimage(source_player, Color(col.r, col.g, col.b, 0.75))
 		for i in 4:
@@ -962,8 +1027,8 @@ func _run_dnf_awakening(source_player: Player) -> void:
 	await get_tree().create_timer(0.20).timeout
 	if not is_instance_valid(self) or not is_instance_valid(source_player):
 		return
-	SoundKit.play("awakening_slash", 1.5, 0.1)
-	SoundKit.play("shockwave", 0.0, 0.08)
+	PresentationPort.play_sound("awakening_slash", 1.5, 0.1)
+	PresentationPort.play_sound("shockwave", 0.0, 0.08)
 	if fx:
 		fx.afterimage(source_player, Color(1.0, 1.0, 1.0, 0.7))
 		for i in 5:
@@ -977,8 +1042,8 @@ func _run_dnf_awakening(source_player: Player) -> void:
 	await get_tree().create_timer(0.24).timeout
 	if not is_instance_valid(self) or not is_instance_valid(source_player):
 		return
-	SoundKit.play("awakening_boom", 2.0, 0.05)
-	SoundKit.vibrate(140)
+	PresentationPort.play_sound("awakening_boom", 2.0, 0.05)
+	PresentationPort.vibrate(140)
 	if fx:
 		var fin_pos := origin + Vector2(float(dir) * 110.0, 8.0)
 		fx.pillar(fin_pos, col, 86.0)
@@ -994,9 +1059,9 @@ func _run_dnf_awakening(source_player: Player) -> void:
 
 
 func _damage_all_enemies(dmg: int, col: Color) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	for n in get_tree().get_nodes_in_group("zombies"):
-		if is_instance_valid(n) and not n.is_queued_for_deletion() and n.has_method("take_damage"):
+		if _is_alive_hostile(n) and n.has_method("take_damage"):
 			n.take_damage(dmg)
 			if fx and is_instance_valid(n) and n is Node2D:
 				fx.spark((n as Node2D).global_position + Vector2(0, -20), true, col)
@@ -1010,15 +1075,11 @@ func _damage_all_enemies(dmg: int, col: Color) -> void:
 
 # 双人合体技检测：P1/P2 都存活、距离 < 60、0.3s 内双方都按了 melee、冷却就绪
 func _check_combo_attack() -> void:
-	if _combo_cooldown > 0.0 or game_over or level_transitioning:
-		return
-	if player.dead or player2.dead:
-		return
-	if player.global_position.distance_to(player2.global_position) >= COMBO_ATTACK_RANGE:
-		return
-	if absf(_p1_melee_time - _p2_melee_time) > COMBO_ATTACK_WINDOW:
-		return
-	_trigger_combo_attack()
+	if DomainRules.can_trigger_combo(_combo_cooldown, game_over, level_transitioning,
+			player.dead, player2.dead,
+			player.global_position.distance_to(player2.global_position),
+			COMBO_ATTACK_RANGE, _p1_melee_time, _p2_melee_time, COMBO_ATTACK_WINDOW):
+		_trigger_combo_attack()
 
 
 # 合体技效果：双方同时前冲，对前方 150px 敌人造成 (P1.atk + P2.atk)×2 伤害
@@ -1032,13 +1093,15 @@ func _trigger_combo_attack() -> void:
 	var fdir := player.facing
 	var p1_atk: int = maxi(player.current_melee_damage, 2)
 	var p2_atk: int = maxi(player2.current_melee_damage, 2)
-	var dmg: int = int(round((p1_atk + p2_atk) * COMBO_ATTACK_DAMAGE_MULT))
+	var combo_mult := float(_econ().combo_damage_mult) if _econ() != null and "combo_damage_mult" in _econ() else 1.0
+	var dmg: int = int(round((p1_atk + p2_atk) * COMBO_ATTACK_DAMAGE_MULT * combo_mult))
 	for z in zombies.get_children():
-		if z is Zombie and not z.is_queued_for_deletion():
-			var dx: float = z.global_position.x - mid.x
-			var dy: float = absf(z.global_position.y - mid.y)
+		if _is_alive_hostile(z) and not (z is Zombie and (z as Zombie).begging):
+			var z2 := z as Node2D
+			var dx: float = z2.global_position.x - mid.x
+			var dy: float = absf(z2.global_position.y - mid.y)
 			if dx * float(fdir) > 0.0 and absf(dx) < COMBO_HIT_RANGE and dy < 80.0:
-				z.take_damage(dmg)
+				z2.take_damage(dmg)
 				score += 5
 	hud.set_score(score)
 	print("V2.2 兄弟连携触发！伤害 %d" % dmg)
@@ -1140,11 +1203,11 @@ func _spawn_default_assist(caster: Player) -> void:
 	hit.add_child(cs)
 	assist.add_child(hit)
 	hit.body_entered.connect(func(b: Node2D) -> void:
-		if b is Zombie and not b.is_queued_for_deletion():
+		if _is_alive_hostile(b) and not (b is Zombie and (b as Zombie).begging):
 			b.take_damage(10)
 	)
 	# 从左冲入，跑过屏幕后消失
-	var tw := create_tween()
+	var tw := assist.create_tween()
 	tw.tween_property(assist, "position:x", 1420.0, 1.6).set_trans(Tween.TRANS_LINEAR)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(assist):
@@ -1202,10 +1265,10 @@ func _spawn_captured_assist(unit_data: Dictionary, caster: Player) -> void:
 	hit.add_child(cs)
 	assist.add_child(hit)
 	hit.body_entered.connect(func(b: Node2D) -> void:
-		if b is Zombie and not b.is_queued_for_deletion():
+		if _is_alive_hostile(b) and not (b is Zombie and (b as Zombie).begging):
 			b.take_damage(dmg)
 	)
-	var tw := create_tween()
+	var tw := assist.create_tween()
 	tw.tween_property(assist, "position:x", end_x, dur).set_trans(Tween.TRANS_LINEAR)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(assist):
@@ -1245,22 +1308,27 @@ func _on_item_picked(item_type: String) -> void:
 		"weapon_flamer", "weapon_rocket", "weapon_laser":
 			var wn := item_type.substr(7)
 			var pw: Player = _get_nearest_alive_player(player.global_position)
-			pw.weapon_ammo[wn] = pw.get_weapon_max_ammo(wn)
+			pw.weapon_ammo[wn] = maxi(int(pw.weapon_ammo.get(wn, 0)), pw.get_weapon_max_ammo(wn))
+			if not pw.gun_locked:
+				pw.gun_drawn = true
 			pw.switch_weapon(wn)
-			pw.gun_drawn = true
 			pw._refresh_ammo_hud()
 		"chainsaw":
 			_get_nearest_alive_player(player.global_position).equip_melee_weapon("chainsaw")
 		"weapon_mg":
-			player.gun_drawn = true
-			player.switch_weapon("machine_gun")
-			player.weapon_ammo["machine_gun"] = 120
-			player._refresh_ammo_hud()
+			var pmg: Player = _get_nearest_alive_player(player.global_position)
+			if not pmg.gun_locked:
+				pmg.gun_drawn = true
+			pmg.switch_weapon("machine_gun")
+			pmg.weapon_ammo["machine_gun"] = maxi(int(pmg.weapon_ammo.get("machine_gun", 0)), pmg.get_weapon_max_ammo("machine_gun"))
+			pmg._refresh_ammo_hud()
 		"weapon_shotgun":
-			player.gun_drawn = true
-			player.switch_weapon("shotgun")
-			player.weapon_ammo["shotgun"] = 24
-			player._refresh_ammo_hud()
+			var psg: Player = _get_nearest_alive_player(player.global_position)
+			if not psg.gun_locked:
+				psg.gun_drawn = true
+			psg.switch_weapon("shotgun")
+			psg.weapon_ammo["shotgun"] = maxi(int(psg.weapon_ammo.get("shotgun", 0)), psg.get_weapon_max_ammo("shotgun"))
+			psg._refresh_ammo_hud()
 		"weapon_grenade":
 			player.weapon_ammo["grenade"] = int(player.weapon_ammo.get("grenade", 0)) + 3
 			player._refresh_ammo_hud()
@@ -1341,20 +1409,20 @@ func _on_zombie_died(z: Node2D) -> void:
 	if randf() < 0.5:
 		recipient.add_energy(15.0)
 	else:
-		Economy.add_coins(randi_range(5, 10))
+		PresentationPort.economy(self).add_coins(randi_range(5, 10))
 	# V3.3 掉落表（ItemDefs.DROP_TABLE）：吃的、回气、特殊子弹、无敌星、磁铁…
 	_lv_kills += 1
-	GameProfile.stat_add("kills", 1)
-	if GameProfile.mode == "challenge":
+	ProfilePort.stat_add("kills", 1)
+	if ProfilePort.mode() == "challenge":
 		_challenge_kills += 1
-		if int(_rules.get("kill_target", 0)) > 0 and _challenge_kills >= int(_rules["kill_target"]):
+		if ModeRules.challenge_kill_target_reached(_rules, _challenge_kills):
 			_challenge_end(true)
 	if randf() < ItemDefs.DROP_CHANCE * _drop_mult():
 		_spawn_buff_drop(z.global_position + Vector2(-12, 0), ItemDefs.roll_drop())
 	# V3.1 枪回到主力：普通丧尸 5% 掉机枪/霰弹，精英/Boss 60%；另有 4% 掉手雷
 	if randf() < 0.04:
 		_spawn_buff_drop(z.global_position + Vector2(14, 0), "weapon_grenade")
-	var gun_chance := 0.6 if (z.is_in_group("elites") or z.is_in_group("boss")) else 0.05
+	var gun_chance := WaveRules.gun_drop_chance(z.is_in_group("elites") or z.is_in_group("boss"))
 	if true:
 		if randf() < gun_chance:
 			var wt: String = "weapon_mg" if randf() < 0.5 else "weapon_shotgun"
@@ -1363,87 +1431,84 @@ func _on_zombie_died(z: Node2D) -> void:
 			_spawn_buff_drop(z.global_position, wt)
 	# ---- V1.2 金币掉落（按丧尸类型，不影响既有掉落物/buff/能量逻辑）----
 	if z is Zombie:
-		match z.ztype:
-			Zombie.Type.WALKER:
-				Economy.add_coins(randi_range(5, 10))
-			Zombie.Type.RUNNER:
-				Economy.add_coins(randi_range(8, 15))
-			Zombie.Type.FAT:
-				Economy.add_coins(randi_range(20, 40))
+		var coin_range := WaveRules.kill_coin_range(int(z.ztype))
+		if coin_range != Vector2i(0, 0):
+			PresentationPort.economy(self).add_coins(randi_range(coin_range.x, coin_range.y))
 
 
-func _on_player_died() -> void:
-	# ---- V1.2 死亡金钱减半（学热血物语回档：每次玩家死亡金币折半）----
-	Economy.on_player_death()
+func _on_player_died(who: Player = null) -> void:
+	# ---- V1.2 死亡金钱减半（人机队友死亡不惩罚 P1 金币）----
+	if who == null or not who.is_bot:
+		PresentationPort.economy(self).on_player_death()
 	# ---- V1.1 载具：玩家死亡时强制跳车兜底（伤害重定向理论上不会触发）----
 	if player.in_vehicle and is_instance_valid(player.current_vehicle):
 		player.current_vehicle.exit()
 	if player2.in_vehicle and is_instance_valid(player2.current_vehicle):
 		player2.current_vehicle.exit()
-	# V1.1 双玩家：两人都死亡才 game over，单人死亡继续游戏
-	if not player.dead and not player2.dead:
-		return
-	if not (player.dead and player2.dead):
-		return
-	if GameProfile.mode == "endless":
-		_endless_end()
-		return
-	if GameProfile.mode == "challenge":
-		_challenge_end(false)
-		return
-	# ---- V2.2 死亡回上街区：当前关 > 1 时回退上一关，否则保持 game over ----
-	if current_level > 1:
-		_rollback_to_previous_level()
-		return
+	# V1.1 双玩家：两人都死亡才 game over，单人死亡继续游戏；
+	# 结算去向判定委托 WaveRules（V2.2 死亡回上街区含在内）
+	match WaveRules.player_death_action(player.dead, player2.dead,
+			ProfilePort.mode(), current_level):
+		"continue":
+			return
+		"endless_end":
+			_endless_end()
+			return
+		"challenge_end":
+			_challenge_end(false)
+			return
+		"rollback":
+			_rollback_to_previous_level()
+			return
 	game_over = true
 	spawn_timer.stop()
 	next_wave_timer.stop()
 	# V3.4 剧情模式死了也给点经验（击倒数的一半）
-	GameProfile.add_xp(player.character_id, kills / 2)
-	GameProfile.stat_add("deaths", 1)
-	GameProfile.save()
-	SoundKit.music("")
-	SoundKit.play("game_over")
+	ProfilePort.add_xp(player.character_id, kills / 2)
+	ProfilePort.stat_add("deaths", 1)
+	ProfilePort.stat_add("play_time", maxf(elapsed_time - _lv_start_time, 0.0))
+	ProfilePort.save_profile()
+	PresentationPort.play_music("")
+	PresentationPort.play_sound("game_over")
 	hud.show_game_over(score, wave)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if game_over and (event.is_action_pressed("restart") or event.is_action_pressed("p2_restart")):
 		# V1.2 重开：清空金币/累计/永久技能（Economy 为跨场景 Autoload）
-		Economy.reset()
+		PresentationPort.economy(self).reset()
 		get_tree().reload_current_scene()
 		return
 	# ---- V1.2 暂停时冻结快捷键（商店/跳关等），暂停菜单自身处理 ESC/R ----
 	if is_paused:
 		return
 	# ---- V1.2 ESC 暂停/继续（桌面端；移动端用触屏 BtnPause）----
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not game_over and not Economy.shop_open:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not game_over and not PresentationPort.economy(self).shop_open:
 		toggle_pause()
 		return
 	# ---- V1.2 B 键开关黑市商店（游戏未结束且商店未开时响应；打开后由商店自身在暂停中处理 B 关闭）----
-	if not game_over and not Economy.shop_open:
+	if not game_over and not PresentationPort.economy(self).shop_open:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B:
 			_toggle_shop()
-	# ---- V1.2 关卡选择（简化调试）：数字键 1/2/3/4/5 直接跳关 ----
-	if not game_over and not level_transitioning:
+	# ---- V1.2 关卡选择（仅调试包 & 剧情/剧情包模式有效，防止续章/挑战/发布包越界跳关）----
+	if OS.is_debug_build() and ProfilePort.mode() in ["story", "pack"] and not game_over and not level_transitioning:
 		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_1:
-				load_level(1)
-			elif event.keycode == KEY_2:
-				load_level(2)
-			elif event.keycode == KEY_3:
-				load_level(3)
-			elif event.keycode == KEY_4:
-				load_level(4)
-			elif event.keycode == KEY_5:
-				load_level(5)
+			var lv_num := 0
+			match event.keycode:
+				KEY_1: lv_num = 1
+				KEY_2: lv_num = 2
+				KEY_3: lv_num = 3
+				KEY_4: lv_num = 4
+				KEY_5: lv_num = 5
+			if lv_num > 0 and not LevelConfig.get_level(lv_num).is_empty():
+				load_level(lv_num)
 
 
 # ---- V1.2 黑市商店开关 ----
 func _toggle_shop() -> void:
 	if game_over or shop == null:
 		return
-	if Economy.shop_open:
+	if PresentationPort.economy(self).shop_open:
 		shop.close()
 	else:
 		shop.open()
@@ -1469,7 +1534,7 @@ func toggle_pause() -> void:
 func _restart_game() -> void:
 	is_paused = false
 	get_tree().paused = false
-	Economy.reset()
+	PresentationPort.economy(self).reset()
 	get_tree().reload_current_scene()
 
 
@@ -1488,15 +1553,39 @@ func set_bot_enabled(enabled: bool) -> void:
 # ---- V1.3 首关 Boss 生成（独立函数，不改既有波次/经济/双人/暂停逻辑）----
 const BOSS_SCENE := preload("res://scenes/boss.tscn")
 
+func _scale_special_enemy(node: Node, is_boss: bool) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	var hp_mult := ProfilePort.diff("hp") * ProfilePort.ng_hp_mult()
+	if is_boss:
+		if ProfilePort.mode() == "pack":
+			hp_mult *= 1.20
+		if ProfilePort.mode() == "endless":
+			hp_mult *= 1.0 + float(maxi(wave - 10, 0)) * 0.025
+	else:
+		hp_mult *= 1.0 + float(maxi(current_level - 1, 0)) * 0.25
+		if ProfilePort.mode() == "pack":
+			hp_mult *= 1.25
+		if ProfilePort.mode() == "endless":
+			hp_mult *= 1.0 + float(maxi(wave - 5, 0)) * 0.03
+	if "max_hp" in node and "hp" in node:
+		var scaled_hp := maxi(1, int(round(float(node.get("max_hp")) * hp_mult)))
+		node.set("max_hp", scaled_hp)
+		node.set("hp", scaled_hp)
+	if "speed" in node:
+		node.set("speed", float(node.get("speed")) * ProfilePort.diff("speed"))
+
+
 func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	var boss := BOSS_SCENE.instantiate() as Node
 	# V2.0：在 add_child 前设置 export 值（_ready 在 add_child 时执行）
 	boss.boss_id = boss_id
 	boss.global_position = pos
-	GameProfile.codex_add("bosses", boss_id)
+	ProfilePort.codex_add("bosses", boss_id)
 	zombies.add_child(boss)
 	if boss.has_method("setup"):
 		boss.setup(player)
+	_scale_special_enemy(boss, true)
 	# 信号连接：血量/阶段 → HUD，死亡 → 隐藏血条
 	if boss.has_signal("hp_changed"):
 		boss.hp_changed.connect(func(cur: int, mx: int) -> void:
@@ -1509,6 +1598,15 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	if boss.has_signal("died"):
 		boss.died.connect(func(_b: Node2D) -> void:
 			hud.hide_boss_bar()
+			kills += 1
+			_lv_kills += 1
+			score += 200
+			hud.set_kills(kills)
+			hud.set_score(score)
+			ProfilePort.stat_add("kills", 1)
+			_on_champion_and_bounty_kill(_b)
+			var base_reward := 180.0 if boss_id == "final_boss" else 120.0
+			PresentationPort.economy(self).add_coins(int(round(base_reward * ProfilePort.diff("coin") * ProfilePort.ng_reward_mult())))
 			# V3.3：Boss 必掉一件大武器 + 便当
 			_spawn_buff_drop(_b.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
 			_spawn_buff_drop(_b.global_position + Vector2(24, 0), "food_bento"))
@@ -1516,9 +1614,9 @@ func spawn_boss(pos: Vector2, boss_id: String = "street_boss") -> Node:
 	var boss_def: Dictionary = EnemyDefs.get_boss_def(boss_id)
 	# V2.4：有 display_name（如「黒雷夜鸦啼ヨゾラ」）优先显示
 	var boss_name: String = String(boss_def.get("display_name", boss_def.get("name", boss_id)))
-	var boss_max_hp: int = int(boss_def.get("hp", 400))
+	var boss_max_hp: int = int(boss.max_hp) if "max_hp" in boss else int(boss_def.get("hp", 400))
 	hud.show_boss_bar(boss_name, boss_max_hp)
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.boss_enter.emit(boss_id, boss_name)
 	return boss
@@ -1530,17 +1628,26 @@ func spawn_elite(elite_id: String, pos: Vector2) -> Node:
 	var e: Node = ELITE_SCENE.instantiate()
 	e.elite_id = elite_id
 	e.global_position = pos
-	GameProfile.codex_add("bosses", elite_id)
+	ProfilePort.codex_add("bosses", elite_id)
 	zombies.add_child(e)
 	# 追踪目标：最近存活玩家
 	e.setup(_get_nearest_alive_player(pos))
+	_scale_special_enemy(e, false)
 	# 死亡结算（独立 lambda，不新增命名函数；精英给更高击杀分）
 	if e.has_signal("died"):
 		e.died.connect(func(_eb: Node2D) -> void:
 			kills += 1
+			_lv_kills += 1
 			score += 50
 			hud.set_kills(kills)
 			hud.set_score(score)
+			ProfilePort.stat_add("kills", 1)
+			_on_champion_and_bounty_kill(_eb)
+			if ProfilePort.mode() == "challenge":
+				_challenge_kills += 1
+				if ModeRules.challenge_kill_target_reached(_rules, _challenge_kills):
+					_challenge_end(true)
+			PresentationPort.economy(self).add_coins(int(round(float(randi_range(35, 55)) * ProfilePort.diff("coin") * ProfilePort.ng_reward_mult())))
 			# V3.3：精英 70% 掉一件大武器，另掉一样道具
 			if randf() < 0.7:
 				_spawn_buff_drop(_eb.global_position, String(ItemDefs.BIG_WEAPONS[randi() % ItemDefs.BIG_WEAPONS.size()]))
@@ -1561,10 +1668,8 @@ var _mode_ended := false
 
 # V3.5 本关背景音乐：关卡表里的 bgm，无尽模式用 endless
 func _play_level_music() -> void:
-	if GameProfile.mode == "endless":
-		SoundKit.music("endless")
-		return
-	SoundKit.music(String(LevelConfig.get_level(current_level).get("bgm", "street")))
+	PresentationPort.play_music(WaveRules.level_music_name(ProfilePort.mode(),
+		String(LevelConfig.get_level(current_level).get("bgm", "street"))))
 
 
 func _reset_level_stats() -> void:
@@ -1574,85 +1679,70 @@ func _reset_level_stats() -> void:
 		if is_instance_valid(p):
 			p.hits_taken = 0
 			p.second_wind_used = false
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and "best_combo" in fx:
 		fx.best_combo = 0
 
 
 func _drop_mult() -> float:
-	var m := GameProfile.diff("drop")
-	if player.has_passive("lucky"):
-		m *= 1.3
-	return m
+	return DomainRules.drop_mult(ProfilePort.diff("drop"), player.has_passive("lucky"))
 
 
 func _codex_item(item_type: String) -> void:
-	var w := ""
-	if item_type.begins_with("weapon_"):
-		w = item_type.substr(7)
-		if w == "mg":
-			w = "machine_gun"
-	elif item_type in ["chainsaw", "iron_pipe", "tire", "trash_lid"]:
-		w = item_type
+	var w := WaveRules.codex_weapon_id(item_type)
 	if w != "":
-		GameProfile.codex_add("weapons", w)
+		ProfilePort.codex_add("weapons", w)
 	elif ItemDefs.has_item(item_type):
-		GameProfile.codex_add("items", item_type)
+		ProfilePort.codex_add("items", item_type)
 
 
 # 波次来源：剧情 = 关卡表；无尽 / 挑战 = ModeDefs 生成
 func _wave_cfg(w_index: int) -> Dictionary:
-	match GameProfile.mode:
+	match ProfilePort.mode():
 		"endless":
 			return ModeDefs.endless_wave(w_index + 1)
 		"challenge":
 			var wc := ModeDefs.endless_wave(int(_rules.get("start_wave", 1)) + w_index)
-			wc.erase("boss_id")
-			wc.erase("elite_id")
-			if _rules.has("interval"):
-				wc["interval"] = float(_rules["interval"])
-			return wc
+			return DomainRules.adjust_challenge_wave(wc, _rules)
 	return LevelConfig.get_wave_config(current_level, w_index)
 
 
 func _total_waves() -> int:
-	match GameProfile.mode:
-		"endless":
-			return 1000000
-		"challenge":
-			return int(_rules.get("waves", 1000000))
-	return LevelConfig.get_total_waves(current_level)
+	return DomainRules.total_waves(ProfilePort.mode(),
+		int(_rules.get("waves", 1000000)), int(LevelConfig.get_total_waves(current_level)))
 
 
 # 开局：无尽 / 挑战不播剧情，直接换场地开打
 func _start_mode() -> void:
 	var idx := 1
 	var title := ""
-	if GameProfile.mode == "endless":
+	if ProfilePort.mode() == "endless":
 		idx = 1 + randi() % 5
-		title = "无尽模式  最高纪录：第 %d 波" % GameProfile.best_wave()
+		title = "无尽模式  最高纪录：第 %d 波" % ProfilePort.best_wave()
 	else:
-		var cd := ModeDefs.get_challenge(GameProfile.challenge_id)
+		var cd := ModeDefs.get_challenge(ProfilePort.challenge_id())
 		if cd.is_empty():
-			GameProfile.mode = "story"
+			ProfilePort.set_mode("story")
 			_begin_first_level()
 			return
 		_rules = cd.get("rules", {})
 		idx = int(cd.get("level", 1))
 		title = "挑战：" + String(cd.get("name", ""))
 		if bool(_rules.get("no_gun", false)):
-			player.gun_locked = true
-			player.gun_drawn = false
-			player.weapon_changed.emit("fist")
+			for pg in [player, player2]:
+				if is_instance_valid(pg):
+					pg.gun_locked = true
+					pg.gun_drawn = false
+					pg.weapon_changed.emit("fist")
 		if bool(_rules.get("fail_on_hit", false)):
 			player.got_hit.connect(func(_d: int) -> void: _challenge_end(false))
 	load_level(idx, false)
-	if GameProfile.mode == "challenge":
-		var wn := String(ModeDefs.get_challenge(GameProfile.challenge_id).get("weather", ""))
+	if ProfilePort.mode() == "challenge":
+		var wn := String(ModeDefs.get_challenge(ProfilePort.challenge_id()).get("weather", ""))
 		if wn != "" and weather:
 			weather.set_weather(wn)
-		var cd2 := ModeDefs.get_challenge(GameProfile.challenge_id)
-		var fx := get_node_or_null("/root/Fx")
+		var cd2 := ModeDefs.get_challenge(ProfilePort.challenge_id())
+		var fx := PresentationPort.fx(self)
 		if fx and fx.has_method("banner"):
 			fx.banner(String(cd2.get("name", "")), String(cd2.get("desc", "")), Color(1.0, 0.75, 0.2))
 	_show_transition_banner(title)
@@ -1660,37 +1750,26 @@ func _start_mode() -> void:
 
 
 func _on_mode_wave_start() -> void:
-	if GameProfile.mode == "endless":
-		if wave > 1 and (wave - 1) % 5 == 0 and weather:
+	if ProfilePort.mode() == "endless":
+		if ModeRules.endless_weather_due(wave) and weather:
 			weather.set_weather(ModeDefs.endless_weather(wave))
-		if wave > 1:
-			_show_transition_banner("第 %d 波" % wave)
+		var banner := WaveRules.wave_banner_text(ProfilePort.mode(), wave)
+		if banner != "":
+			_show_transition_banner(banner)
 	_update_mode_label()
 
 
 func _update_mode_label() -> void:
 	if not hud.has_method("set_mode_text"):
 		return
-	match GameProfile.mode:
-		"endless":
-			hud.set_mode_text("无尽 第 %d 波   纪录 %d" % [maxi(wave, 1), GameProfile.best_wave()])
-		"challenge":
-			var cd := ModeDefs.get_challenge(GameProfile.challenge_id)
-			var t := String(cd.get("name", ""))
-			if _rules.has("time_limit"):
-				t += "   剩 %d 秒" % int(ceil(maxf(float(_rules["time_limit"]) - _challenge_time, 0.0)))
-			if int(_rules.get("kill_target", 0)) > 0:
-				t += "   击倒 %d/%d" % [_challenge_kills, int(_rules["kill_target"])]
-			if _rules.has("waves"):
-				t += "   第 %d/%d 波" % [clampi(wave, 1, int(_rules["waves"])), int(_rules["waves"])]
-			hud.set_mode_text(t)
-		"tutorial":
-			hud.set_mode_text("第 0 关 · 新手教学")
-		"pack":
-			var pinfo := PackLoader.get_pack_info(GameProfile.pack_id)
-			hud.set_mode_text("剧情包 · %s" % String(pinfo.get("name", GameProfile.pack_id)))
-		_:
-			hud.set_mode_text("")
+	var challenge_name := ""
+	var pack_name := ""
+	if ProfilePort.mode() == "challenge":
+		challenge_name = String(ModeDefs.get_challenge(ProfilePort.challenge_id()).get("name", ""))
+	elif ProfilePort.mode() == "pack":
+		pack_name = String(PackLoader.get_pack_info(ProfilePort.pack_id()).get("name", ProfilePort.pack_id()))
+	hud.set_mode_text(ModeRules.mode_label_text(ProfilePort.mode(), wave, ProfilePort.best_wave(),
+		challenge_name, _rules, _challenge_time, _challenge_kills, pack_name))
 
 
 var _mode_label_t := 0.0
@@ -1704,11 +1783,11 @@ func _tick_challenge(delta: float) -> void:
 			if is_instance_valid(p) and int(p.weapon_ammo.get("grenade", 0)) < 9:
 				p.weapon_ammo["grenade"] = 9
 				p._refresh_ammo_hud()
-	if _rules.has("time_limit"):
-		_challenge_time += delta
-		if _challenge_time >= float(_rules["time_limit"]):
-			_challenge_end(bool(_rules.get("survive", false)))
-			return
+	var tick := ModeRules.challenge_time_tick(_rules, _challenge_time, delta)
+	_challenge_time = float(tick["time"])
+	if bool(tick["ended"]):
+		_challenge_end(bool(tick["win"]))
+		return
 	_mode_label_t -= delta
 	if _mode_label_t <= 0.0:
 		_mode_label_t = 0.25
@@ -1722,49 +1801,46 @@ func _stop_fighting() -> void:
 
 
 func _result_rows() -> Array:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var combo := int(fx.best_combo) if fx and "best_combo" in fx else 0
-	return [
-		["用时", ResultPanel.fmt_time(elapsed_time - _lv_start_time)],
-		["击倒", str(_lv_kills)],
-		["最高连击", str(combo)],
-		["挨打", "%d 次" % player.hits_taken],
-		["难度", String(GameProfile.DIFFICULTIES[GameProfile.difficulty()]["name"])],
-	]
+	return ModeRules.result_rows(elapsed_time - _lv_start_time, _lv_kills, combo,
+		player.hits_taken, String(ProfilePort.difficulties()[ProfilePort.difficulty()]["name"]))
 
 
 # 给经验，返回结算页要显示的几行字（升级 / 新被动）
 func _grant_xp(amount: int) -> Array:
-	var lines: Array = []
-	var up := GameProfile.add_xp(player.character_id, amount)
-	var cname := String(CharacterData.get_character(player.character_id).get("name", "")) if has_node("/root/CharacterData") else ""
-	if int(up["to"]) > int(up["from"]):
-		lines.append("%s 升到 %d 级！血和攻击都变强了" % [cname, int(up["to"])])
+	var up := ProfilePort.add_xp(player.character_id, amount)
+	var cd_node := PresentationPort.character_data(self)
+	var cname := String(cd_node.get_character(player.character_id).get("name", "")) if cd_node != null else ""
+	var r := ModeRules.xp_lines(cname, int(up["from"]), int(up["to"]), up["passives"])
+	if bool(r["leveled_up"]):
 		# 升级当场生效（顺便回满血）
 		player.apply_character(player.character_id)
-	for ps in up["passives"]:
-		lines.append("解锁被动「%s」：%s" % [ps["name"], ps["desc"]])
-	return lines
+	return r["lines"]
 
 
 func _show_level_result() -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	var combo := int(fx.best_combo) if fx and "best_combo" in fx else 0
 	var t := elapsed_time - _lv_start_time
-	var par := 40.0 + 14.0 * float(LevelConfig.get_total_waves(current_level))
-	var r := GameProfile.calc_rank(t, _lv_kills, combo, player.hits_taken, par)
+	var par := ModeRules.level_par_time(int(LevelConfig.get_total_waves(current_level)))
+	var r := ProfilePort.calc_rank(t, _lv_kills, combo, player.hits_taken, par)
 	var rank := String(r["rank"])
-	var coins := int(round(float(GameProfile.RANK_COINS[rank]) * GameProfile.diff("coin")))
-	var xp := int(GameProfile.RANK_XP[rank]) + _lv_kills
-	Economy.add_coins(coins)
-	GameProfile.record_rank(current_level, rank)
-	GameProfile.stat_add("clears", 1)
-	if GameProfile.difficulty() == "hell":
-		GameProfile.stat_add("hell_clears", 1)
-	GameProfile.stat_max("best_combo", combo)
+	var reward_mult := ProfilePort.ng_reward_mult()
+	var rewards := ModeRules.level_rewards(int(ProfilePort.rank_coins()[rank]),
+		int(ProfilePort.rank_xp()[rank]), _lv_kills, ProfilePort.diff("coin"), reward_mult)
+	var coins := int(rewards["coins"])
+	var xp := int(rewards["xp"])
+	PresentationPort.economy(self).add_coins(coins)
+	ProfilePort.record_rank(current_level, rank, ProfilePort.pack_id() if ProfilePort.mode() == "pack" else "")
+	ProfilePort.stat_add("clears", 1)
+	ProfilePort.stat_add("play_time", maxf(t, 0.0))
+	if ProfilePort.difficulty() == "hell":
+		ProfilePort.stat_add("hell_clears", 1)
+	ProfilePort.stat_max("best_combo", combo)
 	var lines: Array = ["+%d 金币    +%d 经验" % [coins, xp]]
 	lines.append_array(_grant_xp(xp))
-	GameProfile.save()
+	ProfilePort.save_profile()
 	var rp := ResultPanel.new()
 	add_child(rp)
 	rp.open({"title": "第%d关 通过！" % current_level, "rows": _result_rows(), "rank": rank, "lines": lines, "buttons": [["继续", "next"]]})
@@ -1777,15 +1853,17 @@ func _endless_end() -> void:
 	_mode_ended = true
 	_stop_fighting()
 	var reached := maxi(wave, 1)
-	var new_best := GameProfile.record_wave(reached)
-	var coins := int(round(float(reached * 20) * GameProfile.diff("coin")))
-	Economy.add_coins(coins)
-	var xp := reached * 10 + _lv_kills / 2
-	var fx := get_node_or_null("/root/Fx")
-	GameProfile.stat_max("best_combo", int(fx.best_combo) if fx and "best_combo" in fx else 0)
-	var lines: Array = ["新纪录！" if new_best else "最高纪录：第 %d 波" % GameProfile.best_wave(), "+%d 金币    +%d 经验" % [coins, xp]]
+	var new_best := ProfilePort.record_wave(reached)
+	var rewards := ModeRules.endless_rewards(reached, _lv_kills, ProfilePort.diff("coin"))
+	var coins := int(rewards["coins"])
+	PresentationPort.economy(self).add_coins(coins)
+	var xp := int(rewards["xp"])
+	var fx := PresentationPort.fx(self)
+	ProfilePort.stat_max("best_combo", int(fx.best_combo) if fx and "best_combo" in fx else 0)
+	ProfilePort.stat_add("play_time", maxf(elapsed_time - _lv_start_time, 0.0))
+	var lines: Array = [ModeRules.endless_record_line(new_best, ProfilePort.best_wave()), "+%d 金币    +%d 经验" % [coins, xp]]
 	lines.append_array(_grant_xp(xp))
-	GameProfile.save()
+	ProfilePort.save_profile()
 	var rows: Array = [["撑到", "第 %d 波" % reached]]
 	rows.append_array(_result_rows())
 	await get_tree().create_timer(1.2).timeout
@@ -1797,27 +1875,29 @@ func _challenge_end(win: bool) -> void:
 		return
 	_mode_ended = true
 	_stop_fighting()
-	var cd := ModeDefs.get_challenge(GameProfile.challenge_id)
+	var cd := ModeDefs.get_challenge(ProfilePort.challenge_id())
 	var lines: Array = []
 	if win:
-		var first := GameProfile.clear_challenge(GameProfile.challenge_id)
-		var reward := int(cd.get("reward", 500)) if first else int(cd.get("reward", 500)) / 5
-		Economy.add_coins(reward)
+		var first := ProfilePort.clear_challenge(ProfilePort.challenge_id())
+		var rewards := ModeRules.challenge_rewards(int(cd.get("reward", 500)), first, _lv_kills)
+		var reward := int(rewards["coins"])
+		PresentationPort.economy(self).add_coins(reward)
 		lines.append(("第一次通过！" if first else "再次通过") + "  +%d 金币" % reward)
-		lines.append_array(_grant_xp(60 + _lv_kills / 2))
+		lines.append_array(_grant_xp(int(rewards["xp"])))
 	else:
 		lines.append("差一点！再来一次")
-	GameProfile.save()
+	ProfilePort.stat_add("play_time", maxf(elapsed_time - _lv_start_time, 0.0))
+	ProfilePort.save_profile()
 	var rows: Array = [["挑战", String(cd.get("name", ""))], ["结果", "成功" if win else "失败"]]
 	rows.append_array(_result_rows().slice(0, 3))
 	await get_tree().create_timer(0.8).timeout
-	_open_mode_result("挑战成功！" if win else "挑战失败", rows, "S" if win and player.hits_taken == 0 else "", lines, "level_clear" if win else "game_over")
+	_open_mode_result("挑战成功！" if win else "挑战失败", rows, ModeRules.challenge_rank(win, player.hits_taken), lines, "level_clear" if win else "game_over")
 
 
 func _open_mode_result(title: String, rows: Array, rank: String, lines: Array, snd: String = "level_clear") -> void:
 	if not is_instance_valid(self):
 		return
-	SoundKit.music("")
+	PresentationPort.play_music("")
 	var rp := ResultPanel.new()
 	add_child(rp)
 	rp.open({"title": title, "rows": rows, "rank": rank, "lines": lines, "sound": snd, "buttons": [["再来一次", "retry"], ["回标题", "title"]]})
@@ -1830,10 +1910,10 @@ func _open_mode_result(title: String, rows: Array, rank: String, lines: Array, s
 
 func go_to_title() -> void:
 	get_tree().paused = false
-	Economy.reset()
+	PresentationPort.economy(self).reset()
 	PackLoader.clear_active_pack()
-	GameProfile.mode = "story"
-	var fx := get_node_or_null("/root/Fx")
+	ProfilePort.set_mode("story")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("change_scene"):
 		fx.change_scene("res://scenes/title.tscn")
 	else:
@@ -1897,8 +1977,10 @@ func _on_tutorial_finished(completed: bool) -> void:
 	var act: String = await rp.closed
 	if not is_instance_valid(self):
 		return
+	get_tree().paused = false
+	PresentationPort.economy(self).reset()
 	if act == "story":
-		GameProfile.mode = "story"
+		ProfilePort.set_mode("story")
 		get_tree().change_scene_to_file("res://scenes/main.tscn")
 	else:
 		get_tree().change_scene_to_file("res://scenes/title.tscn")
@@ -1913,18 +1995,14 @@ var bounty_done: bool = false
 
 
 func _zombie_toughness_mult() -> float:
-	if GameProfile.mode == "tutorial":
-		return 1.0
-	var lv_bonus := 1.0 + float(maxi(current_level - 1, 0)) * 0.35
-	var w_bonus := 1.0 + float(maxi(wave - 1, 0)) * 0.08
-	var pack_bonus := 1.30 if GameProfile.mode == "pack" else 1.0
-	return 2.0 * lv_bonus * w_bonus * pack_bonus * GameProfile.ng_hp_mult()
+	return DomainRules.zombie_toughness_mult(ProfilePort.mode(), current_level, wave,
+		ProfilePort.ng_hp_mult())
 
 
 func _init_run_bounty() -> void:
 	bounty_done = false
 	bounty_progress = 0
-	if GameProfile.mode == "tutorial":
+	if ProfilePort.mode() == "tutorial":
 		bounty_id = ""
 		bounty_title = ""
 		return
@@ -1947,9 +2025,9 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 	var is_champ := ("champion_affix" in z and String(z.champion_affix) != "")
 	if is_champ:
 		var af := String(z.champion_affix)
-		var bonus_coins := int(round((80.0 if af == "golden" else 30.0) * GameProfile.ng_reward_mult()))
-		Economy.add_coins(bonus_coins)
-		var fx := get_node_or_null("/root/Fx")
+		var bonus_coins := int(round((80.0 if af == "golden" else 30.0) * ProfilePort.ng_reward_mult()))
+		PresentationPort.economy(self).add_coins(bonus_coins)
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.text(z.global_position + Vector2(0, -78), "+%d 金币 冠军战利品!" % bonus_coins, Color(1.0, 0.88, 0.2))
 		var drop_id := "dragon_pill" if af == "golden" else ItemDefs.roll_drop()
@@ -1961,16 +2039,16 @@ func _on_champion_and_bounty_kill(z: Node2D) -> void:
 	elif bounty_id == "champions" and is_champ:
 		bounty_progress += 1
 	elif bounty_id == "air_or_combo":
-		var fx2 := get_node_or_null("/root/Fx")
+		var fx2 := PresentationPort.fx(self)
 		if fx2 and "best_combo" in fx2:
 			bounty_progress = maxi(bounty_progress, int(fx2.best_combo))
 	if bounty_progress >= bounty_target:
 		bounty_done = true
-		var reward := int(round(150.0 * GameProfile.ng_reward_mult()))
-		Economy.add_coins(reward)
+		var reward := int(round(150.0 * ProfilePort.ng_reward_mult()))
+		PresentationPort.economy(self).add_coins(reward)
 		player.add_energy(100.0)
-		SoundKit.play("rank_s", 0.0)
-		var fx3 := get_node_or_null("/root/Fx")
+		PresentationPort.play_sound("rank_s", 0.0)
+		var fx3 := PresentationPort.fx(self)
 		if fx3 and fx3.has_method("banner"):
 			fx3.banner("悬赏达成！", "+%d 金币 · 觉醒能量回满！" % reward, Color(1.0, 0.85, 0.2))
 		if hud and hud.has_method("set_bounty_text"):

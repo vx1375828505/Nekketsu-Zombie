@@ -4,7 +4,7 @@ extends SceneTree
 
 func _init() -> void:
 	print("== 热血僵尸 冒烟测试 ==")
-	process_frame.connect(_run)
+	process_frame.connect(_run, CONNECT_ONE_SHOT)
 
 func _run() -> void:
 	_test_zombie()
@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_achievements()
 	_test_character_select()
 	_test_pause_ui()
+	load("res://tests/test_safe_area.gd").run_suite(self)
 	_test_enemy_defs()
 	_test_lifesteal()
 	_test_ability_tiers()
@@ -39,6 +40,7 @@ func _run() -> void:
 	_test_weapons_external()
 	_test_dlc_registry()
 	_test_save_version()
+	load("res://tests/test_save_hardening.gd").run_suite(self)
 	_test_v21_kick_combo()
 	_test_v21_melee_weapon()
 	_test_v21_gun_downgrade()
@@ -66,8 +68,14 @@ func _run() -> void:
 	_test_kid_hero()
 	_test_kid_polish()
 	_test_sprite_sheet()
+	_test_art40_sheet()
 	_test_combat_bus()
+	load("res://tests/test_system_audit.gd").run_suite(self)
+	var combat_fixes: GDScript = load("res://tests/test_combat_fixes.gd") as GDScript
+	assert(combat_fixes != null, "tests/test_combat_fixes.gd 必须能加载")
+	combat_fixes.run_suite(self)
 	print("== 全部通过 ==")
+	await preload("res://tests/audio_teardown.gd").drain(self)
 	quit(0)
 
 
@@ -210,6 +218,18 @@ func _test_level1() -> void:
 	var inst = level.instantiate()
 	assert(inst != null, "level1 实例化成功")
 	root.add_child(inst)
+	var config := LevelConfig.get_level(1)
+	assert(not LevelConfig.get_wave_config(1, 4).has("segment"))
+	assert(LevelConfig.get_wave_config(1, 5).get("segment", "") == "后巷")
+	for key in ["backdrop", "backdrop2"]:
+		inst.use_backdrop(String(config[key]), 600.0, 0.0, 2400.0)
+		var bg := inst.backdrop as Backdrop
+		assert(bg.set_name == config[key])
+		assert(bg._layers.size() == 3, "Missing imported layer " + str(config[key]))
+		var mid := bg._layers[1].get_child(0) as Sprite2D
+		assert(mid.texture.resource_path.ends_with("/" + str(config[key]) + "_25d/layer_2_mid.png"))
+	var sky := load("res://assets/backgrounds/factory_25d/layer_0_sky.png") as Texture2D
+	assert(sky != null and sky.get_size() == Vector2(480, 270))
 	inst.queue_free()
 	print("level1 ok")
 
@@ -1138,6 +1158,7 @@ func _test_save_version() -> void:
 	var f := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	assert(f != null, "存档文件可读")
 	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
 	assert(parsed is Dictionary, "存档 JSON 解析为字典")
 	assert(parsed.has("version"), "存档含 version 字段")
 	assert(int(parsed.get("version")) == 2, "存档 version = 2")
@@ -1147,7 +1168,7 @@ func _test_save_version() -> void:
 	var v1_data := {"unlocked": {"hundred_kills": true}, "stats": {"kills_total": 100}}
 	var f2 := FileAccess.open(ach.SAVE_PATH, FileAccess.WRITE)
 	f2.store_string(JSON.stringify(v1_data))
-	f2 = null  # 释放写文件句柄，确保数据落盘后再读取
+	f2.close()  # 必须显式关闭，否则原子写回无法替换仍被占用的存档文件
 	# 重新加载（应触发 v1→v2 迁移）
 	ach.unlocked.clear()
 	ach.stats.clear()
@@ -1158,12 +1179,14 @@ func _test_save_version() -> void:
 	# 迁移后存档已写回 v2 格式
 	var f3 := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	var migrated = JSON.parse_string(f3.get_as_text())
+	f3.close()
 	assert(migrated.has("version"), "迁移后存档含 version 字段")
 	assert(int(migrated.get("version")) == 2, "迁移后存档 version=2")
 	# reset_save 后存档也含 version
 	ach.reset_save()
 	var f4 := FileAccess.open(ach.SAVE_PATH, FileAccess.READ)
 	var reset_data = JSON.parse_string(f4.get_as_text())
+	f4.close()
 	assert(reset_data.has("version"), "reset_save 后存档含 version 字段")
 	assert(int(reset_data.get("version")) == 2, "reset_save 后存档 version=2")
 	ach.queue_free()
@@ -1480,9 +1503,12 @@ func _test_v22_combo_attack() -> void:
 
 # ---- V2.2 书店必杀书 ----
 func _test_v22_shop_skill_books() -> void:
+	var save_store := preload("res://scripts/save_store.gd")
 	var economy_script := load("res://scripts/economy.gd")
 	var economy = economy_script.new()
 	root.add_child(economy)
+	save_store.remove_save_files(economy.SPECIALS_SAVE_PATH)
+	economy.unlocked_specials.clear()
 	var books := ["book_mach_kick", "book_mach_punch", "book_earthquake",
 		"book_tornado_kick", "book_human_torpedo", "book_fake_beam"]
 	for bid in books:
@@ -1500,6 +1526,7 @@ func _test_v22_shop_skill_books() -> void:
 	assert(economy.buy_item("book_mach_kick", p), "购买雷鸣踢之书成功")
 	assert(economy.is_special_learned("mach_kick"), "购买后 mach_kick 已习得")
 	assert(economy.has_special_unlocked("pompadour"), "pompadour 已解锁个人武技")
+	save_store.remove_save_files(economy.SPECIALS_SAVE_PATH)
 	p.queue_free()
 	economy.queue_free()
 	print("v22 shop skill books ok")
@@ -2244,6 +2271,32 @@ func _make_test_sheet(dir: String, drop_anim: String = "") -> void:
 	f.store_string(JSON.stringify(info))
 	f.close()
 
+
+func _test_art40_sheet() -> void:
+	# 只走 #41 的 SpriteSheet，保留正式角色的旧帧表和挂点。
+	var dir := "res://tests/fixtures/art40/"
+	var info := SpriteSheet.load_info(dir)
+	var frames := SpriteSheet.load_frames(dir)
+	assert(frames != null, "ART40 图集加载失败")
+	if frames == null:
+		quit(1)
+		return
+	var actions := ["shoot", "walk_shoot", "jump_shoot", "crouch_shoot"]
+	for i in range(4):
+		var requested := PlayerAnimRules.pose_to_anim(900 + 10 * i, "idle", true)
+		assert(requested == actions[i] and SpriteSheet.resolve(info, requested) == requested)
+	var count := 0
+	var regions := {}
+	for action in frames.get_animation_names():
+		for i in range(frames.get_frame_count(action)):
+			var tile := frames.get_frame_texture(action, i) as AtlasTexture
+			assert(tile != null and tile.region.size == Vector2(224, 192))
+			assert(Rect2(Vector2.ZERO, tile.atlas.get_size()).encloses(tile.region))
+			assert(not regions.has(tile.region))
+			regions[tile.region] = true
+			count += 1
+	assert(count == 192 and frames.get_frame_count("crouch_shoot") == 8)
+	print("ART40: 192 hero regions, 4 shot actions, single-cell crop OK")
 
 func _test_sprite_sheet() -> void:
 	SpriteSheet.clear_cache()

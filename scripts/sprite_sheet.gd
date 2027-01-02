@@ -79,8 +79,9 @@ static func validate(info: Dictionary, sheet_size: Vector2) -> Array:
 	for req in REQUIRED:
 		if not anims.has(req):
 			errs.append("缺必需动作 " + req)
-	var cols := int(sheet_size.x / cell.x)
-	var rows := int(sheet_size.y / cell.y)
+	var grid := grid_size(sheet_size, cell)
+	var cols := grid.x
+	var rows := grid.y
 	for anim_name in anims:
 		var a: Dictionary = anims[anim_name]
 		var row := int(a.get("row", -1))
@@ -105,6 +106,18 @@ static func validate(info: Dictionary, sheet_size: Vector2) -> Array:
 	return errs
 
 
+## 第 row 行第 frame 帧在图集里的区域（纯计算，帧序约定：横排帧、竖排动作、从第 0 列起）
+static func frame_region(cell: Vector2, row: int, frame: int) -> Rect2:
+	return Rect2(Vector2(frame * cell.x, row * cell.y), cell)
+
+
+## 图集的格子行列数（纯计算；validate 与拼装工具共用同一口径）
+static func grid_size(sheet_size: Vector2, cell: Vector2) -> Vector2i:
+	if cell.x <= 0.0 or cell.y <= 0.0:
+		return Vector2i.ZERO
+	return Vector2i(int(sheet_size.x / cell.x), int(sheet_size.y / cell.y))
+
+
 ## 生成 SpriteFrames；没有帧表返回 null
 static func load_frames(dir: String) -> SpriteFrames:
 	var info := load_info(dir)
@@ -127,7 +140,7 @@ static func load_frames(dir: String) -> SpriteFrames:
 		for i in int(a.get("frames", 1)):
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(Vector2(i * cell.x, int(a.get("row", 0)) * cell.y), cell)
+			at.region = frame_region(cell, int(a.get("row", 0)), i)
 			sf.add_frame(anim_name, at)
 	_frames_cache[key] = sf
 	return sf
@@ -157,6 +170,11 @@ static func hand_point(info: Dictionary, anim_name: String, frame: int):
 static func clear_cache() -> void:
 	_info_cache.clear()
 	_frames_cache.clear()
+
+
+## 公开向量转换（info 里的 [x, y] 数组/Vector2 统一成 Vector2），供渲染侧使用。
+static func vec(v) -> Vector2:
+	return _vec(v)
 
 
 static func _vec(v) -> Vector2:

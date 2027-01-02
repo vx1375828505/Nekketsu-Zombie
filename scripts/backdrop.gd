@@ -69,23 +69,25 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	var bname := base_name(name)
 	var is_pale := name.ends_with("_pale")
 	var cfg: Dictionary = SETS.get(bname, SETS["city1"])
-	var dir: String = String(cfg.get("dir", "res://assets/backgrounds/%s" % name))
-	var base_dir: String = "res://assets/backgrounds/%s" % bname
+	var dir: String = String(cfg.get("dir", VisualAssets.asset_path("backgrounds/%s" % name)))
+	var base_dir: String = VisualAssets.asset_path("backgrounds/%s" % bname)
 	var top := ground_y - float(cfg["feet"]) * ART_PX
 	var tile_w := IMG_W * ART_PX
 	var tile_h := IMG_H * ART_PX
 
 	var used_hd := false
+	if bname in ["subway", "hospital", "harbor"]:
+		used_hd = _build_chapter(bname, ground_y, tile_w)
 	if SETS_25D.has(bname):
 		var cfg25: Dictionary = SETS_25D[bname]
 		var dir25: String = String(cfg25.get("dir", ""))
 		var layer_defs: Array = cfg25.get("layers", [])
 		var loaded_25d := 0
 		for ld in layer_defs:
-			var lpath := dir25 + "/" + String(ld.get("file", ""))
-			if not ResourceLoader.exists(lpath):
+			var lpath := VisualAssets.join_path(dir25, String(ld.get("file", "")))
+			if not VisualAssets.has(lpath):
 				continue
-			var ltex := load(lpath) as Texture2D
+			var ltex := VisualAssets.texture(lpath)
 			if ltex == null:
 				continue
 			var lp := Parallax2D.new()
@@ -103,6 +105,8 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 			lspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			if is_pale:
 				lspr.modulate = Color(0.80, 0.84, 0.92, 1.0)
+			if not is_pale and bname in ["city1", "factory"]:
+				lspr.modulate = Color(1.23, 1.19, 1.14)
 			lp.add_child(lspr)
 			add_child(lp)
 			_layers.append(lp)
@@ -110,11 +114,12 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 		if loaded_25d > 0:
 			used_hd = true
 
-	var hd_path := dir + "/bg_hd.png"
-	if not ResourceLoader.exists(hd_path) and base_dir != dir:
-		hd_path = base_dir + "/bg_hd.png"
-	if not used_hd and ResourceLoader.exists(hd_path):
-		var hd_tex := load(hd_path) as Texture2D
+	var hd_path := VisualAssets.join_path(dir, "bg_hd.png")
+	if not VisualAssets.has(hd_path) and base_dir != dir:
+		hd_path = VisualAssets.join_path(base_dir, "bg_hd.png")
+	var native_street := not is_pale and ((bname == "city2" and VisualAssets.has(VisualAssets.join_path(dir, "05_road_lamps.png"))) or (bname == "city3" and VisualAssets.has(VisualAssets.join_path(dir, "05_crosswalk.png"))))
+	if not used_hd and not native_street and VisualAssets.has(hd_path):
+		var hd_tex := VisualAssets.texture(hd_path)
 		if hd_tex != null:
 			used_hd = true
 			var tw := maxf(1.0, float(hd_tex.get_width()))
@@ -146,7 +151,7 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 		if da == null:
 			push_warning("背景不存在：" + dir)
 			return
-		if ResourceLoader.exists(dir + "/bg_full.png"):
+		if VisualAssets.has(VisualAssets.join_path(dir, "bg_full.png")):
 			files.append("bg_full.png")
 		else:
 			for f in da.get_files():
@@ -156,7 +161,7 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 			files.sort()
 		var scrolls: Array = cfg["scroll"]
 		for i in files.size():
-			var tex := load(dir + "/" + files[i]) as Texture2D
+			var tex := VisualAssets.texture(VisualAssets.join_path(dir, String(files[i])))
 			if tex == null:
 				continue
 			var p := Parallax2D.new()
@@ -185,6 +190,7 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(g)
 
+	_add_landmark(bname, ground_y)
 	hd2d_lighting = HD2DLighting.new()
 	hd2d_lighting.name = "HD2DLighting"
 	hd2d_lighting.z_index = -5
@@ -196,6 +202,69 @@ func build(name: String, ground_y: float, world_left: float, world_right: float)
 	amb.z_index = -2
 	add_child(amb)
 
+
+# Each plane comes from a separate source. Crop the empty margins of the raw
+# far plates and anchor the road surface below the midground's foundation.
+# Muse 44. A non-colliding plane just behind the walking lane.
+func _add_landmark(key: String, gy: float) -> void:
+	var heights := {"city4": 56, "city1": 83, "city2": 87, "city3": 74, "factory": 49, "subway": 62, "hospital": 76, "harbor": 69}
+	if not heights.has(key):
+		return
+	var tex := load("res://assets/depth/detail/%s.webp" % key) as Texture2D
+	if tex == null:
+		return
+	var plane := Parallax2D.new()
+	plane.name = "StreetDetail"
+	plane.z_index = -9
+	plane.scroll_scale = Vector2(0.91, 1)
+	plane.repeat_size = Vector2(790, 0)
+	var prop := Sprite2D.new()
+	prop.texture = tex
+	# Transparent margins differ across the eight 1600px canvases.
+	var bounds := {"city4": Vector2(892,1187), "city1": Vector2(1322,1474), "city2": Vector2(1246,1431), "city3": Vector2(1050,1333), "factory": Vector2(677,1149), "subway": Vector2(996,1303), "hospital": Vector2(1337,1488), "harbor": Vector2(1334,1474)}
+	var box: Vector2 = bounds[key]
+	prop.scale = Vector2.ONE * (float(heights[key]) / box.x)
+	prop.offset.y = tex.get_height() * 0.5 - box.y
+	prop.position = Vector2(153 if key == "subway" else 278, gy - (71 if key == "city4" else 9))
+	prop.modulate = Color(0.79, 0.78, 0.75, 0.94)
+	plane.add_child(prop)
+	add_child(plane)
+
+func _build_chapter(key: String, gy: float, width: float) -> bool:
+	var cuts := {
+		"subway": [[0,1152,-263,336,0.22], [646,506,-60,150,1.0], [267,624,-207,164,0.78]],
+		"hospital": [[0,560,-255,149,0.18], [453,480,-137,108,0.62], [692,460,-32,122,1.0]],
+		"harbor": [[0,470,-253,147,0.16], [378,511,-133,108,0.59], [656,496,-28,120,1.0]]
+	}
+	var parts := ["far","road","mid"] if key == "subway" else ["far","mid","road"]
+	var textures: Array[Texture2D] = []
+	for part in parts:
+		var tex := VisualAssets.texture("res://assets/depth/%s_%s.webp" % [key, part])
+		if tex == null or tex.get_size() != Vector2(2048,1152):
+			return false
+		textures.append(tex)
+	for i in 3:
+		var spec: Array = cuts[key][i]
+		var plane := Parallax2D.new()
+		plane.name = "Scene_" + String(parts[i])
+		plane.scroll_scale = Vector2(float(spec[4]),1)
+		plane.repeat_size = Vector2(width * 2,0)
+		plane.repeat_times = 4
+		plane.z_index = -24 + i
+		for j in 2:
+			var part := Sprite2D.new()
+			part.texture = textures[i]
+			part.region_enabled = true
+			part.region_rect = Rect2(0,spec[0],2048,spec[1])
+			part.region_filter_clip_enabled = true
+			part.centered = false
+			part.flip_h = j == 1
+			part.position = Vector2(width * j, gy + float(spec[2]))
+			part.scale = Vector2(width/2048.0,float(spec[3])/float(spec[1]))
+			plane.add_child(part)
+		add_child(plane)
+		_layers.append(plane)
+	return true
 
 func apply_graphics_settings() -> void:
 	if hd2d_lighting and is_instance_valid(hd2d_lighting):
@@ -223,7 +292,7 @@ class AmbientMotes extends Node2D:
 			_motes.append([Vector2(randf_range(wl, wr), randf_range(gy - 190.0, gy - 8.0)), randf_range(6.0, 18.0), randf() * TAU, randf_range(1.5, 2.8)])
 
 	func _process(delta: float) -> void:
-		if String(GameProfile.setting("quality", "high")) == "low":
+		if String(ProfilePort.setting("quality", "high")) == "low":
 			visible = false
 			return
 		visible = true

@@ -31,7 +31,7 @@ static func apply(visual: Node2D, kind: String, feet_y: float, height: float, ti
 		node = spr
 	else:
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/characters/%s/000.png" % kind)
+		s.texture = VisualAssets.texture(VisualAssets.character_frame_path(kind, 0))
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var k2 := height / 34.0
 		s.scale = Vector2(k2 / vs.x, k2 / vs.y)

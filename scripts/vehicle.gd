@@ -23,6 +23,8 @@ var invincible_timer: float = 0.0
 var facing: int = 1
 var hit_flash_timer: float = 0.0
 var destroyed: bool = false
+var _require_crouch_release: bool = false
+var _enter_grace: float = 0.0
 
 @onready var visual: Node2D = $Visual
 @onready var turret: Node2D = $Visual/Turret
@@ -45,6 +47,8 @@ func enter(p: Player) -> void:
 	p.current_vehicle = self
 	invincible = true
 	invincible_timer = INVINCIBLE_DURATION
+	_require_crouch_release = p._is_crouch_held() if p.is_inside_tree() else false
+	_enter_grace = 0.25
 	p.global_position = global_position
 	# 车身下压演出
 	var tw := create_tween()
@@ -58,6 +62,8 @@ func exit() -> void:
 		return
 	var p := driver
 	driver = null
+	_require_crouch_release = false
+	_enter_grace = 0.0
 	p.visible = true
 	p.in_vehicle = false
 	p.current_vehicle = null
@@ -92,10 +98,14 @@ func _destroy() -> void:
 	tw.set_parallel(true)
 	tw.tween_property(visual, "scale", Vector2(1.5, 1.5), 0.3)
 	tw.tween_property(visual, "modulate:a", 0.0, 0.4)
-	# AOE 伤害周围丧尸
+	# AOE 伤害周围敌人（含普通丧尸 / 精英 / Boss）
 	for z in get_tree().get_nodes_in_group("zombies"):
-		if z is Zombie and not z.is_queued_for_deletion():
+		if z is Node2D and not z.is_queued_for_deletion() and z.has_method("take_damage"):
+			if "dying" in z and bool(z.get("dying")):
+				continue
 			if global_position.distance_to(z.global_position) <= BLAST_RADIUS:
+				if "last_hit_kind" in z:
+					z.last_hit_kind = "explosion"
 				z.take_damage(8)
 	# 延迟销毁
 	var wait := create_tween()
@@ -110,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	# 冷却计时
 	vulcan_cooldown = maxf(vulcan_cooldown - delta, 0.0)
 	cannon_cooldown = maxf(cannon_cooldown - delta, 0.0)
+	_enter_grace = maxf(_enter_grace - delta, 0.0)
 	if invincible_timer > 0.0:
 		invincible_timer = maxf(invincible_timer - delta, 0.0)
 		if invincible_timer <= 0.0:
@@ -135,8 +146,8 @@ func _physics_process(delta: float) -> void:
 	# 驾驶中：读取驾驶员输入
 	var axis := driver._get_move_axis()
 	velocity.x = axis * MOVE_SPEED
-	if axis != 0.0:
-		facing = signi(int(axis))
+	if absf(axis) > 0.01:
+		facing = 1 if axis > 0.0 else -1
 		turret.scale.x = facing
 
 	# 火神机枪
@@ -145,8 +156,12 @@ func _physics_process(delta: float) -> void:
 	# 主炮
 	if driver._is_special_pressed() and cannon_cooldown <= 0.0 and cannon_ammo > 0:
 		_fire_cannon()
-	# 跳车（crouch 键按下即跳出）
-	if driver._is_crouch_held():
+	# 跳车（防止下蹲上车同帧/按住下蹲立刻弹出）
+	var crouch_held := driver._is_crouch_held()
+	if _require_crouch_release:
+		if not crouch_held:
+			_require_crouch_release = false
+	elif _enter_grace <= 0.0 and crouch_held:
 		exit()
 
 	# 轮子旋转动画

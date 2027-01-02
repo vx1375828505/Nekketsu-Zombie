@@ -1,0 +1,32 @@
+extends SceneTree
+
+const Sheet = preload("res://sprite_sheet.gd")
+
+func _initialize():
+    var count := 0
+    for hero in DirAccess.get_directories_at("res://poses"):
+        var path := "res://poses/" + hero
+        if FileAccess.file_exists(path + "/inventory.json") and hero == "pompadour":
+            continue
+        var info := Sheet.load_info(path)
+        var frames := Sheet.load_frames(path)
+        if frames == null or not info.get("review_only", false):
+            quit(1)
+            return
+        var cells := {}
+        var pixels := (info["_texture"] as Texture2D).get_image()
+        for action in frames.get_animation_names():
+            for i in frames.get_frame_count(action):
+                var tex := frames.get_frame_texture(action, i) as AtlasTexture
+                if tex == null or tex.region.size != Vector2(224, 192) or cells.has(tex.region):
+                    quit(2)
+                    return
+                var used := pixels.get_region(Rect2i(tex.region)).get_used_rect()
+                if not used.has_area() or not Rect2i(1, 1, 222, 190).encloses(used):
+                    quit(3)
+                    return
+                cells[tex.region] = true
+        print("POSE_OK ", hero, " cells=", cells.size())
+        count += 1
+    print("POSE_CHECKED ", count)
+    quit(0 if count >= 10 else 4)

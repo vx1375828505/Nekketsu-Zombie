@@ -1,0 +1,104 @@
+{
+  "sheet": "sheet.png",
+  "cell": [
+    224,
+    192
+  ],
+  "feet": [
+    96,
+    160
+  ],
+  "body_height": 112,
+  "anims": {
+    "idle": {
+      "row": 0,
+      "frames": 12,
+      "fps": 12,
+      "loop": true
+    },
+    "walk": {
+      "row": 1,
+      "frames": 12,
+      "fps": 18,
+      "loop": true
+    },
+    "run": {
+      "row": 2,
+      "frames": 16,
+      "fps": 24,
+      "loop": true
+    },
+    "turn": {
+      "row": 3,
+      "frames": 8,
+      "fps": 24,
+      "loop": false
+    },
+    "shoot": {
+      "row": 4,
+      "frames": 6,
+      "fps": 30,
+      "loop": false
+    },
+    "crouch_shoot": {
+      "row": 5,
+      "frames": 8,
+      "fps": 24,
+      "loop": true
+    },
+    "walk_shoot": {
+      "row": 6,
+      "frames": 16,
+      "fps": 24,
+      "loop": true
+    },
+    "reload": {
+      "row": 7,
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    "jump": {
+      "row": 8,
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    "jump_shoot": {
+      "row": 9,
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    "punch": {
+      "row": 10,
+      "frames": 10,
+      "fps": 30,
+      "loop": false
+    },
+    "kick": {
+      "row": 11,
+      "frames": 14,
+      "fps": 30,
+      "loop": false
+    },
+    "hurt": {
+      "row": 12,
+      "frames": 10,
+      "fps": 30,
+      "loop": false
+    },
+    "knockdown": {
+      "row": 13,
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    },
+    "getup": {
+      "row": 14,
+      "frames": 16,
+      "fps": 24,
+      "loop": false
+    }
+  }
+}

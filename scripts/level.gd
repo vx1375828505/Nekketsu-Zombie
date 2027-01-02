@@ -86,7 +86,7 @@ func _setup_neon_flicker() -> void:
 	# 远景霓虹招牌：透明度循环闪烁
 	for c in find_children("*", "ColorRect", true, false):
 		if c is ColorRect and c.is_in_group("neon"):
-			var tw := create_tween().set_loops()
+			var tw := c.create_tween().set_loops()
 			tw.tween_property(c, "modulate:a", 0.35, 0.5)
 			tw.tween_property(c, "modulate:a", 1.0, 0.7)
 
@@ -102,12 +102,12 @@ func _setup_idle_shows() -> void:
 			z._apply_skin()
 		if z.is_in_group("hair_fix") and z.has_node("Visual/ArmR"):
 			var arm: Node2D = z.get_node("Visual/ArmR")
-			var tw := create_tween().set_loops()
+			var tw := arm.create_tween().set_loops()
 			tw.tween_property(arm, "rotation", -2.3, 0.5)
 			tw.tween_property(arm, "rotation", 1.45, 0.6)
 		elif z.has_node("Visual/Head"):
 			var hd: Node2D = z.get_node("Visual/Head")
-			var tw := create_tween().set_loops()
+			var tw := hd.create_tween().set_loops()
 			tw.tween_property(hd, "rotation", 0.15, 1.2)
 			tw.tween_property(hd, "rotation", -0.12, 1.2)
 
@@ -116,7 +116,7 @@ func _setup_idle_shows() -> void:
 func _setup_flicker() -> void:
 	for c in find_children("*", "ColorRect", true, false):
 		if c is ColorRect and c.is_in_group("flicker"):
-			var tw := create_tween().set_loops()
+			var tw := c.create_tween().set_loops()
 			tw.tween_property(c, "modulate:a", 0.45, 0.18)
 			tw.tween_property(c, "modulate:a", 1.0, 0.22)
 			tw.tween_property(c, "modulate:a", 0.6, 0.12)
@@ -130,7 +130,7 @@ func _setup_fire_glow() -> void:
 			var base: Color = c.color
 			var hot := Color(1.0, 0.85, 0.35, base.a)
 			var dim := Color(0.85, 0.25, 0.10, base.a)
-			var tw := create_tween().set_loops()
+			var tw := c.create_tween().set_loops()
 			tw.tween_property(c, "color", hot, 0.45).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(c, "color", dim, 0.7).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(c, "color", base, 0.35).set_trans(Tween.TRANS_SINE)

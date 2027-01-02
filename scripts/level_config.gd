@@ -128,7 +128,7 @@ const LEVELS = {
 }
 
 
-# V3.6 剧情包关卡覆盖表（当 GameProfile.mode == "pack" 时优先读取）
+# V3.6 剧情包关卡覆盖表（当 ProfilePort.mode() == "pack" 时优先读取）
 static var pack_levels: Dictionary = {}
 static var active_pack_id: String = ""
 
@@ -144,7 +144,7 @@ static func clear_pack_levels() -> void:
 
 
 static func get_level(index: int) -> Dictionary:
-	if GameProfile.mode == "pack" and not pack_levels.is_empty():
+	if ProfilePort.mode() == "pack" and not pack_levels.is_empty():
 		return pack_levels.get(index, {})
 	return LEVELS.get(index, {})
 
@@ -160,4 +160,7 @@ static func get_wave_config(level_index: int, wave: int) -> Dictionary:
 
 
 static func get_total_waves(level_index: int) -> int:
-	return get_level(level_index).get("waves", 5)
+	var lv: Dictionary = get_level(level_index)
+	if lv.is_empty():
+		return 0
+	return int(lv.get("waves", 5))

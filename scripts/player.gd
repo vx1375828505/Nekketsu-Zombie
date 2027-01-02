@@ -33,6 +33,7 @@ const MAX_ENERGY := 100.0
 static var WEAPONS := Weapons.WEAPONS
 
 var hp := MAX_HP
+var max_hp: int = MAX_HP
 var ammo := MAX_AMMO  # 遗留弹药计数（冒烟测试 / 旧掉落兼容）
 var energy := 0.0
 var facing := 1
@@ -204,12 +205,16 @@ var _bot_p1_stationary_time: float = 0.0   # P1 站定时长累积
 @onready var eye_cross_r: ColorRect = $Visual/Head/EyeCrossR
 
 
+func get_max_hp() -> int:
+	return maxi(1, int(100 * char_hp_mult))
+
+
 func _ready() -> void:
 	add_to_group("players")
 	# CombatBus：换枪 / 掏枪 / 收枪 都转发一份给前端
 	weapon_changed.connect(_bus_weapon_switched)
 	# V1.2：根据 P1/P2 选人结果注入角色属性（Autoload 不存在时用默认均衡型）
-	var cd := get_node_or_null("/root/CharacterData")
+	var cd := PresentationPort.character_data(self)
 	if cd != null:
 		apply_character(cd.get_selected(player_index))
 	else:
@@ -218,9 +223,14 @@ func _ready() -> void:
 
 # ---- V1.2 角色属性注入：仅做乘法，不推翻 V1.0 数值基线常量 ----
 func apply_character(char_id: String) -> void:
+	_clear_clip()
+	_clear_time = 0.0
+	_stride_time = 0.0
+	_clip_assets.clear()
+	char_id = ProfilePort.canonical_char_id(char_id)
 	character_id = char_id
 	var data: Dictionary = {}
-	var cd := get_node_or_null("/root/CharacterData")
+	var cd := PresentationPort.character_data(self)
 	if cd != null:
 		data = cd.get_character(char_id)
 	if data.is_empty():
@@ -230,27 +240,33 @@ func apply_character(char_id: String) -> void:
 		char_hp_mult = 1.0
 		char_jump_mult = 1.0
 		char_melee_range_mult = 1.0
+		max_hp = MAX_HP
+		hp = max_hp
+		hp_changed.emit(hp, max_hp)
+		var bus_empty := PresentationPort.bus(self)
+		if bus_empty:
+			bus_empty.character_applied.emit(player_index, character_id, max_hp, char_height_scale)
 		return
 	char_speed_mult = float(data.get("speed_mult", 1.0))
 	char_atk_mult = float(data.get("atk_mult", 1.0))
 	char_hp_mult = float(data.get("hp_mult", 1.0))
 	# V3.4 角色等级：每级 +4% 血、+3% 攻（GameProfile 长期存档）
-	char_hp_mult *= GameProfile.hp_mult(char_id)
-	char_atk_mult *= GameProfile.atk_mult(char_id)
+	char_hp_mult *= ProfilePort.hp_mult(char_id)
+	char_atk_mult *= ProfilePort.atk_mult(char_id)
 	char_jump_mult = float(data.get("jump_mult", 1.0))
 	char_melee_range_mult = float(data.get("melee_range_mult", 1.0))
 	# 体力倍率：不改 MAX_HP 常量，只调整实际 hp 上限
-	var actual_max := int(100 * char_hp_mult)
-	hp = actual_max
-	hp_changed.emit(hp, actual_max)
+	max_hp = get_max_hp()
+	hp = max_hp
+	hp_changed.emit(hp, max_hp)
 	# V2.4 角色外观：换成该角色自己的贴图（原来所有角色共用主角 1 的贴图、只整体染色，
 	# 挨打后染色还会丢失，看起来忽黄忽白）
 	if visual != null:
 		visual.modulate = Color.WHITE
 		var tex_path: String = String(data.get("sprite", ""))
 		var chara := visual.get_node_or_null("CharaTex") as Sprite2D
-		if chara != null and tex_path != "" and ResourceLoader.exists(tex_path):
-			chara.texture = load(tex_path)
+		if chara != null and tex_path != "" and VisualAssets.has(tex_path):
+			chara.texture = VisualAssets.texture(tex_path)
 			_pose_dir = tex_path.get_base_dir()
 			_pose_cache.clear()
 		# 借用别人贴图的角色（小侠）用色调区分；不动 visual.modulate，受伤闪红照旧
@@ -261,70 +277,54 @@ func apply_character(char_id: String) -> void:
 		_apply_height_scale()
 		# 原创帧表（docs/CHARACTER_SPRITE_SPEC.md）：有 frames.json 就用新图，没有就继续用上面的旧单帧贴图
 		_setup_sheet(String(data.get("sheet_dir", "")))
+	var bus := PresentationPort.bus(self)
+	if bus:
+		bus.character_applied.emit(player_index, character_id, max_hp, char_height_scale)
 
 
 # ---- V1.1 多玩家输入辅助：根据 player_index 选择 P1/P2 动作名 ----
 func _get_move_axis() -> float:
-	if player_index == 2:
-		return Input.get_axis("p2_move_left", "p2_move_right")
-	return Input.get_axis("move_left", "move_right")
+	return PlayerInput.move_axis(player_index)
 
 
 func _is_jump_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_jump")
-	return Input.is_action_just_pressed("jump")
+	return PlayerInput.is_jump_pressed(player_index)
 
 
 func _is_crouch_held() -> bool:
-	if player_index == 2:
-		return Input.is_action_pressed("p2_crouch")
-	return Input.is_action_pressed("crouch")
+	return PlayerInput.is_crouch_held(player_index)
 
 
 func _is_shoot_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_shoot")
-	return Input.is_action_just_pressed("shoot")
+	return PlayerInput.is_shoot_pressed(player_index)
 
 
 func _is_shoot_held() -> bool:
-	if player_index == 2:
-		return Input.is_action_pressed("p2_shoot")
-	return Input.is_action_pressed("shoot")
+	return PlayerInput.is_shoot_held(player_index)
 
 
 func _is_holster_pressed() -> bool:
-	var a := "p2_holster" if player_index == 2 else "holster"
-	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+	return PlayerInput.is_holster_pressed(player_index)
 
 
 func _is_use_item_pressed() -> bool:
-	var a := "p2_use_item" if player_index == 2 else "use_item"
-	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+	return PlayerInput.is_use_item_pressed(player_index)
 
 
 func _is_grenade_pressed() -> bool:
-	var a := "p2_grenade" if player_index == 2 else "grenade"
-	return InputMap.has_action(a) and Input.is_action_just_pressed(a)
+	return PlayerInput.is_grenade_pressed(player_index)
 
 
 func _is_melee_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_melee")
-	return Input.is_action_just_pressed("melee")
+	return PlayerInput.is_melee_pressed(player_index)
 
 
 func _is_melee_held() -> bool:
-	if player_index == 2:
-		return Input.is_action_pressed("p2_melee")
-	return Input.is_action_pressed("melee")
+	return PlayerInput.is_melee_held(player_index)
 
 
 func _is_special_pressed() -> bool:
-	if player_index == 2:
-		return Input.is_action_just_pressed("p2_special")
-	return Input.is_action_just_pressed("special")
+	return PlayerInput.is_special_pressed(player_index)
 
 
 func _physics_process(delta: float) -> void:
@@ -392,23 +392,14 @@ func _physics_process(delta: float) -> void:
 			velocity.y += GRAVITY * delta
 		move_and_slide()
 		visual.scale.x = facing
-		if not is_on_floor():
-			_set_anim("jump")
-		elif velocity.x != 0.0:
-			_set_anim("run")
-		else:
-			_set_anim("idle")
+		_set_anim(PlayerAnimRules.locomotion_anim(is_on_floor(), velocity.x))
 		_update_anim(delta)
 		_update_expression(delta)
 		return
 
 	# ---- V1.1 载具进入：crouch 刚按下且附近有空载具时进入（bot 不读键盘，跳过）----
 	if not in_vehicle and not is_bot:
-		var crouch_just := false
-		if player_index == 2:
-			crouch_just = Input.is_action_just_pressed("p2_crouch")
-		else:
-			crouch_just = Input.is_action_just_pressed("crouch")
+		var crouch_just := PlayerInput.is_crouch_just_pressed(player_index)
 		if crouch_just:
 			for v in get_tree().get_nodes_in_group("vehicles"):
 				if v is CharacterBody2D and v.get("driver") == null and not v.get("destroyed"):
@@ -455,12 +446,7 @@ func _physics_process(delta: float) -> void:
 
 	visual.scale.x = facing
 
-	if not is_on_floor():
-		_set_anim("jump")
-	elif velocity.x != 0.0:
-		_set_anim("run")
-	else:
-		_set_anim("idle")
+	_set_anim(PlayerAnimRules.locomotion_anim(is_on_floor(), velocity.x))
 	_update_anim(delta)
 	_update_expression(delta)
 
@@ -489,11 +475,7 @@ func _physics_process(delta: float) -> void:
 
 	# ---- V1.1 半尸化：血腥喷射代替射击（按住持续喷射，0.1s 间隔）----
 	if half_zombie and not in_vehicle:
-		var _spray_held := false
-		if player_index == 2:
-			_spray_held = Input.is_action_pressed("p2_shoot")
-		else:
-			_spray_held = Input.is_action_pressed("shoot")
+		var _spray_held := _is_shoot_held()
 		if _spray_held and blood_spray_cooldown <= 0.0:
 			_blood_spray()
 
@@ -506,8 +488,11 @@ func _physics_process(delta: float) -> void:
 			current_melee_range_mult = float(Weapons.MELEE_WEAPONS["chainsaw"]["range_mult"])
 			melee_finisher = false
 			melee_weapon_durability -= 1
-			SoundKit.play("chainsaw", -4.0)
+			PresentationPort.play_sound("chainsaw", -4.0)
 			_show_pose(POSE_PUNCH[0], 0.14)
+			var bus_saw := PresentationPort.bus(self)
+			if bus_saw:
+				bus_saw.melee_triggered.emit(player_index, "chainsaw", global_position, int(facing), current_melee_damage)
 			melee_requested.emit(global_position, Vector2(facing, 0.0))
 			if melee_weapon_durability <= 0:
 				_break_melee_weapon()
@@ -537,8 +522,8 @@ func _physics_process(delta: float) -> void:
 # ---- V2.2 个人武技释放：按当前角色 special_skill 分发不同效果 ----
 # 已习得则释放并返回 true；未习得返回 false（调用方回退到通用援护召唤）
 func _try_release_personal_special() -> bool:
-	var cd := get_node_or_null("/root/CharacterData")
-	var ec := get_node_or_null("/root/Economy")
+	var cd := PresentationPort.character_data(self)
+	var ec := PresentationPort.economy(self)
 	var skill_id := ""
 	var base_dmg := 0
 	if cd != null:
@@ -561,6 +546,9 @@ func _try_release_personal_special() -> bool:
 		g.apply_special_element(self)
 	energy = 0.0
 	energy_changed.emit(energy, MAX_ENERGY)
+	var bus := PresentationPort.bus(self)
+	if bus:
+		bus.skill_cast.emit(player_index, character_id, skill_id, global_position, int(facing))
 	set_expression("grin")
 	_expr_timer = 0.6
 	# 临时无敌帧 0.3s + 屏幕微震
@@ -590,7 +578,7 @@ func _try_release_personal_special() -> bool:
 			sp.set_parallel(true)
 			sp.tween_property(visual, "rotation", visual.rotation + TAU * 2.0, 0.5)
 		"human_torpedo":
-			# 向前冲刺 200px 撞敌，8 伤害后弹回 + 搞笑旋转
+			# 向前冲刺 200px 撞敌，按角色 special_damage × special_damage_mult 结算并去重
 			velocity.x = facing * 520.0
 			var tgt_x: float = global_position.x + facing * 200.0
 			var dash := create_tween()
@@ -602,13 +590,13 @@ func _try_release_personal_special() -> bool:
 				_anim_tweens.append(spin)
 				spin.tween_property(visual, "rotation", visual.rotation + TAU * 3.0, 0.5)
 			)
-			_hit_radius(70.0, 8)
+			_hit_torpedo_corridor(200.0, 60.0, dmg)
 		"fake_beam":
 			# 小侠「假光线」：前方 360px 长条（上下 ±48px）全打到，伤害不高；光线摇摇晃晃
 			_show_pose(POSE_SPECIAL, _special_anim_time())
 			_hit_front_band(FAKE_BEAM_LENGTH, FAKE_BEAM_HALF_HEIGHT, dmg)
 			velocity.x -= facing * 90.0  # 后坐力：小孩被自己的光线推得退一步
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx and fx.has_method("zap"):
 				var from := global_position + Vector2(facing * 14.0, -30.0)
 				for i in 3:
@@ -627,6 +615,26 @@ func _special_anim_time() -> float:
 # 小侠「假光线」的范围
 const FAKE_BEAM_LENGTH := 360.0
 const FAKE_BEAM_HALF_HEIGHT := 48.0
+
+
+# 肉弹冲刺判定：起点 60px 圆或前方 length × ±56px 走廊内敌人各命中一次
+func _hit_torpedo_corridor(length: float, start_radius: float, dmg: int) -> void:
+	var hit_ids: Dictionary = {}
+	for z in get_tree().get_nodes_in_group("zombies"):
+		if z == null or z.is_queued_for_deletion():
+			continue
+		if "dying" in z and bool(z.get("dying")):
+			continue
+		var zid := z.get_instance_id()
+		if hit_ids.has(zid):
+			continue
+		var to_z: Vector2 = z.global_position - global_position
+		var ahead := to_z.x * float(facing)
+		var in_start := to_z.length() <= start_radius
+		var in_corridor := ahead >= -10.0 and ahead <= length and absf(to_z.y) <= 56.0
+		if in_start or in_corridor:
+			hit_ids[zid] = true
+			_damage_zombie(z, dmg)
 
 
 # 前方长条（按 facing）：x 在 0..length、y 偏差在 ±half_h 之内的 zombies 组敌人造成 dmg
@@ -705,6 +713,9 @@ var _pose_frame_shown := -1
 # 原创帧表：有 frames.json 时用 AnimatedSprite2D「CharaSheet」代替 CharaTex
 var _sheet_spr: AnimatedSprite2D = null
 var _sheet_info: Dictionary = {}
+var _reaction_enabled := false
+var _standard_scale := Vector2.ONE
+var _standard_offset := Vector2.ZERO
 const SHEET_SCREEN_HEIGHT := 61.2   # 旧贴图 34 px × 1.8：新角色在屏幕上和现在一样高
 # ---- 角色身高（character_data 的 height_scale，默认 1.0）----
 const CHARA_BASE_SCALE := 1.8        # player.tscn 里 CharaTex 的缩放
@@ -739,10 +750,8 @@ func _pose_tex(idx: int) -> Texture2D:
 	if _pose_dir == "":
 		return null
 	if not _pose_cache.has(idx):
-		var path := "%s/%03d.png" % [_pose_dir, idx]
-		if idx >= 900:
-			path = "%s/aim_%02d.png" % [_pose_dir, idx - 900]
-		_pose_cache[idx] = load(path) if ResourceLoader.exists(path) else null
+		var path := VisualFrameRules.pose_frame_path(_pose_dir, idx)
+		_pose_cache[idx] = VisualAssets.texture(path) if VisualAssets.has(path) else null
 	return _pose_cache[idx]
 
 
@@ -765,55 +774,151 @@ func _setup_sheet(dir: String) -> void:
 		visual.add_child(_sheet_spr)
 		if chara:
 			visual.move_child(_sheet_spr, chara.get_index())
-	_sheet_spr.sprite_frames = frames
-	var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
-	var feet := SpriteSheet._vec(_sheet_info.get("feet", [32, 60]))
+	var installed := ReviewedMotion.install(character_id, CombatReaction.install(character_id, frames, HURT_DURATION))
+	_reaction_enabled = installed != frames
+	_sheet_spr.sprite_frames = installed
+	if not _sheet_spr.frame_changed.is_connected(_align_reviewed_frame):
+		_sheet_spr.frame_changed.connect(_align_reviewed_frame)
+		# Switching animations at index zero does not emit frame_changed.
+		_sheet_spr.animation_changed.connect(_align_reviewed_frame)
+	var cell := SpriteSheet.vec(_sheet_info.get("cell", [64, 64]))
+	var feet := SpriteSheet.vec(_sheet_info.get("feet", [32, 60]))
 	var s := SHEET_SCREEN_HEIGHT * char_height_scale / float(_sheet_info.get("body_height", 52))
 	_sheet_spr.scale = Vector2(s, s)
 	# 脚底点对到旧贴图的脚底（CharaTex 中心 + 半个帧高 × 缩放）
 	var feet_y := (chara.position.y + 17.0 * chara.scale.y) if chara else 22.1
 	_sheet_spr.position = Vector2(0.0, feet_y)
 	_sheet_spr.offset = cell / 2.0 - feet
+	_standard_scale = _sheet_spr.scale
+	_standard_offset = _sheet_spr.offset
 	_sheet_spr.play(SpriteSheet.resolve(_sheet_info, "idle"))
 	if chara:
 		chara.visible = false
 
 
 # 旧的帧号 → 新帧表的动作名
+func _align_reviewed_frame() -> void:
+	if _sheet_spr == null or _sheet_spr.sprite_frames == null:
+		return
+	var sf := _sheet_spr.sprite_frames
+	var anim := _sheet_spr.animation
+	if not sf.has_animation(anim) or _sheet_spr.frame >= sf.get_frame_count(anim):
+		return
+	var frame := sf.get_frame_texture(anim, _sheet_spr.frame)
+	if frame != null and frame.has_meta("contact"):
+		var anchor: Vector3 = frame.get_meta("contact")
+		_sheet_spr.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / anchor.z
+		_sheet_spr.offset = frame.get_size() / 2.0 - Vector2(anchor.x, anchor.y)
+	elif _reaction_enabled and anim == "hurt" and frame != null and frame.get_size() == CombatReaction.CELL:
+		_sheet_spr.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / CombatReaction.HEIGHT
+		_sheet_spr.offset = CombatReaction.CELL / 2.0 - CombatReaction.FEET
+	else:
+		_sheet_spr.scale = _standard_scale
+		_sheet_spr.offset = _standard_offset
+
+
 func _pose_to_anim(idx: int) -> String:
-	if idx >= 900:
-		match int((idx - 900) / 10):
-			1: return "walk_shoot"
-			2: return "jump_shoot"
-			3: return "crouch_shoot"
-		return "walk_shoot" if _anim_state == "run" else "shoot"
-	if idx == POSE_SPECIAL:
-		return "special"
-	if idx == POSE_DOWN:
-		return "knockdown"
-	if idx == POSE_HURT:
-		return "hurt"
-	if idx == POSE_KICK:
-		return "jump_kick" if not is_on_floor() else "kick"
-	if idx == POSE_PUNCH[1]:
-		return "uppercut"
-	if idx == POSE_PUNCH[0]:
-		return "punch"
-	if idx == POSE_JUMP:
-		return "jump"
-	if idx == POSE_CROUCH:
-		return "crouch"
-	if idx in POSE_CARRY:
-		return "carry"
-	if idx == POSE_WALK[1] or (_anim_state == "run" and idx in POSE_WALK):
-		return "walk"
-	return "idle"
+	return PlayerAnimRules.pose_to_anim(idx, _anim_state, is_on_floor())
 
 
 func _show_pose(idx: int, dur: float) -> void:
 	_pose_frame = idx
 	_pose_timer = dur
 
+
+# Render only reviewed sequences, keeping gameplay, legacy aim and the
+# character's regular atlas untouched. Pixel anchors are in source coordinates.
+const CLIPS := {
+	"fighter": {
+		"impact": [
+			["fighter_hurt_comic", 528, 1893, 1648],
+			["fighter_hurt_mid2", 553, 1887, 1677],
+			["fighter_fb_clutch_v2", 606, 1911, 1688]
+		]
+	},
+	"sprinter": {
+		"impact": [
+			["sprinter_hurt_comic", 544, 1878, 1693],
+			["sprinter_hurt_unify", 579, 1858, 1727],
+			["sprinter_hurt_mid2", 643, 1900, 1660]
+		]
+	},
+	"tank": {
+		"impact": [
+			["tank_hurt_mid2", 609, 1902, 1739],
+			["tank_fb_clutch_v2", 595, 1823, 1680]
+		]
+	},
+	"bosozoku": {
+		"impact": [
+			["bosozoku_hurt_comic", 567, 1900, 1725],
+			["bosozoku_hurt_mid2", 564, 1893, 1716],
+			["bosozoku_fb_clutch_v3", 578, 1910, 1735]
+		],
+		"stride": [
+			["bosozoku_walk_pass_rightsupport", 562, 1906, 1756],
+			["bosozoku_walk_opp", 586, 1785, 1580],
+			["bosozoku_walk_pass_leftsupport", 578, 1915, 1758],
+			["bosozoku_walk_cross", 578, 1874, 1643]
+		]
+	},
+	"kid": {
+		"victory": [
+			["kid_victory_start", 588, 1889, 1726],
+			["kid_victory_recover", 587, 1914, 1705]
+		]
+	},
+	"thunder_guard": {
+		"victory": [
+			["thunder_guard_victory_start", 591, 1874, 1593],
+			["thunder_guard_victory_recover", 602, 1927, 1763]
+		]
+	}
+}
+var _clip: Sprite2D
+var _clip_assets := {}
+var _clear_time := 0.0
+var _stride_time := 0.0
+
+func celebrate_clear() -> void:
+	if not dead and CLIPS.get(character_id, {}).has("victory"):
+		_clear_time = 1.2
+
+func _clear_clip() -> void:
+	if not is_instance_valid(_clip) or not _clip.visible:
+		return
+	_clip.hide()
+	_clip.texture = null
+	if is_instance_valid(_sheet_spr):
+		_sheet_spr.show()
+	else:
+		visual.get_node("CharaTex").show()
+
+func _play_clip(key: String, progress: float) -> bool:
+	var sequence: Array = CLIPS.get(character_id, {}).get(key, [])
+	if sequence.is_empty():
+		return false
+	var spec: Array = sequence[clampi(int(progress * sequence.size()), 0, sequence.size()-1)]
+	var path := "res://assets/motion40/%s.webp" % spec[0]
+	if not _clip_assets.has(path):
+		_clip_assets[path] = VisualAssets.texture(path)
+	var source := _clip_assets[path] as Texture2D
+	if source == null:
+		return false
+	if not is_instance_valid(_clip):
+		_clip = Sprite2D.new()
+		_clip.name = "ReviewedPose"
+		_clip.centered = false
+		_clip.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		visual.add_child(_clip)
+	_clip.texture = source
+	_clip.scale = Vector2.ONE * SHEET_SCREEN_HEIGHT * char_height_scale / float(spec[3])
+	_clip.position = Vector2(0, FEET_Y) - Vector2(spec[1],spec[2]) * _clip.scale
+	visual.get_node("CharaTex").hide()
+	if is_instance_valid(_sheet_spr):
+		_sheet_spr.hide()
+	_clip.show()
+	return true
 
 func _update_pose_frame(delta: float) -> void:
 	if _pose_timer > 0.0:
@@ -823,45 +928,29 @@ func _update_pose_frame(delta: float) -> void:
 		return
 	if _pose_dir == "" and chara.texture:
 		_pose_dir = chara.texture.resource_path.get_base_dir()
-	var idx := POSE_IDLE
-	var aiming := gun_drawn and not half_zombie and not in_vehicle and carry_item == ""
-	if dead or _anim_state == "death":
-		idx = POSE_DOWN
-	elif _pose_timer > 0.0:
-		idx = _pose_frame
-	elif _hurt_time > 0.0:
-		idx = POSE_HURT
-	elif not is_on_floor():
-		idx = POSE_JUMP
-	elif _is_crouch_held() and not is_bot:
-		idx = POSE_CROUCH
-	elif _anim_state == "run":
-		idx = POSE_WALK[int(_anim_time * 8.0) % POSE_WALK.size()]
-	# V3.2 举着东西：双手举过头顶的帧
-	if carry_item != "" and _pose_timer <= 0.0 and _hurt_time <= 0.0 and not dead and is_on_floor():
-		idx = POSE_CARRY[int(_anim_time * 6.0) % POSE_CARRY.size()] if _anim_state == "run" else POSE_CARRY[0]
-	# V3.1 持枪姿势：站 / 走 / 跳 / 蹲 换成手里拿枪的帧（出拳出脚、受伤、倒地时不换）
-	if aiming and _pose_timer <= 0.0 and _hurt_time <= 0.0 and not dead and _anim_state != "death":
-		var base := 0
-		if idx == POSE_JUMP:
-			base = 2
-		elif idx == POSE_CROUCH:
-			base = 3
-		elif idx == POSE_WALK[1]:
-			base = 1
-		var gi := 0
-		match current_weapon:
-			"machine_gun": gi = 1
-			"shotgun": gi = 2
-			"flamer": gi = 3
-			"rocket": gi = 4
-			"laser": gi = 5
-		idx = 900 + base * 10 + gi
+	var idx := PlayerAnimRules.select_pose({
+		"dead": dead, "anim_state": _anim_state, "pose_timer": _pose_timer,
+		"pose_frame": _pose_frame, "hurt_time": _hurt_time,
+		"on_floor": is_on_floor(), "crouch_held": _is_crouch_held(),
+		"is_bot": is_bot, "anim_time": _anim_time, "carry_item": carry_item,
+		"aiming": gun_drawn and not half_zombie and not in_vehicle and carry_item == "", "current_weapon": current_weapon})
+	var walking := not dead and character_id == "bosozoku" and _pose_to_anim(idx) == "walk"
+	_stride_time = fposmod(_stride_time + delta, 0.58) if walking else 0.0
+	_clear_time = maxf(0.0, _clear_time - delta)
+	if not dead and not in_vehicle:
+		if _hurt_time > 0 and _play_clip("impact", 1.0 - _hurt_time/HURT_DURATION):
+			return
+		if _clear_time > 0 and _play_clip("victory", 1.0 - _clear_time/1.2):
+			return
+		if walking and _play_clip("stride", _stride_time/0.58):
+			return
+	_clear_clip()
 	if _sheet_spr != null:
 		_pose_frame_shown = -1
 		var anim := SpriteSheet.resolve(_sheet_info, _pose_to_anim(idx))
 		if _sheet_spr.animation != anim:
 			_sheet_spr.play(anim)
+			_align_reviewed_frame()
 		return
 	var tex := _pose_tex(idx)
 	_pose_frame_shown = idx if tex else -1
@@ -908,31 +997,13 @@ func _update_anim(delta: float) -> void:
 		return
 
 	var k := 1.0 - exp(-18.0 * delta)
-	var body_y := 0.0
-	var body_rot := 0.0
-	var t_arm_l := 0.0
-	var t_arm_r := 0.0
-	var t_leg_l := 0.0
-	var t_leg_r := 0.0
-
-	match _anim_state:
-		"idle":
-			body_y = sin(_anim_time * 3.0) * 2.0
-		"run":
-			var ph := _anim_time * TAU / 0.25
-			t_leg_l = sin(ph) * 0.6
-			t_leg_r = sin(ph + PI) * 0.6
-			t_arm_l = sin(ph + PI) * 0.5
-			t_arm_r = sin(ph) * 0.5
-			body_rot = deg_to_rad(4.0)
-			body_y = -absf(sin(ph)) * 1.0
-		"jump":
-			t_leg_l = deg_to_rad(-30.0)
-			t_leg_r = deg_to_rad(-20.0)
-			t_arm_l = deg_to_rad(-40.0)
-			t_arm_r = deg_to_rad(-50.0)
-			body_rot = deg_to_rad(6.0)
-
+	var pose := PlayerAnimRules.body_pose(_anim_state, _anim_time)
+	var body_y := float(pose["body_y"])
+	var body_rot := float(pose["body_rot"])
+	var t_arm_l := float(pose["arm_l"])
+	var t_arm_r := float(pose["arm_r"])
+	var t_leg_l := float(pose["leg_l"])
+	var t_leg_r := float(pose["leg_r"])
 	arm_l.rotation = lerp_angle(arm_l.rotation, t_arm_l, k)
 	arm_r.rotation = lerp_angle(arm_r.rotation, t_arm_r, k)
 	leg_l.rotation = lerp_angle(leg_l.rotation, t_leg_l, k)
@@ -988,7 +1059,7 @@ func _update_expression(delta: float) -> void:
 	var forced := "normal"
 	if dead:
 		forced = "normal"
-	elif hp < MAX_HP * 0.3:
+	elif hp < get_max_hp() * 0.3:
 		forced = "flattened"
 	elif _expr_timer > 0.0:
 		forced = _temp_expr
@@ -1018,7 +1089,7 @@ func switch_weapon(name: String) -> bool:
 func get_weapon_max_ammo(name: String) -> int:
 	var m := int(WEAPONS.get(name, {}).get("max_ammo", -1))
 	if m > 0:
-		m = int(round(float(m) * GameProfile.weapon_clip_mult(name)))  # V3.4 武器升级：弹夹变大
+		m = int(round(float(m) * ProfilePort.weapon_clip_mult(name)))  # V3.4 武器升级：弹夹变大
 	return m
 
 
@@ -1042,12 +1113,12 @@ func toggle_gun() -> void:
 	if dead or half_zombie:
 		return
 	if gun_locked and not gun_drawn:
-		var fxl := get_node_or_null("/root/Fx")
+		var fxl := PresentationPort.fx(self)
 		if fxl:
 			fxl.text(global_position + Vector2(0, -70), "这关不许用枪!", Color(1.0, 0.45, 0.3))
 		return
 	gun_drawn = not gun_drawn
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("text"):
 		fx.text(global_position + Vector2(0, -70), "掏枪!" if gun_drawn else "空手!", Color(1.0, 0.85, 0.2) if gun_drawn else Color(1.0, 0.45, 0.3))
 	weapon_changed.emit(current_weapon if gun_drawn else "fist")
@@ -1072,6 +1143,8 @@ func _enemy_close_in_front() -> bool:
 			continue
 		if "dead" in n and n.dead:
 			continue
+		if "dying" in n and bool(n.get("dying")):
+			continue
 		var dx := n.global_position.x - global_position.x
 		if dx * float(facing) > -6.0 and absf(dx) < CLOSE_KICK_RANGE and absf(n.global_position.y - global_position.y) < 40.0:
 			return true
@@ -1091,8 +1164,8 @@ func carry(item: String) -> void:
 		_carry_spr.scale = Vector2(2, 2)
 		_carry_spr.z_index = 5
 		add_child(_carry_spr)
-	var path := "res://assets/items/%s.png" % item
-	_carry_spr.texture = load(path) if ResourceLoader.exists(path) else null
+	var path := VisualFrameRules.item_texture_path(item)
+	_carry_spr.texture = VisualAssets.texture(path) if VisualAssets.has(path) else null
 	_carry_spr.position = Vector2(0, -45)
 	_carry_spr.visible = true
 
@@ -1115,7 +1188,7 @@ func throw_item() -> bool:
 	th.setup(id, global_position + Vector2(14.0 * facing, -48.0), float(facing), global_position.y)
 	get_tree().current_scene.add_child(th)
 	_show_pose(POSE_PUNCH[1], 0.22)
-	SoundKit.play("throw")
+	PresentationPort.play_sound("throw")
 	return true
 
 
@@ -1128,12 +1201,12 @@ func throw_grenade() -> void:
 		return
 	var n: int = int(weapon_ammo.get("grenade", 0))
 	if n <= 0:
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx and fx.has_method("text"):
 			fx.text(global_position + Vector2(0, -70), "没雷了", Color(0.8, 0.8, 0.8))
 		return
 	weapon_ammo["grenade"] = n - 1
-	SoundKit.play("throw")
+	PresentationPort.play_sound("throw")
 	grenade_requested.emit(global_position + Vector2(10.0 * facing, -30.0), Vector2(facing, 0.0))
 	_show_pose(POSE_PUNCH[0], 0.18)
 	_refresh_ammo_hud()
@@ -1141,7 +1214,7 @@ func throw_grenade() -> void:
 
 # 当前帧的枪口世界坐标（持枪姿势帧里记录了枪口像素位置）
 func _bus_weapon_switched(weapon_id: String) -> void:
-	var bus := get_node_or_null("/root/CombatBus")
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.weapon_switched.emit(weapon_id)
 
@@ -1151,7 +1224,7 @@ func get_muzzle_pos() -> Vector2:
 		var hp_pt = SpriteSheet.hand_point(_sheet_info, String(_sheet_spr.animation), _sheet_spr.frame)
 		if hp_pt != null:
 			# 握枪点往前 12 px 当枪口（枪的 weapons.json 到了再按 grip / muzzle 算）
-			var cell := SpriteSheet._vec(_sheet_info.get("cell", [64, 64]))
+			var cell := SpriteSheet.vec(_sheet_info.get("cell", [64, 64]))
 			var local: Vector2 = hp_pt + Vector2(12.0, 0.0) - cell / 2.0 + _sheet_spr.offset
 			return _sheet_spr.to_global(local)
 	var chara := visual.get_node_or_null("CharaTex") as Sprite2D if visual else null
@@ -1174,18 +1247,18 @@ func _try_shoot() -> void:
 		return
 	if cur > 0:
 		weapon_ammo[current_weapon] = cur - 1
-	shoot_cooldown = float(WEAPONS[current_weapon].cooldown) / GameProfile.weapon_rate_mult(current_weapon)  # V3.4 武器升级
+	shoot_cooldown = float(WEAPONS[current_weapon].cooldown) / ProfilePort.weapon_rate_mult(current_weapon)  # V3.4 武器升级
 
 	var d := Vector2(facing, 0.0)
 	var muzzle := get_muzzle_pos()
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx and fx.has_method("muzzle"):
 		fx.muzzle(muzzle, d, current_weapon)
 		if current_weapon != "grenade":
 			fx.shell(muzzle + Vector2(-10.0 * facing, 2.0), facing, global_position.y)
 	var spread := special_ammo == "spread" and current_weapon in ["pistol", "machine_gun"]
-	SoundKit.play(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
-	var bus := get_node_or_null("/root/CombatBus")
+	PresentationPort.play_sound(current_weapon, -3.0 if current_weapon in ["machine_gun", "flamer"] else 0.0)
+	var bus := PresentationPort.bus(self)
 	if bus:
 		bus.shot_fired.emit(String(current_weapon), muzzle, int(facing))
 	match current_weapon:
@@ -1217,6 +1290,12 @@ func _try_shoot() -> void:
 		_refresh_ammo_hud()
 
 
+func _emit_melee_triggered(action_kind: String) -> void:
+	var bus := PresentationPort.bus(self)
+	if bus:
+		bus.melee_triggered.emit(player_index, action_kind, global_position, int(facing), current_melee_damage)
+
+
 # ---- V1.0 格斗连击 / 蓄力 ----
 # V2.1 扩展：dash 期间触发冲刺拳；装备近战武器时改为武器挥舞；
 # 否则走原拳连击/蓄力逻辑。拳踢交替时第 3 击伤害 ×1.5。
@@ -1237,6 +1316,7 @@ func _resolve_melee() -> void:
 		current_melee_damage = int(round(float(current_melee_damage) * char_atk_mult))
 		if combo_alt_count >= 3:
 			current_melee_damage = int(round(float(current_melee_damage) * COMBO_ALT_BONUS))
+		_emit_melee_triggered("dash_punch")
 		melee_requested.emit(global_position, Vector2(facing, 0.0))
 		return
 	# ---- V2.1 近战武器挥舞（装备日用品武器后 melee 键改为挥武器）----
@@ -1252,18 +1332,21 @@ func _resolve_melee() -> void:
 		_register_combo_alt("punch")
 		if combo_alt_count >= 3:
 			current_melee_damage = int(round(float(current_melee_damage) * COMBO_ALT_BONUS))
+		_emit_melee_triggered("weapon_swing")
 		melee_requested.emit(global_position, Vector2(facing, 0.0))
 		if melee_weapon_durability <= 0:
 			_break_melee_weapon()
 		return
 	# ---- 原拳连击 / 蓄力（徒手）----
 	current_melee_range_mult = 1.0
+	var action_kind := "punch_1"
 	if charge_time >= CHARGE_THRESHOLD:
 		# 蓄力重击
 		melee_finisher = false
 		current_melee_damage = CHARGE_DAMAGE
 		combo_count = 0
 		combo_timer = 0.0
+		action_kind = "charge"
 		_temp_expr = "stare"
 		_expr_timer = 0.4
 		_play_melee_anim(-1, true)
@@ -1273,6 +1356,7 @@ func _resolve_melee() -> void:
 		melee_finisher = combo_count == 3
 		combo_timer = COMBO_WINDOW
 		current_melee_damage = COMBO_DAMAGES[combo_count - 1]
+		action_kind = "punch_%d" % combo_count
 		_temp_expr = "grin"
 		_expr_timer = 0.5
 		var side := 1 if combo_count % 2 == 1 else -1
@@ -1282,6 +1366,7 @@ func _resolve_melee() -> void:
 	_register_combo_alt("punch")
 	if combo_alt_count >= 3:
 		current_melee_damage = int(round(float(current_melee_damage) * COMBO_ALT_BONUS))
+	_emit_melee_triggered(action_kind)
 	melee_requested.emit(global_position, Vector2(facing, 0.0))
 
 
@@ -1318,6 +1403,7 @@ func _try_kick() -> void:
 	_melee_swing_tween.tween_property(leg, "rotation", 0.0, 0.14)
 	_show_pose(POSE_KICK, 0.25)
 	velocity.x += facing * 120.0
+	_emit_melee_triggered("kick_%d" % kick_count)
 	melee_requested.emit(global_position, Vector2(facing, 0.0))
 
 
@@ -1342,6 +1428,7 @@ func _try_jump_kick() -> void:
 	_melee_swing_tween.tween_property(leg, "rotation", -1.2, 0.1)
 	_melee_swing_tween.tween_property(leg, "rotation", 0.0, 0.15)
 	_show_pose(POSE_KICK, 0.3)
+	_emit_melee_triggered("jump_kick")
 	melee_requested.emit(global_position, Vector2(facing, 0.0))
 
 
@@ -1353,7 +1440,10 @@ func equip_melee_weapon(weapon_name: String) -> void:
 		_break_melee_weapon()
 	equipped_melee_weapon = weapon_name
 	melee_weapon_durability = int(Weapons.MELEE_WEAPONS[weapon_name].get("durability", 10))
+	var was_drawn := gun_drawn
 	gun_drawn = false  # 捡起铁管 / 轮胎 / 桶盖 → 自动收枪，用道具打
+	if was_drawn:
+		weapon_changed.emit("fist")
 	_temp_expr = "grin"
 	_expr_timer = 0.4
 
@@ -1447,6 +1537,7 @@ func _try_melee() -> void:
 	# 保留兼容入口（实际连击在 _physics_process 中按下/松开驱动）
 	if dead:
 		return
+	_emit_melee_triggered("melee")
 	melee_requested.emit(global_position, Vector2(facing, 0.0))
 
 
@@ -1474,35 +1565,42 @@ func take_damage(dmg: int) -> void:
 	# V3.4 难度和「铁骨」被动 + V4.0 土元素护体(-25%)与霸体减伤(-20%)
 	var el_def := 0.75 if active_element == "earth" else 1.0
 	var sa_def := 0.80 if super_armor_time > 0.0 else 1.0
-	real = int(round(float(real) * GameProfile.diff("hurt") * (0.85 if has_passive("tough") else 1.0) * el_def * sa_def))
+	real = int(round(float(real) * ProfilePort.diff("hurt") * (0.85 if has_passive("tough") else 1.0) * el_def * sa_def))
 	real = maxi(real, 0)
 	if real > 0:
 		hits_taken += 1
 		got_hit.emit(real)
 		if not is_bot:
-			SoundKit.play("hurt", -2.0)
-			SoundKit.vibrate(50)
+			PresentationPort.play_sound("hurt", -2.0)
+			PresentationPort.vibrate(50)
 	# V3.4「不死身」被动：每关一次，被打倒时满血站起
+	max_hp = get_max_hp()
 	if (hp - real) <= 0 and not second_wind_used and has_passive("second_wind"):
 		second_wind_used = true
-		hp = int(100 * char_hp_mult)
-		hp_changed.emit(hp, hp)
-		var fxs := get_node_or_null("/root/Fx")
+		hp = max_hp
+		hp_changed.emit(hp, max_hp)
+		var bus_sw := PresentationPort.bus(self)
+		if bus_sw:
+			bus_sw.player_stood_up.emit(player_index, character_id, "second_wind")
+		var fxs := PresentationPort.fx(self)
 		if fxs:
 			fxs.text(global_position + Vector2(0, -90), "不死身！", Color(1.0, 0.4, 0.3))
 		return
 	# ---- V2.2 根性起身：本次伤害会致死时，消耗热血魂原地站起 ----
-	var actual_max := int(100 * char_hp_mult)
+	var actual_max := max_hp
 	if (hp - real) <= 0 and can_stand_up and energy >= STAND_UP_ENERGY_COST and energy < MAX_ENERGY:
 		_do_stand_up()
 		return
 	hp = maxi(hp - real, 0)
 	hp_changed.emit(hp, actual_max)
+	var bus_hit := PresentationPort.bus(self)
+	if bus_hit and real > 0:
+		bus_hit.player_hurt.emit(player_index, character_id, real, hp, actual_max)
 	invincible = true
 	visual.modulate = Color(1.0, 0.45, 0.45, 1.0)
 	_hurt_time = HURT_DURATION
 	# V3.0 挨打：红色火花 + 震屏（只有 1P 挨打才震，队友挨打不震）
-	var _fx := get_node_or_null("/root/Fx")
+	var _fx := PresentationPort.fx(self)
 	if _fx:
 		_fx.spark(global_position + Vector2(0, -24), false, Color(1.0, 0.3, 0.25))
 	if player_index == 1 and not is_bot:
@@ -1525,6 +1623,8 @@ func take_damage(dmg: int) -> void:
 	)
 	if hp <= 0:
 		dead = true
+		if bus_hit:
+			bus_hit.player_died.emit(player_index, character_id, global_position)
 		died.emit()
 
 
@@ -1580,7 +1680,8 @@ func _try_p2_block(dmg: int) -> bool:
 func _do_stand_up() -> void:
 	energy -= STAND_UP_ENERGY_COST
 	energy_changed.emit(energy, MAX_ENERGY)
-	var actual_max := int(100 * char_hp_mult)
+	max_hp = get_max_hp()
+	var actual_max := max_hp
 	hp = int(actual_max * STAND_UP_HP_RATIO)
 	can_stand_up = false
 	standing_up = true
@@ -1605,6 +1706,9 @@ func _do_stand_up() -> void:
 	wait.tween_callback(func() -> void:
 		invincible = false
 	)
+	var bus := PresentationPort.bus(self)
+	if bus:
+		bus.player_stood_up.emit(player_index, character_id, "guts")
 	stood_up.emit(player_index)
 
 
@@ -1644,8 +1748,28 @@ func add_ammo(amount: int) -> void:
 
 
 func heal(amount: int) -> void:
-	hp = mini(hp + amount, MAX_HP)
-	hp_changed.emit(hp, MAX_HP)
+	if amount <= 0 or dead:
+		return
+	max_hp = get_max_hp()
+	hp = mini(hp + amount, max_hp)
+	hp_changed.emit(hp, max_hp)
+
+
+# 商店发货接收（原 economy 直写 weapon_ammo/add_buff/heal/add_energy，
+# 现由 economy 组 effect 调用；顺序与原分支一致：弹药→刷 HUD→buff→回血→能量）
+# effect: {ammo: {weapon: int}, buffs: [[id, duration], ...], heal: int, energy: float}
+func apply_purchase_effect(effect: Dictionary) -> void:
+	var ammo_gain: Dictionary = effect.get("ammo", {})
+	for weapon in ammo_gain:
+		weapon_ammo[weapon] = int(weapon_ammo.get(weapon, 0)) + int(ammo_gain[weapon])
+	if not ammo_gain.is_empty():
+		_refresh_ammo_hud()
+	for b in effect.get("buffs", []):
+		add_buff(String(b[0]), float(b[1]))
+	if effect.has("heal"):
+		heal(int(effect["heal"]))
+	if effect.has("energy"):
+		add_energy(float(effect["energy"]))
 
 
 # ---- V1.1 半尸化变身系统 ----
@@ -1678,13 +1802,16 @@ func cure_half_zombie() -> void:
 
 func _blood_spray() -> void:
 	blood_spray_cooldown = BLOOD_SPRAY_INTERVAL
-	# 检测前方扇形范围内的丧尸
+	# 检测前方扇形范围内的敌对目标（含精英 / Boss）
 	var face_vec := Vector2(facing, 0.0)
 	for z in get_tree().get_nodes_in_group("zombies"):
-		if z is Zombie and not z.is_queued_for_deletion():
-			var to_z: Vector2 = z.global_position - global_position
-			if to_z.length() < BLOOD_SPRAY_RANGE and to_z.normalized().dot(face_vec) > 0.0:
-				z.take_damage(BLOOD_SPRAY_DAMAGE)
+		if z == null or not (z is Node2D) or z.is_queued_for_deletion() or not z.has_method("take_damage"):
+			continue
+		if "dying" in z and bool(z.get("dying")):
+			continue
+		var to_z: Vector2 = (z as Node2D).global_position - global_position
+		if to_z.length() < BLOOD_SPRAY_RANGE and to_z.length_squared() > 0.001 and to_z.normalized().dot(face_vec) > 0.0:
+			z.take_damage(BLOOD_SPRAY_DAMAGE)
 	# 视觉：3-5 个红色粒子朝 facing 扇形飞出，0.3s 后 queue_free
 	var count := 3 + randi() % 3
 	for i in count:
@@ -1724,7 +1851,8 @@ func reset() -> void:
 		if t.is_valid():
 			t.kill()
 	_anim_tweens.clear()
-	hp = MAX_HP
+	max_hp = get_max_hp()
+	hp = max_hp
 	ammo = MAX_AMMO
 	energy = 0.0
 	dead = false
@@ -1745,10 +1873,26 @@ func reset() -> void:
 	current_weapon = "pistol"
 	weapon_ammo = {"pistol": -1, "machine_gun": 0, "shotgun": 0, "grenade": START_GRENADES, "flamer": 0, "rocket": 0, "laser": 0}
 	gun_drawn = true
+	gun_locked = false
+	carry_item = ""
+	if _carry_spr != null:
+		_carry_spr.visible = false
+	melee_finisher = false
+	hits_taken = 0
+	second_wind_used = false
 	special_ammo = ""
 	special_ammo_time = 0.0
 	star_time = 0.0
 	magnet_time = 0.0
+	active_element = ""
+	element_time = 0.0
+	super_armor_time = 0.0
+	shadow_cloak_time = 0.0
+	_cloak_fx_t = 0.0
+	depth_y = 0.0
+	touch_depth_axis = 0.0
+	skill_cd.assign([0.0, 0.0, 0.0])
+	_skill_prev_keys.assign([false, false, false])
 	bag.clear()
 	shoot_cooldown = 0.0
 	combo_count = 0
@@ -1813,9 +1957,10 @@ func reset() -> void:
 	mouth.visible = true
 	mouth_big.visible = false
 	tongue.visible = false
-	hp_changed.emit(hp, MAX_HP)
+	hp_changed.emit(hp, max_hp)
 	energy_changed.emit(energy, MAX_ENERGY)
 	weapon_changed.emit(current_weapon)
+	items_changed.emit()
 	_refresh_ammo_hud()
 	_push_buffs()
 	# V1.2：重开恢复角色属性（倍率 + 角色对应 hp 上限 + 外观色），最后调用覆盖复位值
@@ -1834,46 +1979,37 @@ func setup_as_bot(target: Node2D) -> void:
 	bot_attack_cooldown = 0.0
 	_bot_time = 0.0
 	_bot_p1_stationary_time = 0.0
+	if gun_locked:
+		gun_drawn = false
 	switch_weapon(bot_preferred_weapon)
 
 
-# 遍历 zombies 组，返回最近存活丧尸；无则返回 null
+# 遍历 zombies 组，返回最近存活敌对目标（含精英 / Boss）；无则返回 null
 func _bot_find_nearest_zombie() -> Node2D:
-	var best: Node2D = null
-	var best_sq: float = INF
+	var candidates: Array = []
 	for z in get_tree().get_nodes_in_group("zombies"):
-		if z is Zombie and not z.is_queued_for_deletion():
-			var z_alive: bool = not z.dying
-			if not z_alive:
-				continue
-			var sq: float = global_position.distance_squared_to(z.global_position)
-			if sq < best_sq:
-				best_sq = sq
-				best = z
-	return best
+		if z == null or not (z is Node2D) or z.is_queued_for_deletion() or not z.has_method("take_damage"):
+			continue
+		if "dying" in z and bool(z.get("dying")):
+			continue
+		candidates.append({"ref": z, "dist_sq": global_position.distance_squared_to((z as Node2D).global_position)})
+	return PlayerBot.pick_nearest(candidates)
 
 
 # ---- V2.1 bot：查找附近的近战武器拾取物（铁管/轮胎/垃圾桶盖）----
 func _bot_find_nearby_weapon_pickup() -> Node2D:
-	var best: Node2D = null
-	var best_d: float = 120.0
+	var candidates: Array = []
 	for n in get_tree().root.find_children("*", "ItemPickup", true, false):
 		if n is ItemPickup and not n.is_queued_for_deletion():
 			if Weapons.MELEE_WEAPONS.has(n.item_type):
-				var d: float = global_position.distance_to(n.global_position)
-				if d < best_d:
-					best_d = d
-					best = n
-	return best
+				candidates.append({"ref": n, "dist": global_position.distance_to(n.global_position)})
+	return PlayerBot.pick_weapon_pickup(candidates)
 
 
 # 遍历所有敌对单位（zombies 组含普通丧尸/精英/Boss），按威胁优先级返回最优目标
 # 精英/Boss > 普通丧尸；距离近者优先
 func _bot_find_best_target() -> Node2D:
-	var best_regular: Node2D = null
-	var best_regular_sq: float = INF
-	var best_threat: Node2D = null
-	var best_threat_sq: float = INF
+	var candidates: Array = []
 	for n in get_tree().get_nodes_in_group("zombies"):
 		if n == null or n.is_queued_for_deletion():
 			continue
@@ -1883,25 +2019,15 @@ func _bot_find_best_target() -> Node2D:
 			is_dying = bool(n.get("dying"))
 		if is_dying:
 			continue
-		var sq: float = global_position.distance_squared_to(n.global_position)
 		# 判断是否高威胁（精英/Boss 组，或 FAT 普通丧尸）
 		var is_high_threat := false
 		if n.is_in_group("elites") or n.is_in_group("boss"):
 			is_high_threat = true
 		elif n is Zombie and n.ztype == Zombie.Type.FAT:
 			is_high_threat = true
-		if is_high_threat:
-			if sq < best_threat_sq:
-				best_threat_sq = sq
-				best_threat = n
-		else:
-			if sq < best_regular_sq:
-				best_regular_sq = sq
-				best_regular = n
-	# 优先返回高威胁目标
-	if best_threat != null:
-		return best_threat
-	return best_regular
+		candidates.append({"ref": n, "dist_sq": global_position.distance_squared_to(n.global_position),
+			"high_threat": is_high_threat})
+	return PlayerBot.pick_best_target(candidates)
 
 
 # 查找 P1 正在面对的方向上最近的敌对单位（用于配合 P1 集火）
@@ -1911,10 +2037,7 @@ func _bot_find_focus_target() -> Node2D:
 		return null
 	var p1_face: int = bot_target.facing
 	var p1_pos: Vector2 = bot_target.global_position
-	var best: Node2D = null
-	var best_d: float = 300.0
-	var best_threat: Node2D = null
-	var best_threat_d: float = 300.0
+	var candidates: Array = []
 	for n in get_tree().get_nodes_in_group("zombies"):
 		if n == null or n.is_queued_for_deletion():
 			continue
@@ -1930,23 +2053,14 @@ func _bot_find_focus_target() -> Node2D:
 		var d: float = to_n.length()
 		if d > 300.0:
 			continue
-		var is_high_threat := n.is_in_group("elites") or n.is_in_group("boss")
-		if is_high_threat:
-			if d < best_threat_d:
-				best_threat_d = d
-				best_threat = n
-		else:
-			if d < best_d:
-				best_d = d
-				best = n
-	if best_threat != null:
-		return best_threat
-	return best
+		candidates.append({"ref": n, "dist": d,
+			"high_threat": n.is_in_group("elites") or n.is_in_group("boss")})
+	return PlayerBot.pick_focus_target(candidates)
 
 
 # 统计指定位置附近 radius 内的存活敌对单位数量
 func _bot_count_hostiles_near(pos: Vector2, radius: float) -> int:
-	var count := 0
+	var distances: Array = []
 	for n in get_tree().get_nodes_in_group("zombies"):
 		if n == null or n.is_queued_for_deletion():
 			continue
@@ -1955,9 +2069,8 @@ func _bot_count_hostiles_near(pos: Vector2, radius: float) -> int:
 			is_dying = bool(n.get("dying"))
 		if is_dying:
 			continue
-		if pos.distance_to(n.global_position) < radius:
-			count += 1
-	return count
+		distances.append(pos.distance_to(n.global_position))
+	return PlayerBot.count_within(distances, radius)
 
 
 # bot AI 主循环：撤退 > 救援 > 侧移避险 > 集火 > 攻击 > 跟随（含走位/1P指令影响）
@@ -1975,17 +2088,15 @@ func _bot_process(delta: float) -> void:
 	if equipped_melee_weapon == "" and bot_state == "follow":
 		var wp := _bot_find_nearby_weapon_pickup()
 		if wp != null:
-			var wdx: float = wp.global_position.x - global_position.x
-			if absf(wdx) > 20.0:
-				move_dir = signf(wdx)
-				facing = int(move_dir)
+			var intent := PlayerBot.pickup_move(wp.global_position.x - global_position.x)
+			if int(intent["facing"]) != 0:
+				move_dir = float(intent["move_dir"])
+				facing = int(intent["facing"])
 
 	# ---- 追踪 P1 站定状态（1P 指令影响：站定时靠拢防守阵型）----
 	if target_valid:
-		if absf(bot_target.velocity.x) < 5.0 and bot_target.is_on_floor():
-			_bot_p1_stationary_time += delta
-		else:
-			_bot_p1_stationary_time = 0.0
+		_bot_p1_stationary_time = PlayerBot.stationary_time(
+			_bot_p1_stationary_time, delta, bot_target.velocity.x, bot_target.is_on_floor())
 
 	# ---- 查找自身最近的高威胁单位（精英/Boss/FAT）----
 	var danger_enemy: Node2D = null
@@ -2008,13 +2119,12 @@ func _bot_process(delta: float) -> void:
 				danger_enemy = n
 
 	# ========== 优先级 0：生存撤退（血量<30% 且精英/Boss 在 150px 内）==========
-	if target_valid and hp < MAX_HP * 0.3 and danger_enemy != null and danger_dist < 150.0:
+	var self_max_hp: float = float(get_max_hp())
+	if PlayerBot.retreat_due(target_valid, hp, self_max_hp, danger_enemy != null, danger_dist):
 		bot_state = "retreat"
-		var away: float = signf(global_position.x - danger_enemy.global_position.x)
-		if away == 0.0:
-			away = -1.0
-		move_dir = away
-		facing = -int(signf(away))  # 撤退时面朝来敌方向，边退边打
+		var retreat := PlayerBot.retreat_move(global_position.x, danger_enemy.global_position.x)
+		move_dir = float(retreat["move_dir"])
+		facing = int(retreat["facing"])  # 撤退时面朝来敌方向，边退边打
 		velocity.x = move_dir * speed * 1.2
 		if not is_on_floor():
 			velocity.y += GRAVITY * delta
@@ -2028,23 +2138,16 @@ func _bot_process(delta: float) -> void:
 	# ========== 优先级 1：救援 P1 ==========
 	var p1_need_rescue := false
 	if target_valid:
-		if bot_target.dead:
-			p1_need_rescue = true
-		elif bot_target.standing_up:
-			# ---- V2.2 救援增强：P1 根性起身硬直中，优先冲入救援 ----
-			p1_need_rescue = true
-		elif bot_target.hp < MAX_HP * 0.3:
-			# P1 血量危险，且附近有敌人
-			var p1_near_enemy := _bot_count_hostiles_near(bot_target.global_position, 100.0) > 0
-			if p1_near_enemy:
-				p1_need_rescue = true
-		# P1 被 >=2 只丧尸包围
-		var p1_surrounded := _bot_count_hostiles_near(bot_target.global_position, 80.0) >= 2
-		if p1_surrounded:
-			p1_need_rescue = true
+		var target_max_hp: float = float(bot_target.get_max_hp()) if bot_target.has_method("get_max_hp") else float(MAX_HP)
+		# 血量危险判定保留原短路：仅未倒下/未起身且血量<30% 时才数附近敌人
+		var low_hp_enemy := false
+		if not bot_target.dead and not bot_target.standing_up and bot_target.hp < target_max_hp * 0.3:
+			low_hp_enemy = _bot_count_hostiles_near(bot_target.global_position, 100.0) > 0
+		p1_need_rescue = PlayerBot.rescue_needed(bot_target.dead, bot_target.standing_up,
+			low_hp_enemy, _bot_count_hostiles_near(bot_target.global_position, 80.0) >= 2)
 
 	if p1_need_rescue:
-		if hp > MAX_HP * 0.2:
+		if hp > self_max_hp * 0.2:
 			# 自身血量>20%：冲入敌群近战挡枪式救援
 			bot_state = "rescue"
 			# V2.2：冲到 P1 身边（<30px）后将其起身硬直减半一次
@@ -2053,14 +2156,10 @@ func _bot_process(delta: float) -> void:
 				bot_target._stand_up_timer *= 0.5
 				bot_target._stand_up_hastened = true
 				_show_bubble("振作点！")
-			var dx: float = bot_target.global_position.x - global_position.x
-			if absf(dx) > 24.0:
-				move_dir = signf(dx)
-				facing = int(move_dir)
-			else:
-				move_dir = 0.0
-				if dx != 0:
-					facing = int(signf(dx))
+			var rescue := PlayerBot.rescue_move(bot_target.global_position.x - global_position.x)
+			move_dir = float(rescue["move_dir"])
+			if int(rescue["facing"]) != 0:
+				facing = int(rescue["facing"])
 			# 身边有丧尸就连续近战
 			var zr: Node2D = _bot_find_best_target()
 			if zr != null and global_position.distance_to(zr.global_position) < 70.0:
@@ -2075,20 +2174,17 @@ func _bot_process(delta: float) -> void:
 				var dz2: float = zr2.global_position.x - global_position.x
 				facing = int(signf(dz2)) if dz2 != 0 else facing
 				var d2: float = global_position.distance_to(zr2.global_position)
-				if d2 < 350.0 and d2 > 150.0 and has_gun_equipped() and bot_attack_cooldown <= 0.0:
+				if PlayerBot.ranged_support_shoot(d2, has_gun_equipped(), bot_attack_cooldown):
 					do_shoot = true
 					bot_attack_cooldown = 0.3
 
 	# ========== 优先级 2：侧移避险（血量<50% 且精英/Boss 在 100px 内，不直线后退）==========
 	if bot_state != "rescue" and bot_state != "retreat":
-		if danger_enemy != null and danger_dist < 100.0 and hp < MAX_HP * 0.5:
+		if PlayerBot.strafe_due(danger_enemy != null, danger_dist, hp, self_max_hp):
 			bot_state = "strafe"
-			# 侧向移动（垂直于敌人方向，这里用水平侧移拉开距离）
-			var away_x: float = signf(global_position.x - danger_enemy.global_position.x)
-			if away_x == 0.0:
-				away_x = 1.0
-			move_dir = away_x * 0.8  # 侧移速度稍慢于逃跑
-			facing = -int(away_x)  # 面朝敌人方向保持攻击朝向
+			var strafe := PlayerBot.strafe_move(global_position.x, danger_enemy.global_position.x)
+			move_dir = float(strafe["move_dir"])  # 侧移速度稍慢于逃跑
+			facing = int(strafe["facing"])  # 面朝敌人方向保持攻击朝向
 
 	# ========== 优先级 3：配合 P1 集火 ==========
 	if bot_state != "rescue" and bot_state != "retreat" and bot_state != "strafe":
@@ -2100,16 +2196,14 @@ func _bot_process(delta: float) -> void:
 			var fdx: float = to_focus.x
 			facing = int(signf(fdx)) if fdx != 0 else facing
 			# 同步集火：靠拢到敌人 200px 内射击
-			if fd > 200.0:
-				move_dir = signf(fdx)
-			elif fd < 60.0:
+			var focus := PlayerBot.focus_action(fd, fdx, has_gun_equipped(), bot_attack_cooldown)
+			move_dir = float(focus["move_dir"])
+			if focus["action"] == "melee":
 				do_melee = true
-				move_dir = 0.0
-			else:
-				move_dir = 0.0
-				if fd > 150.0 and has_gun_equipped() and bot_attack_cooldown <= 0.0:
-					do_shoot = true
-					bot_attack_cooldown = 0.3
+			elif focus["action"] == "shoot":
+				do_shoot = true
+			if bool(focus["set_cooldown"]):
+				bot_attack_cooldown = 0.3
 
 	# ========== 优先级 4：自动攻击最优目标（兜底）==========
 	if bot_state == "follow" or (bot_state == "attack" and not target_valid):
@@ -2121,62 +2215,31 @@ func _bot_process(delta: float) -> void:
 			var dot: float = 0.0
 			if to_z.length_squared() > 0.01:
 				dot = face_vec.normalized().dot(to_z.normalized())
-			if dist < 350.0 and dot > 0.0:
+			var atk := PlayerBot.auto_attack(dist, dot, has_gun_equipped(), bot_attack_cooldown)
+			if bool(atk["engage"]):
 				bot_state = "attack"
 				facing = int(signf(to_z.x)) if to_z.x != 0 else facing
-				if dist < 60.0:
-					do_melee = true
-					move_dir = 0.0
-				elif dist < 150.0:
-					# V2.1 中距离：用踢击代替射击
-					if bot_attack_cooldown <= 0.0:
+				match atk["action"]:
+					"melee":
+						do_melee = true
+					"kick":  # V2.1 中距离：用踢击代替射击
 						do_kick = true
-						bot_attack_cooldown = 0.3
-				elif has_gun_equipped() and bot_attack_cooldown <= 0.0:
-					do_shoot = true
+					"shoot":
+						do_shoot = true
+				if bool(atk["move_dir_set"]):
+					move_dir = float(atk["move_dir"])
+				if bool(atk["set_cooldown"]):
 					bot_attack_cooldown = 0.3
-			elif dist < 350.0:
-				facing = int(signf(to_z.x)) if to_z.x != 0 else facing
-				bot_state = "attack"
 
 	# ========== 优先级 5：跟随 P1（含聪明走位 + 1P 指令影响）==========
 	if bot_state == "follow" and target_valid:
-		var dx2: float = bot_target.global_position.x - global_position.x
-		var d2d: float = absf(dx2)
-
-		# 1P 指令影响：P1 站定超过 1 秒 → 靠拢到 80-100px 防守阵型
-		if _bot_p1_stationary_time > 1.0:
-			if d2d > 100.0:
-				move_dir = signf(dx2)
-				facing = int(move_dir)
-			elif d2d < 80.0:
-				# 太近了，缓慢后退到 80px
-				move_dir = -signf(dx2) * 0.4 if dx2 != 0 else 0.0
-				if dx2 != 0:
-					facing = int(signf(dx2))
-			else:
-				move_dir = 0.0
-		else:
-			# 正常跟随：最佳距离 80-150px
-			if d2d > 150.0:
-				# 距离太远，快速靠拢
-				move_dir = signf(dx2)
-				facing = int(move_dir)
-			elif d2d < 60.0:
-				# 太近了，缓慢后退避免重叠卡位
-				move_dir = -signf(dx2) * 0.5 if dx2 != 0 else 0.0
-				if dx2 != 0:
-					facing = int(signf(dx2))
-			else:
-				# 80-150px 区间：叠加正弦左右晃动走位
-				var sway: float = sin(_bot_time * 1.5) * 15.0
-				var desired_x: float = bot_target.global_position.x + sway
-				var sway_dx: float = desired_x - global_position.x
-				if absf(sway_dx) > 6.0:
-					move_dir = signf(sway_dx) * 0.5
-					facing = int(signf(sway_dx))
-				else:
-					move_dir = 0.0
+		var follow := PlayerBot.follow_move(
+			bot_target.global_position.x - global_position.x,
+			_bot_p1_stationary_time, _bot_time,
+			bot_target.global_position.x, global_position.x)
+		move_dir = float(follow["move_dir"])
+		if int(follow["facing"]) != 0:
+			facing = int(follow["facing"])
 
 	# ---- 执行攻击动作 ----
 	if do_melee:
@@ -2188,7 +2251,8 @@ func _bot_process(delta: float) -> void:
 	# ---- V2.1 bot 跳踢：空中且敌人在下方时触发 ----
 	if not is_on_floor() and bot_state == "attack":
 		var tgt := _bot_find_best_target()
-		if tgt != null and tgt.global_position.y > global_position.y:
+		if PlayerBot.jump_kick_due(is_on_floor(), bot_state, tgt != null,
+				tgt.global_position.y if tgt != null else 0.0, global_position.y):
 			_try_jump_kick()
 
 	# ---- 应用移动与动画（retreat 已提前 return）----
@@ -2198,12 +2262,7 @@ func _bot_process(delta: float) -> void:
 			velocity.y += GRAVITY * delta
 		move_and_slide()
 		visual.scale.x = facing
-		if not is_on_floor():
-			_set_anim("jump")
-		elif velocity.x != 0.0:
-			_set_anim("run")
-		else:
-			_set_anim("idle")
+		_set_anim(PlayerAnimRules.locomotion_anim(is_on_floor(), velocity.x))
 		_update_anim(delta)
 		_update_expression(delta)
 
@@ -2215,11 +2274,11 @@ func pick_item(id: String) -> bool:
 	var d := ItemDefs.get_item(id)
 	if d.is_empty():
 		return false
-	SoundKit.play("powerup" if (d.get("effect", {}) as Dictionary).has("special") or id in ["star", "magnet"] else "pickup", -3.0)
+	PresentationPort.play_sound("powerup" if (d.get("effect", {}) as Dictionary).has("special") or id in ["star", "magnet"] else "pickup", -3.0)
 	var e: Dictionary = d.get("effect", {})
-	var fx := get_node_or_null("/root/Fx")
-	var actual_max := int(100 * char_hp_mult)
-	if bool(d.get("bag", false)) and hp >= actual_max and bag.size() < BAG_SIZE and not e.has("energy"):
+	var fx := PresentationPort.fx(self)
+	var actual_max := get_max_hp()
+	if bool(d.get("bag", false)) and hp >= actual_max and bag.size() < BAG_SIZE and (not e.has("energy") or energy >= MAX_ENERGY):
 		bag.append(id)
 		items_changed.emit()
 		if fx:
@@ -2266,7 +2325,7 @@ func _apply_effect(e: Dictionary) -> void:
 			el_id = ElementDefs.random_element()
 		active_element = el_id
 		element_time = float(el_arr[1])
-		var fx_el := get_node_or_null("/root/Fx")
+		var fx_el := PresentationPort.fx(self)
 		var ed := ElementDefs.get_element(el_id)
 		if fx_el and not ed.is_empty():
 			fx_el.shockwave(global_position + Vector2(0, 8), 85.0, ed["color"])
@@ -2280,7 +2339,7 @@ func _apply_effect(e: Dictionary) -> void:
 	if e.has("turret"):
 		_trigger_turret_support(int(e["turret"]))
 	if e.has("coins"):
-		var eco := get_node_or_null("/root/Economy")
+		var eco := PresentationPort.economy(self)
 		if eco and eco.has_method("add_coins"):
 			eco.add_coins(int(e["coins"]))
 	items_changed.emit()
@@ -2315,11 +2374,11 @@ func _tick_items(delta: float) -> void:
 		if magnet_time <= 0.0:
 			changed = true
 	# 道具栏：按「道具」键自己吃；血太低（35% 以下）自动吃一个保命
-	if not dead and not bag.is_empty() and (_is_use_item_pressed() or hp < int(100 * char_hp_mult * BAG_AUTO_USE_HP)):
+	if not dead and not bag.is_empty() and (_is_use_item_pressed() or hp < int(float(get_max_hp()) * BAG_AUTO_USE_HP)):
 		var id: String = bag.pop_front()
 		var d := ItemDefs.get_item(id)
 		_apply_effect(d.get("effect", {}))
-		var fx := get_node_or_null("/root/Fx")
+		var fx := PresentationPort.fx(self)
 		if fx:
 			fx.text(global_position + Vector2(0, -80), "吃了" + String(d.get("name", "")) + "!", Color(0.6, 1.0, 0.6))
 		changed = true
@@ -2335,7 +2394,7 @@ func _tick_items(delta: float) -> void:
 		_cloak_fx_t -= delta
 		if _cloak_fx_t <= 0.0 and absf(velocity.x) > 40.0:
 			_cloak_fx_t = 0.09
-			var fx_c := get_node_or_null("/root/Fx")
+			var fx_c := PresentationPort.fx(self)
 			if fx_c and fx_c.has_method("afterimage"):
 				fx_c.afterimage(self, Color(0.72, 0.45, 1.0, 0.55))
 	if changed:
@@ -2360,8 +2419,8 @@ func _update_melee_spr(_delta: float) -> void:
 		add_child(_melee_spr)
 	if _melee_spr_id != equipped_melee_weapon:
 		_melee_spr_id = equipped_melee_weapon
-		var path := "res://assets/items/%s.png" % equipped_melee_weapon
-		_melee_spr.texture = load(path) if ResourceLoader.exists(path) else null
+		var path := VisualFrameRules.item_texture_path(equipped_melee_weapon)
+		_melee_spr.texture = VisualAssets.texture(path) if VisualAssets.has(path) else null
 	_melee_spr.visible = true
 	_melee_spr.flip_h = facing < 0
 	var base := Vector2(11.0 * facing, -2.0)
@@ -2369,7 +2428,7 @@ func _update_melee_spr(_delta: float) -> void:
 		# 锯的时候抖 + 往前顶 + 冒火星
 		base += Vector2(2.0 * facing + randf_range(-0.8, 0.8), randf_range(-0.8, 0.8))
 		if randf() < 0.35:
-			var fx := get_node_or_null("/root/Fx")
+			var fx := PresentationPort.fx(self)
 			if fx and fx.has_method("spark"):
 				fx.spark(to_global(base + Vector2(9.0 * facing, 0)), false, Color(1.0, 0.8, 0.3))
 	_melee_spr.position = base
@@ -2379,7 +2438,7 @@ func _update_melee_spr(_delta: float) -> void:
 func has_passive(pid: String) -> bool:
 	if is_bot:
 		return false
-	return GameProfile.has_passive(character_id, pid)
+	return ProfilePort.has_passive(character_id, pid)
 
 
 # ---- V4.0 五行元素 & 新增特殊道具状态 ----
@@ -2391,8 +2450,8 @@ var _cloak_fx_t: float = 0.0
 
 
 func _trigger_time_watch(dur: float) -> void:
-	SoundKit.play("powerup", 0.0, 0.05)
-	var fx := get_node_or_null("/root/Fx")
+	PresentationPort.play_sound("powerup", 0.0, 0.05)
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.flash_screen(Color(0.45, 0.85, 1.0, 0.30), 0.25)
 		fx.text(global_position + Vector2(0, -96), "子弹时间!", Color(0.55, 0.9, 1.0))
@@ -2402,27 +2461,35 @@ func _trigger_time_watch(dur: float) -> void:
 
 
 func _trigger_turret_support(bursts: int) -> void:
-	var fx := get_node_or_null("/root/Fx")
+	var fx := PresentationPort.fx(self)
 	if fx:
 		fx.text(global_position + Vector2(0, -96), "机枪炮台部署!", Color(0.85, 0.95, 1.0))
 	for _b in bursts:
-		if not is_instance_valid(self) or dead:
+		if not is_instance_valid(self) or not is_inside_tree() or dead:
+			return
+		var tree := get_tree()
+		if tree == null:
 			return
 		var target: Node2D = null
 		var best_d := 420.0
-		for n in get_tree().get_nodes_in_group("zombies"):
+		for n in tree.get_nodes_in_group("zombies"):
 			var z := n as Node2D
-			if z and not z.is_queued_for_deletion():
-				var d := z.global_position.distance_to(global_position)
-				if d < best_d:
-					best_d = d
-					target = z
+			if z == null or z.is_queued_for_deletion():
+				continue
+			if "dying" in z and bool(z.get("dying")):
+				continue
+			var d := z.global_position.distance_to(global_position)
+			if d < best_d:
+				best_d = d
+				target = z
 		if target and target.has_method("take_damage"):
-			SoundKit.play("machine_gun", -4.0, 0.1)
+			PresentationPort.play_sound("machine_gun", -4.0, 0.1)
 			if fx and fx.has_method("beam"):
 				fx.beam(global_position + Vector2(0, -30), target.global_position + Vector2(0, -24))
 			target.take_damage(8)
-		await get_tree().create_timer(0.65).timeout
+		await tree.create_timer(0.65).timeout
+		if not is_instance_valid(self) or not is_inside_tree() or dead:
+			return
 
 
 # ---- V4.0 接地像素阴影 + 旋转元素像素光环（去漂浮感，一眼看清元素/霸体状态）----
@@ -2479,12 +2546,7 @@ func _draw_ground_shadow_and_aura() -> void:
 func _get_depth_axis() -> float:
 	if is_bot or dead or standing_up or in_vehicle:
 		return 0.0
-	var v := touch_depth_axis
-	if player_index == 1:
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-			v -= 1.0
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-			v += 1.0
+	var v := touch_depth_axis + PlayerInput.depth_key_axis(player_index)
 	return clampf(v, -1.0, 1.0)
 
 
@@ -2499,9 +2561,8 @@ func _tick_25d_and_skills(delta: float) -> void:
 		depth_y = clampf(depth_y + dy * DEPTH_SPEED * delta, DEPTH_MIN, DEPTH_MAX)
 	# 键盘 Q / E / R 快捷释放 DNF 3 大主动技能（非 bot）
 	if not is_bot and player_index == 1:
-		var keys := [KEY_Q, KEY_E, KEY_R]
 		for i in 3:
-			var now := Input.is_key_pressed(keys[i])
+			var now := PlayerInput.is_skill_key_pressed(i)
 			if now and not _skill_prev_keys[i]:
 				cast_skill(i)
 			_skill_prev_keys[i] = now
@@ -2510,11 +2571,24 @@ func _tick_25d_and_skills(delta: float) -> void:
 func _current_weather_and_element() -> Array:
 	var wname := "clear"
 	var el := active_element
-	var sc := get_tree().current_scene if is_inside_tree() else null
-	if sc and "_weather" in sc and sc._weather and sc._weather.has_method("ambient_element"):
-		wname = String(sc._weather.current_name)
+	var sc: Node = get_tree().current_scene if is_inside_tree() else null
+	if sc == null and is_inside_tree():
+		sc = get_parent()
+	var w_node: Node = null
+	if sc != null:
+		if "weather" in sc and sc.get("weather") != null:
+			w_node = sc.get("weather")
+		elif "_weather" in sc and sc.get("_weather") != null:
+			w_node = sc.get("_weather")
+		else:
+			w_node = sc.get_node_or_null("Weather")
+	if w_node != null and w_node.has_method("ambient_element"):
+		if "preset_name" in w_node:
+			wname = String(w_node.get("preset_name"))
+		elif "current_name" in w_node:
+			wname = String(w_node.get("current_name"))
 		if el == "":
-			el = String(sc._weather.ambient_element())
+			el = String(w_node.ambient_element())
 	return [wname, el]
 
 
@@ -2525,10 +2599,15 @@ func cast_skill(slot: int) -> bool:
 	if skill_cd[slot] > 0.0:
 		return false
 	skill_cd[slot] = SKILL_MAX_CD[slot]
-	var fx := get_node_or_null("/root/Fx")
+	var skill_ids := ["dnf_uppercut", "dnf_gale_dash", "dnf_quake"]
+	var bus := PresentationPort.bus(self)
+	if bus:
+		bus.skill_cast.emit(player_index, character_id, skill_ids[slot], global_position, int(facing))
+	var fx := PresentationPort.fx(self)
 	var we := _current_weather_and_element()
 	var wname: String = String(we[0])
 	var el: String = String(we[1])
+	var atk_scale := char_atk_mult * get_buff_multiplier("attack")
 	var col: Color = ElementDefs.get_element(el).get("color", Color(1.0, 0.85, 0.25)) if el != "" else Color(1.0, 0.85, 0.25)
 	var hit_origin := global_position + Vector2(facing * 42.0, depth_y)
 	var zombies := get_tree().get_nodes_in_group("zombies") if is_inside_tree() else []
@@ -2536,8 +2615,8 @@ func cast_skill(slot: int) -> bool:
 	match slot:
 		0:
 			# 技能 1「上挑」：升龙浮空追击
-			SoundKit.play("kick", -1.0, 0.08)
-			SoundKit.play("slash_light", -3.0, 0.1)
+			PresentationPort.play_sound("kick", -1.0, 0.08)
+			PresentationPort.play_sound("slash_light", -3.0, 0.1)
 			if fx:
 				if fx.has_method("play_sheet"):
 					fx.play_sheet("uppercut", hit_origin + Vector2(0, 6), facing, Color.WHITE.lerp(col, 0.3), 1.0, 56)
@@ -2547,10 +2626,13 @@ func cast_skill(slot: int) -> bool:
 				var z := n as Node2D
 				if z == null or z.is_queued_for_deletion():
 					continue
+				if "dying" in z and bool(z.get("dying")):
+					continue
 				var dx := (z.global_position.x - global_position.x) * float(facing)
 				var zdy := float(z.get("depth_y")) if "depth_y" in z else 0.0
-				if dx >= -16.0 and dx <= 86.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE:
-					var dmg := ElementDefs.calc_damage(6, el, wname)
+				var tol_bonus := 12.0 if (z.is_in_group("elites") or z.is_in_group("boss")) else 0.0
+				if dx >= -16.0 and dx <= 86.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + tol_bonus:
+					var dmg := ElementDefs.calc_damage(maxi(1, int(round(6.0 * atk_scale))), el, wname)
 					if z.has_method("take_damage"):
 						z.take_damage(dmg, true)
 					if z is CharacterBody2D and not ("super_armor" in z and z.super_armor):
@@ -2560,7 +2642,7 @@ func cast_skill(slot: int) -> bool:
 						ElementDefs.apply_hit(el, z, self, wname)
 		1:
 			# 技能 2「疾风冲」：高速突进 + 沿途聚怪
-			SoundKit.play("awakening_slash", -2.0, 0.08)
+			PresentationPort.play_sound("awakening_slash", -2.0, 0.08)
 			velocity.x = float(facing) * 520.0
 			dash_active = true
 			dash_timer = 0.24
@@ -2576,10 +2658,13 @@ func cast_skill(slot: int) -> bool:
 				var z := n as Node2D
 				if z == null or z.is_queued_for_deletion():
 					continue
+				if "dying" in z and bool(z.get("dying")):
+					continue
 				var dx := (z.global_position.x - global_position.x) * float(facing)
 				var zdy := float(z.get("depth_y")) if "depth_y" in z else 0.0
-				if dx >= -10.0 and dx <= 150.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + 14.0:
-					var dmg := ElementDefs.calc_damage(7, el, wname)
+				var tol_bonus := 12.0 if (z.is_in_group("elites") or z.is_in_group("boss")) else 0.0
+				if dx >= -10.0 and dx <= 150.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + 14.0 + tol_bonus:
+					var dmg := ElementDefs.calc_damage(maxi(1, int(round(7.0 * atk_scale))), el, wname)
 					if z.has_method("take_damage"):
 						z.take_damage(dmg, true)
 					if not ("super_armor" in z and z.super_armor):
@@ -2591,7 +2676,7 @@ func cast_skill(slot: int) -> bool:
 		2:
 			# 技能 3「崩山震」：霸体震地 + 当前天气元素大爆发
 			super_armor_time = maxf(super_armor_time, 0.65)
-			SoundKit.play("shockwave", 0.0, 0.06)
+			PresentationPort.play_sound("shockwave", 0.0, 0.06)
 			if fx:
 				if fx.has_method("shockwave"):
 					fx.shockwave(global_position + Vector2(0, 14 + depth_y), 115.0, col)
@@ -2603,9 +2688,12 @@ func cast_skill(slot: int) -> bool:
 				var z := n as Node2D
 				if z == null or z.is_queued_for_deletion():
 					continue
+				if "dying" in z and bool(z.get("dying")):
+					continue
 				var zdy := float(z.get("depth_y")) if "depth_y" in z else 0.0
-				if absf(z.global_position.x - global_position.x) <= 125.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + 22.0:
-					var dmg := ElementDefs.calc_damage(10, el, wname)
+				var tol_bonus := 12.0 if (z.is_in_group("elites") or z.is_in_group("boss")) else 0.0
+				if absf(z.global_position.x - global_position.x) <= 125.0 and absf(zdy - depth_y) <= DEPTH_HIT_TOLERANCE + 22.0 + tol_bonus:
+					var dmg := ElementDefs.calc_damage(maxi(1, int(round(10.0 * atk_scale))), el, wname)
 					if z.has_method("take_damage"):
 						z.take_damage(dmg, true)
 					if z is CharacterBody2D and not ("super_armor" in z and z.super_armor):

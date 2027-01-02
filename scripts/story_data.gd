@@ -231,7 +231,7 @@ static func clear_pack_story() -> void:
 # V3.6 统一对话查询：剧情包模式优先读 pack_story，否则读主线常量
 # kind: opening / level_intro / level_outro / segment / boss_intro / boss_defeat / ending_good / ending_normal
 static func get_story(kind: String, key: Variant = null) -> Array:
-	if GameProfile.mode == "pack" and not pack_story.is_empty():
+	if ProfilePort.mode() == "pack" and not pack_story.is_empty():
 		var entry: Variant = pack_story.get(kind, null)
 		if entry is Array:
 			return entry
